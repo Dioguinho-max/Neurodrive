@@ -1198,6 +1198,8 @@
     const previousCameraPosition=new THREE.Vector3(),previousCameraAnchor=new THREE.Vector3(),cameraAnchor=new THREE.Vector3();
     let cameraReady=false,cameraCar=null,cameraWasCockpit=false,pitCameraUntil=0;
     let dragging = null;
+    let lastCameraTap = null;
+    function resetOrbit() { chaseOrbit=0;azimuth=.55;elevation=.85;zoom=1;cameraReady=false;render(); }
     let viewportWidth = 0;
     let viewportHeight = 0;
     function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
@@ -1343,13 +1345,15 @@
         camera.position.set(
           car.x - Math.cos(angle) * behind,
           Math.max(
-            track.heightAt(car.x, car.y) + (car.pitExit ? 30 : raceCamera ? 11 - speedRatio * 2.5 : 20) * zoom,
+            track.heightAt(car.x, car.y) + clamp((car.pitExit ? 30 : raceCamera ? 11 - speedRatio * 2.5 : 20) + (elevation-.85)*28, 5, 45) * zoom,
             track.heightAt(car.x - Math.cos(angle) * behind, car.y - Math.sin(angle) * behind) + 8,
           ),
           car.y - Math.sin(angle) * behind,
         );
-        const lookX = car.x + Math.cos(car.angle) * 32;
-        const lookY = car.y + Math.sin(car.angle) * 32;
+        // Aim along the orbit, so the car stays between the camera and its target
+        // even when viewing it from the front or either side.
+        const lookX = car.x + Math.cos(angle) * 32;
+        const lookY = car.y + Math.sin(angle) * 32;
         camera.lookAt(lookX, track.heightAt(lookX, lookY) + 4, lookY);
         camera.position.y += Math.sin(Date.now() * 0.025) * impactMotion * 0.12;
       } else {
@@ -1379,7 +1383,7 @@
         camera.position.lerpVectors(previousCameraPosition,camera.position,blend);
         const exitBlend=pitCamera?0:clamp((motionNow-(pitCameraUntil-800))/800,0,1);
         const ahead=32*exitBlend*exitBlend*(3-2*exitBlend);
-        camera.lookAt(car.x+Math.cos(car.angle)*ahead,cameraAnchor.y+3+exitBlend,car.y+Math.sin(car.angle)*ahead);
+        camera.lookAt(car.x+Math.cos(car.angle+chaseOrbit)*ahead,cameraAnchor.y+3+exitBlend,car.y+Math.sin(car.angle+chaseOrbit)*ahead);
       }
       previousCameraAnchor.copy(cameraAnchor);
       cameraReady=true;cameraCar=car?.id;cameraWasCockpit=!!cockpitView;
@@ -1391,21 +1395,32 @@
     }
 
     listen('pointerdown', (event) => {
-      dragging = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      if (dragging || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      dragging = { x: event.clientX, y: event.clientY, startX:event.clientX,startY:event.clientY,moved:false, id: event.pointerId };
       canvas.setPointerCapture(event.pointerId);
     });
     listen('pointermove', (event) => {
       if (!dragging || dragging.id !== event.pointerId) return;
-      if (element('camera').value === 'chase') chaseOrbit -= (event.clientX - dragging.x) * 0.008;
+      if(Math.hypot(event.clientX-dragging.startX,event.clientY-dragging.startY)>8)dragging.moved=true;
+      if (element('camera').value === 'chase') chaseOrbit = (chaseOrbit - (event.clientX - dragging.x) * Math.PI * 2 / Math.max(320,canvas.clientWidth)) % (Math.PI*2);
       else azimuth -= (event.clientX - dragging.x) * 0.008;
       elevation = clamp(elevation + (event.clientY - dragging.y) * 0.006, 0.25, 1.48);
       dragging.x = event.clientX;
       dragging.y = event.clientY;
       render();
     });
-    listen('lostpointercapture', () => { dragging = null; });
-    listen('pointerup', () => { dragging = null; });
-    listen('pointercancel', () => { dragging = null; });
+    listen('lostpointercapture', event => { if(dragging?.id===event.pointerId)dragging=null; });
+    listen('pointerup', event => {
+      if(dragging?.id!==event.pointerId)return;
+      if(event.pointerType==='touch'&&!dragging.moved){
+        const now=performance.now();
+        if(lastCameraTap&&now-lastCameraTap.time<300&&Math.hypot(event.clientX-lastCameraTap.x,event.clientY-lastCameraTap.y)<24){resetOrbit();lastCameraTap=null;}
+        else lastCameraTap={time:now,x:event.clientX,y:event.clientY};
+      }else lastCameraTap=null;
+      dragging=null;
+    });
+    listen('pointercancel', event => { if(dragging?.id===event.pointerId){dragging=null;lastCameraTap=null;} });
+    listen('dblclick', event => { event.preventDefault();resetOrbit(); });
     listen('wheel', (event) => {
       event.preventDefault();
       zoom = clamp(zoom * Math.exp(event.deltaY * 0.001), 0.45, 1.8);
@@ -1425,7 +1440,7 @@
       chaseOrbit = 0;
       elevation = 0.85;
       zoom = 1;
-      element('camera').value = 'overview';
+      element('camera').value = options.racePresentation ? 'chase' : 'overview';
       render();
     };
 
