@@ -32,6 +32,20 @@ O NeuroDrive começou com carros aprendendo a dirigir por meio de redes neurais.
 
 A pilotagem tem estilo **arcade**, com câmbio, aderência, desgaste de pneus e vácuo. O jogo funciona com teclado, controles de toque e controles de videogame compatíveis, com opções gráficas para diferentes computadores e celulares.
 
+## IA competitiva
+
+Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem a posição com intervalo entre manobras. A personalidade de cada piloto influencia a insistência no ataque, a distância de seguimento e o cuidado com pneus. Ao exagerar, a IA pode sair da pista e precisa frear para recuperar o controle.
+
+O Difícil aumenta a potência e o ritmo dos bots, com alvo de velocidade de 225 km/h antes dos fatores de veículo, vácuo e classificação. É uma vantagem arcade explícita dos adversários; o carro do jogador conserva sua física. Fácil e Normal também receberam ajustes menores. As regras são compartilhadas pelo solo e pelo servidor online; para jogar pela internet, atualize o backend junto com o frontend.
+
+## Rival e resumo de pilotagem
+
+Nas corridas solo e online, um rival é escolhido após os primeiros 12 segundos, usando a proximidade de ritmo/posição. O painel mostra a distância entre vocês em metros; ao terminar à frente dele, o resultado celebra o duelo.
+
+O resumo da sessão mostra ultrapassagens em pista, melhor volta, velocidade máxima e incidentes, com uma dica de pilotagem. Contatos prolongados são agrupados; passagens nos boxes e reposicionamentos não contam como ultrapassagens. Na classificação, o resumo aparece sem duelo ou contagem de ultrapassagens. O modo Drift conserva seu painel próprio.
+
+Os dados são da sessão atual, sem moedas adicionais ou gravação no perfil. No online, o servidor calcula as estatísticas; atualize também o backend. Interface adaptada para celular, em português e inglês.
+
 ## Escolha sua disputa
 
 | Modo | O que você encontra |

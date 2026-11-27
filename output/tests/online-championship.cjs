@@ -47,7 +47,7 @@ async function advance(n) { for(let i=0;i<n;i++){tick();if(i%15===0)await pause(
       await a.next(m=>m.type==='lobby'&&m.players.every(p=>p.ready));a.send({type:'start'});
       await a.next(m=>m.type==='state'&&m.stage==='qualifying');
       assert.equal(current.cars[0].vehicle,'agile');assert.equal(current.cars[1].vehicle,'power');
-      assert.equal(current.cars[2].aiPower,1.4);assert.equal(current.cars[0].tyreWearRate,.06*1.5);
+      assert.equal(current.cars[2].aiPower,1.55);assert.equal(current.cars[0].tyreWearRate,.06*1.5);
       a.send(settings);assert.match((await a.next(m=>m.type==='error')).message,/antes/);
       a.send({type:'vote',track:'veloz'});assert.match((await a.next(m=>m.type==='error')).message,/votação/);
       current.cars.forEach((car,i)=>{car.bestLap=i===1?40:50+i;});

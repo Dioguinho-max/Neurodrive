@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const get = (id) => document.getElementById(id);
+  const drivingReviewUI = window.createNeuroReviewUI?.(get('neuro-race'), get('online-improvement'));
   const challengeUI=window.createNeuroChallengesUI?.(get);
   const social = window.NeuroOnlineSocial;
   const invites = window.createNeuroInvites?.(get);
@@ -215,6 +216,7 @@
     finalRanking = []; get('online-podium').hidden = true; get('online-grid').hidden = true;
     get('race-pit-panel').hidden = true;
     get('online-hud').hidden = true;
+    drivingReviewUI?.clear();
     room = null; latest = null; ready = false; displayedFinish = false;
     motion.clear(); rankingKey = ''; lastInput = ''; lastInputAt = 0;
     prediction = null; rtt = 0;
@@ -502,6 +504,7 @@
       get('online-spectator-name').textContent=`${translated('Acompanhando')}: ${spectator.name}`;
       get('online-spectator-prev').disabled=get('online-spectator-next').disabled=targets.length<2;
       easterEgg?.update(renderer);
+      drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
       minimap?.update(trackId, cars, player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
       renderer.update(cars, player, false, spectator, latest.phase === 'finished'); audio?.update(player, latest, !player.done && !document.hidden);
     }

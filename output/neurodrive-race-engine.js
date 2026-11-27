@@ -250,6 +250,57 @@
     advanceCar(track, car, ...playerCommand(command), MAX_RACE_SPEED, !command.noReverse, command.handbrake);
   };
 
+  // Session-only driving review. Updated by the authoritative physics on LAN/cloud too.
+  window.createNeuroDrivingReview = (cars, qualifying = false) => {
+    const states = new Map();
+    const available = car => !car.disconnected && !car.pitExit && !car.pitState && !car.cooldown;
+    for (const car of cars.filter(c => c.player)) {
+      car.drivingReview = { overtakes: 0, topSpeed: 0, incidents: 0, rivalId: null, rivalGap: 0 };
+      states.set(car.id, { frozen: false, cleanSince: 0, incident: false, pairs: new Map() });
+    }
+    function incident(car, elapsed) {
+      const state = states.get(car.id);
+      if (!state || state.frozen) return;
+      if (!state.incident) car.drivingReview.incidents++;
+      state.incident = true; state.cleanSince = elapsed;
+    }
+    return {
+      incident,
+      update(elapsed) {
+        for (const car of cars) {
+          const state = states.get(car.id), review = car.drivingReview;
+          if (!state || state.frozen) continue;
+          review.topSpeed = Math.max(review.topSpeed, Math.round(Math.abs(car.speed) * 54));
+          if (!car.pitExit && !car.pitState && (car.wallContact || car.offRoad || car.impact > .15)) incident(car, elapsed);
+          else if (elapsed - state.cleanSince > 1) state.incident = false;
+          if (!qualifying && review.rivalId === null && elapsed >= 12 && available(car) && !car.done) {
+            const candidates = cars.filter(c => c.id !== car.id && available(c) && !c.done);
+            const pace = c => car.bestLap > 0 && c.bestLap > 0 ? Math.abs(car.bestLap - c.bestLap) * 100 : Math.abs(car.progress - c.progress);
+            candidates.sort((a,b) => pace(a) - pace(b) || a.id - b.id);
+            if (candidates.length) review.rivalId = candidates[0].id;
+          }
+          const rival = cars.find(c => c.id === review.rivalId);
+          if (rival) review.rivalGap = Math.round((car.progress - rival.progress) / 4);
+          for (const other of cars) {
+            if (qualifying || other.id === car.id) continue;
+            const diff = car.progress - other.progress;
+            const eligible = elapsed > 3 && available(car) && available(other) && !car.offRoad && !other.offRoad
+              && !car.done && !other.done && car.speed > 0 && other.speed >= 0;
+            if (!eligible) { state.pairs.delete(other.id); continue; }
+            const pair = state.pairs.get(other.id);
+            if (!pair) { state.pairs.set(other.id, { behind: diff < -8, previous: diff }); continue; }
+            // Hysteresis avoids counting jitter, while resets/teleports never count as passes.
+            if (Math.abs(diff - pair.previous) > 25) pair.behind = false;
+            else if (pair.behind && diff > 8) { review.overtakes++; pair.behind = false; }
+            if (diff < -8) pair.behind = true;
+            pair.previous = diff;
+          }
+          if (car.done) state.frozen = true;
+        }
+      },
+    };
+  };
+
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
     const drift = options.mode === 'drift' && !options.online;
     const driftScore = { total: 0, combo: 0, multiplier: 1, chain: 0, idle: 0, best: 0, angle: 0, active: false };
@@ -272,8 +323,8 @@
       * ({ reduced:.6, normal:1, intense:1.5 }[options.tyreWear] || 1);
     const startDistance = 0;
     const checkpointLength = track.length / 12;
-    const aiSpeed = ({ easy: 185, normal: 200, hard: 205 }[difficulty] || 200) / 54;
-    const aggression = ({ easy: .35, normal: .7, hard: 1 }[difficulty] ?? .7);
+    const aiSpeed = ({ easy: 190, normal: 208, hard: 225 }[difficulty] || 200) / 54;
+    const aggression = ({ easy: .45, normal: .85, hard: 1.3 }[difficulty] ?? .7);
     let phase = 'countdown';
     let countdown = 180;
     let elapsed = 0;
@@ -308,7 +359,7 @@
         driftMode: drift, driftSetup: options.driftSetup, driftHeading: point.angle, id: id + 1, name: human ? 'Você' : driver.name, player: human,
         driver: human ? null : driver,
         // Explicit arcade difficulty bonus; human cars always retain the original drivetrain.
-        aiPower: human ? 1 : ({ easy: 1.05, normal: 1.12, hard: 1.4 }[difficulty] || 1.12) * (track.theme === 'urban' ? 1.18 : 1),
+        aiPower: human ? 1 : ({ easy: 1.08, normal: 1.2, hard: 1.55 }[difficulty] || 1.12) * (track.theme === 'urban' ? 1.18 : 1),
         skin: human ? null : { color: driver.color, accent: '#172333' },
         ...point, speed: 0, maxSpeed: MAX_RACE_SPEED, steering: 0, gear: 1, rpm: 900, shiftTicks: 0, alive: true, done: false,
         pitExit: pitStart, pitWait: id * 120, pitNode: 1,
@@ -325,6 +376,8 @@
       };
     });
 
+    const drivingReview = drift ? null : window.createNeuroDrivingReview(cars, qualifying);
+
     function sensors(car) {
       return [-1.2, -0.6, 0, 0.6, 1.2].map((offset) => {
         let distance = 0;
@@ -338,6 +391,10 @@
 
     function aiDecision(car) {
       const personality = car.driver;
+      // Push on timed qualifying laps, keeping the out-lap and pit limiter unchanged.
+      const timedAttempt = qualifying && car.completedLaps >= 1;
+      const qualifyingPace = timedAttempt ? ({ easy: 1.025, normal: 1.045, hard: 1.07 }[difficulty] || 1.045) : 1;
+
       const attack = aggression * (personality.attack ?? 1);
       const care = (personality.conserve || 0) * (car.tyreWearEnabled ? 1 - (car.tyreLife ?? 1) : 0);
       // Ajusta decisões, nunca a aderência física nem a taxa de desgaste do piloto.
@@ -350,8 +407,10 @@
       let pedal = Math.tanh(2.5 * hidden[2] - 2 * hidden[5] + 0.2);
       // Antecipação da curva: assistência de trajetória combinada à rede neural.
       car.tacticTicks = Math.max(0, (car.tacticTicks || 0) - 1);
+      car.defendCooldown = Math.max(0, (car.defendCooldown || 0) - 1);
+      if (!car.tacticTicks) car.aiTactic = 'pace';
       let lane = car.targetLane || 0;
-      const nearby = qualifying ? [] : cars.filter((other) => other !== car && !other.done && !other.cooldown && !other.pitExit)
+      const nearby = qualifying ? [] : cars.filter((other) => other !== car && !other.done && !other.cooldown && !other.pitExit && !other.pitState && !other.disconnected)
         .map((other) => {
           const dx = other.x - car.x, dy = other.y - car.y;
           return { other, ahead: dx * Math.cos(car.angle) + dy * Math.sin(car.angle),
@@ -360,26 +419,33 @@
       const nearest = track.nearest(car.x, car.y);
       const currentLane = (car.x - nearest.x) * -nearest.ty + (car.y - nearest.y) * nearest.tx;
       const clearLane = (candidate) => nearby.every(({ ahead, side }) =>
-        ahead < -45 || ahead > 65 || Math.abs(currentLane + side - candidate) > 21);
+        ahead < -35 || ahead > 60 || Math.abs(currentLane + side - candidate) > 22 - Math.min(3, attack * 2));
       const previewBend = Math.abs(wrap(pointAt(car.progress + 145).angle - pointAt(car.progress + 40).angle));
       if (!car.tacticTicks) {
         lane = 0;
-        const slower = nearby.filter(({ other, ahead, side }) => ahead > 4 && ahead < 130 && Math.abs(side) < 22
-          && (car.speed > other.speed + 0.03 || other.speed < .8))
+        const slower = nearby.filter(({ other, ahead, side }) => ahead > 4 && ahead < 155 && Math.abs(side) < 26
+          && (car.speed > other.speed - .04 * attack || other.speed < .8))
           .sort((a, b) => a.ahead - b.ahead)[0];
-        const laneWidth = Math.min(track.theme === 'urban' ? 22 : 26, track.halfWidth - 18);
+        const laneWidth = Math.min((track.theme === 'urban' ? 22 : 26), track.halfWidth - 16);
         const tow=nearby.filter(({other,ahead,side})=>ahead>70&&ahead<150&&Math.abs(side)<25&&other.speed>1.5&&Math.abs(wrap(other.angle-car.angle))<.2).sort((a,b)=>a.ahead-b.ahead)[0];
         if (previewBend < .15 && tow && (!slower || slower.ahead>70) && car.speed<vehicle(car).speed/54) {
           const candidate=clamp(currentLane+tow.side,-laneWidth,laneWidth);
-          if(clearLane(candidate)) lane=candidate;
-        } else if (previewBend < .44 + attack * .21 - care * .08 && slower) {
-          const choices = [-laneWidth, laneWidth].sort((a, b) => Math.abs(a - currentLane) - Math.abs(b - currentLane));
+          if(clearLane(candidate)) { lane=candidate; car.aiTactic='tow'; }
+        } else if (previewBend < .44 + Math.min(1.2, attack) * .21 - care * .08 && slower) {
+          // Prefer the inside for a late-braking attack, but do not cross an occupied lane.
+          const turn = Math.sign(wrap(pointAt(car.progress + 145).angle - pointAt(car.progress + 40).angle));
+          const preferred = previewBend > .08 && previewBend < .28 && attack > .65 ? turn * laneWidth : currentLane;
+          const choices = [-laneWidth, laneWidth].sort((a, b) => Math.abs(a - preferred) - Math.abs(b - preferred));
           lane = choices.find(clearLane) ?? 0;
-          if (lane) car.tacticTicks = Math.round(100 + attack * 40);
-        } else if (previewBend < 0.2 && nearby.some(({ other, ahead, side }) => ahead < -30 && ahead > -85 && Math.abs(side) < 18 && other.speed > car.speed + 0.12)) {
-          // Uma defesa antecipada; nunca fecha a porta com outro carro ao lado.
-          const candidate = Math.min(14, laneWidth);
-          if (clearLane(candidate)) { lane = candidate; car.tacticTicks = 100; }
+          if (lane) { car.tacticTicks = Math.round(100 + attack * 45); car.aiTactic = 'attack'; }
+        } else if (!car.defendCooldown && previewBend < .3 && !nearby.some(({ahead,side}) => Math.abs(ahead) < 26 && Math.abs(side) < 27)) {
+          const threat = nearby.filter(({other,ahead,side}) => ahead < -32 && ahead > -110 && Math.abs(side) < 22 && other.speed > car.speed + .06)
+            .sort((a,b) => b.ahead - a.ahead)[0];
+          if (threat) {
+            const turn = Math.sign(wrap(pointAt(car.progress + 145).angle - pointAt(car.progress + 40).angle));
+            const candidate = clamp(turn ? turn * 16 : currentLane + threat.side, -laneWidth, laneWidth);
+            if (clearLane(candidate)) { lane = candidate; car.tacticTicks = 100; car.defendCooldown = 420; car.aiTactic = 'defend'; }
+          }
         }
       }
       if (previewBend > (track.theme === 'urban' ? .48 : .65 + aggression * .1)) { lane *= 0.9; car.tacticTicks = 0; }
@@ -391,6 +457,9 @@
           car.tacticTicks = Math.max(car.tacticTicks, 35);
         }
       }
+      // Risk is paid through the normal grip/grass physics, not scripted spins.
+      // A bot which overcommits must recover before attempting another attack.
+      if (car.offRoad || car.wallContact) { lane = 0; car.tacticTicks = 90; car.aiTactic = 'recover'; }
       car.targetLane = lane;
       car.racingLane = (car.racingLane || 0) + clamp(lane - (car.racingLane || 0), -0.35, 0.35);
       const aheadPoint = pointAt(car.progress + 38 + car.speed * 12, car.racingLane);
@@ -400,7 +469,9 @@
       steering = steering * (1 - pathWeight) + pathSteering * pathWeight;
       const laterPoint = pointAt(car.progress + 115 + car.speed * 18);
       const bend = Math.abs(wrap(laterPoint.angle - aheadPoint.angle));
-      const driverPace = personality.pace * wetConfidence * (1 - care * .06);
+      const contest = car.aiTactic === 'attack' || car.aiTactic === 'defend';
+      const commitment = contest ? Math.min(.025, attack * .018) * (1 - clamp((previewBend - .3) / .45, 0, 1)) : 0;
+      const driverPace = (1 + commitment) * personality.pace * wetConfidence * (1 - care * .06) * qualifyingPace;
       // Limita a velocidade pela curvatura prevista, usando a mesma escala da física.
       const curvature = bend / Math.max(20, Math.hypot(laterPoint.x - aheadPoint.x, laterPoint.y - aheadPoint.y));
       // Mais próximo da aderência de 2.6 g, com margem para tráfego e correções.
@@ -408,24 +479,25 @@
         * tyreGripFactor(car) * vehicle(car).grip * (1 - .26 * clamp((previewBend - .45) / .75, 0, 1))
         * (1 - .12 * clamp(Math.abs(car.racingLane) / 26, 0, 1));
       const safeSpeed = Math.sqrt(9.81 * cornerGrip * 0.25 / Math.max(curvature, 0.0001)) / 15;
-      const targetCornerSpeed = Math.min(aiSpeed * driverPace * vehicle(car).speed/205 + (car.slipstream||0)*6/54, Math.max(0.7, safeSpeed));
+      const targetCornerSpeed = Math.min(aiSpeed * driverPace * vehicle(car).speed/205 + (car.slipstream||0)*6/54, Math.max(0.7, safeSpeed * (1 + commitment)));
       pedal = Math.max(pedal, clamp((targetCornerSpeed - car.speed) * 1.8, -1, 1));
       // Coast through small overspeed instead of repeatedly stabbing the brakes.
-      if (car.speed > targetCornerSpeed + .2) pedal = -clamp((car.speed - targetCornerSpeed - .1) * (1.8 - care * .3), 0.08, 1);
+      if (car.speed > targetCornerSpeed + .2 + commitment) pedal = -clamp((car.speed - targetCornerSpeed - .1) * (1.8 - care * .3), 0.08, 1);
       else if (car.speed > targetCornerSpeed) pedal = 0;
       // A rede lê a pista; esta assistência de tráfego mantém distância dos carros.
       for (const other of cars) {
-        if (qualifying || other === car || other.done || other.cooldown) continue;
+        if (qualifying || other === car || other.done || other.cooldown || other.pitState || other.pitExit || other.disconnected) continue;
         const dx = other.x - car.x, dy = other.y - car.y;
         const ahead = dx * Math.cos(car.angle) + dy * Math.sin(car.angle);
         const lateral = Math.abs(-dx * Math.sin(car.angle) + dy * Math.cos(car.angle));
         const closing = Math.max(0, car.speed - other.speed);
-        const gap = (21 + car.speed * (7 - aggression * 2) + closing * 10) * car.driver.gap;
+        const gap = (19 + car.speed * Math.max(3, 6.5 - attack * 2) + closing * 8) * car.driver.gap;
         if (ahead > 0 && ahead < gap && lateral < 20) {
           const targetSpeed = Math.max(0, other.speed - (gap - ahead) * 0.08);
           if (car.speed > targetSpeed) pedal = Math.min(pedal, -clamp((car.speed - targetSpeed) * 1.5, 0.15, 1));
         }
       }
+      if (car.offRoad && car.speed > 1.8) pedal = Math.min(pedal, -.55);
       car.activations = [car.inputs, hidden, [steering, pedal]];
       return [steering, pedal];
     }
@@ -558,6 +630,7 @@
       car.progressionIncident = true;
       if (drift) { driftScore.combo = 0; driftScore.chain = 0; driftScore.multiplier = 1; car.driftYaw = 0; car.handbrake = 0; car.driftRearGrip = .05; }
       if (car.done || car.pitExit || car.pitState || phase !== 'racing') return;
+      drivingReview?.incident(car, elapsed);
       car.invalidLap = true;
       car.recordLapInvalid = true;
       const point = pointAt(startDistance + car.progress, car.id % 2 ? -10 : 10);
@@ -767,6 +840,7 @@
           car.invalidLap = false;
         }
       }
+      drivingReview?.update(elapsed);
       if (qualifying ? cars.every((car) => car.done) || elapsed >= 300
         : options.online ? cars.filter((car) => car.player).every((car) => car.done) || elapsed >= 900 : cars[0].done) phase = 'finished';
     }

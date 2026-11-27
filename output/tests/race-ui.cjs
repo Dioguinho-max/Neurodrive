@@ -124,6 +124,7 @@ nodes['menu-laps'].value = '10';
 nodes['race-menu-play'].onclick();
 assert(nodes['race-session'].textContent.includes('Técnico'));
 assert.equal(nodes['race-difficulty'].value, 'hard');
+assert(lastCars.slice(1).every(car => Math.abs(car.aiPower - 1.55) < .001), 'Selected Hard difficulty reaches qualifying AI');
 assert.equal(nodes['race-laps'].value, '10');
 assert(nodes['race-banner'].textContent.includes('boxes'));
 assert.equal(nodes['race-menu'].open, false);

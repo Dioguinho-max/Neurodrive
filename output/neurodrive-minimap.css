@@ -1,4 +1,4 @@
-.race-minimap{position:absolute;left:18px;bottom:22px;width:210px;padding:10px 8px 8px;border:1px solid #bce7d623;border-radius:16px;background:linear-gradient(145deg,#0b1c2770,#0b1c2720);z-index:2;pointer-events:none;user-select:none;box-sizing:border-box}
+.race-minimap{position:absolute;left:18px;bottom:22px;width:214px;padding:12px 10px 8px;border:1px solid #bce7d623;border-radius:16px;background:linear-gradient(145deg,#102b37b8,#08131d65);z-index:2;pointer-events:none;user-select:none;box-sizing:border-box}
 .race-minimap[hidden]{display:none}
 .race-minimap canvas{display:block;width:100%;height:auto}
 .race-minimap small{display:block;margin-top:4px;color:#e2eeef;font:10px/1.5 system-ui,sans-serif;text-align:center;text-shadow:0 1px 3px #000}
@@ -13,3 +13,9 @@
 @media(max-height:380px) and (pointer:coarse){.race-minimap{width:96px}}
 /* Extremely short viewports must preserve steering and the pit controls. */
 @media(max-height:300px) and (pointer:coarse){.race-minimap{display:none}}
+
+.minimap-viewport{position:relative;isolation:isolate}
+.minimap-player{position:absolute;z-index:1;width:18px;height:18px;pointer-events:none;transform-origin:center;will-change:transform}
+.minimap-player[hidden]{display:none}
+.minimap-player svg{display:block;width:100%;height:100%;overflow:visible}
+@media(pointer:coarse),(max-width:900px){.minimap-player{width:13px;height:13px}}

@@ -4,6 +4,7 @@
   const get = (id) => document.getElementById(id);
   const fpsDisplay = window.createNeuroFPS?.(get('show-fps'), get('game-fps'));
   const updateHUD = window.createRaceHUD(get);
+  const drivingReviewUI = window.createNeuroReviewUI?.(get('neuro-race'), get('race-results-improvement'));
   const minimap = window.createNeuroMinimap?.(get('neuro-race'), get('show-minimap'));
   const teamRadio = window.createNeuroRadio?.(get('neuro-race'));
   const updateSignals = window.createRaceSignals(get);
@@ -447,6 +448,7 @@
     easterEgg?.update(renderer);
     renderer?.update(race.cars, player, false, spectator, race.phase === 'finished');
     const ranking = race.standings();
+    drivingReviewUI?.update(race.drift ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
     updateHUD(player, ranking.indexOf(player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
     minimap?.update(track, race.cars, player.id, started && !paused && !intro?.active && !finale && !get('race-menu').open && !get('race-results').open && race.phase !== 'finished');
     teamRadio?.update(player, { key:race, phase:race.phase, laps:race.laps, qualifying:race.qualifying, drift:race.drift, elapsed:race.elapsed }, started && !paused && !intro?.active && !document.hidden);

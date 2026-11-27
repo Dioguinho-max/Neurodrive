@@ -22,8 +22,9 @@ for (const id of process.argv[6] ? [process.argv[6]] : ['serra', 'veloz', 'tecni
   const ai = race.cars.slice(1);
   console.log(JSON.stringify({ track: id, meanBestLap: +(ai.reduce((n, car) => n + car.bestLap, 0) / ai.length).toFixed(2), peakKmh: +peak.toFixed(1), offRoadSamples: offRoad, wallSamples: walls }));
   assert(ai.every((car) => car.done && car.bestLap > 0), `${id}: todos devem completar a sessão com tempo válido`);
-  // Racing permits brief excursions during aggressive side-by-side battles;
-  // qualifying retains the stricter clean-lap threshold. Walls stay bounded below.
-  assert(offRoad / samples < (process.argv[5] === 'race' ? 0.03 : 0.015), `${id}: deve permanecer predominantemente no asfalto`);
+  // Hard deliberately accepts brief off-track errors when attacking. It must still
+  // spend at least 95% of its time on asphalt; the wall budget is unchanged.
+  const offRoadBudget = process.argv[3] === 'hard' ? .05 : process.argv[5] === 'race' ? .03 : .015;
+  assert(offRoad / samples < offRoadBudget, `${id}: off-track mistakes must remain bounded`);
   assert(walls / samples < 0.002, `${id}: não pode depender das barreiras para contornar curvas`);
 }
