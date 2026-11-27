@@ -59,7 +59,7 @@
   let preparation = 0, preparing = false;
   let eventKey = '';
   let statsKey = '', rulesKey = '';
-  const circuitNames = { urbano:'Distrito Neon (experimental)', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico' };
+  const circuitNames = { urbano:'Distrito Neon', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico',costa:'Costa Aurora',canion:'Cânion Rubro' };
   for (const id of Object.keys(circuitNames)) {
     const points = window.createNeuroTrack(id).points;
     const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
@@ -360,7 +360,6 @@
           if(window.NeuroChallenges?.names[latest.mode] && latest.phase==='finished' && ceremonyElapsed!==null && !latest.cars.some(c=>c.place>0&&!c.disconnected)){ceremonyElapsed=null;renderer?.setCeremony?.(null);get('neuro-race').setAttribute('data-ceremony','false');menu();}
           challengeUI?.room(room);
           challengeUI?.state(latest,!get('online-lobby').open&&!intro?.active);
-          if(latest.track==='urbano')get('online-reward').textContent=translated('Distrito Neon é experimental: sem moedas e sem ranking competitivo.');
           updateRematch();
         }
       };

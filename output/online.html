@@ -92,9 +92,9 @@
       <label class="form-label">Disputa<select class="form-select" id="online-mode"><option value="race">Corrida com amigos</option><option value="sprint">Corrida curta · 1 volta</option><option value="lap-challenge">Melhor volta · 2 minutos</option><option value="drift-challenge">Duelo de Drift · 2 minutos</option><option value="championship">Campeonato · 3 etapas</option><option value="tournament">Copa Neuro · torneio de 3 voltas</option></select></label>
       <details id="online-championship-help" hidden><summary>Regras do campeonato</summary><p>Campeonato: 3 etapas, pontos por chegada (25 / 18 / 15 / 12 / 10 / 8). Sem chegada válida, sem pontos. A IA disputa posições, mas o título é entre jogadores.</p></details>
       <p id="online-challenge-help" hidden>Desafios sem classificação, com pista seca e sem moedas. Melhor volta e Drift têm carros sem colisão entre si. No Drift: Espaço, A / ✕ ou o freio de mão na tela. Voltas com atalhos ou reposicionamento não contam.</p><details id="online-cup-help" hidden><summary>Regras da Copa Neuro</summary><p class="tournament-rules">Copa Neuro: entrada gratuita, 2–6 jogadores e três voltas. Quem terminar recebe 110 moedas; bônus de pódio: +90 / +60 / +30. Limites: 200 por prova e 500 por dia UTC. Abandono não premia. Saldo validado pelo servidor e salvo na conta.</p></details>
-      <div class="viz-controls"><label class="form-label">Circuito<select class="form-select" id="online-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon (experimental)</option></select></label>
+      <div class="viz-controls"><label class="form-label">Circuito<select class="form-select" id="online-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select></label>
       <label class="form-label">Voltas<select class="form-select" id="online-laps"><option value="1">1 volta</option><option value="3" selected>3 voltas</option><option value="5">5 voltas</option><option value="10">10 voltas</option></select></label><button class="btn" id="online-create">Criar sala</button></div>
-      <p class="text-small">Distrito Neon é experimental: sem moedas e sem ranking competitivo.</p>
+
       <form id="online-join"><label class="form-label">Código da sala<input id="online-code" maxlength="6" minlength="6" pattern="[a-fA-F0-9]{6}" required autocomplete="off" placeholder="ABC123"></label><button class="btn" type="submit">Entrar na sala</button></form>
     </div>
     <section id="online-room" hidden><h2 id="online-room-code"></h2>
@@ -129,7 +129,8 @@
         <div id="online-voting">
           <h4>Vote na próxima pista</h4><p>Um voto por jogador. Você pode mudar seu voto. O dono confirma uma das mais votadas.</p>
           <div class="online-vote-grid">
-            <button class="btn" id="online-vote-urbano" type="button" aria-pressed="false">Distrito Neon (experimental)</button>
+            <button class="btn" id="online-vote-urbano" type="button" aria-pressed="false">Distrito Neon</button>
+<button class="btn" id="online-vote-costa" type="button" aria-pressed="false">Costa Aurora</button><button class="btn" id="online-vote-canion" type="button" aria-pressed="false">Cânion Rubro</button>
             <button class="btn" id="online-vote-serra" type="button" aria-pressed="false">Serra Verde</button>
             <button class="btn" id="online-vote-veloz" type="button" aria-pressed="false">Autódromo Veloz</button>
             <button class="btn" id="online-vote-tecnico" type="button" aria-pressed="false">Vale Técnico</button>
@@ -137,7 +138,7 @@
         </div>
         <div id="online-rematch-controls" hidden>
           <button class="btn btn-primary" id="online-rematch-same" type="button">Repetir circuito</button>
-          <label class="form-label">Próximo circuito<select class="form-select" id="online-rematch-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon (experimental)</option></select></label>
+          <label class="form-label">Próximo circuito<select class="form-select" id="online-rematch-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select></label>
           <button class="btn" id="online-rematch-change" type="button">Preparar outra pista</button>
         </div>
       </section>

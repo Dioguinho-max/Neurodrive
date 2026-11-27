@@ -2,7 +2,7 @@
   'use strict';
   window.createNeuroPilot = ({ request, updated, preview }) => {
     const get = id => document.getElementById(id);
-    const tracks = { serra: 'Serra Verde', veloz: 'Autódromo Veloz', tecnico: 'Vale Técnico' };
+    const tracks = { serra: 'Serra Verde', veloz: 'Autódromo Veloz', tecnico: 'Vale Técnico', urbano: 'Distrito Neon', costa: 'Costa Aurora', canion: 'Cânion Rubro' };
     const lap = value => Number.isFinite(value) && value > 0 ? `${Math.floor(value / 60)}:${(value % 60).toFixed(3).padStart(6, '0')}` : 'Sem volta registrada';
     let player, editingIdentity, photo, busy = false, generation = 0;
     const say = text => { get('pilot-status').textContent = text; };

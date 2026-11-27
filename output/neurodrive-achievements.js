@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const medals={first_win:{name:'Primeira vitória',icon:'🏁',help:'Vença uma corrida registrada na conta.'},first_podium:{name:'Primeiro pódio',icon:'🥉',help:'Conclua uma corrida registrada entre os três primeiros.'},record_holder:{name:'Recordista',icon:'🏆',help:'Estabeleça um recorde de circuito no mural competitivo.'}};
-  const tracks={serra:'Serra Verde',veloz:'Autódromo Veloz',tecnico:'Vale Técnico'};
+  const tracks={serra:'Serra Verde',veloz:'Autódromo Veloz',tecnico:'Vale Técnico',urbano:'Distrito Neon',costa:'Costa Aurora',canion:'Cânion Rubro'};
   const time=ms=>`${String(Math.floor(ms/60000)).padStart(2,'0')}:${(ms%60000/1000).toFixed(3).padStart(6,'0')}`;
   const improvement=(before,after)=>{
     if(!Number.isFinite(after)||after<=0)return 'Nenhuma volta válida para comparar.';

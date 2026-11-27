@@ -2,7 +2,9 @@
 (() => {
   const cache = new Map();
   const descriptions = {
-    urbano: ['Experimental', 'Circuito urbano com túnel, curvas fechadas e uma reta longa. Sem ranking ou moedas durante o teste.'],
+    urbano: ['Urbano', 'Túnel, curvas fechadas e uma reta longa entre prédios.'],
+    costa: ['Veloz', 'Curvas amplas, coqueiros e mar azul na Costa Aurora.'],
+    canion: ['Técnico', 'Rochas vermelhas, cactos e curvas entre os cânions.'],
     serra: ['Intermediário', 'Curvas variadas e mudanças de relevo.'],
     veloz: ['Acessível', 'Retas longas e curvas abertas de alta velocidade.'],
     tecnico: ['Exigente', 'Sequências fechadas que exigem precisão.'],

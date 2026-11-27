@@ -72,7 +72,9 @@ Em **Ajustes → Mostrar minimapa**, acompanhe o traçado, sua posição, os adv
 | **Autódromo Veloz** | Retas longas e curvas abertas para disputar velocidade e vácuo. |
 | **Vale Técnico** | Traçado sinuoso, mudanças de direção e precisão nas curvas. |
 | **Arena Drift** | Pista larga, curvas conectadas e relevo suave, dedicada ao Drift. |
-| **Distrito Neon — experimental** | Circuito urbano com prédios, túnel iluminado, calçadas e uma reta longa. |
+| **Distrito Neon** | Circuito urbano com prédios, túnel iluminado, calçadas e uma reta longa. |
+| **Costa Aurora** | Circuito costeiro com curvas rápidas, mar, coqueiros e farol. |
+| **Cânion Rubro** | Circuito de deserto com mesas rochosas, cactos e sequências técnicas. |
 
 O Distrito Neon ainda está em avaliação: não concede moedas nem envia marcas aos rankings competitivos. Os campeonatos existentes usam os três circuitos principais.
 
@@ -205,3 +207,5 @@ Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experime
 As moedas são virtuais, sem compras com dinheiro real. O projeto está em beta; não é um simulador profissional de automobilismo.
 
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
+
+Os três circuitos também participam de salas online, revanche, moedas e recordes. Atualize o backend junto com o frontend: o esquema PostgreSQL amplia automaticamente os circuitos aceitos, preservando os recordes anteriores. O campeonato clássico continua com suas três etapas.

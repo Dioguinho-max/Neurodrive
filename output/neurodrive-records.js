@@ -2,7 +2,7 @@
   'use strict';
   window.createNeuroRecords = ({ request, player, visit }) => {
     const get = id => document.getElementById(id);
-    const names = {serra:'Serra Verde',veloz:'Autódromo Veloz',tecnico:'Vale Técnico'};
+    const names = {serra:'Serra Verde',veloz:'Autódromo Veloz',tecnico:'Vale Técnico',urbano:'Distrito Neon',costa:'Costa Aurora',canion:'Cânion Rubro'};
     const time = ms => `${String(Math.floor(ms/60000)).padStart(2,'0')}:${(ms%60000/1000).toFixed(3).padStart(6,'0')}`;
     const gap = ms => ms === 0 ? 'Referência do circuito' : `+${(ms/1000).toFixed(3)} s`;
     const node = (tag,text) => {const element=document.createElement(tag);element.textContent=text;return element;};

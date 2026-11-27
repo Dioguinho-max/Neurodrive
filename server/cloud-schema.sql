@@ -85,3 +85,9 @@ CREATE TABLE IF NOT EXISTS neurodrive.progression (
 );
 ALTER TABLE neurodrive.progression ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON neurodrive.progression FROM PUBLIC;
+
+-- Expand circuit checks on existing installations without touching saved records.
+ALTER TABLE neurodrive.drift_records DROP CONSTRAINT IF EXISTS drift_records_track_check;
+ALTER TABLE neurodrive.drift_records ADD CONSTRAINT drift_records_track_check CHECK(track IN ('serra','veloz','tecnico','arena','urbano','costa','canion'));
+ALTER TABLE neurodrive.lap_records DROP CONSTRAINT IF EXISTS lap_records_track_check;
+ALTER TABLE neurodrive.lap_records ADD CONSTRAINT lap_records_track_check CHECK(track IN ('serra','veloz','tecnico','urbano','costa','canion'));

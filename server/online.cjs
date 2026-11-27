@@ -39,7 +39,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   };
   const players = room => [...room.peers].map(p => ({ id: p.id, name: p.profile.nickname || p.profile.username,
     ready: p.ready, loading: Boolean(p.loading), ping: p.rtt == null ? null : Math.round(p.rtt) }));
-  const circuits = ['serra', 'veloz', 'tecnico', 'urbano'];
+  const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'];
   function rules(room) { return { difficulty:room.difficulty || 'normal', tyreWear:room.tyreWear || 'normal', weather:room.weather, laps:room.laps }; }
   function raceStats(room) {
     if (challengeModes.includes(room.mode) || room.stage !== 'race' || room.race?.phase !== 'finished') return null;
@@ -119,7 +119,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (!challengeModes.includes(room.mode) && room.race.cars.some(car => car.player && car.done && !car.disconnected && car.finishTime !== null && !room.rewards.get(car.id)?.saved))
       throw new Error('Aguarde o salvamento das recompensas.');
     const track = msg.track || room.track;
-    if (!['serra','veloz','tecnico','urbano'].includes(track)) throw new Error('Circuito inválido.');
+    if (!['serra','veloz','tecnico','urbano','costa','canion'].includes(track)) throw new Error('Circuito inválido.');
     const counts = circuits.map(id => [...(room.votes?.values() || [])].filter(v => v === id).length);
     if (Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
     if (room.championship) {
@@ -194,7 +194,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         }
       } else room.race.step(inputs);
       for (const car of room.race.cars) {
-        if (challenge || room.track === 'urbano' || !store.saveRecord || !car.player || car.disconnected || !car.recordLap || room.recordSeen.get(car.id) === car.recordLap) continue;
+        if (challenge || !store.saveRecord || !car.player || car.disconnected || !car.recordLap || room.recordSeen.get(car.id) === car.recordLap) continue;
         room.recordSeen.set(car.id, car.recordLap);
         const record = { track: room.track, milliseconds: car.recordLap.milliseconds, achieved: Date.now(), skin: car.skin?.id || 'original', raceId:room.raceId,stage:room.stage,eventId:`${room.raceId}:${room.stage}:${car.id}:${car.recordLap.lap}` };
         const key = `${car.accountId}:${room.track}`, queued = recordQueue.get(key);
@@ -209,7 +209,6 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       }
       for (const car of room.race.cars) {
         if (challenge || room.stage !== 'race' || !car.player || !car.done || car.disconnected || car.finishTime === null) continue;
-        if(room.track==='urbano'){room.rewards.set(car.id,{amount:0,saved:true});continue;}
         const status = room.rewards.get(car.id) || {};
         if (status.saved || status.pending || Date.now() < (status.retry || 0)) continue;
         status.pending = true;
@@ -295,7 +294,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         if (msg.type === 'create') {
           if (peer.room) throw new Error('Saia da sala atual primeiro.');
           if (rooms.size >= 20) throw new Error('Servidor cheio. Tente mais tarde.');
-          if (!['serra', 'veloz', 'tecnico', 'urbano'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
+          if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
           let code;
           do { code = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
           const mode = ['tournament','championship',...challengeModes].includes(msg.mode) ? msg.mode : 'race';

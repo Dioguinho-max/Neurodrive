@@ -30,15 +30,19 @@ const create=mod.exports.engine.createNeuroRace;mod.exports.engine.createNeuroRa
    a.send({type:'rematch',track:'serra'});const rematch=await a.next(m=>m.type==='lobby'&&m.mode===mode&&m.reset);assert.equal(rematch.code,lobby.code);assert.deepEqual(rematch.sessionStandings,result.sessionStandings);assert(rematch.players.every(p=>!p.ready));
    a.send({type:'leave'});b.send({type:'leave'});await a.next(m=>m.type==='left');await b.next(m=>m.type==='left');
   }
-  a.send({type:'create',mode:'race',track:'urbano',laps:1});const urban=await a.next(m=>m.type==='lobby'&&m.mode==='race'&&m.track==='urbano');
+  let completedCircuits=0;
+  for(const circuit of ['urbano','costa','canion']){
+  a.send({type:'create',mode:'race',track:circuit,laps:1});const urban=await a.next(m=>m.type==='lobby'&&m.mode==='race'&&m.track===circuit);
   b.send({type:'join',code:urban.code});await a.next(m=>m.type==='lobby'&&m.code===urban.code&&m.players.length===2);
   a.send({type:'ready',ready:true});b.send({type:'ready',ready:true});await a.next(m=>m.type==='lobby'&&m.code===urban.code&&m.players.every(p=>p.ready));
   a.send({type:'start'});await a.next(m=>m.type==='state'&&m.stage==='qualifying');
   current.endQualifying();await advance(610);await a.next(m=>m.type==='state'&&m.stage==='race'&&m.mode==='race');
   current.cars.forEach((c,i)=>Object.assign(c,{done:true,finishTime:50+i,place:i+1}));await advance(185);
   const finished=await a.next(m=>m.type==='state'&&m.mode==='race'&&m.phase==='finished');assert(finished.cars.filter(c=>c.player).every(c=>!c.rewardPending));
-  a.send({type:'rematch',track:'urbano'});await a.next(m=>m.type==='lobby'&&m.mode==='race'&&m.reset&&m.track==='urbano');
-  assert.equal(awards,0);assert.equal(records,0);
+  a.send({type:'rematch',track:circuit});await a.next(m=>m.type==='lobby'&&m.mode==='race'&&m.reset&&m.track===circuit);
+  assert.equal(awards,++completedCircuits*2,'Official circuits grant rewards to both players');assert.equal(records,0);
+  a.send({type:'leave'});b.send({type:'leave'});await a.next(m=>m.type==='left');await b.next(m=>m.type==='left');
+  }
   console.log('OK: real WebSocket challenges, two players, fixed rules, server scores, no coin/record farming and owner-only rematch retaining standings.');
  }finally{clients.forEach(ws=>ws.terminate());online.close();await new Promise(r=>server.close(r));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

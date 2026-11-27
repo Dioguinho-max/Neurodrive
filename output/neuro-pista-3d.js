@@ -25,7 +25,7 @@
     renderer.toneMappingExposure = 1.15;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(track.theme === 'urban' ? '#879bac' : '#b9d5e6');
+    scene.background = new THREE.Color(track.theme === 'urban' ? '#879bac' : track.theme === 'coast' ? '#acdcec' : track.theme === 'desert' ? '#edd0aa' : '#b9d5e6');
     scene.fog = new THREE.Fog(scene.background, track.theme === 'urban' ? 3200 : 1700, track.theme === 'urban' ? 7200 : 4200);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 5000);
     scene.add(new THREE.HemisphereLight('#eef8ff', '#526845', 2.4));
@@ -91,6 +91,8 @@
     grassMap.generateMipmaps = true; grassMap.needsUpdate = true; textures.push(grassMap);
     const grass = material('#b5c29a', { map: grassMap, roughness: 1 });
     if(track.theme === 'urban'){grass.color.set('#68737d');grass.map=asphaltMap;sun.color.set('#ffdbb2');}
+    if(track.theme === 'coast'){grass.color.set('#dccb92');sun.color.set('#fff2ce');}
+    if(track.theme === 'desert'){grass.color.set('#be885b');sun.color.set('#ffe0b0');}
     const white = material('#eef3f5');
     const red = material('#d26758');
     const rubber = material('#19212c');
@@ -278,7 +280,7 @@
 
     // Vegetação instanciada: centenas de árvores com apenas duas chamadas de desenho.
     const treeSites = [];
-    for (let i = 0; i < track.points.length; i += track.theme === 'urban' ? 24 : 4) {
+    for (let i = 0; i < (['coast','desert'].includes(track.theme) ? 0 : track.points.length); i += track.theme === 'urban' ? 24 : 4) {
       for (const side of [-1, 1]) {
         const point = track.offset(i, side * (track.halfWidth + 90 + (i * 17 % 100)));
         if (options.racePresentation && Math.hypot(point.x - track.start.x, point.y - track.start.y) < 500) continue;
@@ -301,6 +303,48 @@
       treeTransform.updateMatrix(); crowns.setMatrixAt(i, treeTransform.matrix);
     });
     scene.add(trunks, crowns);
+
+    // Coastal/desert scenery: static instanced geometry, no reflection passes.
+    const themeDetails = [];
+    if (track.theme === 'coast' || track.theme === 'desert') {
+      const coast = track.theme === 'coast', sites = [];
+      for (let i = 0; i < track.points.length; i += 10) for (const side of [-1,1]) {
+        const p = track.offset(i, side * (track.halfWidth + 130 + i % 70));
+        if (track.nearest(p.x,p.y).distance < track.halfWidth + 100 || Math.hypot(p.x-track.start.x,p.y-track.start.y)<550) continue;
+        if (coast && p.x > track.bounds.maxX + 90) continue;
+        sites.push(p);
+      }
+      function batch(name, geometry, surface, count, place) {
+        const mesh = new THREE.InstancedMesh(geometry, surface, count), transform = new THREE.Object3D();
+        mesh.name = name;
+        for(let i=0;i<count;i++){transform.position.set(0,0,0);transform.rotation.set(0,0,0);transform.scale.set(1,1,1);place(transform,i);transform.updateMatrix();mesh.setMatrixAt(i,transform.matrix);}
+        scene.add(mesh); themeDetails.push(mesh); return mesh;
+      }
+      if (coast) {
+        const sea = addMesh(new THREE.PlaneGeometry(6000,9000),material('#379cbb',{roughness:.45,metalness:.15}),scene,[track.bounds.maxX+3160,5,0]);
+        sea.rotation.x=-Math.PI/2; sea.name='coast-ocean';
+        // Long shallow ribbons suggest breaking waves without animation or particles.
+        batch('coast-surf',new THREE.BoxGeometry(1,1,1),material('#bde7de',{roughness:.9}),12,(o,i)=>{
+          o.position.set(track.bounds.maxX+235+(i%3)*45,5.2,-2200+Math.floor(i/3)*1300);
+          o.scale.set(4+i%3, .15, 650+i%3*120);
+        });
+        batch('coast-palm-trunks',new THREE.CylinderGeometry(1.7,2.5,1,6),material('#987349'),sites.length,(o,i)=>{const p=sites[i],h=28+i%4*5;o.position.set(p.x,track.heightAt(p.x,p.y)+h/2,p.y);o.scale.y=h;});
+        batch('coast-palm-leaves',new THREE.SphereGeometry(1,6,4),material('#426f46',{roughness:.9}),sites.length*5,(o,i)=>{
+          const n=Math.floor(i/5),p=sites[n],a=i%5*Math.PI*2/5+n;
+          o.position.set(p.x+Math.cos(a)*9,track.heightAt(p.x,p.y)+28+n%4*5,p.y+Math.sin(a)*9);o.rotation.y=-a;o.rotation.z=-.16;o.scale.set(15,2,4);
+        });
+        const lighthouse= new THREE.Group();lighthouse.name='coast-lighthouse';
+        const x=track.bounds.maxX+115,z=120;lighthouse.position.set(x,track.heightAt(x,z),z);
+        addMesh(new THREE.CylinderGeometry(10,17,85,10),material('#f6ead2'),lighthouse,[0,42.5,0]);
+        addMesh(new THREE.CylinderGeometry(11,12,12,10),material('#bc5c4c'),lighthouse,[0,65,0]);
+        addMesh(new THREE.CylinderGeometry(13,13,12,10),material('#244957'),lighthouse,[0,91,0]);
+        addMesh(new THREE.ConeGeometry(18,12,10),material('#bc5c4c'),lighthouse,[0,103,0]);scene.add(lighthouse);
+      } else {
+        batch('desert-mesas',new THREE.CylinderGeometry(.72,1,1,7),material('#95583d',{roughness:1}),sites.length,(o,i)=>{const p=sites[i],h=35+i%5*17;o.position.set(p.x,track.heightAt(p.x,p.y)+h/2,p.y);o.rotation.y=i*.73;o.scale.set(25+i%3*10,h,22+i%4*6);});
+        batch('desert-rock-caps',new THREE.CylinderGeometry(.7,.77,1,7),material('#d19b64',{roughness:1}),sites.length,(o,i)=>{const p=sites[i],h=35+i%5*17;o.position.set(p.x,track.heightAt(p.x,p.y)+h-3,p.y);o.rotation.y=i*.73;o.scale.set(25+i%3*10,7,22+i%4*6);});
+        batch('desert-cacti',new THREE.BoxGeometry(1,1,1),material('#627650',{roughness:1}),sites.length*3,(o,i)=>{const p=sites[Math.floor(i/3)],x=p.x+48,z=p.y+42,y=track.heightAt(x,z);const part=i%3;o.position.set(x+(part===1?5:part===2?8:0),y+(part===2?16:part===1?12:10),z);o.scale.set(part===1?8:3,part===0?20:part===1?3:10,3);});
+      }
+    }
 
     // A small number of instanced batches: no per-window meshes or dynamic city lights.
     let urbanBuildings = null;
@@ -1452,6 +1496,7 @@
         mesh.count=buildingParts?urbanBuildings.count*buildingParts:mesh.userData.fullCount;
         mesh.visible=quality!=='performance'||!['planters','greenery'].includes(kind);
       }
+      for(const mesh of themeDetails) mesh.visible = quality !== 'performance' || !['coast-surf','desert-rock-caps'].includes(mesh.name);
       options.quality = quality;
       const light = quality === 'performance';
       const ultra = quality === 'ultra';

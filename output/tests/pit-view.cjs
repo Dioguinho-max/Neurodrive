@@ -47,7 +47,7 @@ for (const config of host.NeuroTracks) {
   const ray = new THREE.Raycaster(camera.position, target.clone().sub(camera.position).normalize());
   const visible = (object) => object && object.visible && (!object.parent || visible(object.parent));
   const hit = ray.intersectObjects(scene.children, true).find((entry) => visible(entry.object));
-  const model = scene.children.find((object) => object.isGroup);
+  const model = scene.children.find((object) => object.children.some(child => child.userData.wheelPivot));
   assert(!model.children[1].material.transparent,'Original opaque car windows restored');
   assert(!model.children.some(part=>part.userData.carInterior||part.userData.externalMirror),'No detailed interiors or functional exterior mirrors');
   let ancestor = hit?.object;

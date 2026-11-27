@@ -15,6 +15,6 @@ for(const {id} of api.NeuroTracks.filter(track=>!track.driftOnly)){
  for(let tick=0;tick<11000&&invalid.phase!=='finished';tick++){invalid.cars[1].recordLapInvalid=true;invalid.step();}
  assert.equal(invalid.cars[1].sectorTiming.reference,null,'Invalid laps never replace a reference');
 }
-const urban=api.createNeuroTrack('urbano');assert.equal(urban.theme,'urban');assert(urban.experimental);assert(urban.length*.25>1700);
+const urban=api.createNeuroTrack('urbano');assert.equal(urban.theme,'urban');assert.equal(urban.experimental,false);assert(urban.length*.25>1700);
 for(let d=900;d<1400;d+=10){const p=urban.pointAt(d);assert(urban.contains(p.x,p.y));assert(Math.abs(p.angle)<.04,'Tunnel stays on straight');}
 console.log('OK: sectors on every racing circuit, valid references, live delta, invalid laps excluded and straight tunnel clearance.');

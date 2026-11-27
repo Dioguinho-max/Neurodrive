@@ -3,7 +3,7 @@
   'use strict';
   window.createNeuroDriftCareer = () => {
     const key = 'neurodrive-drift-records-v1';
-    const goals = { arena: [800, 2400, 5500], serra: [600, 1800, 4000], veloz: [500, 1500, 3500], tecnico: [800, 2200, 5000] };
+    const goals = { arena: [800, 2400, 5500], serra: [600, 1800, 4000], veloz: [500, 1500, 3500], tecnico: [800, 2200, 5000], urbano: [700, 2000, 4500], costa: [600, 1800, 4000], canion: [800, 2200, 5000] };
     const names = ['Bronze', 'Prata', 'Ouro'], records = {};
     try {
       const data = JSON.parse(window.localStorage?.getItem(key) || '{}');
@@ -41,12 +41,12 @@
     let records = {};
     try {
       const saved = JSON.parse(window.localStorage?.getItem(key) || '{}');
-      for (const id of ['serra', 'veloz', 'tecnico']) if (Number.isFinite(saved?.[id]) && saved[id] > 0) records[id] = saved[id];
+      for (const id of ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion']) if (Number.isFinite(saved?.[id]) && saved[id] > 0) records[id] = saved[id];
     } catch {}
     return {
       records,
       record(track, time) {
-        if (!['serra', 'veloz', 'tecnico'].includes(track) || !Number.isFinite(time) || time <= 0 || records[track] <= time) return false;
+        if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'].includes(track) || !Number.isFinite(time) || time <= 0 || records[track] <= time) return false;
         records[track] = time;
         try { window.localStorage?.setItem(key, JSON.stringify(records)); } catch {}
         return true;

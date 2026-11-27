@@ -2,6 +2,11 @@
 (() => {
   'use strict';
   const dictionary = {
+    'Distrito Neon':'Neon District', 'Costa Aurora':'Aurora Coast', 'Cânion Rubro':'Crimson Canyon',
+    'Urbano':'Urban', 'Veloz':'Fast', 'Técnico':'Technical',
+    'Túnel, curvas fechadas e uma reta longa entre prédios.':'A tunnel, tight corners and a long straight between buildings.',
+    'Curvas amplas, coqueiros e mar azul na Costa Aurora.':'Sweeping bends, palm trees and blue seas on Aurora Coast.',
+    'Rochas vermelhas, cactos e curvas entre os cânions.':'Red rocks, cacti and bends through the canyons.',
     'Experimente o NeuroDrive':'Try NeuroDrive',
     'Uma volta · Autódromo Veloz · Câmbio automático':'One lap · Autódromo Veloz · Automatic gears',
     'Jogar agora':'Play now',
