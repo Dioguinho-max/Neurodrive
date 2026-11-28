@@ -26,7 +26,8 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(track.theme === 'urban' ? '#879bac' : track.theme === 'coast' ? '#acdcec' : track.theme === 'desert' ? '#edd0aa' : '#b9d5e6');
-    scene.fog = new THREE.Fog(scene.background, track.theme === 'urban' ? 3200 : 1700, track.theme === 'urban' ? 7200 : 4200);
+    const drivingFog = { near: track.theme === 'urban' ? 3200 : 1700, far: track.theme === 'urban' ? 7200 : 4200 };
+    scene.fog = new THREE.Fog(scene.background, drivingFog.near, drivingFog.far);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 5000);
     scene.add(new THREE.HemisphereLight('#eef8ff', '#526845', 2.4));
 
@@ -154,7 +155,7 @@
       return mesh;
     }
 
-    const terrain = new THREE.PlaneGeometry(4000, 3500, 140, 120);
+    const terrain = new THREE.PlaneGeometry(['coast','desert'].includes(track.theme) ? 6500 : 4000, ['coast','desert'].includes(track.theme) ? 6000 : 3500, 140, 120);
     terrain.rotateX(-Math.PI / 2);
     const terrainPoints = terrain.attributes.position;
     for (let i = 0; i < terrainPoints.count; i++) {
@@ -163,6 +164,16 @@
     terrain.computeVertexNormals();
     const ground = addMesh(terrain, grass, scene);
     ground.receiveShadow = true;
+    if (['coast','desert'].includes(track.theme)) {
+      // A coarse outer skirt keeps the aerial view from revealing terrain edges.
+      for (const [w,h,x,z,nx,nz] of [[12000,3000,0,-4500,40,10],[12000,3000,0,4500,40,10],[2750,6000,-4625,0,10,30],[2750,6000,4625,0,10,30]]) {
+        const skirt=new THREE.PlaneGeometry(w,h,nx,nz);skirt.rotateX(-Math.PI/2);skirt.translate(x,0,z);
+        const vertices=skirt.attributes.position;
+        for(let i=0;i<vertices.count;i++)vertices.setY(i,track.heightAt(vertices.getX(i),vertices.getZ(i))-.8);
+        skirt.computeVertexNormals();addMesh(skirt,grass,scene);
+      }
+    }
+
     ribbon(-track.halfWidth, track.halfWidth, asphalt);
     for (let i = 0; i < track.points.length; i += 2) {
       const surface = i % 4 ? red : white;
@@ -321,7 +332,14 @@
         scene.add(mesh); themeDetails.push(mesh); return mesh;
       }
       if (coast) {
-        const sea = addMesh(new THREE.PlaneGeometry(6000,9000),material('#379cbb',{roughness:.45,metalness:.15}),scene,[track.bounds.maxX+3160,5,0]);
+        const oceanGeometry = new THREE.PlaneGeometry(6000,9000,24,1);
+        const colors = [], seaNear = new THREE.Color('#71cfc8'), seaFar = new THREE.Color('#286d9d'), tint = new THREE.Color();
+        for(let i=0;i<oceanGeometry.attributes.position.count;i++){
+          const depth = Math.min(1,(oceanGeometry.attributes.position.getX(i)+3000)/1200);
+          tint.copy(seaNear).lerp(seaFar,depth);colors.push(tint.r,tint.g,tint.b);
+        }
+        oceanGeometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+        const sea = addMesh(oceanGeometry,material('#ffffff',{vertexColors:true,roughness:.48,metalness:.08}),scene,[track.bounds.maxX+3160,5,0]);
         sea.rotation.x=-Math.PI/2; sea.name='coast-ocean';
         // Long shallow ribbons suggest breaking waves without animation or particles.
         batch('coast-surf',new THREE.BoxGeometry(1,1,1),material('#bde7de',{roughness:.9}),12,(o,i)=>{
@@ -333,6 +351,11 @@
           const n=Math.floor(i/5),p=sites[n],a=i%5*Math.PI*2/5+n;
           o.position.set(p.x+Math.cos(a)*9,track.heightAt(p.x,p.y)+28+n%4*5,p.y+Math.sin(a)*9);o.rotation.y=-a;o.rotation.z=-.16;o.scale.set(15,2,4);
         });
+        const beach = Array.from({length:12},(_,i)=>({x:track.bounds.maxX+155+(i%2)*22,z:-520+Math.floor(i/2)*170}));
+        batch('coast-parasol-poles',new THREE.CylinderGeometry(.6,.6,1,5),material('#ead8ae'),beach.length,(o,i)=>{const p=beach[i];o.position.set(p.x,track.heightAt(p.x,p.z)+8,p.z);o.scale.y=16;});
+        const parasols=batch('coast-parasols',new THREE.ConeGeometry(11,5,8),material('#ffffff'),beach.length,(o,i)=>{const p=beach[i];o.position.set(p.x,track.heightAt(p.x,p.z)+17,p.z);});
+        for(let i=0;i<beach.length;i++)parasols.setColorAt(i,new THREE.Color(i%2?'#edb76c':'#61acaa'));
+        batch('coast-beach-rocks',new THREE.DodecahedronGeometry(1,0),material('#a29477',{roughness:1}),20,(o,i)=>{const x=track.bounds.maxX+185+(i%3)*16,z=-1100+i*115;o.position.set(x,track.heightAt(x,z)+2,z);o.rotation.set(i*.3,i,0);o.scale.set(9+i%3*3,5+i%4,7+i%2*4);});
         const lighthouse= new THREE.Group();lighthouse.name='coast-lighthouse';
         const x=track.bounds.maxX+115,z=120;lighthouse.position.set(x,track.heightAt(x,z),z);
         addMesh(new THREE.CylinderGeometry(10,17,85,10),material('#f6ead2'),lighthouse,[0,42.5,0]);
@@ -340,8 +363,24 @@
         addMesh(new THREE.CylinderGeometry(13,13,12,10),material('#244957'),lighthouse,[0,91,0]);
         addMesh(new THREE.ConeGeometry(18,12,10),material('#bc5c4c'),lighthouse,[0,103,0]);scene.add(lighthouse);
       } else {
-        batch('desert-mesas',new THREE.CylinderGeometry(.72,1,1,7),material('#95583d',{roughness:1}),sites.length,(o,i)=>{const p=sites[i],h=35+i%5*17;o.position.set(p.x,track.heightAt(p.x,p.y)+h/2,p.y);o.rotation.y=i*.73;o.scale.set(25+i%3*10,h,22+i%4*6);});
+        const rockPixels = new Uint8Array(8*64*4);
+        const rockColors = ['#a86648','#aa6c4a','#b47954','#bd875d','#ad704e','#c38e64'];
+        for(let y=0;y<64;y++)for(let x=0;x<8;x++){
+          const c=new THREE.Color(rockColors[Math.floor(y/7)%rockColors.length]);const k=(y*8+x)*4;
+          rockPixels[k]=Math.round(c.r*255);rockPixels[k+1]=Math.round(c.g*255);rockPixels[k+2]=Math.round(c.b*255);rockPixels[k+3]=255;
+        }
+        const rockMap=new THREE.DataTexture(rockPixels,8,64);rockMap.needsUpdate=true;textures.push(rockMap);
+        const stone=material('#ffffff',{map:rockMap,roughness:1});
+        const rockGeometry=new THREE.CylinderGeometry(.72,1,1,9,5);
+        const vertices=rockGeometry.attributes.position;
+        for(let i=0;i<vertices.count;i++){const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i),rough=1+.09*Math.sin(y*23+x*7+z*4);vertices.setXYZ(i,x*rough,y,z*rough);}
+        rockGeometry.computeVertexNormals();
+        batch('desert-mesas',rockGeometry,stone,sites.length,(o,i)=>{const p=sites[i],h=35+i%5*17;o.position.set(p.x,track.heightAt(p.x,p.y)+h/2,p.y);o.rotation.y=i*.73;o.scale.set(25+i%3*10,h,22+i%4*6);});
         batch('desert-rock-caps',new THREE.CylinderGeometry(.7,.77,1,7),material('#d19b64',{roughness:1}),sites.length,(o,i)=>{const p=sites[i],h=35+i%5*17;o.position.set(p.x,track.heightAt(p.x,p.y)+h-3,p.y);o.rotation.y=i*.73;o.scale.set(25+i%3*10,7,22+i%4*6);});
+        const ridgeSites=[];
+        for(let i=0;i<18;i++){const a=i*Math.PI*2/18,x=Math.cos(a)*(track.bounds.maxX-track.bounds.minX)/2*1.4,z=Math.sin(a)*(track.bounds.maxY-track.bounds.minY)/2*1.5;if(track.nearest(x,z).distance>250)ridgeSites.push({x,z});}
+        batch('desert-distant-ridges',rockGeometry,stone,ridgeSites.length,(o,i)=>{const p=ridgeSites[i],h=100+i%4*35;o.position.set(p.x,track.heightAt(p.x,p.z)+h/2,p.z);o.rotation.y=i*.8;o.scale.set(100+i%3*18,h,65+i%3*20);});
+        batch('desert-scree',new THREE.DodecahedronGeometry(1,0),material('#be9067',{roughness:1}),sites.length*2,(o,i)=>{const p=sites[Math.floor(i/2)],x=p.x+Math.cos(i)*56,z=p.y+Math.sin(i)*56;o.position.set(x,track.heightAt(x,z)+3,z);o.rotation.y=i;o.scale.set(8+i%3*3,5+i%4,8);});
         batch('desert-cacti',new THREE.BoxGeometry(1,1,1),material('#627650',{roughness:1}),sites.length*3,(o,i)=>{const p=sites[Math.floor(i/3)],x=p.x+48,z=p.y+42,y=track.heightAt(x,z);const part=i%3;o.position.set(x+(part===1?5:part===2?8:0),y+(part===2?16:part===1?12:10),z);o.scale.set(part===1?8:3,part===0?20:part===1?3:10,3);});
       }
     }
@@ -1307,6 +1346,8 @@
         camera.fov = fieldOfView;
         camera.updateProjectionMatrix();
       }
+      scene.fog.near = drivingFog.near; scene.fog.far = drivingFog.far;
+      scene.fog.color.copy(scene.background);
       if (introProgress !== null && car) {
         // Primeiro mostra o traçado inteiro; o carro só entra no segundo plano.
         const close = clamp((introProgress - .75) / .25, 0, 1);
@@ -1318,7 +1359,10 @@
           const vertical = camera.fov * Math.PI / 360;
           const horizontal = Math.atan(Math.tan(vertical) * camera.aspect);
           const distance = radius * .95 / Math.sin(Math.min(vertical, horizontal));
-          const far = Math.max(5000, distance + radius * 2);
+          // Fog uses camera distance: the aerial camera must not erase the circuit.
+          scene.fog.near = distance + radius * 1.2;
+          scene.fog.far = distance + radius * 3;
+          const far = Math.max(5000, distance + radius * 3);
           if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
           const angle = -.8 + introProgress * .16;
           const height = track.heightAt(cx, cz);
@@ -1496,7 +1540,7 @@
         mesh.count=buildingParts?urbanBuildings.count*buildingParts:mesh.userData.fullCount;
         mesh.visible=quality!=='performance'||!['planters','greenery'].includes(kind);
       }
-      for(const mesh of themeDetails) mesh.visible = quality !== 'performance' || !['coast-surf','desert-rock-caps'].includes(mesh.name);
+      for(const mesh of themeDetails) mesh.visible = quality !== 'performance' || !['coast-surf','coast-parasol-poles','coast-parasols','desert-rock-caps','desert-scree'].includes(mesh.name);
       options.quality = quality;
       const light = quality === 'performance';
       const ultra = quality === 'ultra';

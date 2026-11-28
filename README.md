@@ -76,7 +76,7 @@ Em **Ajustes → Mostrar minimapa**, acompanhe o traçado, sua posição, os adv
 | **Costa Aurora** | Circuito costeiro com curvas rápidas, mar, coqueiros e farol. |
 | **Cânion Rubro** | Circuito de deserto com mesas rochosas, cactos e sequências técnicas. |
 
-O Distrito Neon ainda está em avaliação: não concede moedas nem envia marcas aos rankings competitivos. Os campeonatos existentes usam os três circuitos principais.
+O Distrito Neon agora é oficial, com moedas e recordes competitivos. Os campeonatos existentes usam os três circuitos principais.
 
 ## Dentro e fora da pista
 
