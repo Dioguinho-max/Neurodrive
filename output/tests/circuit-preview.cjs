@@ -12,7 +12,9 @@ for(const track of api.NeuroTracks){
   assert(!svg.includes('NaN')&&!svg.includes('Infinity'));
   assert(svg.includes('<circle'));maps.add(svg);
 }
-assert.equal(maps.size,4);
+assert.equal(maps.size,api.NeuroTracks.length);
 get('menu-mode').value='championship';api.updateNeuroCircuitPreview(get);
 assert.equal(get('circuit-preview-name').textContent,'Serra Verde');
 console.log('OK: four distinct circuit maps, physics-based lengths and championship first round.');
+
+api.NeuroChampionshipSetup={tracks:()=>['boreal','costa']};api.updateNeuroCircuitPreview(get);assert.equal(get('circuit-preview-name').textContent,'Pico Boreal');

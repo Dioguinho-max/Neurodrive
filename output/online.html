@@ -9,13 +9,13 @@
   <link rel="stylesheet" href="neuro-pista.css"><link rel="stylesheet" href="neurodrive-race.css"><link rel="stylesheet" href="online.css">
   <script src="vendor/three.min.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css"><script src="neuro-pista-track.js" defer></script>
   <script src="neurodrive-race-engine.js" defer></script><script src="neurodrive-vehicles.js" defer></script><script src="neurodrive-prediction.js" defer></script>
-  <script src="neuro-pista-3d.js" defer></script><script src="neurodrive-audio.js?v=original-restored-1" defer></script><script src="neurodrive-feedback.js" defer></script><script src="neurodrive-sectors.js" defer></script><link rel="stylesheet" href="neurodrive-sectors.css"><link rel="stylesheet" href="neurodrive-hud.css"><script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css"><script src="neurodrive-online-buffer.js" defer></script>
+  <script src="neuro-pista-3d.js" defer></script><script src="neurodrive-audio.js?v=original-restored-1" defer></script><script src="neurodrive-feedback.js" defer></script><script src="neurodrive-sectors.js" defer></script><link rel="stylesheet" href="neurodrive-sectors.css"><link rel="stylesheet" href="neurodrive-hud.css"><script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><link rel="stylesheet" href="neurodrive-driver-assist.css"><script src="neurodrive-driver-assist.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css"><script src="neurodrive-online-buffer.js" defer></script>
   <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
   <link rel="stylesheet" href="neurodrive-mobile.css">
   <script src="neurodrive-achievements.js" defer></script><link rel="stylesheet" href="neurodrive-achievements.css">
   <link rel="stylesheet" href="neurodrive-easter-egg.css"><script src="neurodrive-easter-egg.js" defer></script>
 <script src="neurodrive-intro.js" defer></script><script src="vendor/qrcode.js" defer></script><script src="neurodrive-online-social.js" defer></script><script src="neurodrive-challenges.js" defer></script><script src="neurodrive-minimap.js" defer></script>
-  <script src="neurodrive-review.js" defer></script><script src="online.js" defer></script>
+  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="online.js" defer></script>
 <link rel="stylesheet" href="neurodrive-home.css">
 <link rel="stylesheet" href="neurodrive-weather.css">
 <link rel="stylesheet" href="neurodrive-i18n.css"><script src="neurodrive-i18n.js" defer></script>
@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="neurodrive-minimap.css">
 <link rel="stylesheet" href="neurodrive-menu-mobile.css">
 <link rel="stylesheet" href="neurodrive-review.css">
+<link rel="stylesheet" href="neurodrive-menu-polish.css"><script src="neurodrive-menu-polish.js" defer></script>
 </head>
 <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">BETA &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div><main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>
@@ -88,16 +89,16 @@
 <p id="online-message" role="status">Entre na conta no menu principal antes de conectar.</p>
     <p id="online-connection">Conexão ainda não medida.</p>
     <button class="btn btn-primary" id="online-connect">Entrar no multiplayer</button>
-    <div id="online-options" hidden><label class="form-label">Clima<select class="form-select" id="online-weather"><option value="dry">Seco</option><option value="rain">Chuva</option><option value="changing">Variável · chuva durante a prova</option></select></label>
+    <div id="online-options" hidden><div class="online-entry-choices" role="group" aria-label="Como entrar na disputa"><button class="btn" id="online-choice-create" type="button" aria-pressed="true" aria-controls="online-create-panel"><span aria-hidden="true">+</span><strong>Criar sala</strong><small>Escolha a pista e convide seus amigos</small></button><button class="btn" id="online-choice-join" type="button" aria-pressed="false" aria-controls="online-join"><span aria-hidden="true">→</span><strong>Tenho um código</strong><small>Entre na sala dos seus amigos</small></button></div><div id="online-create-panel"><label class="form-label">Clima<select class="form-select" id="online-weather"><option value="dry">Seco</option><option value="rain">Chuva</option><option value="changing">Variável · chuva durante a prova</option></select></label>
       <label class="form-label">Disputa<select class="form-select" id="online-mode"><option value="race">Corrida com amigos</option><option value="sprint">Corrida curta · 1 volta</option><option value="lap-challenge">Melhor volta · 2 minutos</option><option value="drift-challenge">Duelo de Drift · 2 minutos</option><option value="championship">Campeonato · 3 etapas</option><option value="tournament">Copa Neuro · torneio de 3 voltas</option></select></label>
       <details id="online-championship-help" hidden><summary>Regras do campeonato</summary><p>Campeonato: 3 etapas, pontos por chegada (25 / 18 / 15 / 12 / 10 / 8). Sem chegada válida, sem pontos. A IA disputa posições, mas o título é entre jogadores.</p></details>
       <p id="online-challenge-help" hidden>Desafios sem classificação, com pista seca e sem moedas. Melhor volta e Drift têm carros sem colisão entre si. No Drift: Espaço, A / ✕ ou o freio de mão na tela. Voltas com atalhos ou reposicionamento não contam.</p><details id="online-cup-help" hidden><summary>Regras da Copa Neuro</summary><p class="tournament-rules">Copa Neuro: entrada gratuita, 2–6 jogadores e três voltas. Quem terminar recebe 110 moedas; bônus de pódio: +90 / +60 / +30. Limites: 200 por prova e 500 por dia UTC. Abandono não premia. Saldo validado pelo servidor e salvo na conta.</p></details>
-      <div class="viz-controls"><label class="form-label">Circuito<select class="form-select" id="online-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select></label>
+      <div class="viz-controls"><label class="form-label">Circuito<select class="form-select" id="online-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select></label>
       <label class="form-label">Voltas<select class="form-select" id="online-laps"><option value="1">1 volta</option><option value="3" selected>3 voltas</option><option value="5">5 voltas</option><option value="10">10 voltas</option></select></label><button class="btn" id="online-create">Criar sala</button></div>
 
-      <form id="online-join"><label class="form-label">Código da sala<input id="online-code" maxlength="6" minlength="6" pattern="[a-fA-F0-9]{6}" required autocomplete="off" placeholder="ABC123"></label><button class="btn" type="submit">Entrar na sala</button></form>
+      </div><form id="online-join" hidden><p class="menu-helper">Peça ao dono da sala o código de seis caracteres.</p><label class="form-label">Código da sala<input id="online-code" maxlength="6" minlength="6" pattern="[a-fA-F0-9]{6}" required autocomplete="off" placeholder="ABC123" spellcheck="false" autocapitalize="characters" aria-describedby="online-code-help"></label><button class="btn" type="submit">Entrar na sala</button><small id="online-code-help">Cole o código ou digite as seis letras e números.</small></form>
     </div>
-    <section id="online-room" hidden><h2 id="online-room-code"></h2>
+    <section id="online-room" hidden><p id="online-room-guide" class="menu-room-guide" role="status" translate="no"></p><h2 id="online-room-code"></h2>
       <details id="online-invite" hidden><summary>Convidar amigos · link e QR Code</summary>
         <select class="form-select" id="online-invite-origin" aria-label="Endereço da rede"></select>
         <div class="online-invite-content"><div id="online-invite-qr" role="img" aria-label="QR Code para entrar na sala"></div><div><label class="form-label">Link da sala<input id="online-invite-link" readonly></label><button class="btn" id="online-invite-copy" type="button">Copiar convite</button><p id="online-invite-note" role="status"></p></div></div>
@@ -130,7 +131,7 @@
           <h4>Vote na próxima pista</h4><p>Um voto por jogador. Você pode mudar seu voto. O dono confirma uma das mais votadas.</p>
           <div class="online-vote-grid">
             <button class="btn" id="online-vote-urbano" type="button" aria-pressed="false">Distrito Neon</button>
-<button class="btn" id="online-vote-costa" type="button" aria-pressed="false">Costa Aurora</button><button class="btn" id="online-vote-canion" type="button" aria-pressed="false">Cânion Rubro</button>
+<button class="btn" id="online-vote-costa" type="button" aria-pressed="false">Costa Aurora</button><button class="btn" id="online-vote-boreal" type="button" aria-pressed="false">Pico Boreal</button><button class="btn" id="online-vote-canion" type="button" aria-pressed="false">Cânion Rubro</button>
             <button class="btn" id="online-vote-serra" type="button" aria-pressed="false">Serra Verde</button>
             <button class="btn" id="online-vote-veloz" type="button" aria-pressed="false">Autódromo Veloz</button>
             <button class="btn" id="online-vote-tecnico" type="button" aria-pressed="false">Vale Técnico</button>
@@ -138,7 +139,7 @@
         </div>
         <div id="online-rematch-controls" hidden>
           <button class="btn btn-primary" id="online-rematch-same" type="button">Repetir circuito</button>
-          <label class="form-label">Próximo circuito<select class="form-select" id="online-rematch-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select></label>
+          <label class="form-label">Próximo circuito<select class="form-select" id="online-rematch-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select></label>
           <button class="btn" id="online-rematch-change" type="button">Preparar outra pista</button>
         </div>
       </section>

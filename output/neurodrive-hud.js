@@ -3,7 +3,7 @@
   'use strict';
   window.createNeuroDriftCareer = () => {
     const key = 'neurodrive-drift-records-v1';
-    const goals = { arena: [800, 2400, 5500], serra: [600, 1800, 4000], veloz: [500, 1500, 3500], tecnico: [800, 2200, 5000], urbano: [700, 2000, 4500], costa: [600, 1800, 4000], canion: [800, 2200, 5000] };
+    const goals = { arena: [800, 2400, 5500], serra: [600, 1800, 4000], veloz: [500, 1500, 3500], tecnico: [800, 2200, 5000], urbano: [700, 2000, 4500], costa: [600, 1800, 4000], boreal: [700, 2100, 4600], canion: [800, 2200, 5000] };
     const names = ['Bronze', 'Prata', 'Ouro'], records = {};
     try {
       const data = JSON.parse(window.localStorage?.getItem(key) || '{}');
@@ -41,19 +41,22 @@
     let records = {};
     try {
       const saved = JSON.parse(window.localStorage?.getItem(key) || '{}');
-      for (const id of ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion']) if (Number.isFinite(saved?.[id]) && saved[id] > 0) records[id] = saved[id];
+      for (const id of ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal']) if (Number.isFinite(saved?.[id]) && saved[id] > 0) records[id] = saved[id];
     } catch {}
     return {
       records,
       record(track, time) {
-        if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'].includes(track) || !Number.isFinite(time) || time <= 0 || records[track] <= time) return false;
+        if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'].includes(track) || !Number.isFinite(time) || time <= 0 || records[track] <= time) return false;
         records[track] = time;
         try { window.localStorage?.setItem(key, JSON.stringify(records)); } catch {}
         return true;
       },
-      championship() {
+      championship(selectedTracks) {
+        const allowed = ['serra','veloz','tecnico','urbano','costa','canion','boreal'];
+        const chosen = Array.isArray(selectedTracks) ? selectedTracks.filter(id => allowed.includes(id)).slice(0,7) : [];
+        const tracks = chosen.length >= 2 ? chosen : ['serra','veloz','tecnico'];
         const totals = new Map(), scored = new Set();
-        return { stage: 0, tracks: ['serra', 'veloz', 'tecnico'],
+        return { stage: 0, tracks,
           score(ranking) {
             if (scored.has(this.stage)) return;
             scored.add(this.stage);
@@ -137,6 +140,7 @@
       button.disabled = phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done);
       button.textContent = car.pitState ? 'Equipe trabalhando' : car.pitRequested ? 'Cancelar parada (B)' : 'Chamar boxes (B)';
       window.NeuroMobilePit?.update(car, phase);
+      window.updateNeuroPitStrategy?.(panel,car,compound?.value);
     }
     const rpm = Math.max(0, Math.min(8000, Number(car.rpm) || 0));
     get('race-rpm-fill').setAttribute('stroke-dashoffset', String(100 - rpm / 80));

@@ -76,7 +76,12 @@ const steeringTest = host.createNeuroRace(track);
 for (let tick = 0; tick < 180; tick++) steeringTest.step();
 steeringTest.cars[0].speed = 3.2;
 steeringTest.step({ right: true, accelerate: true });
-assert(Math.abs(steeringTest.cars[0].steering - 0.025) < 1e-8);
+const firstSteer=steeringTest.cars[0].steering;
+assert(firstSteer>0 && firstSteer<.04,'High-speed steering must build gradually');
+steeringTest.step({right:true,accelerate:true});
+assert(steeringTest.cars[0].steering>firstSteer && steeringTest.cars[0].steering-firstSteer<.04);
+steeringTest.step({accelerate:true});
+assert(Math.abs(steeringTest.cars[0].steering)<firstSteer,'Released steering must return smoothly');
 
 const contact = host.createNeuroRace(track);
 for (let tick = 0; tick < 180; tick++) contact.step();

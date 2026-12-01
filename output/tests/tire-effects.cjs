@@ -36,7 +36,7 @@ function emitted(speed, pedal, sliding = false) {
   assert(scene.environment?.isDataTexture, 'Super alto usa céu refletido nos materiais');
   const sun = scene.children.find((object) => object.isDirectionalLight);
   assert.equal(sun.shadow.mapSize.x, 2048);
-  const visual = scene.children.find((object) => object.isGroup);
+  const visual = scene.children.find((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot));
   const wheels = [];
   visual.traverse(part => { if (part.userData.wheelPivot) wheels.push(part); });
   assert.equal(wheels.length, 4, 'Inspect the four wheel pivots, not suspension groups');

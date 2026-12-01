@@ -126,6 +126,7 @@
   };
 
   function updateDriftGoals() {
+    window.NeuroChampionshipSetup?.refresh();
     get('drift-menu-goals').hidden = get('menu-mode').value !== 'drift';
     const isDrift = get('menu-mode').value === 'drift';
     get('drift-setup-panel').hidden = !isDrift;
@@ -281,11 +282,11 @@
     }
     get('race-results-return').hidden = resultsReturnRemaining === null;
     get('race-results-stay').hidden = resultsReturnRemaining === null;
-    get('championship-next').hidden = !championship || race.qualifying || championship.stage >= 2;
+    get('championship-next').hidden = !championship || race.qualifying || championship.stage >= championship.tracks.length - 1;
     get('championship-results').hidden = !championship || race.qualifying;
     if (championship && !race.qualifying) {
       const standings = championship.standings();
-      const title = championship.stage === 2 ? `Campeão: ${standings[0].name}` : `Campeonato · etapa ${championship.stage + 1} de 3`;
+      const title = championship.stage === championship.tracks.length - 1 ? `Campeão: ${standings[0].name}` : `Campeonato · etapa ${championship.stage + 1} de ${championship.tracks.length}`;
       get('championship-results').innerHTML = `<h3>${title}</h3><ol>${standings.map((entry) => `<li>${entry.name} — ${entry.points} pontos · ${entry.wins} vitórias</li>`).join('')}</ol><p>Empates: vitórias, depois ordem inicial dos pilotos.</p>`;
     }
     if (!get('race-results').open) get('race-results').showModal();
@@ -293,7 +294,7 @@
 
   get('race-show-results').onclick = showResults;
   get('championship-next').onclick = () => {
-    if (!championship || race.qualifying || race.phase !== 'finished' || championship.stage >= 2) return;
+    if (!championship || race.qualifying || race.phase !== 'finished' || championship.stage >= championship.tracks.length - 1) return;
     const series = championship;
     series.stage++;
     get('race-track').value = series.tracks[series.stage];
@@ -342,6 +343,7 @@
     get('race-menu').setAttribute('data-state', started ? 'pause' : 'home');
     get('menu-state-title').textContent = started ? 'PAUSA · RESPIRE. VOLTE MAIS FORTE.' : 'SEU PRÓXIMO DESAFIO COMEÇA AQUI';
     setPause(true);
+    window.updateNeuroPauseSummary?.(race,track);
     clearInput();
     audio?.silence();
     get('race-results').close();
@@ -411,7 +413,7 @@
   get('race-menu-play').onclick = () => {
     if (!renderer) return;
     for (const name of ['track', 'difficulty', 'laps']) get(`race-${name}`).value = get(`menu-${name}`).value;
-    const series = get('menu-mode').value === 'championship' ? career.championship() : null;
+    const series = get('menu-mode').value === 'championship' ? career.championship(window.NeuroChampionshipSetup?.tracks()) : null;
     if (series) get('race-track').value = series.tracks[0];
     get('race-track').onchange();
     championship = series;
@@ -446,7 +448,8 @@
       ? race.cars.find((car) => !car.done && !car.pitExit) || player : player;
     if (finale && !race.qualifying) renderer?.setCeremony?.(race.standings(), finale.elapsed);
     easterEgg?.update(renderer);
-    renderer?.update(race.cars, player, false, spectator, race.phase === 'finished');
+    renderer?.update(race.cars, player, false, spectator, race.phase === 'finished', race.safetyCar);
+    window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing');
     const ranking = race.standings();
     drivingReviewUI?.update(race.drift ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
     updateHUD(player, ranking.indexOf(player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
@@ -643,12 +646,15 @@
   get('race-pit-request').onclick = () => { if (started && !paused) race.requestPit(1, get('race-pit-compound').value); };
   get('race-recover').onclick = () => { if (!paused) race.recoverPlayer(); };
 
+  get('race-safety-test').onclick = () => { if(started&&!paused&&!intro?.active&&race.phase==='racing')race.safety.deploy(true); };
+
   window.addEventListener('keydown', (event) => {
     easterEgg?.keydown(event);
     if (intro?.active) return;
     if (get('race-menu').open || get('race-results').open) return;
     if (event.code === 'Escape' && !event.repeat) { event.preventDefault(); openMenu(); return; }
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName)) return;
+    if(event.ctrlKey&&event.code==='KeyD'&&started){event.preventDefault();if(!event.repeat)get('race-safety-test').onclick();return;}
     if (keyActions[event.code] && started) {
       event.preventDefault();
       if (!paused) heldKeys.add(event.code);

@@ -21,11 +21,11 @@
     <script src="neurodrive-home.js" defer></script><script src="neurodrive-menu-music.js" defer></script><script src="neurodrive-garage.js" defer></script>
     <link rel="stylesheet" href="neurodrive-profile.css">
     <link rel="stylesheet" href="neurodrive-hud.css">
-    <script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css">
+    <script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><link rel="stylesheet" href="neurodrive-driver-assist.css"><script src="neurodrive-driver-assist.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css">
     <link rel="stylesheet" href="neurodrive-easter-egg.css"><script src="neurodrive-easter-egg.js" defer></script>
 <script src="neurodrive-intro.js" defer></script><script src="neurodrive-drift-online.js" defer></script><script src="neurodrive-circuit-preview.js" defer></script><script src="neurodrive-minimap.js" defer></script>
   <script src="neurodrive-presentation.js" defer></script><link rel="stylesheet" href="neurodrive-presentation.css">
-  <script src="neurodrive-review.js" defer></script><script src="neurodrive-race.js" defer></script>
+  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-race.js" defer></script>
     <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
   <link rel="stylesheet" href="neurodrive-mobile.css">
   <link rel="stylesheet" href="neurodrive-home.css">
@@ -42,6 +42,8 @@
   <link rel="stylesheet" href="neurodrive-minimap.css">
 <link rel="stylesheet" href="neurodrive-menu-mobile.css">
 <link rel="stylesheet" href="neurodrive-review.css">
+<link rel="stylesheet" href="neurodrive-menu-polish.css"><script src="neurodrive-menu-polish.js" defer></script>
+<script src="neurodrive-championship-setup.js" defer></script>
 </head>
   <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">BETA &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
     <main id="neuro-race">
@@ -142,14 +144,14 @@
 
 
           <button class="btn menu-back" id="menu-back-pause" hidden>← Voltar à pausa</button>
-          <section id="menu-pause-screen" class="menu-section pause-menu" hidden><p class="menu-eyebrow">SUA SESSÃO</p><h3>De volta ao grid quando quiser.</h3><div class="pause-actions"><button class="btn pause-action" id="menu-new-event">Nova disputa</button>
+          <section id="menu-pause-screen" class="menu-section pause-menu" hidden><p class="menu-eyebrow">SUA SESSÃO</p><h3>Sua corrida espera por você.</h3><div id="pause-session-summary" class="pause-session-summary" translate="no"></div><div class="pause-actions"><button class="btn pause-action" id="menu-new-event">Nova disputa</button>
 <button class="btn pause-action" id="menu-pause-settings">Configurações</button>
 <button class="btn" id="menu-end-qualifying" hidden>Encerrar classifica&#231;&#227;o e ver grid</button>
 <button class="btn" id="menu-recover" hidden>Voltar &#224; pista e continuar</button></div></section>
 
           <section id="menu-records-screen" class="menu-section" hidden>
             <p class="menu-eyebrow">CADA MILÉSIMO CONTA</p><h3>Mural de recordes</h3>
-            <div class="records-filters"><label class="form-label">Circuito<select id="records-track" class="form-select"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select></label><label class="form-label">Temporada<select id="records-season" class="form-select"><option value="">Temporada atual</option><option value="all">Histórico completo</option></select></label></div>
+            <div class="records-filters"><label class="form-label">Circuito<select id="records-track" class="form-select"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select></label><label class="form-label">Temporada<select id="records-season" class="form-select"><option value="">Temporada atual</option><option value="all">Histórico completo</option></select></label></div>
             <p id="records-status" role="status" aria-live="polite"></p>
             <article id="records-leader" class="records-leader" hidden aria-label="Recorde do circuito"></article>
             <p id="records-own" class="records-own"></p>
@@ -174,7 +176,7 @@
             <button id="mode-shortcut-drift" class="mode-shortcut" type="button" aria-pressed="false"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-10 60 Q70 0 130 40 T255 20"/><path class="mode-line" d="M-10 60 Q70 0 130 40 T255 20"/><use class="mode-car" href="#mode-car-icon" transform="translate(123 44) rotate(-45) scale(.85)"/></svg><strong>Drift</strong><small>Conecte curvas e multiplique pontos</small></button>
             <a class="mode-shortcut" href="online.html"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-10 110 250 -20"/><path class="mode-line" d="M-10 110 250 -20"/><use class="mode-car" href="#mode-car-icon" transform="translate(85 59) rotate(62) scale(.7)"/><use class="mode-car" href="#mode-car-icon" transform="translate(150 26) rotate(62) scale(.7)"/></svg><strong>Online</strong><small>Dispute com seus amigos</small></a>
           </div>
-          <button id="mode-shortcut-championship" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🏆</span><strong>Campeonato</strong><small>3 circuitos · uma disputa pelo título</small><span aria-hidden="true">→</span></button>
+          <button id="mode-shortcut-championship" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🏆</span><strong>Campeonato</strong><small>Seu calendário · sua disputa pelo título</small><span aria-hidden="true">→</span></button>
           <a class="menu-cup-link" href="online.html?mode=tournament">Copa Neuro · disputar moedas →</a>
           <input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>
@@ -185,11 +187,11 @@
             <p>Estável recupera a aderência mais rápido. Solto exige mais contravolante. Os dois disputam o mesmo ranking.</p>
             <details><summary>Ranking de Drift · contas</summary><button id="drift-board-refresh" class="btn" type="button">Atualizar ranking</button><p id="drift-board-status" role="status"></p><ol id="drift-board-list"></ol></details>
           </section>
-          <details class="menu-help"><summary>Regras do campeonato</summary><p class="text-small">Serra Verde → Autódromo Veloz → Vale Técnico. Pontos: 25, 18, 15, 12, 10 e 8. Desempate por vitórias e ordem inicial dos pilotos. Progresso válido nesta sessão; as moedas da Copa Neuro são disputadas no online.</p></details>
+          <section id="championship-setup" hidden></section><details class="menu-help"><summary>Regras do campeonato</summary><p class="text-small">Escolha de 2 a 7 etapas e organize os circuitos. Voltas, clima e dificuldade valem para todas as etapas. Pontos: 25, 18, 15, 12, 10 e 8. Desempate por vitórias e ordem inicial dos pilotos. Progresso válido nesta sessão; as moedas da Copa Neuro são disputadas no online.</p></details>
           <details class="menu-help"><summary>Meus tempos neste dispositivo</summary><p class="text-small" id="menu-records"></p></details>
           <div class="menu-settings"><label class="form-label">Clima<select class="form-select" id="menu-weather"><option value="dry">Seco</option><option value="rain">Chuva</option><option value="changing">Variável · chuva durante a prova</option></select></label>
             <label class="form-label">Circuito
-              <select class="form-select" id="menu-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option id="drift-arena-option" value="arena" hidden disabled>Arena Drift</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select>
+              <select class="form-select" id="menu-track"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option id="drift-arena-option" value="arena" hidden disabled>Arena Drift</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select>
             </label>
             <label class="form-label">Dificuldade
               <select class="form-select" id="menu-difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select>
@@ -372,7 +374,7 @@
             <option value="veloz">Autódromo Veloz</option>
             <option value="tecnico">Vale Técnico</option>
             <option value="arena">Arena Drift</option>
-          <option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option></select>
+          <option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select>
         </label>
         <label class="form-label">Dificuldade na próxima largada
           <select class="form-select" id="race-difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select>
@@ -389,6 +391,7 @@
         </label>
         <button class="btn" id="race-pause" disabled>Pausar (P)</button>
         <button class="btn" id="race-recover" disabled>Voltar à pista (R)</button>
+        <button class="btn" id="race-safety-test">Testar Safety Car (Ctrl + D)</button>
         <button class="btn" id="np-rotate">Girar</button>
         <button class="btn" id="np-zoom-in" aria-label="Aproximar">+</button>
         <button class="btn" id="np-zoom-out" aria-label="Afastar">−</button>

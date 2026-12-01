@@ -1,0 +1,53 @@
+/* Shared menu finish: readable hierarchy, predictable actions, no costly effects. */
+#race-menu,#online-lobby{scrollbar-color:#60897b #101b25;scrollbar-width:thin;scroll-padding-top:100px}
+#race-menu .menu-pages,#online-lobby .online-menu-tabs{position:sticky;top:0;z-index:8;background:#0e1b26;border:1px solid #9be8c233;border-top:2px solid #9be8c2;padding:6px;border-radius:12px;gap:5px;box-shadow:0 6px 20px #0003}
+#race-menu .menu-pages .btn,#online-lobby .online-menu-tabs .btn{min-height:50px;font-size:13px;border-radius:8px}
+#race-menu :is(button,a,select,input):focus-visible,#online-lobby :is(button,a,select,input):focus-visible{outline:3px solid #a1f1c8;outline-offset:3px}
+#race-menu .mode-shortcut{border-radius:14px;overflow:hidden;transition:border-color .15s,background-color .15s}
+#race-menu .mode-shortcut[aria-pressed="true"]{border:2px solid #9cf1c4;background:#16372f}
+#race-menu .mode-shortcut small{font-size:12px;line-height:1.5}
+#race-menu :is(.form-label,.menu-helper),#online-lobby .menu-helper{font-size:14px;line-height:1.5}
+#race-menu-play,#race-menu-resume,#online-connect,#online-create,#online-join button{min-height:54px!important;font-size:15px!important;letter-spacing:.02em;border-radius:10px!important}
+#race-menu[data-page="pause"] .home-showroom{height:220px}
+#race-menu[data-page="pause"] #race-menu-resume{margin:0 0 16px;box-shadow:0 6px 22px #82eebc1c}
+.pause-session-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px;margin:18px 0;background:#10232e;border:1px solid #a3dcca30;border-radius:14px}
+.pause-session-summary .pause-circuit{grid-column:1/-1;font-size:20px;color:#b1f1d1;padding-bottom:10px;border-bottom:1px solid #ffffff15}
+.pause-session-summary div{display:grid;gap:7px;min-width:0}.pause-session-summary small{color:#a8c3cc;font-size:12px}.pause-session-summary div strong{font-size:16px;overflow-wrap:anywhere}
+#menu-pause-screen .pause-actions{gap:10px}#menu-pause-screen .pause-actions button{min-height:52px;border-radius:10px;text-align:left;padding:14px}
+#menu-new-event{border-color:#c8ab714f!important}
+#online-options{padding:16px!important}
+.online-entry-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+#online-lobby .online-entry-choices button{display:grid;grid-template-columns:28px 1fr;gap:6px 10px;align-items:center;text-align:left;padding:16px;border:1px solid #738a9644;background:#122431;color:#eff8f5}
+.online-entry-choices span{grid-row:1/3;font-size:28px;color:#a2f1ca}.online-entry-choices strong{font-size:16px}.online-entry-choices small{font-size:12px;line-height:1.5;color:#b2c9d0}
+#online-lobby .online-entry-choices [aria-pressed="true"]{border:2px solid #98edc3;background:#18382f}
+#online-create-panel>.viz-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#online-options #online-join{margin:0;border:0;padding:0;display:grid;gap:12px}#online-options #online-join[hidden],#online-create-panel[hidden]{display:none!important}
+#online-code{min-height:56px;text-transform:uppercase;letter-spacing:.22em;font:700 24px monospace;text-align:center;box-sizing:border-box;width:100%;border-radius:10px}
+#online-join button{background:#9cf1c4;color:#10291f;font-weight:750}#online-code-help{color:#a8c3cc;font-size:12px;line-height:1.5}
+.menu-room-guide{border-left:3px solid #e2c47c;background:#1a2a34;padding:14px 16px;border-radius:8px;font-size:14px;line-height:1.5}.menu-room-guide[data-ready="true"]{border-color:#a0f1c9;background:#173a30;color:#c7ffe4}
+@media(max-width:850px){
+ #race-menu[open],#online-lobby[open]{grid-template-columns:1fr!important;gap:18px;padding:16px!important}
+ #race-menu .menu-hero,#online-lobby .online-menu-hero{position:relative;padding:0}
+ #race-menu .menu-hero h2,#online-lobby .online-brand{font-size:36px;margin:10px 0 16px}
+ #race-menu .home-showroom{height:170px}#online-lobby .online-hero-art{display:none}
+ #race-menu[data-state="pause"] .menu-hero,#online-lobby .online-hero-caption{display:none}
+ #race-menu .menu-pages{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}
+ #race-menu .menu-pages .btn{font-size:11px;padding:8px 3px;min-height:48px}
+ .online-entry-choices{gap:8px}#online-lobby .online-entry-choices button{padding:12px;grid-template-columns:1fr}.online-entry-choices span{display:none}.online-entry-choices strong{font-size:15px}
+ .pause-session-summary{padding:14px;gap:10px}.pause-session-summary div strong{font-size:14px}
+}
+@media(max-height:500px) and (min-width:600px){#race-menu[data-state="home"] .menu-hero{display:none}#race-menu[open],#online-lobby[open]{grid-template-columns:1fr!important}#online-lobby .online-menu-hero{display:none}}
+@media(prefers-reduced-motion:reduce){#race-menu .mode-shortcut{transition:none}}
+
+@media(max-height:500px) and (min-width:600px){
+ #race-menu[data-state="pause"] .menu-pages .btn{min-height:40px;padding:6px}
+ #race-menu[data-state="pause"] #race-menu-resume{min-height:46px!important;margin-bottom:8px}
+ #menu-pause-screen>.menu-eyebrow{display:none}
+ #menu-pause-screen>h3{font-size:20px;margin:8px 0}
+ .pause-session-summary{margin:10px 0;padding:12px;gap:8px}
+ .pause-session-summary .pause-circuit{font-size:17px;padding-bottom:6px}
+ #menu-pause-screen .pause-actions{display:grid;grid-template-columns:1fr 1fr}
+ #menu-pause-screen .pause-actions button{min-height:44px;padding:10px}
+}
+
+#championship-setup{padding:18px;margin:18px 0;border:1px solid #91efbf55;background:#10242b;border-radius:14px}#championship-setup[hidden]{display:none}#championship-setup h4{font-size:20px;margin:0 0 10px}#championship-setup p{font-size:14px;line-height:1.5;color:#b8d0d6}.championship-stage{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:8px;align-items:end;margin:12px 0}.championship-stage label{display:grid;gap:6px;font-size:13px}.championship-stage button{height:44px;padding:4px!important}.championship-stage select{width:100%;min-width:0}@media(max-width:500px){#championship-setup{padding:12px}.championship-stage{gap:5px;grid-template-columns:minmax(0,1fr) repeat(3,40px)}}

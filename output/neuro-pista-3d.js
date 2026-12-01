@@ -5,6 +5,26 @@
 (() => {
   'use strict';
 
+  // Render the same timestamped path at any display/network update rate.
+  window.createNeuroSafetyMotion=()=>{
+    let frames=[],offset=0;
+    const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+    return (car,time,now,reset=false)=>{
+      const last=frames[frames.length-1],clock=now/1000;
+      if(!Number.isFinite(time))return {...car};
+      if(reset||!last||time<last.time||Math.hypot(car.x-last.car.x,car.y-last.car.y)>80||time!==last.time&&Math.abs(clock-time-offset)>.5){
+        frames=[{time,car:{...car}}];offset=clock-time;return {...car};
+      }
+      if(time!==last.time){offset+=(clock-time-offset)*.02;frames.push({time,car:{...car}});if(frames.length>16)frames.shift();}
+      const target=clock-offset-.09;
+      while(frames.length>2&&frames[1].time<=target)frames.shift();
+      const a=frames[0],b=frames[1]||a,t=Math.max(0,Math.min(1,(target-a.time)/(b.time-a.time||1))),result={...b.car};
+      for(const key of ['x','y','speed','rpm','steering'])result[key]=a.car[key]+(b.car[key]-a.car[key])*t;
+      result.angle=a.car.angle+wrap(b.car.angle-a.car.angle)*t;
+      return result;
+    };
+  };
+
   window.createNeuroTrack3D = function createNeuroTrack3D(element, options = {}) {
     const THREE = window.THREE;
     if (!THREE) throw new Error('Three.js não foi carregado.');
@@ -93,6 +113,7 @@
     const grass = material('#b5c29a', { map: grassMap, roughness: 1 });
     if(track.theme === 'urban'){grass.color.set('#68737d');grass.map=asphaltMap;sun.color.set('#ffdbb2');}
     if(track.theme === 'coast'){grass.color.set('#dccb92');sun.color.set('#fff2ce');}
+    if(track.theme === 'alpine'){grass.color.set('#7d978d');sun.color.set('#e4efff');}
     if(track.theme === 'desert'){grass.color.set('#be885b');sun.color.set('#ffe0b0');}
     const white = material('#eef3f5');
     const red = material('#d26758');
@@ -255,7 +276,7 @@
         const apron = clamp((s - (pitBegin - 20)) / 20, 0, 1);
         return entryLane(s) + 18 + apron * 40;
       }, asphalt);
-      const apronEnd = track.pit.garage(5).distance + 20;
+      const apronEnd = track.pit.garage(5).distance + 50;
       // Uma superfície contínua, com a mesma textura e escala do asfalto principal.
       pitSurface(pitBegin, track.pit.exit, (d) => Math.min(track.halfWidth - 0.8, track.pit.lane(d) - 10), (d) => {
         const blend = Math.max(0, Math.min(1, (d - apronEnd) / 50));
@@ -299,9 +320,9 @@
       }
     }
     const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(1.4, 2, 12, 5), material('#6d5945'), treeSites.length);
-    const foliageGeometry = new THREE.SphereGeometry(11, 12, 8);
+    const foliageGeometry = track.theme === 'alpine' ? new THREE.ConeGeometry(11,26,8) : new THREE.SphereGeometry(11, 12, 8);
     foliageGeometry.scale(1, 1.35, 0.9);
-    const lightFoliageGeometry = new THREE.SphereGeometry(11, 8, 6);
+    const lightFoliageGeometry = track.theme === 'alpine' ? new THREE.ConeGeometry(11,26,6) : new THREE.SphereGeometry(11, 8, 6);
     lightFoliageGeometry.scale(1, 1.35, 0.9);
     const crowns = new THREE.InstancedMesh(foliageGeometry, material('#3f6536', { roughness: 1 }), treeSites.length);
     const treeTransform = new THREE.Object3D();
@@ -317,6 +338,20 @@
 
     // Coastal/desert scenery: static instanced geometry, no reflection passes.
     const themeDetails = [];
+    if(track.theme === 'alpine') {
+      const cx=(track.bounds.minX+track.bounds.maxX)/2,cz=(track.bounds.minY+track.bounds.maxY)/2;
+      const mountains=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),material('#74848e',{roughness:1}),18);
+      const caps=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,7),material('#e6efed',{roughness:1}),18);
+      mountains.name='alpine-peaks';caps.name='alpine-snow';
+      const obj=new THREE.Object3D();
+      for(let i=0;i<18;i++){
+        const a=i*Math.PI*2/18,x=cx+Math.cos(a)*2400,z=cz+Math.sin(a)*2200,h=350+(i%5)*95,r=280+(i%3)*80,base=track.heightAt(x,z)-100;
+        obj.position.set(x,base+h/2,z);obj.scale.set(r,h,r);obj.rotation.y=i*.67;obj.updateMatrix();mountains.setMatrixAt(i,obj.matrix);
+        obj.position.y=base+h*.85;obj.scale.set(r*.31,h*.3,r*.31);obj.updateMatrix();caps.setMatrixAt(i,obj.matrix);
+      }
+      scene.add(mountains,caps);themeDetails.push(mountains,caps);
+    }
+
     if (track.theme === 'coast' || track.theme === 'desert') {
       const coast = track.theme === 'coast', sites = [];
       for (let i = 0; i < track.points.length; i += 10) for (const side of [-1,1]) {
@@ -627,12 +662,12 @@
       }
 
       // Garagens abertas: paredes laterais, fundo, bancada e porta recolhida.
-      for (let bay = 0; bay < 6; bay++) {
-        const distance = track.pit.garage(bay).distance;
+      for (let bay = 0; bay < 7; bay++) {
+        const distance = bay===6 ? track.pit.garage(5).distance+30 : track.pit.garage(bay).distance;
         const lane = track.halfWidth + 90;
         buildingPart(distance, lane + 13, 9, [24, 18, 1], concrete);
         for (const side of [-1, 1]) buildingPart(distance + side * 11.5, lane, 9, [1, 18, 26], concrete);
-        buildingPart(distance, lane - 14, 14, [24, 2, 2], seatPaint[bay % 3]);
+        buildingPart(distance, lane - 14, 14, [24, 2, 2], bay===6 ? seatPaint[1] : seatPaint[bay % 3]);
         const roofMaterial = steel.clone(); roofMaterial.transparent = true;
         pitRoofs.push(buildingPart(distance, lane, 19, [26, 2, 30], roofMaterial));
         buildingPart(distance, lane + 10, 3, [15, 6, 3], navy, grandstandDetails);
@@ -643,7 +678,7 @@
         if (context) {
           context.fillStyle = '#142537'; context.fillRect(0, 0, 256, 64);
           context.fillStyle = '#ffffff'; context.font = 'bold 28px sans-serif'; context.textAlign = 'center';
-          context.fillText(`BOX ${String(bay + 1).padStart(2, '0')}`, 128, 42);
+          context.fillText(bay===6 ? 'SAFETY CAR' : `BOX ${String(bay + 1).padStart(2, '0')}`, 128, 42);
           const texture = new THREE.CanvasTexture(sign); texture.colorSpace = THREE.SRGBColorSpace; textures.push(texture);
           const point = circuitPoint(distance, lane - 15.1);
           const plate = addMesh(signGeometry(18, 4), new THREE.MeshBasicMaterial({ map: texture }), scene,
@@ -1115,6 +1150,39 @@
       }
     }
 
+
+    const safetyLeds=[];
+    const safetyYellow=new THREE.MeshBasicMaterial({color:'#ffc638',toneMapped:false});
+    const safetyGreen=new THREE.MeshBasicMaterial({color:'#56f3a3',toneMapped:false});
+    const safetyOff=new THREE.MeshBasicMaterial({color:'#263739'});
+    let safetySignal='off';
+    const safetyMotion=window.createNeuroSafetyMotion();
+    if(options.racePresentation){
+      const postGeo=new THREE.BoxGeometry(.8,16,.8),boardGeo=new THREE.BoxGeometry(1,7,11);
+      const dotGeo=new THREE.BoxGeometry(.3,.7,.7),frameMat=material('#152330');
+      for(let i=0;i<10;i++){
+        const p=track.pointAt(track.length*i/10, -track.halfWidth-14);
+        const group=new THREE.Group();group.position.set(p.x,track.heightAt(p.x,p.y),p.y);group.rotation.y=-p.angle;scene.add(group);
+        addMesh(postGeo,frameMat,group,[0,8,0]);addMesh(boardGeo,frameMat,group,[0,17,0]);
+        const dots=new THREE.InstancedMesh(dotGeo,safetyOff,35),m=new THREE.Matrix4();
+        let n=0;for(let y=0;y<5;y++)for(let z=0;z<7;z++)dots.setMatrixAt(n++,m.makeTranslation(-.65,14.6+y*1.2,(z-3)*1.35));
+        dots.instanceMatrix.needsUpdate=true;group.add(dots);safetyLeds.push(dots);
+      }
+    }
+    function dressSafetyCar(model){
+      if(model.safetyBeacons)return;
+      model.group.children.filter(p=>p.userData.raceDecal).forEach(p=>p.visible=false);
+      model.safetyBeacons=[];
+      const base=addMesh(new THREE.BoxGeometry(2,.4,6),rubber,model.group,[-1,7.6,0]);
+      for(const z of [-2,2])model.safetyBeacons.push(addMesh(new THREE.BoxGeometry(1.8,.65,1.8),safetyYellow,model.group,[-1,8.1,z]));
+      const label=document.createElement('canvas');label.width=512;label.height=128;
+      const ctx=label.getContext('2d');ctx.fillStyle='#111c28';ctx.fillRect(0,0,512,128);
+      ctx.fillStyle='#ffd05a';ctx.font='bold 62px sans-serif';ctx.textAlign='center';ctx.fillText('SAFETY CAR',256,82);
+      const tex=new THREE.CanvasTexture(label);tex.colorSpace=THREE.SRGBColorSpace;textures.push(tex);
+      const mat=new THREE.MeshBasicMaterial({map:tex});
+      for(const side of [-1,1]){const panel=addMesh(new THREE.PlaneGeometry(7,1.8),mat,model.group,[0,3,side*4.04]);if(side<0)panel.rotation.y=Math.PI;}
+      const rear=addMesh(new THREE.PlaneGeometry(6, .9),mat,model.group,[-8.65,4.65,0]);rear.rotation.y=-Math.PI/2;
+    }
     function createCarModel(index) {
       const group = new THREE.Group();
       const playerPaint = material('#48e6a4', { metalness: 0.35, roughness: 0.4,
@@ -1151,6 +1219,7 @@
         const surface = new THREE.MeshStandardMaterial({ map, roughness: 0.35 });
         for (const side of [-1, 1]) {
           const panel = addMesh(new THREE.PlaneGeometry(4.4, 1.3), surface, group, [0, 3, side * 4.015]);
+          panel.userData.raceDecal=true;
           if (side < 0) panel.rotation.y = Math.PI;
         }
       }
@@ -1702,7 +1771,7 @@
       dispose() {
         listeners.forEach(([type, handler, settings]) => canvas.removeEventListener(type, handler, settings));
         const geometries = new Set([springGeometry, suspensionCylinder, wetBandGeometry, foliageGeometry, lightFoliageGeometry]);
-        const materials = new Set([dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial]);
+        const materials = new Set([dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial, safetyYellow, safetyGreen, safetyOff]);
         scene.traverse((object) => {
           if (object.geometry) geometries.add(object.geometry);
           if (object.material) materials.add(object.material);
@@ -1716,7 +1785,14 @@
         sun.shadow.map?.dispose();
         renderer.dispose();
       },
-      update(population, leader, showSensors, target = leader, finished = false) {
+      update(population, leader, showSensors, target = leader, finished = false, safetyState = null) {
+        safetySignal=finished?'off':safetyState?.signal||'off';
+        const safetyNow=performance.now(),blink=Math.floor(safetyNow/450)%2===0;
+        for(const leds of safetyLeds)leds.material=safetySignal==='yellow'?(blink?safetyYellow:safetyOff):safetySignal==='green'&&blink?safetyGreen:safetyOff;
+        if(safetyState?.car && !ceremony && (safetyState.phase!=='idle'||introProgress!==null||Math.hypot(camera.position.x-safetyState.car.x,camera.position.z-safetyState.car.y)<350)){
+          const safetyDisplay=safetyMotion(safetyState.car,safetyState.time,safetyNow,safetyState.phase==='idle');
+          population=[...population,safetyDisplay];
+        }
         const wet = clamp(leader?.wetness || 0, 0, 1);
         const rain = clamp(leader?.rainIntensity || 0, 0, 1);
         asphalt.roughness = .96 - wet * .63;
@@ -1757,6 +1833,7 @@
               if (part.userData.performanceDetail) part.visible = !lightweight;
             });
           }
+          if(car.safetyVehicle){dressSafetyCar(model);model.safetyBeacons.forEach((lamp,i)=>lamp.material=safetySignal==='yellow'&&(blink===(i===0))?safetyYellow:safetyOff);}
           const original = car;
           updateNameplate(model, car, car === target);
           // Animação somente visual: tempos, voltas, colisões e recompensas já estão fechados.
@@ -1771,7 +1848,7 @@
             const p = circuitPoint(ceremony.distance + [0, -25, 25][place] - remaining, 24);
             car = { ...car, ...p, speed: 1.25 * (1 - t) ** 2, steering: 0, pitState: null, pitExit: false, bodyRoll: 0 };
             model.coast = null;
-          } else if (options.racePresentation && !car.pitExit && (finished || car.done)) {
+          } else if (options.racePresentation && !car.safetyVehicle && !car.pitExit && (finished || car.done)) {
             if (!model.coast) {
               const nearest = track.nearest(car.x, car.y);
               if (Number.isFinite(nearest.distance)) {

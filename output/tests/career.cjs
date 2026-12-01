@@ -30,3 +30,13 @@ assert.equal(series.standings()[0].points, 75);
 assert.equal(series.standings()[0].wins, 3);
 assert.equal(series.standings()[5].points, 24);
 console.log('OK: recordes persistidos, nomes e estilos de IA local/online, três etapas sem pontuação duplicada.');
+
+for(const length of [2,7]){
+ const selected=Array.from({length},(_,i)=>i%2?'boreal':'costa');
+ const custom=career.championship(selected);selected[0]='invalid';
+ assert.equal(custom.tracks.length,length);assert.equal(custom.tracks[0],'costa');
+ for(let stage=0;stage<length;stage++){custom.stage=stage;custom.score(race.cars);custom.score(race.cars);}
+ assert.equal(custom.standings()[0].points,25*length);
+}
+assert.deepEqual(career.championship(['arena','bad']).tracks,['serra','veloz','tecnico']);
+console.log('OK: custom calendars, immutable selection and scoring across 2 and 7 rounds.');

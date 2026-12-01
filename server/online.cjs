@@ -39,7 +39,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   };
   const players = room => [...room.peers].map(p => ({ id: p.id, name: p.profile.nickname || p.profile.username,
     ready: p.ready, loading: Boolean(p.loading), ping: p.rtt == null ? null : Math.round(p.rtt) }));
-  const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'];
+  const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'];
   function rules(room) { return { difficulty:room.difficulty || 'normal', tyreWear:room.tyreWear || 'normal', weather:room.weather, laps:room.laps }; }
   function raceStats(room) {
     if (challengeModes.includes(room.mode) || room.stage !== 'race' || room.race?.phase !== 'finished') return null;
@@ -119,7 +119,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (!challengeModes.includes(room.mode) && room.race.cars.some(car => car.player && car.done && !car.disconnected && car.finishTime !== null && !room.rewards.get(car.id)?.saved))
       throw new Error('Aguarde o salvamento das recompensas.');
     const track = msg.track || room.track;
-    if (!['serra','veloz','tecnico','urbano','costa','canion'].includes(track)) throw new Error('Circuito inválido.');
+    if (!['serra','veloz','tecnico','urbano','costa','canion','boreal'].includes(track)) throw new Error('Circuito inválido.');
     const counts = circuits.map(id => [...(room.votes?.values() || [])].filter(v => v === id).length);
     if (Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
     if (room.championship) {
@@ -137,7 +137,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     const cars = race.cars.map((car) => ({ ...car, checkpointTimes: undefined, accountId: undefined, recordLap: undefined,
       reward: room.rewards.get(car.id)?.amount, rewardPending: !challengeModes.includes(room.mode) && room.stage === 'race' && car.done && car.finishTime !== null && !car.disconnected && car.player && !room.rewards.get(car.id)?.saved }));
     // Serialize the common state once per room, not once per connected player.
-    const common = JSON.stringify({ type: 'state', cars, stage: room.stage, grid: room.grid, raceId:room.raceId,
+    const common = JSON.stringify({ type: 'state', cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
       waiting: room.stage === 'waiting' ? Math.ceil(room.waitTicks / 60) : 0,
       phase: room.stage === 'waiting' ? 'waiting' : race.phase, countdown: race.countdown,
       startLights: race.startLights, mode: room.mode, elapsed: race.elapsed, laps: race.laps, track: room.track,
@@ -284,6 +284,12 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           room.peers.forEach(p=>{p.ready=false;p.loading=false;});
           lobby(room,true,'settings'); return;
         }
+        if(msg.type==='safety-test'){
+          const room=peer.room;
+          if(!room||room.owner!==peer.id)throw new Error('Somente o dono da sala pode testar o Safety Car.');
+          if(room.stage!=='race'||!room.race?.safety?.deploy(true))throw new Error('Safety Car indispon\u00edvel: aguarde a largada de uma corrida de pelo menos 3 voltas, sem neutraliza\u00e7\u00e3o ativa.');
+          snapshot(room);return;
+        }
         if (msg.type === 'vote') {
           const room = peer.room;
           if (!room?.race || room.stage !== 'race' || room.race.phase !== 'finished' || eventData(room).championship?.complete)
@@ -294,7 +300,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         if (msg.type === 'create') {
           if (peer.room) throw new Error('Saia da sala atual primeiro.');
           if (rooms.size >= 20) throw new Error('Servidor cheio. Tente mais tarde.');
-          if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
+          if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
           let code;
           do { code = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
           const mode = ['tournament','championship',...challengeModes].includes(msg.mode) ? msg.mode : 'race';

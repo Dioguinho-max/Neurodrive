@@ -35,5 +35,7 @@ alongside.step();
 assert(alongside.cars[1].targetLane < 0, 'Abre espaço para carro lado a lado');
 const defending = setup(940, 0, 3.2);
 defending.step();
-assert(defending.cars[1].targetLane > 0, 'Defesa antecipada com adversário ainda atrás');
+assert.equal(defending.cars[1].aiTactic, 'defend', 'Threat behind triggers defense');
+assert.equal(defending.cars[1].targetLane, 0, 'Aligned threat: hold line instead of unnecessary weaving');
+assert(defending.cars[1].defendCooldown > 0, 'Defense has a cooldown');
 console.log('OK: ultrapassagem completa, decisão estável, faixas bloqueadas, espaço lateral e defesa antecipada.');

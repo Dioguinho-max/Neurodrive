@@ -38,9 +38,21 @@ Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem 
 
 O Difícil aumenta a potência e o ritmo dos bots, com alvo de velocidade de 225 km/h antes dos fatores de veículo, vácuo e classificação. É uma vantagem arcade explícita dos adversários; o carro do jogador conserva sua física. Fácil e Normal também receberam ajustes menores. As regras são compartilhadas pelo solo e pelo servidor online; para jogar pela internet, atualize o backend junto com o frontend.
 
-## Rival e resumo de pilotagem
+## Safety Car
 
-Nas corridas solo e online, um rival é escolhido após os primeiros 12 segundos, usando a proximidade de ritmo/posição. O painel mostra a distância entre vocês em metros; ao terminar à frente dele, o resultado celebra o duelo.
+Corridas solo e online contam com um carro de segurança amarelo, identificado nas laterais e na traseira, giroflex e garagem exclusiva. Painéis de LED nas seis pistas sinalizam amarelo durante a neutralização e verde na relargada.
+
+O acionamento também detecta bloqueios: pelo menos três carros abaixo de 12 km/h, agrupados na pista por três segundos. Paradas isoladas, boxes e freadas breves não contam. O outro gatilho exige incidentes fortes com pelo menos dois carros próximos, lentos e sobre a pista. Não acontece na classificação, no Drift, em corridas de menos de três voltas, nos primeiros 35 segundos ou na última volta do líder. Até dez voltas, há no máximo uma entrada; em corridas maiores, duas, separadas por pelo menos 150 segundos de bandeira verde.
+
+Para testar, pressione **Ctrl + D** depois da largada de uma corrida de pelo menos três voltas. O atalho dispensa o acidente e as esperas do acionamento automático; no online, somente o dono da sala pode usá-lo. Também há um botão no painel Desenvolvedor do solo (`?dev`). Não funciona na classificação ou no Drift.
+
+Durante a neutralização, a fila usa condução automática temporária. Os boxes continuam disponíveis. O Safety Car retorna automaticamente, e o controle volta ao piloto na sinalização verde, depois da saída dos boxes. Voltas neutralizadas não entram nos recordes competitivos. O servidor controla o ciclo no online; atualize frontend e backend juntos.
+
+## Estratégia de boxes
+
+O painel dos boxes mostra o pneu escolhido para a próxima troca, uma faixa aproximada de duração de um jogo novo e a sugestão de composto conforme a pista. A estimativa considera o desgaste configurado e o uso de pneus de chuva no seco, com margem para pilotagem; não garante um número de voltas. No celular, a duração aparece nos botões de escolha. O rádio continua avisando sobre chuva e desgaste, sem trocar pneus automaticamente.
+
+## Resumo de pilotagem
 
 O resumo da sessão mostra ultrapassagens em pista, melhor volta, velocidade máxima e incidentes, com uma dica de pilotagem. Contatos prolongados são agrupados; passagens nos boxes e reposicionamentos não contam como ultrapassagens. Na classificação, o resumo aparece sem duelo ou contagem de ultrapassagens. O modo Drift conserva seu painel próprio.
 
@@ -209,3 +221,9 @@ As moedas são virtuais, sem compras com dinheiro real. O projeto está em beta;
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
 
 Os três circuitos também participam de salas online, revanche, moedas e recordes. Atualize o backend junto com o frontend: o esquema PostgreSQL amplia automaticamente os circuitos aceitos, preservando os recordes anteriores. O campeonato clássico continua com suas três etapas.
+
+### Campeonato personalizado e Pico Boreal
+
+No campeonato solo, monte um calendário de 2 a 7 etapas, escolha e reordene os circuitos. O calendário fica salvo neste navegador; a pontuação do campeonato vale para a sessão atual. Voltas, clima e dificuldade escolhidos valem para todas as etapas.
+
+Pico Boreal traz curvas largas, pinheiros e montanhas nevadas ao fundo, com asfalto livre de neve. Disponível no solo, no Drift e no online, incluindo recordes. Atualize também o backend ao publicar para liberar o circuito nas salas e no banco de recordes.

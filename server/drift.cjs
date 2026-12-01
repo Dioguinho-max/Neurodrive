@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const path = require('node:path');
 const { Worker } = require('node:worker_threads');
 const fail = (status, message) => Object.assign(new Error(message), { status });
-const tracks = ['serra', 'veloz', 'tecnico', 'arena', 'urbano', 'costa', 'canion'];
+const tracks = ['serra', 'veloz', 'tecnico', 'arena', 'urbano', 'costa', 'canion', 'boreal'];
 function createDriftService(store, clock = Date.now) {
   const sessions = new Map();
   let busy = 0;

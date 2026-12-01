@@ -38,6 +38,17 @@ assert.equal(lastCars[0].manual, true);
 nodes['race-transmission'].value = 'automatic';
 nodes['race-transmission'].onchange();
 assert.equal(lastCars[0].manual, false);
+{
+ const original=nodes['race-safety-test'].onclick;let calls=0,prevented=0;
+ nodes['race-safety-test'].onclick=()=>calls++;
+ events.keydown({code:'KeyD',ctrlKey:true,target:{},preventDefault(){prevented++;}});
+ events.keydown({code:'KeyD',ctrlKey:true,repeat:true,target:{},preventDefault(){prevented++;}});
+ assert.equal(calls,1,'Ctrl+D invokes test once, not on key repeat');
+ assert.equal(prevented,2,'Suppress browser bookmark action during gameplay');
+ events.keydown({code:'KeyD',ctrlKey:true,target:{tagName:'INPUT'},preventDefault(){throw Error('editing shortcut captured');}});
+ assert.equal(calls,1);nodes['race-safety-test'].onclick=original;
+}
+
 events.keydown({ code: 'KeyW', target: {}, preventDefault() {} });
 for (let i = 0; i < 240; i++) frame(i * 17);
 assert(lastCars[0].speed > 0);
@@ -130,11 +141,14 @@ assert(nodes['race-banner'].textContent.includes('boxes'));
 assert.equal(nodes['race-menu'].open, false);
 console.log('OK: menu inicial, configurações, pausa pelo menu, retomada, resultados, teclado e reinício.');
 nodes['race-menu-open'].onclick();
+const customCalendar=process.env.NEURO_TEST_CALENDAR?.split(',');
+if(customCalendar)host.NeuroChampionshipSetup={tracks:()=>customCalendar};
 nodes['menu-mode'].value = 'championship';
 nodes['menu-laps'].value = '1';
 nodes['race-menu-play'].onclick();
 let championshipTime = 10000;
-for (const [index, name] of ['Serra Verde', 'Autódromo Veloz', 'Vale Técnico'].entries()) {
+const calendarNames=(customCalendar || ['serra','veloz','tecnico']).map(id=>host.createNeuroTrack(id).name);
+for (const [index, name] of calendarNames.entries()) {
   assert(nodes['race-session'].textContent.includes(name));
   nodes['race-end-qualifying'].onclick();
   nodes['finale-skip'].onclick();
@@ -147,7 +161,7 @@ for (const [index, name] of ['Serra Verde', 'Autódromo Veloz', 'Vale Técnico']
   assert(nodes['championship-results'].innerHTML.includes(`${25 * (index + 1)} pontos`));
   nodes['race-show-results'].onclick();
   assert(nodes['championship-results'].innerHTML.includes(`${25 * (index + 1)} pontos`));
-  if (index < 2) {
+  if (index < calendarNames.length-1) {
     assert.equal(nodes['championship-next'].hidden, false);
     nodes['championship-next'].onclick();
   } else {

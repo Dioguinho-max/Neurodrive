@@ -18,7 +18,7 @@ renderer.setCeremony(ranking, 0); renderer.update(race.cars, race.cars[0], false
 const podium = scene.children.find(item => item.userData.mapPodium);
 assert(podium, 'Podio usa a mesma cena da pista');
 assert.deepEqual(podium.children.filter(item => item.userData.podiumPlace).map(item => item.userData.podiumPlace), [1, 2, 3], 'Degraus identificam os tres lugares');
-const cars = scene.children.filter(item => item.isGroup);
+const cars = scene.children.filter(item => item.isGroup && item.children.some(part=>part.userData.wheelPivot));
 assert.equal(cars.filter(item => item.visible).length, 3);
 const start = cars[0].position.clone(), openingCamera = camera.position.clone();
 const pilots = podium.children.filter(item => item.type === 'Object3D');

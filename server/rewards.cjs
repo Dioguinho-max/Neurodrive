@@ -21,7 +21,7 @@ module.exports = function createRewards(db, now = Date.now) {
       return db.prepare('SELECT COUNT(*) AS races, COALESCE(SUM(place=1),0) AS wins, COALESCE(SUM(place<=3),0) AS podiums, NULL AS poles FROM races WHERE player_id=? AND claimed IS NOT NULL').get(id);
     },
     start(id, data) {
-      if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion'].includes(data.track) || ![1, 3, 5, 10, 20, 50].includes(data.laps)) throw error(400, 'Configuração de corrida inválida.');
+      if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'].includes(data.track) || ![1, 3, 5, 10, 20, 50].includes(data.laps)) throw error(400, 'Configuração de corrida inválida.');
       const ticket = crypto.randomBytes(16).toString('hex');
       db.prepare('DELETE FROM races WHERE player_id=? AND claimed IS NULL').run(id);
       db.prepare('INSERT INTO races(id, player_id, track, laps, started) VALUES (?,?,?,?,?)').run(ticket, id, data.track, data.laps, now());

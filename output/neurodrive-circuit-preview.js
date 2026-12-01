@@ -4,6 +4,7 @@
   const descriptions = {
     urbano: ['Urbano', 'Túnel, curvas fechadas e uma reta longa entre prédios.'],
     costa: ['Veloz', 'Curvas amplas, coqueiros e mar azul na Costa Aurora.'],
+    boreal: ['Altitude', 'Pinheiros, montanhas nevadas e curvas amplas de altitude.'],
     canion: ['Técnico', 'Rochas vermelhas, cactos e curvas entre os cânions.'],
     serra: ['Intermediário', 'Curvas variadas e mudanças de relevo.'],
     veloz: ['Acessível', 'Retas longas e curvas abertas de alta velocidade.'],
@@ -12,7 +13,7 @@
   };
   window.updateNeuroCircuitPreview = (get) => {
     const championship = get('menu-mode').value === 'championship';
-    const id = championship ? 'serra' : get('menu-track').value;
+    const id = championship ? (window.NeuroChampionshipSetup?.tracks()[0] || 'serra') : get('menu-track').value;
     if (!descriptions[id]) return;
     let entry = cache.get(id);
     if (!entry) {

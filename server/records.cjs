@@ -1,5 +1,5 @@
 const CURRENT = 'beta-1';
-const tracks = ['serra','veloz','tecnico','urbano','costa','canion'];
+const tracks = ['serra','veloz','tecnico','urbano','costa','canion','boreal'];
 const fail = (status,message) => Object.assign(new Error(message),{status});
 function filters(params) {
   const track = params.get('track') || 'serra', season = params.get('season') || CURRENT;

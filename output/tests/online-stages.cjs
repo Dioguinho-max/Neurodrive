@@ -48,6 +48,8 @@ function inbox(ws) {
     a.send({ type: 'ready', ready: true }); b.send({ type: 'ready', ready: true });
     await a.next(m => m.type === 'lobby' && m.players.length === 2 && m.players.every(p => p.ready));
     a.send({ type: 'start' }); const first = await a.next(m => m.type === 'state');
+    b.send({type:'safety-test'});assert.match((await b.next(m=>m.type==='error')).message,/dono/);
+    a.send({type:'safety-test'});assert.match((await a.next(m=>m.type==='error')).message,/indispon/);
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
     assert(first.cars.every(car => car.weatherMode === 'changing' && car.wetness === 0));
     assert.equal(first.laps, 3); assert(first.cars.every(car => !car.rewardPending));
@@ -75,6 +77,16 @@ function inbox(ws) {
     assert.equal(race.cars[0].progress, -150, 'Jogador conserva identidade no novo grid');
     assert(race.cars[1].disconnected && race.cars[1].done, 'DesconexÃ£o nÃ£o reaparece na largada');
     assert.equal(race.cars[0].completedLaps, 0); assert.equal(race.cars[0].tyreLife, 1);
+    assert.equal(race.safetyCar.signal,'off');assert.equal(race.safetyCar.car.id,0);
+    const live=races[1],track=engine.createNeuroTrack('serra');
+    for(let i=0;i<2340;i++)live.step({});
+    live.cars.filter(c=>!c.disconnected).forEach((c,i)=>Object.assign(c,track.pointAt(track.length*.4-i*65),{progress:track.length*.4-i*65,speed:80/54,done:false,cooldown:0,pitState:null}));
+    a.send({type:'safety-test'});await a.next(m=>m.type==='state'&&m.safetyCar?.signal==='yellow');
+    for(let i=0;i<6;i++){tick();await new Promise(resolve=>setImmediate(resolve));}
+    const neutralized=await a.next(m=>m.type==='state'&&m.safetyCar?.signal==='yellow'&&m.cars.find(c=>c.id===1)?.safetyControlled);
+    assert.equal(neutralized.cars.length,6,'Safety Car is not a seventh competitor');
+    assert.ok(neutralized.cars.find(c=>c.id===1).safetyControlled);
+    assert.equal(neutralized.safetyCar.car.safetyVehicle,true);
     Object.assign(races[1].cars[0], { done: true, finishTime: 120, place: 1 });
     for (let i = 0; i < 185; i++) { tick(); if (i % 15 === 0) await new Promise(resolve => setImmediate(resolve)); }
     await a.next(m => m.stage === 'race' && m.phase === 'finished');

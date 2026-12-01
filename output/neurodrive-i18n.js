@@ -2,6 +2,21 @@
 (() => {
   'use strict';
   const dictionary = {
+    "Escolha de 2 a 7 etapas e organize os circuitos. Voltas, clima e dificuldade valem para todas as etapas. Pontos: 25, 18, 15, 12, 10 e 8. Desempate por vitórias e ordem inicial dos pilotos. Progresso válido nesta sessão; as moedas da Copa Neuro são disputadas no online.":"Choose 2 to 7 rounds and arrange the circuits. Laps, weather and difficulty apply to every round. Points: 25, 18, 15, 12, 10 and 8. Ties are broken by wins and initial driver order. Progress lasts for this session; Neuro Cup coins are earned online.",
+    'Pico Boreal':'Boreal Peak',
+    'Altitude':'Altitude',
+    'Pinheiros, montanhas nevadas e curvas amplas de altitude.':'Pines, snowy mountains and sweeping high-altitude curves.',
+    'Seu calendário · sua disputa pelo título':'Your calendar · your title challenge',
+    "Sua corrida espera por você.":"Your race is waiting for you.",
+    "Como entrar na disputa":"How to join the event",
+    "Escolha a pista e convide seus amigos":"Choose a track and invite your friends",
+    "Tenho um código":"I have a code",
+    "Entre na sala dos seus amigos":"Join your friends’ room",
+    "Peça ao dono da sala o código de seis caracteres.":"Ask the host for the six-character room code.",
+    "Cole o código ou digite as seis letras e números.":"Paste the code or enter its six letters and numbers.",
+
+    'Testar Safety Car (Ctrl + D)':'Test Safety Car (Ctrl + D)',
+    'Somente o dono da sala pode testar o Safety Car.':'Only the room owner can test the Safety Car.',
     'Distrito Neon':'Neon District', 'Costa Aurora':'Aurora Coast', 'Cânion Rubro':'Crimson Canyon',
     'Urbano':'Urban', 'Veloz':'Fast', 'Técnico':'Technical',
     'Túnel, curvas fechadas e uma reta longa entre prédios.':'A tunnel, tight corners and a long straight between buildings.',

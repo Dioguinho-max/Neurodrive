@@ -258,3 +258,9 @@ body { overflow: hidden; }
 
 .drive-dial[data-drafting="true"] { box-shadow:0 0 22px #94f0cb45; }
 .drive-dial[data-drafting="true"] #race-drive-mode { color:#a1ffd1; font-weight:800; }
+
+/* Compact race-control flag, clear of the mobile pedals and pit panel. */
+.safety-notice{position:absolute;z-index:22;left:50%;top:18%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:10px 18px;border:1px solid #eac45c;border-left:5px solid #f4c341;border-radius:7px;background:#17232aef;color:#ffdb78;font:700 13px/1.4 system-ui;text-align:center;pointer-events:none;box-shadow:0 4px 18px #0005}
+.safety-notice[hidden]{display:none!important}
+.safety-notice[data-signal="green"]{border-color:#8eeab7;color:#abffd0}
+@media(max-height:500px),(max-width:700px){.safety-notice{top:23%;font-size:11px;padding:7px 10px;max-width:58%;border-left-width:3px}}

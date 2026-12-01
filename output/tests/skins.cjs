@@ -22,14 +22,14 @@ const race = host.createNeuroRace(host.NeuroTrack);
 const player = race.cars[0];
 player.skin = { color: '#d83d52', accent: '#fff1dc' };
 renderer.update(race.cars, player, false);
-const models = scene.children.filter((object) => object.isGroup);
+const models = scene.children.filter((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot));
 assert.equal(models[0].children[0].material.color.getHexString(), 'd83d52');
 assert.equal(models[0].children[3].visible, true);
 assert.equal(models[0].children[3].material.color.getHexString(), 'fff1dc');
 assert.equal(models[1].children[3].visible, Boolean(race.cars[1].skin));
 assert.equal(models[1].children[0].material.color.getHexString(), race.cars[1].skin.color.slice(1));
 const catalog = require('../../server/catalog.cjs');
-assert.equal(new Set(catalog.map((skin) => skin.id)).size, 14);
+assert.equal(new Set(catalog.map((skin) => skin.id)).size, catalog.length);
 for (const skin of catalog) {
   player.skin = skin;
   renderer.update(race.cars, player, false);
@@ -63,7 +63,7 @@ for (const pedal of [-1, 0, -1, 1]) {
 }
 const preview = renderer.createPreview({ clientWidth: 700, clientHeight: 330 });
 preview.setSkin(catalog.find((skin) => skin.id === 'rubi'));
-const previewModel = scene.children.find((object) => object.isGroup);
+const previewModel = scene.children.find((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot));
 assert.equal(previewModel.children[0].material.color.getHexString(), 'd83d52');
 assert.equal(models[0].children[0].material.color.getHexString(), '48e6a4', 'Experimentar não equipa a pintura');
 assert(previewModel.children[0].geometry !== models[0].children[0].geometry, 'Geometria da vitrine pode ser descartada sem afetar a corrida');

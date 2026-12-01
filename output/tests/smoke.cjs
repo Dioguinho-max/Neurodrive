@@ -39,6 +39,7 @@ function setup(with3D) {
     render(scene, camera) { lastRender = { scene, camera }; }
   }
   const sandbox = {
+    performance: { now: () => clock },
     Date: { now: () => clock },
     document: { getElementById: () => root, createElement: () => ({ style: {}, remove() {}, getContext: () => context2D }) },
     window: { THREE: with3D ? { ...THREE, WebGLRenderer: Renderer } : undefined, devicePixelRatio: 1, addEventListener() {} },
@@ -116,7 +117,7 @@ for (let bay = 0; bay < 6; bay++) {
 finisher.done = true; finisher.speed = 0;
 const frozenResult = JSON.stringify(finisher);
 endingRenderer.update([finisher], finisher, false, finisher, true);
-const visualCar = ending.render().scene.children.find((object) => object.isGroup);
+const visualCar = ending.render().scene.children.find((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot));
 const finishPosition = visualCar.position.clone();
 ending.setTime(1000);
 endingRenderer.update([finisher], finisher, false, finisher, true);
@@ -255,7 +256,7 @@ const app = setup(true);
 const ui = app.elements;
 assert.equal(ui['np-track'].hidden, true);
 assert.equal(ui['np-track-3d'].hidden, false);
-const cars = app.render().scene.children.filter((object) => object.isGroup);
+const cars = app.render().scene.children.filter((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot));
 assert.equal(cars.length, 40);
 assert(cars.every((car) => car.children.filter((part) => part.userData.wheelPivot).length === 4));
 assert(!app.render().scene.children.some((object) => object.geometry?.type === 'RingGeometry'));
@@ -316,7 +317,7 @@ ui['np-camera-reset'].onclick();
 assert.equal(ui['np-camera'].value, 'overview');
 ui['np-track-3d'].handlers.pointerdown({ clientX: 10, clientY: 10, pointerId: 1 });
 ui['np-track-3d'].handlers.pointermove({ clientX: 80, clientY: 30, pointerId: 1 });
-ui['np-track-3d'].handlers.pointerup();
+ui['np-track-3d'].handlers.pointerup({ pointerId: 1, pointerType: 'mouse' });
 ui['np-track-3d'].handlers.wheel({ deltaY: -100, preventDefault() {} });
 assert(app.render().camera.position.toArray().every(Number.isFinite));
 
@@ -338,7 +339,7 @@ for (let index = 0; index < app.track.points.length; index += 10) {
 for (const count of [1, 10, 100, 2]) {
   ui['np-count'].value = String(count);
   ui['np-apply-count'].onclick();
-  const visible = app.render().scene.children.filter((object) => object.isGroup && object.visible);
+  const visible = app.render().scene.children.filter((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot) && object.visible);
   assert.equal(visible.length, count);
   assert(ui['np-stats'].textContent.includes(`/${count}`));
   // Inclui várias gerações para verificar populações menores que a elite.
@@ -353,7 +354,7 @@ ui['np-target'].value = '2';
 ui['np-target'].onchange();
 ui['np-camera'].value = 'chase';
 ui['np-camera'].onchange();
-const selectedCar = app.render().scene.children.filter((object) => object.isGroup)[1];
+const selectedCar = app.render().scene.children.filter((object) => object.isGroup && object.children.some(part=>part.userData.wheelPivot))[1];
 const camera = app.render().camera;
 const heading = new THREE.Vector3(Math.cos(-selectedCar.rotation.y), 0, Math.sin(-selectedCar.rotation.y));
 assert(camera.position.clone().sub(selectedCar.position).dot(heading) < 0, 'Camera precisa estar atras do carro');

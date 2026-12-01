@@ -1,0 +1,6 @@
+.pit-strategy{border-top:1px solid #a3dcca30;margin-top:9px;padding-top:8px;line-height:1.4}
+.pit-strategy strong{display:block;font-size:12px;color:#b4f4d5!important}.pit-strategy small{display:block;font-size:10px;color:#bfd0d6;margin-top:4px}
+.pit-stint{display:block;font-size:10px;font-weight:500;margin-top:4px}
+.pit-strategy-mobile{flex:0 0 100%;font:10px/1.3 system-ui;color:#d2e9df;text-align:center}
+#mobile-pit-options:not([hidden]){flex-wrap:wrap}
+#mobile-pit-options button[data-recommended=true]{box-shadow:inset 0 0 0 2px #ffffffb0}

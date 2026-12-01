@@ -13,7 +13,7 @@
     function simulate(now) {
       if (!state) return null;
       const car = simulated;
-      if (phase !== 'racing' || car.done || car.cooldown || car.pitState || car.pitExit) return car;
+      if (phase !== 'racing' || car.done || car.cooldown || car.pitState || car.pitExit || car.safetyControlled) return car;
       const end = Math.min(now, received + 200);
       while (simulatedTime + 1000 / 60 <= end) {
         simulatedTime += 1000 / 60;
@@ -27,7 +27,7 @@
         while (history.length > 2 && history[1].time < now - 1000) history.shift();
       },
       receive(car, nextPhase, now, rtt = 0) {
-        const reset = !state || nextPhase !== phase || car.done || car.cooldown || car.pitState !== state.pitState || Math.hypot(car.x - state.x, car.y - state.y) > 40;
+        const reset = !state || car.safetyControlled !== state.safetyControlled || nextPhase !== phase || car.done || car.cooldown || car.pitState !== state.pitState || Math.hypot(car.x - state.x, car.y - state.y) > 40;
         state = { ...car }; phase = nextPhase; received = now;
         baseTime = now - Math.min(120, Math.max(0, rtt / 2));
         simulated = { ...state }; simulatedTime = baseTime;

@@ -59,7 +59,7 @@
   let preparation = 0, preparing = false;
   let eventKey = '';
   let statsKey = '', rulesKey = '';
-  const circuitNames = { urbano:'Distrito Neon', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico',costa:'Costa Aurora',canion:'Cânion Rubro' };
+  const circuitNames = { urbano:'Distrito Neon', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico',costa:'Costa Aurora',boreal:'Pico Boreal',canion:'Cânion Rubro' };
   for (const id of Object.keys(circuitNames)) {
     const points = window.createNeuroTrack(id).points;
     const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
@@ -137,6 +137,7 @@
   function renderPlayers() {
     challengeUI?.room(room);
     if (!room) return;
+    window.updateNeuroRoomGuide?.(room,self,latest);
     ready = room.players.find(p => p.id === self)?.ready || false;
     get('online-ready').textContent = preparing ? 'Preparando pista…' : ready ? 'Cancelar confirmação' : 'Estou pronto';
     get('online-ready').disabled = preparing || Boolean(latest);
@@ -190,6 +191,7 @@
   }
   function clear() { keys.clear(); pointers.clear(); document.querySelectorAll('[data-drive]').forEach((button) => button.setAttribute('aria-pressed', 'false')); prediction?.input({ brake: true, noReverse: true }, performance.now()); send({ type: 'input', brake: true, noReverse: true }); }
   function menu() {
+    if(room)window.updateNeuroRoomGuide?.(room,self,latest);
     minimap?.hide();
     menuPage(false);
     intro?.finish();
@@ -217,6 +219,7 @@
     get('race-pit-panel').hidden = true;
     get('online-hud').hidden = true;
     drivingReviewUI?.clear();
+    window.updateNeuroSafetyHUD?.(get('neuro-race'),null,false);
     room = null; latest = null; ready = false; displayedFinish = false;
     motion.clear(); rankingKey = ''; lastInput = ''; lastInputAt = 0;
     prediction = null; rtt = 0;
@@ -419,7 +422,8 @@
   window.addEventListener('keydown', (event) => {
     easterEgg?.keydown(event);
     if (intro?.active) return;
-    if (get('online-lobby').open || ['INPUT', 'SELECT'].includes(event.target.tagName)) return;
+    if (get('online-lobby').open || ['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target.tagName)) return;
+    if(event.ctrlKey&&event.code==='KeyD'&&latest?.phase==='racing'){event.preventDefault();if(!event.repeat)send({type:'safety-test'});return;}
     if(social?.candidates(latest).length && ['BracketLeft','BracketRight'].includes(event.code)){event.preventDefault();switchSpectator(event.code==='BracketLeft'?-1:1);return;}
     if (actions[event.code]) { event.preventDefault(); keys.add(event.code); }
     if (event.code === 'Escape') menu();
@@ -490,7 +494,7 @@
       }
       const cars = motion.sample(performance.now());
       const index = cars.findIndex((car) => car.id === latest.self);
-      const player = prediction?.sample(performance.now()) || cars[index];
+      const player = latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
       cars[index] = player;
       const targets=spectatorTargets;
       const spectator = cars.find(c=>c.id===spectatorId) || player;
@@ -505,7 +509,8 @@
       easterEgg?.update(renderer);
       drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
       minimap?.update(trackId, cars, player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
-      renderer.update(cars, player, false, spectator, latest.phase === 'finished'); audio?.update(player, latest, !player.done && !document.hidden);
+      window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing');
+      renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(player, latest, !player.done && !document.hidden);
     }
     requestAnimationFrame(draw);
     if (renderFrame || !latest || document.hidden) fpsDisplay?.tick(now, Boolean(renderFrame));
