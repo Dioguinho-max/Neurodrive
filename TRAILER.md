@@ -18,6 +18,8 @@ Arquivo: [NeuroDrive 1.0 — trailer em Full HD](docs/media/neurodrive-trailer-1
 
 As cenas usam os modelos, pistas, efeitos e velocímetro oficiais do jogo. Menu e campeonato aparecem em capturas da interface real. As trajetórias dos carros e as câmeras são encenadas para o trailer; não são gravações de uma partida multiplayer. A música é a composição original da garagem, acompanhada pelos motores do jogo e passagem estéreo na chegada.
 
+A cena dos boxes foi regravada com percursos separados para as rodas novas e usadas: os mecânicos ficam ao lado da extração, e os auxiliares recolhem os pneus pelo lado externo. A duração e a trilha do trailer foram mantidas.
+
 A produção fica em `.portable-cache/trailer-v4/`, com os relatórios `validation.json` e `motion-validation.json`. O trailer anterior foi preservado em `docs/media/neurodrive-trailer.mp4`.
 
 ## Histórico das produções anteriores

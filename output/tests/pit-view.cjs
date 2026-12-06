@@ -75,6 +75,24 @@ for (const config of host.NeuroTracks) {
   assert(delivery.every(wheel=>bands(wheel).every(b=>b.material.color.getHexString()==='48db86')),'Helpers carry away the old dry tire');
   car.tyreCompound='wet';car.pitCompound='dry';car.pitTimer=222;now+=17;renderer.update(race.cars,car,false);
   assert(wheels.every(wheel=>bands(wheel).every(b=>b.material.color.getHexString()==='48db86')),'Wet-to-dry replacement also updates during service');
+  if(config.id==='serra'){
+    const bodies=[];crew.traverse(part=>{if(part.userData.pitBody)bodies.push(part);});
+    assert.equal(bodies.length,16,'Both torso and helmet are checked for all eight crew members');
+    const relativeBox=(mesh,inverse)=>{
+      mesh.geometry.computeBoundingBox();
+      return mesh.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inverse,mesh.matrixWorld));
+    };
+    for(let tick=0;tick<160;tick++){
+      car.pitTimer=480-tick*3;now+=50;renderer.update(race.cars,car,false);
+      scene.updateMatrixWorld(true);
+      const inverse=crew.matrixWorld.clone().invert();
+      const moving=crew.children.filter(part=>part.userData.raceWheel&&part.visible);
+      for(const wheel of [...wheels.filter(w=>w.visible),...moving]){
+        const box=relativeBox(wheel,inverse);
+        for(const body of bodies)assert(!box.intersectsBox(relativeBox(body,inverse)),'Wheel intersects crew body at '+tick/20+'s');
+      }
+    }
+  }
   car.pitState='entry';car.pitTrackProgress=track.pit.garage(0).distance;
   for(let frame=0;frame<120;frame++){now+=1000/60;car.angle+=frame%2?.16:-.16;renderer.update(race.cars,car,false);}
   const stable=camera.position.clone();car.angle+=.4;now+=1000/60;renderer.update(race.cars,car,false);

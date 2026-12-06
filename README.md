@@ -20,7 +20,7 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laborat
 
 **[▶ ABRIR O TRAILER EM FULL HD](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)**
 
-1080p · 60 FPS · 1min14s · Áudio estéreo · MP4, aproximadamente 44 MB
+1080p · 60 FPS · 1min14s · Áudio estéreo · MP4, aproximadamente 41 MB
 
 Conheça o menu atual, o campeonato personalizado, Costa Aurora, Cânion Rubro, Pico Boreal, o Safety Car e a celebração no pódio — além de drift, chuva e pit stops. O encerramento traz o site e um QR code para jogar.
 

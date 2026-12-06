@@ -1063,6 +1063,10 @@
     function wheelCompound(wheel,compound){
       for(const part of wheel.children)if(part.userData.tyreBand)part.material=compound==='wet'?wetBandMaterial:dryBandMaterial;
     }
+    function pitPhase(time, start, duration) {
+      const t = clamp((time - start) / duration, 0, 1);
+      return t * t * (3 - 2 * t);
+    }
     function updatePitCrew(model, active, time, lift, car) {
       if (!active) { if (model.crew) model.crew.visible = false; return; }
       if (!model.crew) {
@@ -1072,12 +1076,12 @@
         model.mechanics = [];
         for (const x of [-5, 5]) for (const side of [-1, 1]) {
           const person = new THREE.Object3D(); crew.add(person);
-          addMesh(roundedBox(1.45, 1.8, 1, 0.28), suit, person, [0, 2.45, 0]);
+          addMesh(roundedBox(1.45, 1.8, 1, 0.28), suit, person, [0, 2.45, 0]).userData.pitBody = true;
           addMesh(roundedBox(1.4, .18, 1.02, .06), trim, person, [0, 1.65, 0]);
           addMesh(roundedBox(.1, 1.35, .06, .02), helmet, person, [0, 2.45, -side * .52]);
           addMesh(roundedBox(.42, .24, .06, .04), helmet, person, [-.4, 2.85, -side * .52]);
           addMesh(new THREE.CylinderGeometry(.28, .32, .35, 12), trim, person, [0, 3.45, 0]);
-          addMesh(new THREE.SphereGeometry(.69, 20, 14), helmet, person, [0, 3.98, 0]);
+          addMesh(new THREE.SphereGeometry(.69, 20, 14), helmet, person, [0, 3.98, 0]).userData.pitBody = true;
           addMesh(roundedBox(1.08, .43, .34, .15), visor, person, [0, 4.04, -side * .51]);
           addMesh(roundedBox(.78, .15, .27, .06), trim, person, [0, 3.69, -side * .52]);
           for (const leg of [-1, 1]) {
@@ -1109,7 +1113,8 @@
             new THREE.Vector3(1.25, .7, -side * .3), new THREE.Vector3(1.2, .15, side * 1),
             new THREE.Vector3(-.3, .12, side * 1.7)]);
           addMesh(new THREE.TubeGeometry(hose, 16, .055, 6, false), rubber, person);
-          const spare = createRaceWheel(person);
+          person.userData.pitMechanic = true;
+          const spare = createRaceWheel(crew);
           spare.position.set(-.8,1.3,-side*.8);
           const delivery = spare.clone(true); crew.add(delivery);
           delivery.userData.deliveryWheel = true;
@@ -1123,29 +1128,40 @@
       }
       model.crew.visible = true; model.crew.position.y = -lift;
       model.jack.scale.y = 0.7 + lift; model.jack.position.y = 0.6 + lift / 2;
-      const arrival = Math.min(1, time / 0.8, Math.max(0, 8 - time));
+      const phase = (start, duration) => pitPhase(time, start, duration);
+      const arrival = phase(0, .8) * (1 - phase(7, 1));
       for (const mechanic of model.mechanics) {
-        mechanic.delivery.geometry=options.quality==='ultra'?ultraWheelGeometry:wheelGeometry;
-        wheelCompound(mechanic.delivery,time>=4.5?car.tyreCompound:(car.pitCompound||car.tyreCompound));
-        mechanic.person.position.set(mechanic.x, 0, mechanic.side * (9 - arrival * 2.4));
-        const working = time > 1.5 && time < 6.5;
-        mechanic.arms.rotation.x = mechanic.side * Math.sin(time * 24) * (working ? .015 : 0);
+        const { person, helper, delivery, spare, x, side } = mechanic;
+        // Keep bodies beside the wheel's axial extraction corridor.
+        person.position.set(x - 2.8, 0, side * (9.6 - arrival * 2.8));
+        person.rotation.y = -side * .72;
+        const working = time > 1.5 && time < 5.8;
+        mechanic.arms.rotation.x = side * Math.sin(time * 24) * (working ? .015 : 0);
         mechanic.socket.rotation.y = working ? time * 24 : 0;
-        const approach = clamp((time - .8) / 1.6, 0, 1);
-        const retreat = clamp((time - 6) / 1.5, 0, 1);
-        const travel = approach * (1 - retreat);
-        mechanic.helper.position.set(mechanic.x + 2.3, 0, mechanic.side * (12 - travel * 3.2));
-        // Entrega contínua, em coordenadas da equipe, sem teletransportar a roda entre as mãos.
-        const handoff = clamp((time - 2.8) / .8, 0, 1);
-        const from = mechanic.helper.position.clone().add(new THREE.Vector3(-.8, 1.7, -mechanic.side * .8));
-        const to = mechanic.person.position.clone().add(new THREE.Vector3(-.8, 1.7, -mechanic.side * .8));
-        mechanic.delivery.position.copy(from).lerp(to, handoff);
-        mechanic.delivery.visible = time < 4.2;
-        mechanic.spare.visible = false;
-        // Após montar o pneu novo, o auxiliar recolhe o usado e se afasta.
-        if (time >= 4.5) {
-          mechanic.delivery.visible = true;
-          mechanic.delivery.position.copy(to).lerp(from, clamp((time - 4.5) / .8, 0, 1));
+
+        const approach = phase(.8, 1.6);
+        const cross = phase(4.2, 1);
+        const collect = phase(5.2, .6);
+        const leave = phase(5.8, 2);
+        // The assistant walks behind the service area, never through the hub.
+        helper.position.set(x + 3.6 - cross * 7.4, 0,
+          side * (12.8 - approach * 3.5 + phase(4, .2) * 3.5 - collect * 1.7 + leave * 3));
+        const handoff = phase(3.2, 1);
+        delivery.geometry = spare.geometry = options.quality === 'ultra' ? ultraWheelGeometry : wheelGeometry;
+        wheelCompound(spare, car.tyreCompound);
+        wheelCompound(delivery, time >= 4.5 ? car.tyreCompound : (car.pitCompound || car.tyreCompound));
+        const wheelHeight = wheelRadius + .9;
+        spare.visible = time >= 3.2 && time < 4.5;
+        spare.position.set(x - phase(3.2, .9) * 3.8, wheelHeight - .9 * phase(3.2, .9), side * 9.3);
+        // At 3.2s the removed wheel continues from the hub into this same pose.
+        // At 4.2s the replacement meets the visible car wheel at z=6.
+        delivery.visible = time < 4.2 || time >= 4.5;
+        if (time < 4.2) {
+          delivery.position.set(x + 3.6 * (1 - handoff), wheelHeight,
+            side * ((12.8 - approach * 3.5 - 1.8) * (1 - handoff) + 6 * handoff));
+        } else {
+          // Swap mesh roles at the parked used wheel, without a visible jump.
+          delivery.position.set(x - 3.8, wheelRadius + .9 * phase(5.4, .4), side * (9.3 + leave * 3));
         }
       }
     }
@@ -1981,9 +1997,14 @@
             const contact = contactPoint.set(x, wheelRadius, z).applyMatrix4(model.group.matrixWorld);
             const height = track.heightAt(contact.x, contact.z) + 0.15 + wheelRadius + lift;
             pivot.position.y = wheelRadius + (height - contact.y) / up.y;
-            const removal = service ? Math.min(1, Math.max(0, serviceTime - 2), Math.max(0, 6 - serviceTime)) : 0;
-            pivot.position.z = z + Math.sign(z) * removal * 1.5;
-            wheel.visible = !(service && serviceTime > 3.2 && serviceTime < 4.2);
+            pivot.position.z = z;
+            if (service) {
+              const serviceZ = serviceTime < 3.2
+                ? Math.abs(z) + (9.3 - Math.abs(z)) * pitPhase(serviceTime, 2, 1.2)
+                : 6 + (Math.abs(z) - 6) * pitPhase(serviceTime, 4.2, 1);
+              pivot.position.z = Math.sign(z) * serviceZ;
+            }
+            wheel.visible = !(service && serviceTime >= 3.2 && serviceTime < 4.2);
             wheel.rotation.z = model.spin;
             const installed = service && serviceTime >= 4.2;
             const flat = !installed && car.tyreBurst && car.burstWheel === wheelIndex;
@@ -1991,7 +2012,7 @@
             wheel.children.filter(part => part.userData.tyreBand).forEach(part => {
               part.material = (installed ? car.pitCompound || car.tyreCompound : car.tyreCompound) === 'wet' ? wetBandMaterial : dryBandMaterial;
             });
-            pivot.rotation.y = x > 0 ? -car.steering * .4 : 0;
+            pivot.rotation.y = !service && x > 0 ? -car.steering * .4 : 0;
             // Confere toda a banda de rodagem, inclusive as bordas e pneus furados.
             // Repete porque mover no eixo local também altera a posição no relevo.
             for (let pass = 0; pass < 2; pass++) {
