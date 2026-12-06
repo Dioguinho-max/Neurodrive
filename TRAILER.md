@@ -1,5 +1,29 @@
 # NeuroDrive — trailer de apresentação
 
+## Trailer 4 — NeuroDrive 1.0
+
+Nova montagem de 74 segundos em 1920 × 1080, 60 FPS, com áudio estéreo. O vídeo apresenta a versão 1.0 oficial e amplia o conteúdo mostrado no terceiro trailer.
+
+Arquivo: [NeuroDrive 1.0 — trailer em Full HD](docs/media/neurodrive-trailer-1.0.mp4).
+
+| Tempo | Conteúdo |
+| --- | --- |
+| 0–3 s | Carro na garagem e abertura da versão 1.0. |
+| 3–11 s | Menu atual e configuração do campeonato personalizado. |
+| 11–32 s | Costa Aurora, Cânion Rubro e Pico Boreal, com panorâmicas e pilotagem. |
+| 32–43 s | Distrito Neon, Arena Drift e chuva no Vale Técnico. |
+| 43–54 s | Atendimento nos boxes da Serra Verde e Safety Car conduzindo o pelotão. |
+| 54–60 s | Cerimônia do pódio com os pilotos e troféus. |
+| 60–74 s | Disputa na chegada do Autódromo Veloz, câmera para o céu e assinatura com site e QR code. |
+
+As cenas usam os modelos, pistas, efeitos e velocímetro oficiais do jogo. Menu e campeonato aparecem em capturas da interface real. As trajetórias dos carros e as câmeras são encenadas para o trailer; não são gravações de uma partida multiplayer. A música é a composição original da garagem, acompanhada pelos motores do jogo e passagem estéreo na chegada.
+
+A produção fica em `.portable-cache/trailer-v4/`, com os relatórios `validation.json` e `motion-validation.json`. O trailer anterior foi preservado em `docs/media/neurodrive-trailer.mp4`.
+
+## Histórico das produções anteriores
+
+As referências a beta e a circuitos experimentais abaixo descrevem as versões antigas dos trailers.
+
 ## Conceito
 
 **Seu carro. Sua disputa. Seus amigos.**

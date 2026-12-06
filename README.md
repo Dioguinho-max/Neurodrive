@@ -12,17 +12,19 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laborat
 
 </div>
 
-## Assista ao trailer
+## Assista ao trailer da versão 1.0
 
-[![Trailer do NeuroDrive: carros, cinco circuitos, chuva, drift e pit stops](docs/media/neurodrive-trailer-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer.mp4)
+[![NeuroDrive 1.0: novos circuitos, campeonato personalizado, Safety Car e pódio](docs/media/neurodrive-trailer-1.0-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
 <div align="center">
 
-**[▶ ABRIR O TRAILER EM FULL HD](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer.mp4)**
+**[▶ ABRIR O TRAILER EM FULL HD](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)**
 
-1080p · 60 FPS · 62 segundos · MP4, aproximadamente 42 MB
+1080p · 60 FPS · 1min14s · Áudio estéreo · MP4, aproximadamente 44 MB
 
-Clique na imagem ou no link para abrir/baixar o vídeo. O encerramento inclui um QR code para jogar.
+Conheça o menu atual, o campeonato personalizado, Costa Aurora, Cânion Rubro, Pico Boreal, o Safety Car e a celebração no pódio — além de drift, chuva e pit stops. O encerramento traz o site e um QR code para jogar.
+
+Clique na imagem ou no link para abrir ou baixar o vídeo.
 
 </div>
 
@@ -40,7 +42,7 @@ O Difícil aumenta a potência e o ritmo dos bots, com alvo de velocidade de 225
 
 ## Safety Car
 
-Corridas solo e online contam com um carro de segurança amarelo, identificado nas laterais e na traseira, giroflex e garagem exclusiva. Painéis de LED nas seis pistas sinalizam amarelo durante a neutralização e verde na relargada.
+Corridas solo e online contam com um carro de segurança amarelo, identificado nas laterais e na traseira, giroflex e garagem exclusiva. Painéis de LED ao longo dos circuitos sinalizam amarelo durante a neutralização e verde na relargada.
 
 O acionamento também detecta bloqueios: pelo menos três carros abaixo de 12 km/h, agrupados na pista por três segundos. Paradas isoladas, boxes e freadas breves não contam. O outro gatilho exige incidentes fortes com pelo menos dois carros próximos, lentos e sobre a pista. Não acontece na classificação, no Drift, em corridas de menos de três voltas, nos primeiros 35 segundos ou na última volta do líder. Até dez voltas, há no máximo uma entrada; em corridas maiores, duas, separadas por pelo menos 150 segundos de bandeira verde.
 
@@ -63,7 +65,7 @@ Os dados são da sessão atual, sem moedas adicionais ou gravação no perfil. N
 | Modo | O que você encontra |
 | --- | --- |
 | **Corrida solo** | Classificação para definir o grid, cinco adversários de IA, dificuldades selecionáveis e provas curtas ou longas. |
-| **Campeonato** | Etapas e pontuação acumulada. No online, votação da próxima pista e anúncio do campeão. |
+| **Campeonato** | No solo, calendário personalizado de 2 a 7 etapas, com escolha e ordem dos circuitos. No online, votação da próxima pista e anúncio do campeão. |
 | **Multiplayer** | Salas por código para até seis jogadores, convites por link ou QR code e revanche na mesma sala. |
 | **Desafio Drift** | Dois minutos para conectar derrapagens, multiplicar pontos e buscar medalhas e recordes. Freio de mão e acertos Estável/Solto. |
 | **Desafios entre amigos** | Corrida de uma volta, melhor volta e duelo de drift, com placar da sessão. |
@@ -76,7 +78,15 @@ Os rivais têm estilos distintos: Luna se destaca na chuva, Rafa busca ultrapass
 
 Em **Ajustes → Mostrar minimapa**, acompanhe o traçado, sua posição, os adversários e a entrada dos boxes. A preferência fica salva neste dispositivo. No celular, o mapa usa uma versão compacta e transparente acima das setas, sem capturar toques. Ele se esconde ao abrir as opções dos boxes e em telas muito baixas. Começa ligado para novos jogadores; preferências já salvas são respeitadas.
 
-## Cinco circuitos, diferentes desafios
+## Prepare sua próxima disputa
+
+Na aba **Jogar**, escolha o modo e o circuito e avance para configurar clima, dificuldade e voltas. A seleção mostra o cenário 3D real em uma panorâmica animada: use as setas ou deslize no celular para passar de pista. A seleção online também conta com essa apresentação.
+
+No **campeonato solo**, monte um calendário de **2 a 7 etapas**, escolha os circuitos e organize a ordem. A prévia seleciona a primeira etapa. O calendário fica salvo neste navegador; a pontuação vale para a sessão atual. Clima, dificuldade e número de voltas escolhidos se aplicam a todas as etapas.
+
+A prévia respeita a opção de movimento reduzido e libera a cena quando deixa de ser exibida. Se o renderizador não puder iniciar, o menu usa uma imagem estática da pista.
+
+## Sete circuitos de corrida e uma arena de Drift
 
 | Circuito | Identidade |
 | --- | --- |
@@ -87,8 +97,9 @@ Em **Ajustes → Mostrar minimapa**, acompanhe o traçado, sua posição, os adv
 | **Distrito Neon** | Circuito urbano com prédios, túnel iluminado, calçadas e uma reta longa. |
 | **Costa Aurora** | Circuito costeiro com curvas rápidas, mar, coqueiros e farol. |
 | **Cânion Rubro** | Circuito de deserto com mesas rochosas, cactos e sequências técnicas. |
+| **Pico Boreal** | Curvas largas, pinheiros e montanhas nevadas ao fundo, com asfalto livre de neve. |
 
-O Distrito Neon agora é oficial, com moedas e recordes competitivos. Os campeonatos existentes usam os três circuitos principais.
+Os sete circuitos de corrida estão disponíveis no solo e no online, incluindo moedas e recordes competitivos. A Arena Drift é dedicada às derrapagens. Ao publicar uma atualização com novas pistas, atualize frontend e backend juntos para manter salas e recordes compatíveis.
 
 ## Dentro e fora da pista
 
@@ -219,17 +230,3 @@ Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experime
 As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 1.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
 
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
-
-Os três circuitos também participam de salas online, revanche, moedas e recordes. Atualize o backend junto com o frontend: o esquema PostgreSQL amplia automaticamente os circuitos aceitos, preservando os recordes anteriores. O campeonato clássico continua com suas três etapas.
-
-### Campeonato personalizado e Pico Boreal
-
-No campeonato solo, monte um calendário de 2 a 7 etapas, escolha e reordene os circuitos. O calendário fica salvo neste navegador; a pontuação do campeonato vale para a sessão atual. Voltas, clima e dificuldade escolhidos valem para todas as etapas.
-
-Pico Boreal traz curvas largas, pinheiros e montanhas nevadas ao fundo, com asfalto livre de neve. Disponível no solo, no Drift e no online, incluindo recordes. Atualize também o backend ao publicar para liberar o circuito nas salas e no banco de recordes.
-
-### Preparar a disputa
-
-Na aba Jogar, escolha modo e circuito e avance para configurar a corrida. A prévia usa o cenário 3D real, com uma câmera aérea animada mostrando o traçado inteiro. Use as setas ou deslize no celular; no campeonato, a prévia seleciona a primeira etapa. Clima e dificuldade usam botões, com atalhos para o número de voltas.
-
-A prévia limita a animação a 20 quadros por segundo e libera a cena quando sai da tela ou o menu fecha. A preferência de movimento reduzido mantém a câmera parada. Capturas estáticas servem de alternativa se o renderizador não puder iniciar. A seleção online também usa a apresentação animada.
