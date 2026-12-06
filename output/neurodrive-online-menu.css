@@ -58,7 +58,7 @@ body:has(#online-spectator:not([hidden])) .race-touch { display:none; }
  #online-lobby[open] { display:block; padding:20px 16px; }
  .online-menu-hero { position:static; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:0; }
  #online-lobby .online-brand { font-size:36px; margin:0; }
- .online-menu-hero>.online-kicker,.online-hero-art,.online-hero-caption,.online-menu-hero>.beta-notice { display:none; }
+ .online-menu-hero>.online-kicker,.online-hero-art,.online-hero-caption,.online-menu-hero>.version-notice { display:none; }
  #online-lobby .online-home-link { margin:0; font-size:12px; }
  .online-menu-tabs { margin:24px 0; }
  #online-room,#online-options { padding:14px; }

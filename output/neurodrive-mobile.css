@@ -14,7 +14,7 @@
   .game-toolbar .game-brand { font-size: 16px; order: 2; margin-right: 0; }
   #race-menu-open, #online-menu { order: 0; }
   #race-show-results { order: 1; }
-  .game-toolbar .beta-badge { font-size: 8px; padding: 3px; }
+  .game-toolbar .version-badge { font-size: 8px; padding: 3px; }
   .game-toolbar .btn { min-height: 44px; padding: 8px 10px; font-size: 11px; }
   #race-session { top: calc(env(safe-area-inset-top, 0px) + 49px); left: max(10px, env(safe-area-inset-left)); right: calc(max(10px, env(safe-area-inset-right)) + 154px); margin: 0; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .drive-hud { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; right: max(10px, env(safe-area-inset-right)); width: 144px; }

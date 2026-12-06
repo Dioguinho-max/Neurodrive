@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const dictionary = {
+    '1.0 OFICIAL · RACING WITH FRIENDS':'1.0 OFFICIAL · RACING WITH FRIENDS',
     "Escolha de 2 a 7 etapas e organize os circuitos. Voltas, clima e dificuldade valem para todas as etapas. Pontos: 25, 18, 15, 12, 10 e 8. Desempate por vitórias e ordem inicial dos pilotos. Progresso válido nesta sessão; as moedas da Copa Neuro são disputadas no online.":"Choose 2 to 7 rounds and arrange the circuits. Laps, weather and difficulty apply to every round. Points: 25, 18, 15, 12, 10 and 8. Ties are broken by wins and initial driver order. Progress lasts for this session; Neuro Cup coins are earned online.",
     'Pico Boreal':'Boreal Peak',
     'Altitude':'Altitude',
@@ -291,7 +292,7 @@
     'Entre na conta para destacar sua posição.':'Sign in to highlight your position.', 'Referência do circuito':'Circuit benchmark', 'Sem marcas':'No records',
     'Primeira vitória':'First win', 'Primeiro pódio':'First podium', 'Recordista':'Record holder', 'Novo recorde pessoal':'New personal best',
     'Primeira marca competitiva':'First competitive time', '🏆 RECORDE DO CIRCUITO':'🏆 CIRCUIT RECORD',
-    'Sala (Esc)':'Room (Esc)', 'Online · beta · 2 a 6 jogadores':'Online · beta · 2 to 6 players',
+    'Sala (Esc)':'Room (Esc)', 'Online · 1.0 · 2 a 6 jogadores':'Online · 1.0 · 2 to 6 players',
     'Dispute com seus amigos':'Race with your friends', 'Jogo em desenvolvimento. Você pode encontrar bugs e mudanças durante os testes.':'Game in development. You may encounter bugs and changes during testing.',
     'Entre na conta no menu principal antes de conectar.':'Sign in from the main menu before connecting.',
     'Conexão ainda não medida.':'Connection not measured yet.', 'Entrar no multiplayer':'Join multiplayer',

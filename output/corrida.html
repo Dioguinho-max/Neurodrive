@@ -44,12 +44,14 @@
 <link rel="stylesheet" href="neurodrive-review.css">
 <link rel="stylesheet" href="neurodrive-menu-polish.css"><script src="neurodrive-menu-polish.js" defer></script>
 <script src="neurodrive-championship-setup.js" defer></script>
+<script src="neurodrive-circuit-picker.js" defer></script>
+<script src="neurodrive-race-setup.js" defer></script>
 </head>
-  <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">BETA &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
+  <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">1.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
     <main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>
       <header class="viz-row game-toolbar">
-        <div class="game-brand">NEURO<span>DRIVE</span> <small class="beta-badge">BETA</small></div>
+        <div class="game-brand">NEURO<span>DRIVE</span> <small class="version-badge">1.0</small></div>
         <button class="btn" id="race-menu-open">Menu (Esc)</button>
       <button class="btn" id="race-show-results" hidden>Ver resultados</button>
       </header>
@@ -126,7 +128,7 @@
  <div class="home-car-caption"><span>SEU CARRO</span><strong id="home-car-name">Original</strong><button class="btn" id="home-customize">Personalizar →</button></div>
  </div>
  <button class="home-pilot" id="home-pilot"><span class="home-avatar" id="home-avatar">ND</span><span><strong id="home-pilot-name">Piloto visitante</strong><small id="home-pilot-detail">Entre para salvar seu progresso</small></span><span id="home-pilot-coins">—</span></button>
-          <div class="menu-garage-footer"><div class="beta-notice"><strong class="beta-badge">BETA</strong> Temporada de estreia.</div><button id="menu-music" class="btn" type="button" aria-pressed="false">♫ Música da garagem</button></div>
+          <div class="menu-garage-footer"><div class="version-notice"><strong class="version-badge">1.0</strong> Temporada de estreia.</div><button id="menu-music" class="btn" type="button" aria-pressed="false">♫ Música da garagem</button></div>
           <p>Encontre o traçado. Conquiste a pole.<br>Dispute cada posição.</p>
           <div class="menu-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         </div>

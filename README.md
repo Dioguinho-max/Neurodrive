@@ -8,7 +8,7 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laborat
 
 **[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente)
 
-**BETA — um projeto independente em evolução.**
+**VERSÃO 1.0 OFICIAL — um projeto independente para correr com os amigos.**
 
 </div>
 
@@ -216,7 +216,7 @@ Os testes cobrem física, contas, menus, multiplayer, pneus, clima e outros recu
 
 Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experimentar e se divertir com amigos. O NeuroDrive reúne entretenimento e um laboratório didático de redes neurais em um mesmo projeto.
 
-As moedas são virtuais, sem compras com dinheiro real. O projeto está em beta; não é um simulador profissional de automobilismo.
+As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 1.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
 
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
 
@@ -227,3 +227,9 @@ Os três circuitos também participam de salas online, revanche, moedas e record
 No campeonato solo, monte um calendário de 2 a 7 etapas, escolha e reordene os circuitos. O calendário fica salvo neste navegador; a pontuação do campeonato vale para a sessão atual. Voltas, clima e dificuldade escolhidos valem para todas as etapas.
 
 Pico Boreal traz curvas largas, pinheiros e montanhas nevadas ao fundo, com asfalto livre de neve. Disponível no solo, no Drift e no online, incluindo recordes. Atualize também o backend ao publicar para liberar o circuito nas salas e no banco de recordes.
+
+### Preparar a disputa
+
+Na aba Jogar, escolha modo e circuito e avance para configurar a corrida. A prévia usa o cenário 3D real, com uma câmera aérea animada mostrando o traçado inteiro. Use as setas ou deslize no celular; no campeonato, a prévia seleciona a primeira etapa. Clima e dificuldade usam botões, com atalhos para o número de voltas.
+
+A prévia limita a animação a 20 quadros por segundo e libera a cena quando sai da tela ou o menu fecha. A preferência de movimento reduzido mantém a câmera parada. Capturas estáticas servem de alternativa se o renderizador não puder iniciar. A seleção online também usa a apresentação animada.

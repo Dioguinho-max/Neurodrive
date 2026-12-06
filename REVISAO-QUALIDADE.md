@@ -28,3 +28,23 @@ O comando executa os testes permanentes em sequência, ignora arquivos temporár
 Esta revisão não comprova ausência de bugs. Não foram reproduzidas partidas prolongadas em celulares e Chromebooks físicos, nem carga de várias salas simultâneas em produção. Os testes de renderização usam geometria real com partes simuladas; a verificação de navegador dos painéis não equivale a medir o desempenho gráfico da corrida.
 
 Nenhuma publicação, migração de banco de produção ou alteração de contas reais foi feita nesta revisão.
+
+## Revisão para a versão 1.0 — 02/12/2026
+
+- Primeira rodada: 77/84 arquivos aprovados. A prévia do campeonato ignorava a primeira pista personalizada; corrigida e coberta por regressão.
+- Testes revisados para o catálogo atual de pistas/pinturas, identificação dos carros pelos eixos das rodas, eventos de ponteiro, relógio simulado e comportamento atual da defesa/direção.
+- Rodada final completa: **84/84 arquivos aprovados**, incluindo contas, recompensas, PostgreSQL local, seis jogadores LAN, online, chuva, boxes, Safety Car, pneus, IA, controles e laboratório. Registro local: `.portable-cache/release-test-final.log`.
+- Sintaxe validada em 66 arquivos da aplicação, servidor e scripts.
+- Campeonatos de 2 e 7 etapas exercitados pelo teste de interface, incluindo pontuação, passagem de etapas e campeão.
+- Edge headless com scripts reais: inicialização mobile, alternativa sem tela cheia, cinco abas do menu, primeira etapa personalizada, apresentação, pausa e retomada sem erros de execução no fluxo observado.
+- Seletor visual: imagens reais do renderizador, navegação entre pistas, atalhos de voltas, painel online criar/entrar e verificação de largura em 1280×720, 390×844 e 844×390. Sem cena WebGL adicional no seletor.
+
+### Decisão de lançamento
+
+Bateria automatizada aprovada; o selo beta permanece. Ainda falta validação em aparelhos reais e no serviço publicado. Antes da 1.0, realizar uma sessão de pelo menos 30 minutos com seis jogadores, incluindo celular/Chromebook, confirmar estabilidade visual e dos controles, reconexão, resultados e persistência das contas. Completar também um campeonato e uma corrida com chuva e pit stops. Anotar aparelho, navegador, FPS, ping e qualquer falha.
+
+Nenhum deploy, alteração de versão ou migração de produção foi realizado nesta revisão.
+
+## Identificação oficial — 05/12/2026
+
+Por solicitação do autor, o jogo passa a exibir a versão 1.0 oficial. Pacote: 1.0.0. Os limites de validação descritos acima continuam registrados; a mudança do selo não representa testes adicionais em dispositivos físicos. O identificador interno da temporada permanece para preservar recordes; apenas seu nome de apresentação foi atualizado.

@@ -65,7 +65,7 @@ body:has(#race-intro[open]) :is(.race-tower, .race-touch, .drive-hud, #race-pit-
  #race-menu .menu-hero .menu-eyebrow { display: none; }
  .home-showroom { height: 220px; }
  .home-pilot { padding: 10px; margin: 10px 0 18px; }
- #race-menu .beta-notice { margin: 12px 0; }
+ #race-menu .version-notice { margin: 12px 0; }
  #race-menu .menu-pages { position: relative; }
  #race-menu .menu-pages .btn { font-size: 11px; }
  #race-menu .menu-settings { grid-template-columns: 1fr; }

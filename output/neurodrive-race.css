@@ -188,9 +188,9 @@ body { overflow: hidden; }
   .race-tower li { padding: 4px; }
   .race-menu[open] { align-content: start; }
 }
-.beta-badge { display: inline-block; vertical-align: middle; padding: 3px 7px; border: 1px solid #eec77970; border-radius: 5px; background: #32291d; color: #ffe0a1; font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .1em; white-space: nowrap; }
-.beta-notice { margin: 14px 0; padding: 12px; border-left: 2px solid #eec779; border-radius: 4px; background: #eec7790d; color: #e5d9c1; font-size: 13px; line-height: 1.6; }
-.beta-notice .beta-badge { margin-right: 6px; }
+.version-badge { display: inline-block; vertical-align: middle; padding: 3px 7px; border: 1px solid #eec77970; border-radius: 5px; background: #32291d; color: #ffe0a1; font: 700 10px/1.4 system-ui, sans-serif; letter-spacing: .1em; white-space: nowrap; }
+.version-notice { margin: 14px 0; padding: 12px; border-left: 2px solid #eec779; border-radius: 4px; background: #eec7790d; color: #e5d9c1; font-size: 13px; line-height: 1.6; }
+.version-notice .version-badge { margin-right: 6px; }
 .menu-pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0; }
 #menu-race-screen > .btn { width: 100%; min-height: 44px; margin-top: 10px; }
 .menu-pages [aria-pressed="true"], .garage-actions [aria-pressed="true"] { background: #265341; border-color: #8bf0ba; color: #d9ffe9; }
@@ -222,7 +222,7 @@ body { overflow: hidden; }
 .cup-card span { color: #f5c758; }
 .event-card:hover, .event-card:focus-visible { border-color: #fff; background-color: #25475e; }
 #race-menu-play, #race-menu-resume { min-height: 58px; text-transform: uppercase; font-weight: 800; letter-spacing: .12em; background: #98f1be; color: #092018; border: 0; }
-.race-menu .beta-notice { font-size: 11px; max-width: 350px; background: transparent; border: 0; padding: 0; opacity: .8; }
+.race-menu .version-notice { font-size: 11px; max-width: 350px; background: transparent; border: 0; padding: 0; opacity: .8; }
 .race-menu .menu-lights { display: none; }
 .race-menu[data-state="pause"] .menu-hero h2 { font-size: clamp(48px, 6vw, 80px); }
 .race-menu[data-state="pause"] .menu-showcar { max-height: 160px; }

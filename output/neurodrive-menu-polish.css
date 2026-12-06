@@ -36,7 +36,7 @@
  .online-entry-choices{gap:8px}#online-lobby .online-entry-choices button{padding:12px;grid-template-columns:1fr}.online-entry-choices span{display:none}.online-entry-choices strong{font-size:15px}
  .pause-session-summary{padding:14px;gap:10px}.pause-session-summary div strong{font-size:14px}
 }
-@media(max-height:500px) and (min-width:600px){#race-menu[data-state="home"] .menu-hero{display:none}#race-menu[open],#online-lobby[open]{grid-template-columns:1fr!important}#online-lobby .online-menu-hero{display:none}}
+@media(max-height:500px) and (min-width:600px){#race-menu[open],#online-lobby[open]{grid-template-columns:1fr!important}#online-lobby .online-menu-hero{display:none}}
 @media(prefers-reduced-motion:reduce){#race-menu .mode-shortcut{transition:none}}
 
 @media(max-height:500px) and (min-width:600px){
@@ -51,3 +51,27 @@
 }
 
 #championship-setup{padding:18px;margin:18px 0;border:1px solid #91efbf55;background:#10242b;border-radius:14px}#championship-setup[hidden]{display:none}#championship-setup h4{font-size:20px;margin:0 0 10px}#championship-setup p{font-size:14px;line-height:1.5;color:#b8d0d6}.championship-stage{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);gap:8px;align-items:end;margin:12px 0}.championship-stage label{display:grid;gap:6px;font-size:13px}.championship-stage button{height:44px;padding:4px!important}.championship-stage select{width:100%;min-width:0}@media(max-width:500px){#championship-setup{padding:12px}.championship-stage{gap:5px;grid-template-columns:minmax(0,1fr) repeat(3,40px)}}
+
+.circuit-picker{display:grid!important;grid-template-columns:minmax(0,1fr)!important;overflow:hidden}.circuit-picker-photo{min-width:0}.circuit-picker-photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:12px;touch-action:pan-y}.circuit-picker-controls{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;padding:12px 0}.circuit-picker-controls strong{text-align:center;font-size:16px}.circuit-picker-controls .btn{padding:8px;min-height:44px;font-size:22px}.circuit-picker .circuit-map-panel{display:none}.circuit-picker .circuit-preview-info{padding:8px 0}.race-length-presets{display:flex;gap:6px;margin-top:8px}.race-length-presets .btn{flex:1;min-height:44px;padding:8px;font-size:13px}.race-length-presets [aria-pressed="true"]{background:#a1efc7;color:#10251c;border-color:#a1efc7}@media(max-height:500px){.circuit-picker-photo img{max-height:220px}}
+
+.circuit-live-canvas{width:100%;height:auto;aspect-ratio:16/9;display:block;border-radius:12px;touch-action:pan-y}.circuit-live-canvas[hidden],.circuit-picker-photo img[hidden],.setup-stage[hidden]{display:none!important}.setup-step-tabs{display:flex;gap:10px;margin:18px 0}.setup-step-tabs .btn{flex:1;min-height:48px}.setup-step-tabs [aria-pressed="true"],.setup-choice-cards [aria-pressed="true"]{background:#a1efc7;color:#10251c;border-color:#a1efc7}.setup-continue{width:100%;min-height:54px;margin:18px 0}.setup-back{margin-bottom:18px}.setup-choice-cards{display:grid;gap:8px;margin-top:8px}.setup-choice-cards .btn{min-height:46px;text-align:left;padding:12px}.setup-native-select{display:none!important}.setup-stage .circuit-picker-photo{max-width:100%}.setup-stage .circuit-picker-photo img,.setup-stage .circuit-live-canvas{max-height:420px}.setup-stage .presentation-entry{margin-top:20px}@media(max-width:600px){.setup-step-tabs .btn{font-size:13px!important}.setup-stage .circuit-live-canvas{max-height:240px}}
+
+/* Panoramic circuit selection: edge-to-edge scene and sliding transitions. */
+#race-menu .circuit-picker,#online-lobby .circuit-picker{position:relative;padding:0;margin:24px 0;background:none;border:0;border-radius:0;box-shadow:none;gap:0;overflow:hidden}
+.circuit-panorama{position:relative;overflow:hidden;isolation:isolate;background:#11212a;aspect-ratio:16/11}
+.circuit-panorama-media{position:absolute;inset:0;will-change:transform}
+.circuit-panorama::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 48%,#07121b70 65%,#07121bf2 100%);z-index:2}
+#race-menu .circuit-panorama img,#race-menu .circuit-panorama canvas,#online-lobby .circuit-panorama img,#online-lobby .circuit-panorama canvas{display:block;width:100%;height:100%;max-height:none;border-radius:0;object-fit:cover}
+.circuit-panorama .circuit-outgoing{position:absolute;inset:0;z-index:1;pointer-events:none}
+#race-menu .circuit-picker .circuit-preview-info,#online-lobby .circuit-picker .circuit-preview-info{position:absolute;bottom:72px;left:24px;right:24px;z-index:3;padding:0;pointer-events:none;color:#eff9f7}
+.circuit-picker .circuit-preview-info h4{font-size:clamp(26px,3vw,42px);line-height:1.1;margin:8px 0 12px;text-shadow:0 2px 10px #0005}
+.circuit-picker .circuit-preview-info small{color:#c1d8dd;font-size:12px;line-height:1.5}
+.circuit-picker #circuit-preview-eyebrow{font-size:10px;letter-spacing:.16em;color:#a5efcc}
+.circuit-picker .circuit-preview-stats{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px}
+#race-menu .circuit-picker .circuit-preview-stats p{padding:0;margin:0;border:0;border-radius:0;background:none;font-size:13px;color:#e2ecee}
+#race-menu .circuit-picker-controls,#online-lobby .circuit-picker-controls{padding:8px 0;grid-template-columns:48px 1fr 48px;border-bottom:1px solid #ffffff25;gap:16px}
+.circuit-picker-controls strong{font-size:12px;letter-spacing:.22em;color:#afc8d0}
+#race-menu .circuit-picker-controls .btn,#online-lobby .circuit-picker-controls .btn{border:0;background:transparent;border-radius:0;font-size:26px;box-shadow:none;color:#a1efc7}
+.circuit-picker-controls .btn:hover{background:#a1efc714!important}
+@media(max-width:600px){.circuit-panorama{aspect-ratio:4/3}.circuit-picker .circuit-preview-info h4{font-size:26px}#race-menu .circuit-picker .circuit-preview-info,#online-lobby .circuit-picker .circuit-preview-info{left:14px;right:14px;bottom:70px}.circuit-picker #circuit-preview-description{display:none}}
+@media(prefers-reduced-motion:reduce){.circuit-panorama-media{will-change:auto}}

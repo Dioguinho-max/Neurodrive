@@ -36,7 +36,7 @@
  #race-menu .home-car-caption strong{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #race-menu .home-car-caption .btn{grid-column:1;grid-row:auto;min-height:38px;padding:6px 10px;font-size:12px;justify-self:start;max-width:100%}
  #race-menu .menu-hero h2{font-size:28px}
- #race-menu .menu-garage-footer .beta-notice{display:none}
+ #race-menu .menu-garage-footer .version-notice{display:none}
  #race-menu .menu-section{padding-top:12px}
  #race-menu .menu-section h3{font-size:24px;margin:8px 0 14px}
 }

@@ -36,7 +36,7 @@
       canvas.addEventListener(type, handler, settings);
       listeners.push([type, handler, settings]);
     }
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.quality !== 'performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.menuPreview || options.quality !== 'performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1367,7 +1367,9 @@
       if (!width || !height) return;
       if (width !== viewportWidth || height !== viewportHeight) {
         // Keep HUD at native resolution; cap only the expensive 3D framebuffer.
-        if (options.quality === 'performance') renderer.setPixelRatio(Math.min(
+        if (options.menuPreview) renderer.setPixelRatio(Math.min(
+          Math.max(window.devicePixelRatio || 1, 1.5), 2, 1920 / width, 1080 / height));
+        else if (options.quality === 'performance') renderer.setPixelRatio(Math.min(
           window.devicePixelRatio || 1, 1, 1280 / width, 720 / height));
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
@@ -1433,7 +1435,7 @@
           scene.fog.far = distance + radius * 3;
           const far = Math.max(5000, distance + radius * 3);
           if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); }
-          const angle = -.8 + introProgress * .16;
+          const angle = -.8 + introProgress * .16 + (options.menuPreview && !reduceCameraMotion ? Math.sin(motionNow*.00012)*.32 : 0);
           const height = track.heightAt(cx, cz);
           camera.position.set(cx + Math.cos(angle) * distance * .38, height + distance * .925, cz + Math.sin(angle) * distance * .38);
           camera.lookAt(cx, height, cz);

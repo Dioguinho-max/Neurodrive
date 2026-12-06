@@ -142,7 +142,7 @@ assert.equal(nodes['race-menu'].open, false);
 console.log('OK: menu inicial, configurações, pausa pelo menu, retomada, resultados, teclado e reinício.');
 nodes['race-menu-open'].onclick();
 const customCalendar=process.env.NEURO_TEST_CALENDAR?.split(',');
-if(customCalendar)host.NeuroChampionshipSetup={tracks:()=>customCalendar};
+if(customCalendar)host.NeuroChampionshipSetup={tracks:()=>customCalendar,refresh(){}};
 nodes['menu-mode'].value = 'championship';
 nodes['menu-laps'].value = '1';
 nodes['race-menu-play'].onclick();

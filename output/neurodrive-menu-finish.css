@@ -62,7 +62,7 @@
 #race-menu #race-menu-play, #race-menu #race-menu-resume { border-radius:3px; min-height:54px; letter-spacing:.08em; }
 #race-menu .pause-actions .btn { border-radius:3px; background:linear-gradient(90deg,#172b37,#101a25); }
 .menu-garage-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
-#race-menu .menu-garage-footer .beta-notice { margin:10px 0; }
+#race-menu .menu-garage-footer .version-notice { margin:10px 0; }
 #race-menu #menu-music { min-height:44px; padding:8px 12px; font-size:11px; background:transparent; border-radius:3px; }
 #race-menu #menu-music[aria-pressed="true"] { border-color:#99f0c8; color:#99f0c8; background:#99f0c80c; }
 @media (max-width:850px) {

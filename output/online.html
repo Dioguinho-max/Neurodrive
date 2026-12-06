@@ -30,12 +30,13 @@
 <link rel="stylesheet" href="neurodrive-menu-mobile.css">
 <link rel="stylesheet" href="neurodrive-review.css">
 <link rel="stylesheet" href="neurodrive-menu-polish.css"><script src="neurodrive-menu-polish.js" defer></script>
+<script src="neurodrive-circuit-picker.js" defer></script>
 </head>
-<body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">BETA &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div><main id="neuro-race">
+<body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">1.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><div id="weather-rain" class="weather-rain" aria-hidden="true"></div><main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>
   <aside id="record-celebration" class="record-celebration" role="status" aria-live="polite" hidden><strong id="record-celebration-title"></strong><span id="record-celebration-detail"></span></aside>
   <div class="race-stage"><canvas id="np-track-3d" aria-label="Corrida online 3D"></canvas><div id="race-banner" role="status"></div></div>
-  <header class="viz-row game-toolbar"><div class="game-brand">NEURO<span>DRIVE ONLINE</span> <small class="beta-badge">BETA</small></div><button class="btn" id="online-menu">Sala (Esc)</button></header>
+  <header class="viz-row game-toolbar"><div class="game-brand">NEURO<span>DRIVE ONLINE</span> <small class="version-badge">1.0</small></div><button class="btn" id="online-menu">Sala (Esc)</button></header>
       <aside class="drive-hud" aria-label="Painel de pilotagem" id="online-hud" hidden>
         <div class="drive-dial" id="race-instruments" data-redline="false">
           <svg viewBox="0 0 268 204" aria-hidden="true">
@@ -76,12 +77,12 @@
       <div class="online-hero-art" aria-hidden="true"><svg viewBox="0 0 480 300"><path d="M-50 240C130 260 55 40 230 75S310 310 530 70"/><g transform="translate(155 96) rotate(-35)"><rect x="-16" y="-30" width="32" height="60" rx="8"/><path d="M-11-12H11L9 5H-9Z"/></g><g transform="translate(340 211) rotate(62)"><rect x="-16" y="-30" width="32" height="60" rx="8"/><path d="M-11-12H11L9 5H-9Z"/></g></svg><span>ONLINE / 06</span></div>
       <p class="online-hero-caption">Uma sala. Grandes disputas.</p>
       <a class="btn online-home-link" href="corrida.html">← Menu principal</a>
-      <div class="beta-notice"><strong class="beta-badge">BETA</strong> Online · 2 a 6 jogadores</div>
+      <div class="version-notice"><strong class="version-badge">1.0</strong> Online · 2 a 6 jogadores</div>
     </aside>
     <div class="online-menu-content">
     <nav class="online-menu-tabs" aria-label="Menu online"><button type="button" class="btn" id="online-tab-session" aria-pressed="true" aria-controls="online-session-page"><small>01</small>Sala e disputa</button><button type="button" class="btn" id="online-tab-settings" aria-pressed="false" aria-controls="online-preferences"><small>02</small>Ajustes</button></nav>
     <section id="online-session-page">
-    <p class="race-results-eyebrow">Online · beta · 2 a 6 jogadores</p><h1 id="online-title">Dispute com seus amigos</h1>
+    <p class="race-results-eyebrow">Online · 1.0 · 2 a 6 jogadores</p><h1 id="online-title">Dispute com seus amigos</h1>
     <fieldset id="online-language" class="language-settings"><legend>Idioma</legend><div class="language-options" role="group" aria-label="Idioma" translate="no">
 <button class="btn" type="button" data-language="pt-BR" aria-pressed="true" lang="pt-BR"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="#229e45" d="M0 0h28v20H0z"/><path fill="#ffe34b" d="m14 2 12 8-12 8L2 10Z"/><circle cx="14" cy="10" r="5" fill="#20469c"/><path d="M9 9q5-2 10 2" fill="none" stroke="white" stroke-width="1.3"/></svg>Portugu&#234;s</button>
 <button class="btn" type="button" data-language="en-US" aria-pressed="false" lang="en-US"><svg viewBox="0 0 28 20" aria-hidden="true"><path fill="white" d="M0 0h28v20H0z"/><path stroke="#c9384b" stroke-width="1.54" d="M0 .77h28M0 3.85h28M0 6.92h28M0 10h28M0 13.08h28M0 16.15h28M0 19.23h28"/><path fill="#25426f" d="M0 0h12v10.77H0z"/><path fill="white" d="m3 2 .5 1h1l-.8.7.3 1L3 4l-1 .7.3-1L1.5 3h1Zm5 0 .5 1h1l-.8.7.3 1L8 4l-1 .7.3-1L6.5 3h1ZM3 6l.5 1h1l-.8.7.3 1L3 8l-1 .7.3-1L1.5 7h1Zm5 0 .5 1h1l-.8.7.3 1L8 8l-1 .7.3-1L6.5 7h1Z"/></svg>English</button>

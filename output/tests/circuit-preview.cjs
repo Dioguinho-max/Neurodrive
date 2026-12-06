@@ -15,6 +15,6 @@ for(const track of api.NeuroTracks){
 assert.equal(maps.size,api.NeuroTracks.length);
 get('menu-mode').value='championship';api.updateNeuroCircuitPreview(get);
 assert.equal(get('circuit-preview-name').textContent,'Serra Verde');
-console.log('OK: four distinct circuit maps, physics-based lengths and championship first round.');
+console.log('OK: all distinct circuit maps, physics-based lengths and championship first round.');
 
 api.NeuroChampionshipSetup={tracks:()=>['boreal','costa']};api.updateNeuroCircuitPreview(get);assert.equal(get('circuit-preview-name').textContent,'Pico Boreal');

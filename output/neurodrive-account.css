@@ -67,7 +67,7 @@
 @media(max-width:850px) {
   #race-menu[open][data-page="account"] { display: block; }
   #race-menu[data-page="account"] .menu-hero { position: static; }
-  #race-menu[data-page="account"] .menu-hero .beta-notice { display: none; }
+  #race-menu[data-page="account"] .menu-hero .version-notice { display: none; }
 }
 @media(max-width:650px) {
   #garage-account .account-hero { padding: 16px; }
