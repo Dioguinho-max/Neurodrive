@@ -5,6 +5,8 @@
   const fpsDisplay = window.createNeuroFPS?.(get('show-fps'), get('game-fps'));
   const updateHUD = window.createRaceHUD(get);
   const drivingReviewUI = window.createNeuroReviewUI?.(get('neuro-race'), get('race-results-improvement'));
+  const ghost = window.createNeuroGhost?.();
+  if (get('show-ghost') && ghost) { get('show-ghost').checked=ghost.enabled;get('show-ghost').onchange=()=>ghost.setEnabled(get('show-ghost').checked); }
   const minimap = window.createNeuroMinimap?.(get('neuro-race'), get('show-minimap'));
   const teamRadio = window.createNeuroRadio?.(get('neuro-race'));
   const updateSignals = window.createRaceSignals(get);
@@ -448,6 +450,7 @@
       ? race.cars.find((car) => !car.done && !car.pitExit) || player : player;
     if (finale && !race.qualifying) renderer?.setCeremony?.(race.standings(), finale.elapsed);
     easterEgg?.update(renderer);
+    renderer?.setGhost?.(started && !paused && !intro?.active && !finale && spectator===player ? ghost?.pose(race,track) : null);
     renderer?.update(race.cars, player, false, spectator, race.phase === 'finished', race.safetyCar);
     window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing');
     const ranking = race.standings();
@@ -741,6 +744,7 @@
       touches.forEach((action) => { input[action] = true; });
       while (accumulator >= 1000 / 60) {
         race.step(input);
+        ghost?.step(race,track);
         accumulator -= 1000 / 60;
       }
     }

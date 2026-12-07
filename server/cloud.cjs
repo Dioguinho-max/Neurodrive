@@ -112,6 +112,9 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
       }
       if (url.pathname === '/api/tutorial/complete') {
         await store.completeTutorial(id);
+      } else if (url.pathname === '/api/customization') {
+        await store.limit(hash('customization:' + id));
+        await store.updateCustomization(id, require('./customization.cjs')(data));
       } else if (url.pathname === '/api/profile') {
         await store.limit(hash('profile:' + id));
         await store.updatePilot(id, pilot.details(data));

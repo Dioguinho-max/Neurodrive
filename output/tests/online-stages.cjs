@@ -26,7 +26,7 @@ function inbox(ws) {
   const server = http.createServer(), awards = [], records = [];
   let releaseAward;
   const online = attachOnline(server, { origin: 'http://test', store: {
-    profile: async id => ({ username: `Pilot_${id}`, equipped: 'original' }),
+    profile: async id => ({ username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
     award: async (...args) => { awards.push(args); return new Promise(resolve => { releaseAward = resolve; }); },
     saveRecord: async (...args) => { records.push(args); return {previous:47000,milliseconds:45000,improvement:2000,circuit:true,track:'serra',season:'beta-1'}; },
   } });
@@ -50,6 +50,7 @@ function inbox(ws) {
     a.send({ type: 'start' }); const first = await a.next(m => m.type === 'state');
     b.send({type:'safety-test'});assert.match((await b.next(m=>m.type==='error')).message,/dono/);
     a.send({type:'safety-test'});assert.match((await a.next(m=>m.type==='error')).message,/indispon/);
+    assert(first.cars.filter(car=>car.player).every(car=>car.skin.customization.number===27),'Saved cosmetic configuration reaches every online car');
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
     assert(first.cars.every(car => car.weatherMode === 'changing' && car.wetness === 0));
     assert.equal(first.laps, 3); assert(first.cars.every(car => !car.rewardPending));

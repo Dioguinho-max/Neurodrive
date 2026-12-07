@@ -41,6 +41,16 @@ async function api(route, data, cookie = '', extra = {}) {
     assert.match(registration.cookie, /HttpOnly/);
     assert.match(registration.cookie, /SameSite=Strict/);
     let cookie = registration.cookie.split(';')[0];
+    const cosmetic={number:27,rim:'#BBAAFF',decal:'apex'};
+    assert.equal((await api('customization',cosmetic)).status,401);
+    const painted=await api('customization',cosmetic,cookie);
+    assert.equal(painted.status,200);
+    assert.deepEqual(painted.data.player.customization,{...cosmetic,rim:'#bbaaff'});
+    assert.equal((await api('customization',{...cosmetic,number:100},cookie)).status,400);
+    assert.equal((await api('customization',{...cosmetic,rim:'url(bad)'},cookie)).status,400);
+    assert.equal((await api('customization',{...cosmetic,decal:'unknown'},cookie)).status,400);
+    assert.deepEqual((await api('me',undefined,cookie)).data.player.customization,{...cosmetic,rim:'#bbaaff'});
+
     assert.equal(registration.data.player.tutorialComplete,false);
     assert.equal((await api('tutorial/complete',{})).status,401);
     assert.equal((await api('tutorial/complete',{},cookie)).data.player.tutorialComplete,true);

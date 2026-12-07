@@ -1051,9 +1051,9 @@
       const wheel=addMesh(options.quality === 'ultra' ? ultraWheelGeometry : wheelGeometry,tireRubber,parent);
       wheel.userData.raceWheel=true;
       addMesh(hubGeometry,rubber,wheel).userData.performanceDetail=true;
-      for(let spoke=0;spoke<3;spoke++)addMesh(spokeGeometry,alloy,wheel).rotation.z=spoke*Math.PI/3;
+      for(let spoke=0;spoke<3;spoke++){const part=addMesh(spokeGeometry,alloy,wheel);part.rotation.z=spoke*Math.PI/3;part.userData.rimColor=true;}
       for(const face of [-1,1]){
-        addMesh(rimGeometry,alloy,wheel,[0,0,face*.64]).userData.performanceDetail=!!side&&face!==side;
+        const rim=addMesh(rimGeometry,alloy,wheel,[0,0,face*.64]);rim.userData.rimColor=true;rim.userData.performanceDetail=!!side&&face!==side;
         addMesh(sidewallGeometry,tireRubber,wheel,[0,0,face*.56]).userData.performanceDetail=true;
         const band=addMesh(wetBandGeometry,dryBandMaterial,wheel,[0,0,face*.65]);
         band.userData.tyreBand=true;band.userData.performanceDetail=!!side&&face!==side;
@@ -1199,8 +1199,40 @@
       for(const side of [-1,1]){const panel=addMesh(new THREE.PlaneGeometry(7,1.8),mat,model.group,[0,3,side*4.04]);if(side<0)panel.rotation.y=Math.PI;}
       const rear=addMesh(new THREE.PlaneGeometry(6, .9),mat,model.group,[-8.65,4.65,0]);rear.rotation.y=-Math.PI/2;
     }
+    const carLooks = new WeakMap();
+    const sponsors = {neurodrive:['NEURODRIVE','MOTORSPORT','#9cf0c9'],apex:['APEX','MOTORS','#78d4ef'],pulso:['PULSO','RACING','#ff648c'],vertex:['VERTEX','PERFORMANCE','#f5d676'],nova:['NOVA','ENERGY','#b3fa74'],none:['','','#ffffff']};
+    function decorateCar(group, custom = {}, preview = false) {
+      const number = Number.isInteger(custom.number) ? custom.number : group.userData.defaultNumber || 1;
+      const rim = /^#[0-9a-f]{6}$/i.test(custom.rim || '') ? custom.rim : '#c5ced8';
+      const sponsor = sponsors[custom.decal] || sponsors.neurodrive;
+      const key = [number,rim,custom.decal,group.children.length].join(':');
+      let look = carLooks.get(group);
+      if (look?.key === key) return;
+      if (!look) {
+        const canvas = document.createElement('canvas');canvas.width=512;canvas.height=128;
+        const context=canvas.getContext?.('2d');
+        look={rim:alloy.clone(),map:context?new THREE.CanvasTexture(canvas):null,context};
+        if(look.map){look.map.colorSpace=THREE.SRGBColorSpace;if(!preview)textures.push(look.map);}
+        carLooks.set(group,look);
+      }
+      look.key=key;look.rim.color.set(rim);
+      const c=look.context;
+      if(c){
+        c.fillStyle='#101923';c.fillRect(0,0,512,128);
+        c.fillStyle='#f7f7f1';c.fillRect(5,5,120,118);
+        c.textAlign='center';c.fillStyle='#162537';c.font='bold 82px sans-serif';c.fillText(String(number).padStart(2,'0'),65,93);
+        c.fillStyle=sponsor[2];c.fillRect(142,17,6,94);
+        c.font='italic bold 38px sans-serif';c.fillText(sponsor[0],330,60);
+        c.font='20px sans-serif';c.fillStyle='#ffffff';c.fillText(sponsor[1],330,96);
+        look.map.needsUpdate=true;
+      }
+      group.traverse(part=>{
+        if(part.userData.rimColor)part.material=look.rim;
+        if(part.userData.raceDecal&&look.map){part.material.map=look.map;part.material.needsUpdate=true;}
+      });
+    }
     function createCarModel(index) {
-      const group = new THREE.Group();
+      const group = new THREE.Group();group.userData.defaultNumber=index+1;
       const playerPaint = material('#48e6a4', { metalness: 0.35, roughness: 0.4,
         clearcoat: options.quality === 'performance' ? 0 : options.quality === 'ultra' ? 1 : 0.6, clearcoatRoughness: 0.15,
         envMapIntensity: options.quality === 'ultra' ? 1.4 : 1 });
@@ -1667,7 +1699,20 @@
       });
     }
     setQuality(options.quality);
+    let ghostModel;
     return {
+      setGhost(pose) {
+        if(!pose){if(ghostModel)ghostModel.visible=false;return;}
+        if(!ghostModel){
+          ghostModel=new THREE.Group();scene.add(ghostModel);
+          const ghostMaterial=new THREE.MeshBasicMaterial({color:'#9cf0c9',transparent:true,opacity:.28,depthWrite:false});
+          addMesh(bodyGeometry,ghostMaterial,ghostModel,[0,3,0]);
+          addMesh(cabinGeometry,ghostMaterial,ghostModel,[-1,5.3,0]);
+          addMesh(roofGeometry,ghostMaterial,ghostModel,[-1.45,6.9,0]);
+          for(const x of [-5,5])for(const side of [-1,1])addMesh(wheelGeometry,ghostMaterial,ghostModel,[x,wheelRadius,side*4]);
+        }
+        ghostModel.visible=true;ghostModel.position.set(pose.x,track.heightAt(pose.x,pose.y)+.2,pose.y);ghostModel.rotation.y=-pose.angle;
+      },
       setQuality,
       setCockpit(active) { cockpit = Boolean(active); },
       setFinishCamera(active) { finishCameraAt = active ? Date.now() : null; },
@@ -1781,9 +1826,10 @@
               paint.clearcoat = matte ? 0.08 : 0.6;
             }
             for (const index of [3, 4]) model.children[index].material.color.set(skin.accent);
+            decorateCar(model,skin.customization,true);
             draw();
           },
-          dispose() { disposed = true; geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
+          dispose() { disposed = true; const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
         };
       },
       dispose() {
@@ -2031,6 +2077,7 @@
             if (detailVisible) placeSuspension(assembly);
           });
           const customized = car.skin;
+          decorateCar(model.group,customized?.customization);
           if (customized) {
             model.playerPaint.color.set(car.skin.color);
             model.playerStripe.color.set(car.skin.accent);

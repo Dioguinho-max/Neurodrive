@@ -63,6 +63,16 @@ function messages(ws) {
     const registration = await api('register', { username: 'player_one', password: 'SenhaSegura_123' });
     assert.equal(registration.status, 200);
     const ca = registration.cookie;
+    const cosmetic={number:27,rim:'#BBAAFF',decal:'apex'};
+    assert.equal((await api('customization',cosmetic)).status,401);
+    const painted=await api('customization',cosmetic,ca);
+    assert.equal(painted.status,200);
+    assert.deepEqual(painted.data.player.customization,{...cosmetic,rim:'#bbaaff'});
+    assert.equal((await api('customization',{...cosmetic,number:100},ca)).status,400);
+    assert.equal((await api('customization',{...cosmetic,rim:'url(bad)'},ca)).status,400);
+    assert.equal((await api('customization',{...cosmetic,decal:'unknown'},ca)).status,400);
+    assert.deepEqual((await api('me',null,ca)).data.player.customization,{...cosmetic,rim:'#bbaaff'});
+
     const emptyBoard = await api('records?track=veloz');
     assert.equal(emptyBoard.status, 200);
     assert.equal(emptyBoard.data.total, 0);

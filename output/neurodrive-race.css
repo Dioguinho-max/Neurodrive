@@ -264,3 +264,10 @@ body { overflow: hidden; }
 .safety-notice[hidden]{display:none!important}
 .safety-notice[data-signal="green"]{border-color:#8eeab7;color:#abffd0}
 @media(max-height:500px),(max-width:700px){.safety-notice{top:23%;font-size:11px;padding:7px 10px;max-width:58%;border-left-width:3px}}
+
+.garage-customization {padding:20px;margin:16px 0;border:1px solid #35515c;background:#10212ac9;border-radius:12px;}
+.garage-customization h3 {margin:0 0 8px;color:#9cf0c9;}
+.garage-custom-fields {display:grid;grid-template-columns:1fr 1fr 2fr;gap:16px;margin:16px 0;}
+.garage-custom-fields input,.garage-custom-fields select {width:100%;min-height:44px;box-sizing:border-box;}
+.garage-custom-fields input[type=color] {padding:4px;border:1px solid #59727e;border-radius:6px;background:#172c39;}
+@media(max-width:600px){.garage-custom-fields{grid-template-columns:1fr 1fr;gap:12px}.garage-custom-fields label:last-child{grid-column:1/-1}.garage-customization{padding:14px}}

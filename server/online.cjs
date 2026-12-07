@@ -171,7 +171,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       peer.carId = index + 1;
       const car = room.race.cars[index];
       Object.assign(car, { accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
-        skin: catalog.find((s) => s.id === peer.profile.equipped) });
+        skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
     });
     let ticks = 0, snapshotDue = false;
     const advance = createOnlineClock(() => {

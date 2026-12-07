@@ -230,3 +230,9 @@ Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experime
 As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 1.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
 
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
+
+
+### Seu carro e sua melhor volta
+- **Fantasma opcional no solo:** ative em Ajustes. Fica desligado por padrão, não colide e reproduz sua melhor volta limpa, salva neste navegador por circuito, modelo de carro e clima. Cruze a largada e complete uma volta cronometrada para gravá-la. Voltas invalidadas, com passagem pelos boxes ou safety car não substituem o fantasma.
+- **Personalização na garagem:** escolha número de 0 a 99, cor das rodas e patrocinador fictício, com prévia 3D. Salve gratuitamente na conta; as escolhas acompanham suas pinturas no solo e nas próximas partidas online, sem mudar o desempenho.
+- A personalização usa a mesma conta local no pendrive ou o PostgreSQL na nuvem. A coluna necessária é criada na inicialização do backend; publique o backend junto com o frontend.

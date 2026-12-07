@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="neurodrive-easter-egg.css"><script src="neurodrive-easter-egg.js" defer></script>
 <script src="neurodrive-intro.js" defer></script><script src="neurodrive-drift-online.js" defer></script><script src="neurodrive-circuit-preview.js" defer></script><script src="neurodrive-minimap.js" defer></script>
   <script src="neurodrive-presentation.js" defer></script><link rel="stylesheet" href="neurodrive-presentation.css">
-  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-race.js" defer></script>
+  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-ghost.js" defer></script><script src="neurodrive-race.js" defer></script>
     <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
   <link rel="stylesheet" href="neurodrive-mobile.css">
   <link rel="stylesheet" href="neurodrive-home.css">
@@ -229,6 +229,7 @@
         <label class="form-label">Qualidade gráfica <select class="form-select" id="race-quality"><option value="performance">Desempenho · recomendado</option><option value="high">Mais detalhes</option><option value="ultra">Super alto · exige mais da GPU</option></select></label>
       <label class="form-check"><input type="checkbox" id="show-fps"> Mostrar FPS</label>
       <label class="form-check"><input type="checkbox" id="show-minimap"> Mostrar minimapa</label>
+      <label class="form-check"><input type="checkbox" id="show-ghost"> Fantasma da melhor volta (solo)</label><p class="text-small">Desligado por padrão. Grave uma volta limpa completa após cruzar a largada. Salvo neste navegador por pista, carro e clima; sem colisões.</p>
 <details class="rival-guide"><summary>Conheça seus rivais</summary><ul>
 <li>Luna Costa · especialista em chuva</li>
 <li>Rafa Torres · agressivo nas ultrapassagens</li>
@@ -328,6 +329,16 @@
               <p id="garage-preview-note">Escolha Ver em 3D em uma skin. Experimente antes de comprar.</p>
               <div class="garage-actions"><button class="btn" id="garage-preview-left" type="button" aria-label="Girar carro para a esquerda">↶ Girar</button><button class="btn" id="garage-preview-right" type="button" aria-label="Girar carro para a direita">Girar ↷</button><button class="btn" id="garage-preview-reset" type="button">Restaurar câmera</button></div>
             </section>
+            <form id="garage-customization" class="garage-customization">
+              <h3>Seu estilo na pista</h3>
+              <p class="text-small">Personalize número, rodas e patrocinador. Grátis, sem alterar o desempenho. Entre na conta para salvar.</p>
+              <div class="garage-custom-fields">
+                <label class="form-label">Número do carro<input class="form-input" id="garage-number" type="number" min="0" max="99" step="1" value="1" required></label>
+                <label class="form-label">Cor das rodas<input id="garage-rim" type="color" value="#c5ced8" aria-label="Cor das rodas"></label>
+                <label class="form-label">Patrocinador<select class="form-select" id="garage-decal"><option value="neurodrive">NeuroDrive</option><option value="apex">Apex Motors</option><option value="pulso">Pulso Racing</option><option value="vertex">Vertex Performance</option><option value="nova">Nova Energy</option><option value="none">Sem patrocinador</option></select></label>
+              </div>
+              <button type="submit" class="btn btn-primary" id="garage-custom-save">Salvar personalização</button>
+            </form>
             <div class="garage-actions"><button class="btn" id="garage-compare" aria-pressed="false">Comparar com equipada</button><button class="btn btn-primary" id="garage-preview-equip">Equipar seleção</button></div><p id="garage-equipped-notice" role="status" aria-live="polite"></p><p id="garage-store-balance"></p>
             <button class="btn" id="garage-store-login">Entrar para comprar</button>
             <label class="form-label">Mostrar<select class="form-select" id="garage-filter"><option value="all">Todas as skins</option><option value="owned">Minha garagem</option></select></label>

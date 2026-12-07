@@ -14,7 +14,31 @@
   let identity = 0;
   let capabilities = { localRewards: true, online: false };
   let previewFactory, showroom, previewSkin, previewDrag;
-  let comparing = false;
+  let comparing = false, customizationStamp='';
+  function customizedSkin(skin, draft=false) {
+    if(!skin)return null;
+    return {...skin,customization:draft?readCustomization():player?.customization||{}};
+  }
+  function readCustomization(){
+    return {number:Number(get('garage-number').value),rim:get('garage-rim').value,decal:get('garage-decal').value};
+  }
+  function syncCustomization(){
+    if(!get('garage-customization'))return;
+    const stamp=JSON.stringify([player?.username,player?.customization]);
+    if(stamp!==customizationStamp){
+      customizationStamp=stamp;
+      const c=player?.customization||{};
+      get('garage-number').value=c.number??1;
+      get('garage-rim').value=c.rim||'#c5ced8';
+      get('garage-decal').value=c.decal||'neurodrive';
+      if(showroom&&previewSkin)showroom.setSkin(customizedSkin(previewSkin));
+    }
+    get('garage-custom-save').disabled=busy||!player;
+  }
+  if(get('garage-customization')){
+    get('garage-customization').oninput=()=>{comparing=false;previewActions();if(showroom&&previewSkin)showroom.setSkin(customizedSkin(previewSkin,true));};
+    get('garage-customization').onsubmit=event=>{event.preventDefault();if(player)act('customization',readCustomization(),'Personalização salva!');};
+  }
   function previewActions() {
     const skin = previewSkin;
     const owned = player?.owned.includes(skin?.id);
@@ -35,7 +59,7 @@
     if (previewFactory && page === 'store') {
       try {
         showroom ||= previewFactory(get('garage-preview-canvas'));
-        showroom.setSkin(skin);
+        showroom.setSkin(customizedSkin(skin,true));
         get('garage-preview-note').textContent = 'Arraste para girar • Setas do teclado também funcionam • Prévia sem compra';
       } catch {
         showroom?.dispose(); showroom = null;
@@ -135,7 +159,7 @@
     const result=await request('tutorial/complete',{});
     if(player?.username!==username)throw new Error('A conta mudou. Entre novamente.');
     player=result.player;render();
-  }, getCatalog: () => skins, getSkin: () => skins.find((skin) => skin.id === player?.equipped) || null, beginRace, finishRace, setPreviewFactory, showPage };
+  }, getCatalog: () => skins, getSkin: () => customizedSkin(skins.find((skin) => skin.id === player?.equipped)), beginRace, finishRace, setPreviewFactory, showPage };
 
   function showPage(value) {
     page = value;
@@ -215,6 +239,7 @@
     return result;
   }
   function render() {
+    syncCustomization();
     previewActions();
     pilotPanel?.render(player, skins);
     window.NeuroHome?.update(player, skins);
@@ -353,7 +378,7 @@
     const equipped = skins.find(skin => skin.id === player?.equipped);
     if (!equipped || !previewSkin) return;
     comparing = !comparing;
-    showroom?.setSkin(comparing ? equipped : previewSkin);
+    showroom?.setSkin(customizedSkin(comparing ? equipped : previewSkin, !comparing));
     get('garage-preview-name').textContent = comparing ? `Equipada · ${equipped.name}` : previewSkin.name;
     previewActions();
   };

@@ -2,6 +2,17 @@
 (() => {
   'use strict';
   const dictionary = {
+    "Fantasma da melhor volta (solo)": "Best lap ghost (solo)",
+    "Desligado por padrão. Grave uma volta limpa completa após cruzar a largada. Salvo neste navegador por pista, carro e clima; sem colisões.": "Off by default. Complete a clean timed lap after crossing the start line. Saved in this browser by track, car and weather; no collisions.",
+    "Seu estilo na pista": "Your style on track",
+    "Personalize número, rodas e patrocinador. Grátis, sem alterar o desempenho. Entre na conta para salvar.": "Customize your number, wheels and sponsor. Free, with no performance changes. Sign in to save.",
+    "Número do carro": "Car number",
+    "Cor das rodas": "Wheel color",
+    "Patrocinador": "Sponsor",
+    "Sem patrocinador": "No sponsor",
+    "Salvar personalização": "Save customization",
+    "Personalização salva!": "Customization saved!",
+
     '1.0 OFICIAL · RACING WITH FRIENDS':'1.0 OFFICIAL · RACING WITH FRIENDS',
     "Escolha de 2 a 7 etapas e organize os circuitos. Voltas, clima e dificuldade valem para todas as etapas. Pontos: 25, 18, 15, 12, 10 e 8. Desempate por vitórias e ordem inicial dos pilotos. Progresso válido nesta sessão; as moedas da Copa Neuro são disputadas no online.":"Choose 2 to 7 rounds and arrange the circuits. Laps, weather and difficulty apply to every round. Points: 25, 18, 15, 12, 10 and 8. Ties are broken by wins and initial driver order. Progress lasts for this session; Neuro Cup coins are earned online.",
     'Pico Boreal':'Boreal Peak',

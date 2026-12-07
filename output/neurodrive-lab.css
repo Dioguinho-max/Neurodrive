@@ -1,33 +1,49 @@
-/* Scoped to the learning page: racing HUD and menus keep their own layout. */
-body:has(#neuro-pista) { color-scheme:dark; background:#080f18; }
-#neuro-pista { --background:#080f18; --foreground:#eaf4fc; --muted-foreground:#a6bbca; --muted:#182b39; --border:#2b4052; --viz-series-1:#73e5ba; --viz-series-2:#d29bf2; max-width:1840px; padding:32px clamp(16px,3vw,48px); }
-#neuro-pista .lab-header { border:0; margin-bottom:20px; padding-bottom:0; }
-#neuro-pista .lab-header h1 { font-size:clamp(26px,3vw,44px); margin-top:8px; line-height:1.15; }
-.lab-eyebrow { color:#83dcbf; font-size:10px; letter-spacing:.15em; font-weight:700; }
-.lab-guide { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; padding:0; margin:0 0 22px; list-style:none; }
-.lab-guide li { border-left:2px solid #73e5ba77; padding:8px 16px; display:grid; gap:5px; }
-.lab-guide b { font-size:14px; color:#dff7ec; }
-.lab-guide span { color:#9fb6c8; font-size:13px; }
-#neuro-pista .lab-toolbar { background:#12202e; border:1px solid #293e4f; border-radius:16px; padding:16px; gap:12px; }
-#neuro-pista .form-select { background:#0b1722; color:#eff7fd; border:1px solid #365065; border-radius:8px; min-height:40px; padding:8px 10px; }
-#neuro-pista #np-count { width:100px; }
-#neuro-pista #np-stats { padding:16px 4px; margin:0; color:#abefcf; font-weight:650; letter-spacing:.015em; }
-#neuro-pista .np-visuals { grid-template-columns:minmax(0,1.65fr) minmax(390px,1fr); gap:20px; align-items:start; }
-#neuro-pista .np-visuals > section, .lab-inspector { border:1px solid #263b4c; border-radius:18px; padding:20px; background:linear-gradient(150deg,#122332,#0d1722); }
-#neuro-pista h2 { font-size:20px; font-weight:750; margin:6px 0 14px; }
-#neuro-pista #np-track-3d, #neuro-pista #np-track { height:clamp(460px,65vh,760px); border-radius:12px; background:#0a1320; }
-#neuro-pista #np-network { height:480px; background:radial-gradient(ellipse at center,#1a33424d,transparent 75%); border-radius:12px; }
-#neuro-pista .np-camera-controls { gap:8px; }
-#neuro-pista .np-camera-controls .form-label { flex:1 1 135px; }
-#neuro-pista #np-track-label, #neuro-pista #np-actions { color:#b0f2d1; padding:10px 12px; background:#76e4b90b; border:1px solid #76e4b922; border-radius:8px; }
-#neuro-pista .np-output-meters { grid-template-columns:1fr 1fr; }
-#neuro-pista details { border-top:1px solid #2b4052; padding-top:12px; margin-top:14px; color:#b9cad7; }
-#neuro-pista summary { color:#eaf4fc; padding:6px 0; }
-#neuro-pista .np-legend { gap:20px; padding:8px 4px; }
-#neuro-pista #np-inspect { overflow-x:auto; }
-#neuro-pista .table th { color:#9fbbce; font-size:12px; }
-#neuro-pista .table td { padding:10px 8px; }
-#neuro-pista .table tbody tr:hover { background:#ffffff06; }
-#neuro-pista .lab-inspector h2 { margin-bottom:18px; }
-@media(max-width:1100px) { #neuro-pista .np-visuals { grid-template-columns:1fr; } #neuro-pista #np-network { height:460px; } }
-@media(max-width:600px) { .lab-guide { grid-template-columns:1fr; gap:8px; } #neuro-pista .np-visuals > section,.lab-inspector { padding:14px; } #neuro-pista #np-track-3d,#neuro-pista #np-track { height:390px; } #neuro-pista .np-output-meters { grid-template-columns:1fr; } #neuro-pista #np-network { height:440px; } }
+/* Learning page: shared game identity, independent from the racing HUD. */
+body:has(#neuro-pista){color-scheme:dark;background:#080f16;background-image:radial-gradient(ellipse at 0 0,#16413766,transparent 55%);color:#edf6fa}
+#neuro-pista{--background:#0b171f;--foreground:#edf6fa;--muted-foreground:#aac1ca;--muted:#192d38;--border:#314953;--viz-series-1:#9cf0c9;--viz-series-2:#d9a7f5;max-width:1920px;padding:28px clamp(16px,3vw,52px) 48px}
+#neuro-pista [hidden]{display:none!important}
+#neuro-pista :is(section,[id^="lab-"]){scroll-margin-top:24px}
+#neuro-pista .lab-header{display:flex;align-items:center;gap:32px;border:0;padding:0;margin:0 0 28px}
+.lab-brand{display:grid;flex:none;color:#edf6fa;text-decoration:none;font-size:42px;font-weight:950;font-style:italic;letter-spacing:-2px;line-height:.9}
+.lab-brand span:last-child{color:#9cf0c9}
+.lab-heading{flex:1;min-width:0}.lab-heading p{color:#b6cbd1;margin:8px 0 0;max-width:650px}
+#neuro-pista h1{font-size:clamp(26px,2.5vw,38px);line-height:1.12;margin:8px 0;font-weight:800;letter-spacing:-1px}
+.lab-eyebrow{color:#94ddc4;font-size:11px;letter-spacing:.14em;font-weight:650}
+#neuro-pista .btn{min-height:44px;border-radius:5px;background:#162b36;border:1px solid #3c5661;font-weight:650;padding:10px 16px;text-decoration:none;transition:background .15s,border-color .15s}
+#neuro-pista .btn:hover{filter:none;background:#23404b;border-color:#9cf0c9}
+#neuro-pista .btn-primary{background:#9cf0c9;color:#0b2823;border-color:#9cf0c9;min-width:185px}
+#neuro-pista .btn-primary:hover{background:#c1ffe3}
+#neuro-pista :is(a,button,input,select,summary,canvas):focus-visible{outline:2px solid #c1ffe3;outline-offset:4px}
+.lab-back{white-space:nowrap}.lab-back span{margin-left:15px;color:#9cf0c9}
+.lab-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid #9cf0c9;border-bottom:1px solid #314953;gap:6px;padding:8px 0;margin-bottom:20px}
+.lab-nav a{display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;background:#14232b80;color:#edf6fa;text-decoration:none;font-weight:750;font-size:14px;transition:background .15s}
+.lab-nav a span{font-size:11px;letter-spacing:.15em;color:#94ddc4}.lab-nav a:hover{background:#204338}
+#neuro-pista .lab-toolbar{gap:12px;align-items:end;background:#10222b;border:1px solid #314953;border-radius:8px;padding:16px}
+#neuro-pista .form-label{font-size:13px;color:#b6cbd1;font-weight:550}
+#neuro-pista .form-select{background:#0a1720;color:#edf6fa;border:1px solid #415e69;border-radius:5px;min-height:44px;padding:8px 10px;font-size:14px}
+#neuro-pista #np-count{width:112px}#neuro-pista .form-check{min-height:44px;margin-left:auto;font-size:14px;color:#d3e5e9}
+#neuro-pista input[type="checkbox"]{accent-color:#9cf0c9;width:18px;height:18px}
+#neuro-pista #np-stats{padding:17px 4px;margin:0;color:#b5f5d7;font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}
+#neuro-pista .np-visuals{grid-template-columns:minmax(0,1.6fr) minmax(360px,1fr);gap:22px;align-items:start}
+#neuro-pista .np-visuals>section{min-width:0;padding:20px 0 0;border-top:1px solid #42605e;background:transparent;border-radius:0}
+#neuro-pista h2{font-size:22px;font-weight:750;margin:6px 0 14px;letter-spacing:-.4px}
+#neuro-pista #np-track-3d,#neuro-pista #np-track{display:block;height:clamp(400px,56vh,690px);width:100%;border:1px solid #314953;border-radius:8px;background:#09141d}
+#neuro-pista #np-network{width:100%;height:480px;background:radial-gradient(ellipse at center,#19413555,transparent 75%);border:1px solid #314953;border-radius:8px}
+#neuro-pista .lab-camera{margin:0 0 12px;border:1px solid #314953;border-radius:5px;padding:0 12px;background:#10212a}
+#neuro-pista summary{cursor:pointer;color:#d5e8ed;min-height:44px;padding:10px 0;font-size:14px;font-weight:600}
+.lab-camera summary span{float:right;color:#9cf0c9}.lab-camera[open] summary span{transform:rotate(45deg)}
+#neuro-pista .np-camera-controls{gap:8px;padding:6px 0 14px;margin:0}.np-camera-controls .form-label{flex:1 1 130px}
+#neuro-pista .text-small{font-size:13px;line-height:1.6}
+#neuro-pista #np-track-label,#neuro-pista #np-actions{color:#b8f5d7;padding:10px 12px;background:#9cf0c90a;border-left:2px solid #76cfa8;overflow-wrap:anywhere}
+#neuro-pista .np-output-meters{grid-template-columns:1fr 1fr;gap:16px}#neuro-pista meter{accent-color:#9cf0c9}
+#neuro-pista details{border-top:1px solid #314953;margin-top:14px;color:#b6cbd1}
+#neuro-pista .np-legend{gap:18px;padding:18px 0;font-size:13px}
+#neuro-pista .lab-learning{margin:6px 0 24px;border:1px solid #314953;border-radius:8px;padding:6px 20px;background:#10222b}
+.lab-learning summary{font-size:16px!important}.lab-learning-hint{float:right;color:#94b7b4;font-size:12px;font-weight:400;margin:3px 0 0 12px}
+.lab-guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;padding:0;margin:16px 0}
+.lab-guide li{border-left:2px solid #9cf0c966;padding:4px 14px;display:grid;gap:7px}.lab-guide b{color:#e5f9ef;font-size:15px}.lab-guide span{font-size:14px;line-height:1.6}.lab-learning>p{font-size:13px}
+#neuro-pista .lab-inspector{padding:24px;border-top:2px solid #9cf0c9;background:linear-gradient(130deg,#142e34,#0d1a23);border-radius:0 0 8px 8px}
+#neuro-pista #np-inspect{overflow-x:auto}#neuro-pista .table{width:100%}#neuro-pista .table th{color:#abc9d2;font-size:13px}#neuro-pista .table td{padding:10px 8px}#neuro-pista .table tbody tr:hover{background:#9cf0c90a}
+@media(max-width:1100px){#neuro-pista .np-visuals{grid-template-columns:1fr}#neuro-pista #np-network{height:480px}.lab-header{flex-wrap:wrap}.lab-heading{flex-basis:55%}.lab-back{margin-left:auto}}
+@media(max-width:600px){#neuro-pista{padding:20px 14px 32px}#neuro-pista .lab-header{gap:18px;margin-bottom:20px}.lab-brand{font-size:32px}.lab-heading{flex-basis:calc(100% - 150px)}.lab-eyebrow{font-size:10px}.lab-heading p{font-size:13px}#neuro-pista h1{font-size:25px}.lab-back{width:100%;text-align:center}.lab-nav{gap:4px}.lab-nav a{flex-direction:column;gap:4px;font-size:11px;min-height:60px}.lab-nav a span{font-size:10px}#neuro-pista .lab-toolbar{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:12px}#neuro-pista .lab-toolbar .btn{min-width:0;padding:10px 6px;font-size:13px}#neuro-pista #np-count{width:100%}#neuro-pista .form-check{margin:0}#neuro-pista #np-stats{font-size:13px}#neuro-pista #np-track-3d,#neuro-pista #np-track{height:350px}#neuro-pista #np-network{height:480px}#neuro-pista .np-output-meters{grid-template-columns:1fr}.lab-guide{grid-template-columns:1fr}.lab-learning-hint{display:none}#neuro-pista .lab-inspector{padding:18px 14px}.lab-inspector .viz-controls{align-items:start}#np-sum{overflow-wrap:anywhere;max-width:100%}}
+@media(prefers-reduced-motion:reduce){#neuro-pista *{transition:none!important;scroll-behavior:auto!important}}

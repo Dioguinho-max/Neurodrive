@@ -39,7 +39,8 @@
     setFactory(value) { stop(); factory = value; sync(); },
     setPage(value) { page = value; sync(); },
     update(player, skins) {
-      skin = skins.find(item => item.id === player?.equipped) || skins[0];
+      const selected=skins.find(item => item.id === player?.equipped) || skins[0];
+      skin = selected ? {...selected,customization:player?.customization||{}} : null;
       get('home-car-name').textContent = skin?.name || 'Original';
       identityName = player?.nickname || player?.username || null; showIdentity();
       get('home-pilot-detail').textContent = player ? `${player.achievements?.length || 0} medalhas · ${player.stats?.wins || 0} vitórias` : 'Entre para salvar seu progresso';

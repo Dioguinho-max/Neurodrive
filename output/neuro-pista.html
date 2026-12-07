@@ -15,15 +15,21 @@
 </head>
   <body>
     <main id="neuro-pista">
-      <header class="lab-header"><div><span class="lab-eyebrow">NEURODRIVE / EXPERIMENTE E DESCUBRA</span><h1>Como uma IA aprende a dirigir?</h1><p>Uma pista, várias tentativas. Acompanhe as decisões de uma rede neural em tempo real.</p></div><a class="btn" href="corrida.html">← Voltar ao jogo</a></header>
-      <ol class="lab-guide" aria-label="Como explorar o laboratório">
-        <li><b>01 · Observe</b><span>As linhas do carro medem a distância às bordas. Quanto maior o valor, mais espaço livre.</span></li>
-        <li><b>02 · Investigue</b><span>Pause ou clique em um neurônio. Veja como entradas e pesos se transformam em direção e aceleração.</span></li>
-        <li><b>03 · Evolua</b><span>A cada geração, as melhores redes geram novas versões com pequenas mutações. Não há um roteiro de pilotagem pronto.</span></li>
-      </ol>
+      <header class="lab-header">
+        <a class="lab-brand" href="corrida.html" aria-label="NeuroDrive — voltar ao jogo"><span>NEURO</span><span>DRIVE</span></a>
+        <div class="lab-heading"><span class="lab-eyebrow">EXPLORE A ORIGEM DO JOGO · 1.0</span><h1>Laboratório de IA</h1><p>Veja os carros aprenderem. Descubra o que existe por trás de cada decisão.</p></div>
+        <a class="btn lab-back" href="corrida.html">Voltar ao jogo <span aria-hidden="true">↗</span></a>
+      </header>
+      <nav class="lab-nav" aria-label="Áreas do laboratório">
+        <a href="#lab-training"><span>01</span> Treinamento</a>
+        <a href="#lab-network"><span>02</span> Rede neural</a>
+        <a href="#lab-inspector"><span>03</span> Inspecionar</a>
+        <a href="#lab-learning"><span>04</span> Como funciona</a>
+      </nav>
+
 
       <!-- Controles do treinamento -->
-      <div class="viz-controls lab-toolbar">
+      <div class="viz-controls lab-toolbar" id="lab-training" role="group" aria-label="Controles do treinamento">
         <button class="btn btn-primary" id="np-play" type="button">Iniciar treinamento</button>
         <button class="btn" id="np-step" type="button">Avançar um passo</button>
         <label class="form-label">Quantidade de carros
@@ -48,8 +54,9 @@
 
       <!-- Pista e rede neural do carro líder -->
       <div class="np-visuals">
-        <section>
+        <section class="lab-track-panel" aria-labelledby="np-track-title">
           <span class="lab-eyebrow">01 / CAMPO DE TESTES</span><h2 id="np-track-title">Circuito de treinamento</h2>
+          <details class="lab-camera"><summary>Câmera e qualidade <span aria-hidden="true">＋</span></summary>
           <div class="viz-controls np-camera-controls" id="np-camera-controls" hidden>
             <label class="form-label">Qualidade<select class="form-select" id="np-quality"><option value="performance">Desempenho</option><option value="high">Mais detalhes</option></select></label>
             <label class="form-label">
@@ -68,12 +75,13 @@
             <button class="btn" id="np-zoom-out" type="button" aria-label="Afastar câmera">−</button>
             <button class="btn" id="np-camera-reset" type="button">Restaurar câmera</button>
           </div>
+          </details>
           <canvas id="np-track-3d" role="img" aria-label="Corrida em 3D com carros, pista e sensores do líder" hidden></canvas>
           <canvas id="np-track" role="img" aria-label="Circuito com retas e curvas, carros controlados por redes neurais e sensores"></canvas>
           <p class="text-small text-muted" id="np-3d-status" role="status"></p>
           <div class="text-small" id="np-track-label"></div>
         </section>
-        <section>
+        <section id="lab-network" aria-labelledby="np-network-title">
           <span class="lab-eyebrow">02 / POR DENTRO DA DECISÃO</span><h2 id="np-network-title">Rede do líder · 6 → 6 → 2</h2>
           <p class="text-small text-muted">Sensores → processamento → decisões<br>48 conexões · 8 vieses · ativação tanh</p>
           <canvas id="np-network" tabindex="0" role="img" aria-label="Rede neural do líder. Clique em um neurônio ou use as setas do teclado para selecionar e pausar. Entradas: sensores e velocidade. Saídas: direção e pedal."></canvas>
@@ -98,8 +106,18 @@
         <span class="text-muted">Cor mais intensa = maior magnitude</span>
       </div>
 
+      <details class="lab-learning" id="lab-learning">
+        <summary><span>Como uma IA aprende a dirigir?</span><span class="lab-learning-hint">Explore em três passos</span></summary>
+      <ol class="lab-guide" aria-label="Como explorar o laboratório">
+        <li><b>01 · Observe</b><span>As linhas do carro medem a distância às bordas. Quanto maior o valor, mais espaço livre.</span></li>
+        <li><b>02 · Investigue</b><span>Pause ou clique em um neurônio. Veja como entradas e pesos se transformam em direção e aceleração.</span></li>
+        <li><b>03 · Evolua</b><span>A cada geração, as melhores redes geram novas versões com pequenas mutações. Não há um roteiro de pilotagem pronto.</span></li>
+      </ol>
+        <p>Este laboratório usa neuroevolução: as redes com melhor desempenho geram a próxima geração, com pequenas alterações nos pesos. Os bots das corridas do jogo usam outro sistema de pilotagem.</p>
+      </details>
+
       <!-- Cálculos visíveis quando o treinamento está pausado -->
-      <section class="lab-inspector" aria-label="Cálculo do neurônio selecionado">
+      <section class="lab-inspector" id="lab-inspector" aria-label="Cálculo do neurônio selecionado">
         <span class="lab-eyebrow">03 / ENTENDA O CÁLCULO</span><h2>Uma decisão, passo a passo</h2>
         <div class="viz-controls">
           <label class="form-label">

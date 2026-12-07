@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const host={};new Function('window',fs.readFileSync(path.join(__dirname,'../neurodrive-ghost.js'),'utf8'))(host);
+const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)};
+let ghost=host.createNeuroGhost(storage);
+const track={id:'serra'},car={x:0,y:0,angle:3.1,completedLaps:0,recordLapStarted:true,lapStart:0,vehicle:'balanced',weatherMode:'dry'};
+const race={cars:[car],phase:'racing',elapsed:0};
+ghost.step(race,track);
+for(let i=1;i<10;i++){race.elapsed=i/10;car.x=i;car.angle=-3.1;ghost.step(race,track);}
+car.completedLaps=1;car.recordLap={lap:1,milliseconds:1000};car.lapStart=1;race.elapsed=1;car.x=10;ghost.step(race,track);
+assert.equal(ghost.best().time,1);assert.equal(ghost.pose(race,track),null,'Off by default');
+ghost.setEnabled(true);race.elapsed=1.05;
+assert(Math.abs(ghost.pose(race,track).x-.5)<.01);
+assert(Math.abs(ghost.pose(race,track).angle)>3,'Angles interpolate across wrap without spinning');
+ghost=host.createNeuroGhost(storage);assert(ghost.enabled);ghost.step(race,track);assert.equal(ghost.best().time,1);
+car.invalidLap=true;race.elapsed=1.2;ghost.step(race,track);car.invalidLap=false;
+car.completedLaps=2;car.recordLap={lap:2,milliseconds:500};car.lapStart=1.5;race.elapsed=1.5;ghost.step(race,track);
+assert.equal(ghost.best().time,1,'Invalidated lap cannot replace record even after invalid flag clears');
+car.pitState='entry';assert.equal(ghost.pose(race,track),null);car.pitState=null;
+ghost.setEnabled(false);assert.equal(host.createNeuroGhost(storage).enabled,false);
+const different={...race,cars:[{...car,weatherMode:'rain'}]};ghost.step(different,track);assert.equal(ghost.best(),null);
+const blocked=host.createNeuroGhost({getItem(){throw Error('blocked')},setItem(){throw Error('quota')}});
+blocked.setEnabled(true);assert.equal(blocked.pose(race,track),null);
+values.set('neurodrive-ghost-v1',JSON.stringify({'serra:balanced:dry':{time:1,samples:[[1,0,0,0],[0,0,0,0]]}}));
+const corrupt=host.createNeuroGhost(storage);corrupt.step(race,track);assert.equal(corrupt.best(),null);
+console.log('OK: ghost default off, persistence, interpolation, invalid laps, weather separation and unavailable storage.');
