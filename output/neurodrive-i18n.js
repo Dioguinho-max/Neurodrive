@@ -2,6 +2,23 @@
 (() => {
   'use strict';
   const dictionary = {
+"Sobreviv\u00eancia":"Survival",
+"Sobreviv\u00eancia \u00b7 \u00faltimo sobrevivente":"Survival \u00b7 last car standing",
+"O \u00faltimo sobrevivente vence":"Last car standing wins",
+"Vencedor":"Winner",
+"O \u00faltimo sobrevivente venceu. Sem moedas neste modo.":"Last car standing wins. No coins in this mode.",
+"Eliminado":"Eliminated",
+"Eliminado \u00b7 acompanhe os sobreviventes":"Eliminated \u00b7 watch the survivors",
+"na disputa":"remaining",
+"Prepare-se":"Get ready",
+"Pr\u00f3xima elimina\u00e7\u00e3o":"Next elimination",
+"Voc\u00ea est\u00e1 em risco!":"You are at risk!",
+"Seis carros. 15 segundos de prepara\u00e7\u00e3o e elimina\u00e7\u00f5es a cada 30 segundos (primeira aos 45 s). O \u00faltimo vence. Bots completam a sala. Pista seca, sem desgaste e sem moedas.":"Six cars. 15 seconds to prepare, then an elimination every 30 seconds (first at 45 s). Last car wins. Bots fill the room. Dry track, no tire wear or coins.",
+
+    "Termos de Uso":"Terms of Use (Portuguese)",
+    "Política de Privacidade":"Privacy Policy (Portuguese)",
+    "Informações legais":"Legal information",
+    "Antes de criar sua conta, leia os termos e saiba como seus dados são utilizados.":"Before creating your account, read the terms and learn how your data is used.",
     "Desafio de ultrapassagem": "Overtaking challenge",
     "Do último ao terceiro em 90 segundos": "From last to third in 90 seconds",
     "Iniciar desafio": "Start challenge",

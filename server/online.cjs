@@ -150,7 +150,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     // Serialize the common state once per room, not once per connected player.
     const common = JSON.stringify({ type: 'state', cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
       waiting: room.stage === 'waiting' ? Math.ceil(room.waitTicks / 60) : 0,
-      phase: room.stage === 'waiting' ? 'waiting' : race.phase, countdown: race.countdown,
+      survival:race.survival, phase: room.stage === 'waiting' ? 'waiting' : race.phase, countdown: race.countdown,
       startLights: race.startLights, mode: room.mode, elapsed: race.elapsed, laps: race.laps, track: room.track,
       ...(race.phase === 'finished' ? eventData(room) : {}) });
     for (const peer of room.peers) {

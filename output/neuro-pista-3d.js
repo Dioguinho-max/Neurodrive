@@ -1898,6 +1898,7 @@
             });
           }
           if(car.safetyVehicle){dressSafetyCar(model);model.safetyBeacons.forEach((lamp,i)=>lamp.material=safetySignal==='yellow'&&(blink===(i===0))?safetyYellow:safetyOff);}
+          if(car.eliminated&&!ceremony){model.group.visible=false;return;}
           const original = car;
           updateNameplate(model, car, car === target);
           // Animação somente visual: tempos, voltas, colisões e recompensas já estão fechados.

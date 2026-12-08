@@ -247,3 +247,15 @@ As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR c
 - Se a sala ou o servidor fechar durante uma etapa, essa etapa recomeça pela classificação; as etapas concluídas permanecem. O criador retoma o campeonato no mesmo backend/banco. No pendrive, preserve a pasta de dados. Campeonatos encerrados não são reabertos.
 
 O salvamento e as novas pinturas exigem atualizar frontend e backend juntos. A tabela de campeonatos é criada automaticamente na inicialização; não é necessário apagar contas existentes.
+
+### Termos e privacidade
+
+Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/privacidade.html) ficam disponíveis no menu, no cadastro, no online e no laboratório. Responsável: Diogo; contato público: cooldeamis@gmail.com. Os documentos distinguem o serviço publicado da instalação local e acompanham os builds web e pendrive.
+
+Antes de publicar alterações no tratamento de dados, revise estes textos e a data da versão. Regiões e retenção dos provedores, atendimento aos titulares e requisitos para menores precisam ser mantidos de acordo com a operação real. Esta documentação inicial não substitui revisão jurídica; sua inclusão não implementa verificação de idade, autorização parental ou exclusão automática de contas.
+
+### Sobrevivência — solo e online
+
+Escolha **Sobrevivência** no menu Jogar ou ao criar uma sala online. São seis carros; bots completam as vagas. Depois da largada há 15 segundos de preparação e um ciclo de 30 segundos: o primeiro corte acontece aos 45 segundos, seguido de eliminações a cada 30 segundos. O último colocado sai da disputa; o último sobrevivente vence.
+
+O contador avisa quando faltam dez segundos e destaca quem está em risco. Eliminados deixam de colidir e podem acompanhar os sobreviventes. No solo, use as setas de espectador; no online, use o seletor de pilotos. A revanche online mantém o placar da sessão. Esta primeira versão usa pista seca, sem desgaste, Safety Car ou recompensas em moedas. Recordes competitivos não são enviados neste modo.

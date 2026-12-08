@@ -1,8 +1,8 @@
 (() => {
-  const names={'sprint':'Corrida curta','lap-challenge':'Melhor volta','drift-challenge':'Duelo de Drift'};
+  const names={'survival':'Sobrevivência','sprint':'Corrida curta','lap-challenge':'Melhor volta','drift-challenge':'Duelo de Drift'};
   const t=s=>window.NeuroI18n?.t(s)||s;
-  const value=(car,mode)=>car.disconnected?t('Desconectado'):mode==='drift-challenge'?`${car.challengeScore||0} ${t('pontos')}`:mode==='lap-challenge'?(car.challengeBest?car.challengeBest.toFixed(3)+' s':t('Sem volta válida')):car.finishTime!=null?car.finishTime.toFixed(3)+' s':t('Em pista');
-  window.NeuroChallenges={names,value,rank:(cars,mode)=>[...cars].sort((a,b)=>Number(!!a.disconnected)-Number(!!b.disconnected)||((a.done&&b.done)?(a.place||99)-(b.place||99):0)||(mode==='drift-challenge'?(b.challengeScore||0)-(a.challengeScore||0):mode==='lap-challenge'?(a.challengeBest??Infinity)-(b.challengeBest??Infinity):(a.place||99)-(b.place||99)||b.progress-a.progress)||a.id-b.id)};
+  const value=(car,mode)=>car.disconnected?t('Desconectado'):mode==='survival'?(car.eliminated?t('Eliminado'):car.place===1?t('Vencedor'):t('Em pista')):mode==='drift-challenge'?`${car.challengeScore||0} ${t('pontos')}`:mode==='lap-challenge'?(car.challengeBest?car.challengeBest.toFixed(3)+' s':t('Sem volta válida')):car.finishTime!=null?car.finishTime.toFixed(3)+' s':t('Em pista');
+  window.NeuroChallenges={names,value,rank:(cars,mode)=>mode==='survival'?[...cars].sort((a,b)=>Number(!!a.eliminated)-Number(!!b.eliminated)||(a.eliminated?(a.place||99)-(b.place||99):b.progress-a.progress)||a.id-b.id):[...cars].sort((a,b)=>Number(!!a.disconnected)-Number(!!b.disconnected)||((a.done&&b.done)?(a.place||99)-(b.place||99):0)||(mode==='drift-challenge'?(b.challengeScore||0)-(a.challengeScore||0):mode==='lap-challenge'?(a.challengeBest??Infinity)-(b.challengeBest??Infinity):(a.place||99)-(b.place||99)||b.progress-a.progress)||a.id-b.id)};
   window.createNeuroChallengesUI=get=>{
     let standingsKey='',finalKey='';
     return {
@@ -21,6 +21,7 @@
         get('online-challenge-hud').hidden=!active||!visible||state.phase!=='racing';
         get('online-handbrake').hidden=mode!=='drift-challenge';
         if(!active)return;
+        if(mode==='survival'){get('online-challenge-hud').hidden=true;get('race-pit-panel').hidden=true;return;}
         get('race-pit-panel').hidden=true;
         const car=state.cars.find(c=>c.id===state.self);
         const left=Math.max(0,Math.ceil(120-state.elapsed));

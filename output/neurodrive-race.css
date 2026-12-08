@@ -277,3 +277,18 @@ body { overflow: hidden; }
 #neuro-race[data-overtake=true] #race-pit-panel{display:none}
 
 #neuro-race[data-overtake=true] .drive-session>span:nth-child(2){display:none}
+
+#survival-hud{position:absolute;z-index:8;top:15%;left:50%;transform:translateX(-50%);max-width:42%;padding:10px 16px;border:1px solid #9cf0c966;border-radius:10px;background:#10232cda;text-align:center;pointer-events:none}
+#survival-hud strong,#survival-hud span,#survival-hud small{display:block}#survival-hud strong{color:#9cf0c9;font-size:16px}#survival-hud span{font-size:15px}#survival-hud small{color:#ffd779}
+#survival-hud[data-risk=true]{border-color:#ffad71;background:#462a24eb}
+#survival-watch{position:absolute;z-index:8;bottom:12%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px;background:#10232cdd;border-radius:9px;max-width:80%}
+#survival-watch .btn{min-width:48px;min-height:44px}#survival-watch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#survival-hud[hidden],#survival-watch[hidden]{display:none}
+#neuro-race[data-survival=true] #race-pit-panel,#neuro-race[data-survival=true] .drive-session>span:nth-child(2){display:none}
+@media(max-width:900px),(pointer:coarse){#survival-hud{top:16%;max-width:43%;padding:6px 10px}#survival-hud strong{font-size:12px}#survival-hud span,#survival-hud small{font-size:11px}#survival-watch{bottom:8%}}
+
+#race-results[data-survival=true] #race-podium{display:grid;grid-template-columns:1fr;gap:5px;margin:16px 0}
+.survival-result-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;background:#243743;border-radius:6px;border-left:3px solid #526b7a}
+.survival-result-row strong{font-size:18px;color:#9cf0c9}.survival-result-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.survival-result-row span{font-variant-numeric:tabular-nums;color:#bfd1dc}
+.survival-result-row[data-place="1"]{border-color:#edce70;background:#3b3929}.survival-result-row[data-place="1"] strong{color:#ffe49b}
+@media(max-width:900px),(pointer:coarse){#race-results[data-survival=true] #race-podium{gap:3px;margin:8px 0}.survival-result-row{padding:5px 9px;font-size:12px}.survival-result-row strong{font-size:15px}}

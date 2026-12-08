@@ -1,6 +1,7 @@
 'use strict';
-const modes = ['sprint','lap-challenge','drift-challenge'];
+const modes = ['sprint','lap-challenge','drift-challenge','survival'];
 function createChallenge(engine, track, mode, peers) {
+  if(mode==='survival')return engine.createNeuroRace(track,'normal',{mode:'survival',online:true,humans:peers.map((_,i)=>i+1),weather:'dry',safetyCar:false});
   const timed = mode !== 'sprint', drift = mode === 'drift-challenge';
   let ended=false, ticks=0;
   const runs=timed ? peers.map((peer,index)=>{

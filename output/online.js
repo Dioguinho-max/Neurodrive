@@ -223,6 +223,7 @@
     }
   }
   function resetRoom() {
+    window.updateNeuroSurvival?.(get,null,null,false);
     minimap?.hide();
     challengeUI?.state(null,false); challengeUI?.room(null);
     spectatorId=null;spectatorTargets=[];positions.clear();lastSnapshot=0;lowFpsSince=null;get('online-spectator').hidden=true;get('online-health').hidden=true;invites?.update(null);
@@ -356,7 +357,7 @@
             : player.pitExit ? 'Saída automática dos boxes · classificação'
             : latest.phase === 'countdown' ? latest.countdown : latest.phase === 'finished' ? 'Prova encerrada'
             : qualifying ? player.completedLaps === 0 ? 'Classificação · aquecimento' : `Classificação · tentativa ${Math.min(2, player.completedLaps)}/2` : '';
-          if (!qualifying) updateSignals(player, latest);
+          if (!qualifying && !player.eliminated) updateSignals(player, latest);
           if (latest.stage === 'waiting') {
             get('online-grid').hidden = false;
             get('online-grid-title').textContent = `Grid de largada · corrida em ${latest.waiting} s`;
@@ -374,7 +375,7 @@
             get('online-grid').hidden = false; get('online-grid-title').textContent = 'Classificação final';
             get('online-grid-rows').replaceChildren();
             for (const car of ranking) {
-              const li = document.createElement('li'); li.textContent = `${car.name} · ${car.disconnected ? 'Desconectado' : car.finishTime !== null ? lapTime(car.finishTime) : 'Em pista ao encerrar'}`;
+              const li = document.createElement('li'); li.textContent = `${car.name} · ${car.disconnected ? 'Desconectado' : car.eliminated ? translated('Eliminado')+' · '+lapTime(car.eliminatedAt) : car.finishTime !== null ? lapTime(car.finishTime) : 'Em pista ao encerrar'}`;
               get('online-grid-rows').append(li);
             }
           }
@@ -384,6 +385,7 @@
           if(window.NeuroChallenges?.names[latest.mode] && latest.phase==='finished' && ceremonyElapsed!==null && !latest.cars.some(c=>c.place>0&&!c.disconnected)){ceremonyElapsed=null;renderer?.setCeremony?.(null);get('neuro-race').setAttribute('data-ceremony','false');menu();}
           challengeUI?.room(room);
           challengeUI?.state(latest,!get('online-lobby').open&&!intro?.active);
+          if(latest.mode==='survival')get('online-reward').textContent=translated('Desafio entre amigos · pontos no placar da sala, sem moedas.');
           updateRematch();
         }
       };
@@ -398,7 +400,8 @@
     get('online-championship-help').hidden = get('online-mode').value !== 'championship';
     if(get('online-calendar'))get('online-calendar').hidden=get('online-mode').value!=='championship';
     const challenge=Boolean(window.NeuroChallenges?.names[get('online-mode').value]);
-    get('online-challenge-help').hidden=!challenge;
+    get('online-survival-help').hidden=get('online-mode').value!=='survival';
+    get('online-challenge-help').hidden=!challenge||get('online-mode').value==='survival';
     get('online-weather').disabled=challenge;
     get('online-laps').disabled = tournament||challenge;
     if(challenge){get('online-laps').value='1';get('online-weather').value='dry';}
@@ -518,19 +521,20 @@
       const index = cars.findIndex((car) => car.id === latest.self);
       const player = latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
       cars[index] = player;
+      window.updateNeuroSurvival?.(get,latest,latest.self,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null);
       const targets=spectatorTargets;
       const spectator = cars.find(c=>c.id===spectatorId) || player;
       if (now - lastHudUpdate >= 50) {
         updateHUD(spectator, positions.get(spectator.id)||playerPosition, cars.length, latest.laps, latest.elapsed, latest.phase);
         lastHudUpdate = now;
       }
-      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
+      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='survival'||latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
       get('online-spectator').hidden=!targets.length||get('online-lobby').open||Boolean(intro?.active)||ceremonyElapsed!==null;
       get('online-spectator-name').textContent=`${translated('Acompanhando')}: ${spectator.name}`;
       get('online-spectator-prev').disabled=get('online-spectator-next').disabled=targets.length<2;
       easterEgg?.update(renderer);
       drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
-      minimap?.update(trackId, cars, targets.length?spectator.id:player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
+      minimap?.update(trackId, cars.filter(c=>!c.eliminated), targets.length?spectator.id:player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
       window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing');
       renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(targets.length?spectator:player, latest, (!player.done||targets.length>0) && !document.hidden);
     }

@@ -120,3 +120,7 @@ Escolha **Campeonato** no online e defina as três pistas. Ao terminar cada etap
 O progresso fica no banco de server/data, junto com as contas locais. Preserve essa pasta ao mover ou atualizar o pendrive. Se fechar no meio de uma etapa, ela recomeça pela classificação; os resultados das etapas concluídas permanecem. O campeão ganha **Coroa do Asfalto**; ouro no Drift solo validado libera **Ouro de Lado**.
 
 No solo, o **Desafio de ultrapassagem** oferece partidas de até 90 segundos, largando em último e buscando o terceiro lugar. No online, quem já terminou pode acompanhar os demais usando as setas do modo espectador.
+
+### Sobrevivência na rede local
+
+Na criação da sala, escolha **Sobrevivência**. Até seis amigos podem participar; bots preenchem as vagas restantes. Todos usam o mesmo endereço do hospedeiro. A primeira eliminação acontece aos 45 segundos de corrida e as seguintes a cada 30 segundos. O último sobrevivente vence. Quem sair pode assistir; o dono da sala pode pedir revanche e manter o placar da sessão. Também existe a opção solo no menu Jogar.
