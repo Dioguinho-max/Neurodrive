@@ -41,7 +41,7 @@ for (const file of ['neuro-pista-track.js', 'neurodrive-race-engine.js']) new Fu
     assert.equal(saved.setup,setup);
     assert.equal(saved.id,5);
     assert.equal(submitted.score,undefined,'Client sends commands, not a score');
-    await assert.rejects(service.finish(5,submitted),/expirada/);
+    assert.deepEqual(await service.finish(5,submitted),result,'Reward retry is idempotent');
     assert.deepEqual(await attempt.finish(), result, 'Result review does not submit again');
   }
   const ticket=service.start(5,{track:'arena',setup:'stable'});

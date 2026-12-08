@@ -6,7 +6,7 @@ const catalog = require('./catalog.cjs');
 const {modes:challengeModes,createChallenge,scoreSession}=require('./challenges.cjs');
 const { createOnlineClock } = require('./online-clock.cjs');
 const engine = {};
-for (const file of ['neuro-pista-track.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
+for (const file of ['neuro-pista-track.js', 'neurodrive-tuning.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
 
 function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
@@ -121,11 +121,16 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     }
     if (!room.peers.size) { clearInterval(room.timer); rooms.delete(room.code); }
   }
+  function eligibleReward(room,car){
+    if(room.stage!=='race'||!car.player||car.disconnected||!car.done)return false;
+    if(!challengeModes.includes(room.mode)||room.mode==='sprint')return car.finishTime!==null;
+    return room.race.phase==='finished'&&Number.isInteger(car.place)&&(room.mode==='survival'?car.progress>100&&car.driveTicks>120:room.mode==='drift-challenge'?car.challengeScore>0:car.challengeBest>0);
+  }
   function rematch(peer, msg) {
     const room = peer.room;
     if (!room || room.owner !== peer.id) throw new Error('Somente o dono pode preparar a revanche.');
     if (!room.race || room.stage !== 'race' || room.race.phase !== 'finished') throw new Error('Aguarde todos terminarem a corrida.');
-    if (!challengeModes.includes(room.mode) && room.race.cars.some(car => car.player && car.done && !car.disconnected && car.finishTime !== null && !room.rewards.get(car.id)?.saved))
+    if (room.race.cars.some(car => eligibleReward(room,car) && !room.rewards.get(car.id)?.saved))
       throw new Error('Aguarde o salvamento das recompensas.');
     if(room.championship?.pending||room.championship?.error)throw new Error('Aguarde o salvamento do campeonato.');
     const track = room.championship?.calendar?.[room.championship.round] || msg.track || room.track;
@@ -146,7 +151,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   function snapshot(room) {
     const race = room.race;
     const cars = race.cars.map((car) => ({ ...car, checkpointTimes: undefined, accountId: undefined, recordLap: undefined,
-      reward: room.rewards.get(car.id)?.amount, rewardPending: !challengeModes.includes(room.mode) && room.stage === 'race' && car.done && car.finishTime !== null && !car.disconnected && car.player && !room.rewards.get(car.id)?.saved }));
+      reward: room.rewards.get(car.id)?.amount, rewardPending: eligibleReward(room,car) && !room.rewards.get(car.id)?.saved }));
     // Serialize the common state once per room, not once per connected player.
     const common = JSON.stringify({ type: 'state', cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
       waiting: room.stage === 'waiting' ? Math.ceil(room.waitTicks / 60) : 0,
@@ -182,7 +187,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     peers.forEach((peer, index) => {
       peer.carId = index + 1;
       const car = room.race.cars[index];
-      Object.assign(car, { accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
+      Object.assign(car, { tuning:engine.NeuroTuning.normalize(peer.profile.workshop?.equipped), accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
         skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
     });
     persist(room);
@@ -199,7 +204,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           });
           for (const car of room.race.cars) {
             const prior = qualifiers.find(item => item.id === car.id);
-            Object.assign(car, { accountId: prior.accountId, name: prior.name, manual: prior.manual, vehicle:prior.vehicle, skin: prior.skin });
+            Object.assign(car, { tuning:prior.tuning, accountId: prior.accountId, name: prior.name, manual: prior.manual, vehicle:prior.vehicle, skin: prior.skin });
             if (prior.disconnected) Object.assign(car, { disconnected: true, done: true, speed: 0 });
           }
           room.stage = 'race';
@@ -221,12 +226,12 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         room.stage = 'waiting'; room.waitTicks = 600;
       }
       for (const car of room.race.cars) {
-        if (challenge || room.stage !== 'race' || !car.player || !car.done || car.disconnected || car.finishTime === null) continue;
+        if (!eligibleReward(room,car)) continue;
         const status = room.rewards.get(car.id) || {};
         if (status.saved || status.pending || Date.now() < (status.retry || 0)) continue;
         status.pending = true;
         room.rewards.set(car.id, status);
-        store.award(car.accountId, room.raceId, room.laps, car.place, room.mode, { progression: true, clean: car.progressionTicks > 0 && !car.progressionIncident, rain: car.progressionTicks > 0 && (car.progressionRainTicks || 0) / car.progressionTicks >= .25, track: room.track, bestLap: car.bestLap, pole: room.grid?.[0]?.id === car.id && room.grid[0].bestLap > 0 }).then((amount) => {
+        store.award(car.accountId, room.raceId, room.laps, car.place, room.mode, { difficulty:'normal',score:car.challengeScore||0, progression: !challenge, clean: car.progressionTicks > 0 && !car.progressionIncident, rain: car.progressionTicks > 0 && (car.progressionRainTicks || 0) / car.progressionTicks >= .25, track: room.track, bestLap: car.bestLap, pole: room.grid?.[0]?.id === car.id && room.grid[0].bestLap > 0 }).then((amount) => {
           Object.assign(status, { amount, saved: true });
         }).catch(() => { status.retry = Date.now() + 5000; }).finally(() => { status.pending = false; });
       }
@@ -360,6 +365,8 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         } else if (msg.type === 'preparing' && peer.room && !peer.room.race) {
           peer.loading = msg.loading === true; peer.ready = false; lobby(peer.room);
         } else if (msg.type === 'ready' && peer.room && !peer.room.race) {
+          const currentRoom=peer.room;peer.ready=false;peer.profile=await store.profile(peer.id);
+          if(peer.room!==currentRoom||currentRoom.race)return;
           peer.ready = msg.ready === true; peer.loading = false; peer.manual = msg.manual === true; peer.vehicle = engine.neuroVehicleId(msg.vehicle ?? peer.vehicle); lobby(peer.room);
         } else if (msg.type === 'start' && peer.room?.owner === peer.id) start(peer.room);
         else if (msg.type === 'input' && peer.room?.race) {

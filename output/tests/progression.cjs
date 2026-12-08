@@ -28,8 +28,8 @@ class TestPool {
  assert((await store.profile(id)).progression.every(g=>g.progress===0));
  const event={progression:true,clean:true,rain:true,track:'serra'};
  const first=await Promise.all([store.award(id,'one',1,1,'race',event),store.award(id,'one',1,1,'race',event)]);
- assert.deepEqual(first,[420,420]);
- let p=await store.profile(id);assert.equal(p.coins,990);assert(p.owned.includes('storm-exclusive'));assert.equal(p.progression.find(g=>g.code==='podiums').progress,1);
+ assert.deepEqual(first,[532,532]);
+ let p=await store.profile(id);assert.equal(p.coins,1214);assert(p.owned.includes('storm-exclusive'));assert.equal(p.progression.find(g=>g.code==='podiums').progress,1);
  await store.award(id,'two',1,2,'race',{progression:true});
  await store.award(id,'three',1,3,'race',{progression:true});
  p=await store.profile(id);assert(p.progression.every(g=>g.achieved));assert(p.owned.includes('podium-exclusive'));

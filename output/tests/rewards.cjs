@@ -21,10 +21,10 @@ const server = createApp({ database: ':memory:', clock: () => now });
     now += 1000000;
     assert.equal((await post('races/finish', { ...finish(), completedLaps: 1 })).status, 400);
     const claimed = await Promise.all([post('races/finish', finish()), post('races/finish', finish())]);
-    assert(claimed.every((result) => result.data.reward === 200 && result.data.player.coins === 700));
+    assert(claimed.every((result) => result.data.reward === 399 && result.data.player.coins === 899));
     const another = await post('register', { username: 'other_test', password: 'SenhaTeste_12345' }, '');
     assert.equal((await post('races/finish', finish(), another.cookie)).status, 404);
-    for (const expected of [200, 100, 0]) {
+    for (const expected of [399,399,399,399,399,399,207,0]) {
       ticket = (await post('races/start', { track: 'serra', laps: 10 })).data.ticket;
       now += 1000000;
       const result = await post('races/finish', finish());

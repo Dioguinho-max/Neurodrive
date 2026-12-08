@@ -1,7 +1,18 @@
 (() => {
   'use strict';
-  let active=false;
+  let active=false,timer;
+  const deadlines=new WeakMap();
+  function remaining(account){
+    if(!account?.createdAt||!account.serverNow)return 0;
+    if(!deadlines.has(account))deadlines.set(account,Date.now()+Math.max(0,account.createdAt+1800000-account.serverNow));
+    return Math.max(0,deadlines.get(account)-Date.now());
+  }
   window.NeuroPresentation={
+    sync(account){
+      const entry=document.getElementById('presentation-entry');if(!entry)return;
+      clearTimeout(timer);const left=remaining(account);entry.hidden=left<=0;
+      if(left>0)timer=setTimeout(()=>{entry.hidden=true;},left);
+    },
     async instructions(review=false){
       if(active)return false;
       const account=window.NeuroGarage?.getPlayer?.();
@@ -11,6 +22,7 @@
         if(status)status.textContent='Entre na conta e volte em Jogar agora. Suas instruções ficarão salvas.';
         return false;
       }
+      if(!review&&remaining(account)<=0)return false;
       if(!review&&account.tutorialComplete)return true;
       active=true;
       const en=document.documentElement.lang.startsWith('en'),t=(pt,english)=>en?english:pt;

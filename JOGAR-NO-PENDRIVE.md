@@ -108,7 +108,7 @@ O gerador inclui o executável Node usado para rodar esse comando, os arquivos d
 
 ## Desafios rápidos na mesma rede
 
-Ao criar a sala, escolha **Corrida curta**, **Melhor volta** ou **Duelo de Drift**. Todos entram pelo mesmo endereço do hospedeiro, selecionam seus carros e confirmam **Pronto**. Melhor volta e Drift duram dois minutos e não têm colisão entre os jogadores. Os desafios não concedem moedas; o placar da sessão acumula pontos nas revanches e permanece enquanto a sala existir.
+Ao criar a sala, escolha **Corrida curta**, **Melhor volta** ou **Duelo de Drift**. Todos entram pelo mesmo endereço do hospedeiro, selecionam seus carros e confirmam **Pronto**. Melhor volta e Drift duram dois minutos e não têm colisão entre os jogadores. Os desafios premiam participação válida em moedas; o placar da sessão acumula pontos nas revanches e permanece enquanto a sala existir.
 
 O Drift aceita Espaço, A / ✕ no controle ou o botão de freio de mão no celular. Câmera, som de passagem e vibração opcional ficam em **Ajustes → Sensação de pilotagem**. Reinicie o servidor do pendrive e recarregue as páginas dos amigos depois de atualizar os arquivos.
 
@@ -124,3 +124,5 @@ No solo, o **Desafio de ultrapassagem** oferece partidas de até 90 segundos, la
 ### Sobrevivência na rede local
 
 Na criação da sala, escolha **Sobrevivência**. Até seis amigos podem participar; bots preenchem as vagas restantes. Todos usam o mesmo endereço do hospedeiro. A primeira eliminação acontece aos 45 segundos de corrida e as seguintes a cada 30 segundos. O último sobrevivente vence. Quem sair pode assistir; o dono da sala pode pedir revanche e manter o placar da sessão. Também existe a opção solo no menu Jogar.
+
+A oficina (Garagem → Motor) e as recompensas solo/online também funcionam no pendrive. Copie a pasta completa atualizada e preserve server/data, onde estão as contas. A validação solo usa um worker depois da partida; o resultado pode levar alguns segundos para ser confirmado.

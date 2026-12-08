@@ -27,7 +27,7 @@
     drift: Object.freeze({ name:'Drift', speed:200, power:1.03, grip:.96, brake:1, rear:.82 }),
   });
   const vehicleId = value => Object.hasOwn(vehicles, value) ? value : 'balanced';
-  const vehicle = car => vehicles[vehicleId(car.vehicle)];
+  const vehicle = car => window.NeuroTuning?.spec(vehicles[vehicleId(car.vehicle)],car.tuning)||vehicles[vehicleId(car.vehicle)];
   window.NeuroVehicles = vehicles;
   window.neuroVehicleId = vehicleId;
   // Pure geometry, evaluated before moving any car: no grid-order advantage.
@@ -57,6 +57,7 @@
   ];
   function updatePowertrain(car, pedal, maximumSpeed, allowReverse) {
     const spec=vehicle(car);
+    if(pedal>.2&&car.speed>.1)car.driveTicks=(car.driveTicks||0)+1;
     car.slipstream=clamp((car.slipstream||0)+clamp((car.draftTarget||0)-(car.slipstream||0),-.06,.025),0,1);
     const ratio=spec.speed/205;
     maximumSpeed=maximumSpeed*ratio + (car.driftMode ? 0 : car.slipstream*6/54);
@@ -93,8 +94,9 @@
     const drag = 0.0015 + 0.0006 * (car.speed / 3.2) ** 2 * (1-.65*car.slipstream);
     car.brake += clamp(Math.max(0, -pedal) - car.brake, -0.08, 0.045);
     const traction = weatherGripFactor(car);
+    const boostForce=window.NeuroTuning?.force(car,pedal)||1;
     const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake
-      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power
+      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * boostForce
         * (car.player ? 1 : 1 + ((car.aiPower || 1) - 1) * (1 - .8 * clamp(car.wetness || 0, 0, 1)));
     car.speed = clamp(car.speed + force - drag, 0, maximumSpeed);
     const targetRpm = clamp(900 + car.speed * 54 / (gearLimits[car.gear - 1]*ratio) * (REV_LIMIT - 900), 900, REV_LIMIT);
@@ -500,6 +502,7 @@
       const human = options.online ? options.humans.includes(id + 1) : id === 0;
       const driver = drivers[(id + drivers.length - 1) % drivers.length];
       return {
+        tuning:human ? window.NeuroTuning?.normalize(options.tuning) : undefined,
         vehicle: vehicleId(options.vehicles?.[id+1] ?? (human ? options.vehicle : ['agile','power','balanced','drift','balanced'][id%5])),
         slipstream:0, draftTarget:0,
         driftMode: drift, driftSetup: options.driftSetup, driftHeading: point.angle, id: id + 1, name: human ? 'Você' : driver.name, player: human,

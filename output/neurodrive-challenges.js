@@ -32,7 +32,7 @@
           get('online-grid-title').textContent=t(names[mode]);get('online-grid-rows').replaceChildren();
           for(const c of window.NeuroChallenges.rank(state.cars,mode)){const li=document.createElement('li');li.className='challenge-result';li.dataset.place=c.place||'—';li.textContent=`${c.name} · ${value(c,mode)}`;get('online-grid-rows').append(li);}
         }
-        if(state.phase==='finished')get('online-reward').textContent=t('Desafio entre amigos · pontos no placar da sala, sem moedas.');
+        if(state.phase==='finished'&&car.reward===undefined&&!car.rewardPending)get('online-reward').textContent=t('Participe ativamente para ganhar moedas.');
       },
     };
   };

@@ -10,7 +10,7 @@
     board: track => request(`board?track=${encodeURIComponent(track)}`),
     start(race, track, setup) {
       let frames = [], recover = false;
-      const ready = request('start', { track, setup, vehicle:race.cars[0].vehicle || 'balanced' }).catch(error => ({ error: error.message }));
+      const ready = request('start', { track, setup,tuning:race.cars[0].tuning, vehicle:race.cars[0].vehicle || 'balanced' }).catch(error => ({ error: error.message }));
       const originalStep = race.step, originalRecover = race.recoverPlayer;
       race.recoverPlayer = () => { recover = true; };
       race.step = input => {
@@ -24,12 +24,13 @@
         if (recover) { originalRecover(); recover = false; }
         originalStep({ steering, throttle, braking, handbrake: !!input.handbrake, shiftUp: !!input.shiftUp, shiftDown: !!input.shiftDown, noReverse: !!input.noReverse });
       };
-      let submitted;
+      let submitted,completed;
       return { finish() {
+        if(completed)return Promise.resolve(completed);
         return submitted ||= ready.then(session => {
           if (session.error) throw Error(session.error);
           return request('finish', { token: session.token, frames });
-        }).finally(() => { frames = []; });
+        }).then(result=>{completed=result;frames=[];return result;}).catch(error=>{submitted=null;throw error;});
       } };
     },
   };

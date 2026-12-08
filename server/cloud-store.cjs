@@ -53,21 +53,28 @@ class CloudStore {
   async create(username, passwordHash, salt) {
     try {
       return await this.transaction(async (db) => {
-        const user = (await db.query('INSERT INTO neurodrive.players(username,password_hash,salt) VALUES($1,$2,$3) RETURNING id', [username, passwordHash, salt])).rows[0];
+        const user = (await db.query('INSERT INTO neurodrive.players(username,password_hash,salt,created_at) VALUES($1,$2,$3,$4) RETURNING id', [username, passwordHash, salt, Date.now()])).rows[0];
         await db.query("INSERT INTO neurodrive.inventory VALUES($1,'original')", [user.id]);
         return user;
       });
     } catch (err) { if (err.code === '23505') throw fail(409, 'Esse nome já está em uso.'); throw err; }
   }
   async profile(id) {
-    const player = (await this.pool.query('SELECT username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization FROM neurodrive.players WHERE id=$1', [id])).rows[0];
+    const player = (await this.pool.query('SELECT username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop FROM neurodrive.players WHERE id=$1', [id])).rows[0];
     if (!player) throw fail(401, 'Conta não encontrada.');
     const owned = (await this.pool.query('SELECT skin FROM neurodrive.inventory WHERE player_id=$1', [id])).rows.map((row) => row.skin);
     const stats = (await this.pool.query('SELECT count(*)::int AS races, count(*) FILTER(WHERE place=1)::int AS wins, count(*) FILTER(WHERE place<=3)::int AS podiums, count(*) FILTER(WHERE pole)::int AS poles FROM neurodrive.results WHERE player_id=$1', [id])).rows[0];
     const bestLaps = (await this.pool.query('SELECT track, min(best_lap) AS time FROM neurodrive.results WHERE player_id=$1 AND best_lap>0 AND track IS NOT NULL GROUP BY track', [id])).rows;
     const achievements = (await this.pool.query('SELECT code,achieved,track,season FROM neurodrive.achievements WHERE player_id=$1 ORDER BY achieved,code', [id])).rows.map(row => ({ ...row, achieved: Number(row.achieved) }));
-    return { customization: player.customization || {}, tutorialComplete: player.tutorial_complete === true, username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, coins: player.coins, equipped: player.equipped, owned, stats, bestLaps,
+    return { createdAt:Number(player.created_at),serverNow:Date.now(),workshop:player.workshop||{}, customization: player.customization || {}, tutorialComplete: player.tutorial_complete === true, username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, coins: player.coins, equipped: player.equipped, owned, stats, bestLaps,
       achievements, progression: progression.list((await this.pool.query('SELECT code,progress,achieved FROM neurodrive.progression WHERE player_id=$1', [id])).rows), nextBonusAt: Number(player.last_bonus) ? Number(player.last_bonus) + 86400000 : 0 };
+  }
+  async workshop(id,data){
+    await this.transaction(async db=>{
+      const row=(await db.query('SELECT coins,workshop FROM neurodrive.players WHERE id=$1 FOR UPDATE',[id])).rows[0];
+      const change=require('./workshop.cjs').select(row.workshop,data,row.coins);
+      await db.query('UPDATE neurodrive.players SET coins=coins-$1,workshop=$2::jsonb WHERE id=$3',[change.price,JSON.stringify(change.workshop),id]);
+    });
   }
   async updateCustomization(id, data) {
     await this.pool.query('UPDATE neurodrive.players SET customization=$1::jsonb WHERE id=$2', [JSON.stringify(data),id]);
@@ -127,7 +134,8 @@ class CloudStore {
       const now = Date.now();
       const paid = (await db.query('SELECT COALESCE(sum(reward),0)::int AS total FROM neurodrive.results WHERE player_id=$1 AND finished>=$2', [id, Math.floor(now / 86400000) * 86400000])).rows[0].total;
       const podiumBonus = mode === 'tournament' ? ({ 1: 90, 2: 60, 3: 30 }[place] || 0) : 0;
-      const reward = Math.max(0, Math.min(200, 50 + 20 * laps + podiumBonus, 500 - paid));
+      const economy=require('./economy.cjs');
+      const reward=Math.max(0,Math.min(economy.DAILY_LIMIT-paid,economy.reward({mode,laps,place,difficulty:performance.difficulty,score:performance.score})));
       await db.query('INSERT INTO neurodrive.results(id,player_id,reward,place,finished,track,best_lap,pole) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [raceId, id, reward, place, now, performance.track || null, Number.isFinite(performance.bestLap) && performance.bestLap > 0 ? performance.bestLap : null, performance.pole === true]);
       await db.query('UPDATE neurodrive.players SET coins=coins+$1 WHERE id=$2', [reward, id]);
       for (const code of [place === 1 && 'first_win', place >= 1 && place <= 3 && 'first_podium'].filter(Boolean)) {

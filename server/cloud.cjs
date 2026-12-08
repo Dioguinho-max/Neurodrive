@@ -22,6 +22,7 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
   const root = fs.realpathSync(path.join(__dirname, '../output'));
   let authBusy = 0;
   const drift = require('./drift.cjs').createDriftService(store);
+  const solo=require('./solo.cjs')(store);
   const server = http.createServer(async (req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'DENY');
@@ -62,7 +63,7 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         if (req.headers.origin !== front) throw fail(403, 'Origem não permitida.');
         if (req.headers['content-type']?.split(';')[0] !== 'application/json') throw fail(415, 'Envie JSON.');
         const chunks = []; let bytes = 0;
-        const limit = url.pathname === '/api/drift/finish' ? 1000000 : avatarRequest ? 280000 : 4096;
+        const limit = url.pathname === '/api/solo/finish' ? 1600000 : url.pathname === '/api/drift/finish' ? 1000000 : avatarRequest ? 280000 : 4096;
         for await (const chunk of req) { bytes += chunk.length; if (bytes > limit) throw fail(413, 'Pedido muito grande.'); chunks.push(chunk); }
         try { data = JSON.parse(Buffer.concat(chunks)); } catch { throw fail(400, 'JSON inválido.'); }
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw fail(400, 'Dados inválidos.');
@@ -94,9 +95,12 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         if (!require('./drift.cjs').tracks.includes(track)) throw fail(400, 'Circuito inválido.');
         return json(200, await store.driftBoard(id, track));
       }
+      if(req.method==='POST'&&url.pathname==='/api/solo/start')return json(200,solo.start(id,data,await store.profile(id)));
+      if(req.method==='POST'&&url.pathname==='/api/solo/finish')return json(200,solo.submit(id,data));
+      if(req.method==='POST'&&url.pathname==='/api/solo/result')return json(200,solo.result(id,data));
       if (req.method === 'POST' && url.pathname === '/api/drift/start') {
         await store.limit(hash('drift:' + id));
-        return json(200, drift.start(id, data));
+        return json(200, drift.start(id, data,await store.profile(id)));
       }
       if (req.method === 'POST' && url.pathname === '/api/drift/finish') return json(200, await drift.finish(id, data));
       if (req.method === 'GET' && url.pathname === '/api/me') return json(200, { player: await store.profile(id) });
@@ -112,6 +116,8 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
       }
       if (url.pathname === '/api/tutorial/complete') {
         await store.completeTutorial(id);
+      } else if (url.pathname === '/api/workshop') {
+        await store.workshop(id,data);
       } else if (url.pathname === '/api/customization') {
         await store.limit(hash('customization:' + id));
         await store.updateCustomization(id, require('./customization.cjs')(data));

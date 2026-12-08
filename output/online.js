@@ -74,7 +74,7 @@
     const r=room?.rules;
     get('online-settings').hidden = !room || room.owner !== self || Boolean(latest) || Boolean(window.NeuroChallenges?.names[room?.mode]);
     if(!r) return;
-    if(window.NeuroChallenges?.names[room.mode]){get('online-rules-summary').textContent=translated('Desafios com regras fixas: pista seca, sem moedas e sem desgaste.');return;}
+    if(window.NeuroChallenges?.names[room.mode]){get('online-rules-summary').textContent=translated('Desafios com regras fixas: pista seca, sem desgaste e moedas por participação ativa.');return;}
     const key=JSON.stringify([r,room.owner,room.mode]);
     if(key===rulesKey) return;
     rulesKey=key;
@@ -385,7 +385,7 @@
           if(window.NeuroChallenges?.names[latest.mode] && latest.phase==='finished' && ceremonyElapsed!==null && !latest.cars.some(c=>c.place>0&&!c.disconnected)){ceremonyElapsed=null;renderer?.setCeremony?.(null);get('neuro-race').setAttribute('data-ceremony','false');menu();}
           challengeUI?.room(room);
           challengeUI?.state(latest,!get('online-lobby').open&&!intro?.active);
-          if(latest.mode==='survival')get('online-reward').textContent=translated('Desafio entre amigos · pontos no placar da sala, sem moedas.');
+          if(latest.mode==='survival'&&player.reward===undefined&&!player.rewardPending)get('online-reward').textContent=translated('Participe ativamente para ganhar moedas.');
           updateRematch();
         }
       };

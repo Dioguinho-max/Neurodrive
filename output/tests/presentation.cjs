@@ -9,10 +9,10 @@ function setup(player){
 }
 (async()=>{
  const guest=setup(null);assert.equal(await guest.run(),false);assert.equal(guest.page(),'account');assert.equal(guest.shown.length,0);
- const old=setup({username:'old',tutorialComplete:true});assert.equal(await old.run(),true);assert.equal(old.shown.length,0);
- const user=setup({username:'new',tutorialComplete:false});const pending=user.run();const actions=user.shown[0].children.at(-1);user.fail(true);await actions.children[1].onclick();assert.equal(user.saved(),0);assert.equal(actions.children[1].disabled,false);
+ const old=setup({username:'old',tutorialComplete:true});assert.equal(await old.run(),false);assert.equal(old.shown.length,0);
+ const user=setup({username:'new',tutorialComplete:false,createdAt:Date.now(),serverNow:Date.now()});const pending=user.run();const actions=user.shown[0].children.at(-1);user.fail(true);await actions.children[1].onclick();assert.equal(user.saved(),0);assert.equal(actions.children[1].disabled,false);
  user.fail(false);await actions.children[1].onclick();assert.equal(await pending,true);assert.equal(user.saved(),1);assert.equal(await user.run(),true);assert.equal(user.shown.length,1);
  const review=user.run(true);await user.shown.at(-1).children.at(-1).children[1].onclick();assert.equal(await review,true);assert.equal(user.saved(),1);
- const cancel=setup({username:'cancel'});const p=cancel.run();cancel.shown[0].events.cancel({preventDefault(){}});assert.equal(await p,false);assert.equal(cancel.saved(),0);
+ const cancel=setup({username:'cancel',createdAt:Date.now(),serverNow:Date.now()});const p=cancel.run();cancel.shown[0].events.cancel({preventDefault(){}});assert.equal(await p,false);assert.equal(cancel.saved(),0);
  console.log('OK: login gate, account skip, retry after failed save, review without resaving and cancel.');
 })().catch(e=>{console.error(e);process.exitCode=1});

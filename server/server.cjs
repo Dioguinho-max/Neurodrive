@@ -29,7 +29,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     CREATE TABLE IF NOT EXISTS sessions (
       token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), expires INTEGER NOT NULL
     );`);
-  for (const [name, type] of [['customization', "TEXT NOT NULL DEFAULT '{}'"], ['nickname', 'TEXT'], ['driver_number', 'INTEGER NOT NULL DEFAULT 0'], ['avatar', 'TEXT'], ['tutorial_complete', 'INTEGER NOT NULL DEFAULT 0']]) {
+  for (const [name, type] of [['created_at', 'INTEGER NOT NULL DEFAULT 0'], ['workshop', "TEXT NOT NULL DEFAULT '{}'"], ['customization', "TEXT NOT NULL DEFAULT '{}'"], ['nickname', 'TEXT'], ['driver_number', 'INTEGER NOT NULL DEFAULT 0'], ['avatar', 'TEXT'], ['tutorial_complete', 'INTEGER NOT NULL DEFAULT 0']]) {
     if (!db.prepare('PRAGMA table_info(players)').all().some(column => column.name === name)) db.exec(`ALTER TABLE players ADD COLUMN ${name} ${type}`);
   }
   const rewards = require('./rewards.cjs')(db, clock);
@@ -42,7 +42,9 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
   db.exec(`CREATE TABLE IF NOT EXISTS drift_records (
     player_id INTEGER REFERENCES players(id), track TEXT NOT NULL, score INTEGER NOT NULL,
     combo INTEGER NOT NULL, setup TEXT NOT NULL, achieved INTEGER NOT NULL, PRIMARY KEY(player_id,track));`);
+  const solo=require('./solo.cjs')({award:awardLocal},clock);
   const drift = require('./drift.cjs').createDriftService({
+    award:awardLocal,
     saveDrift(id, result) {
       if(result.score>=require('./championship.cjs').gold[result.track])run("INSERT OR IGNORE INTO inventory VALUES(?,'drift-gold-exclusive')",id);
       if (result.score > 0) run(`INSERT INTO drift_records VALUES(?,?,?,?,?,?) ON CONFLICT(player_id,track)
@@ -56,9 +58,9 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function profile(id) {
-    const player = statement('SELECT id, username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization FROM players WHERE id=?', id);
+    const player = statement('SELECT id, username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop FROM players WHERE id=?', id);
     const owned = db.prepare('SELECT skin FROM inventory WHERE player_id=?').all(id).map((row) => row.skin);
-    return { customization: JSON.parse(player.customization || '{}'), username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, bestLaps: [], coins: player.coins, equipped: player.equipped, owned, stats: rewards.stats(id), achievements: rewards.achievements(id),
+    return { createdAt:player.created_at,serverNow:clock(),workshop:JSON.parse(player.workshop||'{}'), customization: JSON.parse(player.customization || '{}'), username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, bestLaps: [], coins: player.coins, equipped: player.equipped, owned, stats: rewards.stats(id), achievements: rewards.achievements(id),
       tutorialComplete: Boolean(player.tutorial_complete), progression: progression.profile(id), nextBonusAt: player.last_bonus ? player.last_bonus + DAY : 0 };
   }
   function token(req) {
@@ -143,7 +145,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
         const auth = ['/api/register', '/api/login'].includes(url.pathname);
         if (auth) rateLimit(req);
         if (url.pathname === '/api/avatar') user(req);
-        const data = await body(req, url.pathname === '/api/drift/finish' ? 1000000 : url.pathname === '/api/avatar' ? 280000 : 4096);
+        const data = await body(req, url.pathname === '/api/solo/finish' ? 1600000 : url.pathname === '/api/drift/finish' ? 1000000 : url.pathname === '/api/avatar' ? 280000 : 4096);
         if (auth) {
           const username = typeof data.username === 'string' ? data.username.trim() : '';
           const password = data.password;
@@ -156,7 +158,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
             const derived = (await scrypt(password, salt, 64, { N: 32768, maxmem: 64 * 1024 * 1024 })).toString('hex');
             player = transaction(() => {
               if (statement('SELECT id FROM players WHERE username=?', username)) throw fail(409, 'Esse nome já está em uso.');
-              const id = Number(run('INSERT INTO players(username, password_hash, salt) VALUES (?, ?, ?)', username, derived, salt).lastInsertRowid);
+              const id = Number(run('INSERT INTO players(username, password_hash, salt,created_at) VALUES (?, ?, ?, ?)', username, derived, salt,clock()).lastInsertRowid);
               run('INSERT INTO inventory VALUES (?, ?)', id, 'original');
               return { id };
             });
@@ -176,7 +178,10 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
         }
         const id = user(req);
         if (multiplayer && url.pathname === '/api/online-ticket') return json(200, { ticket: online.issue(id) });
-        if (url.pathname === '/api/drift/start') return json(200, drift.start(id, data));
+        if(url.pathname==='/api/solo/start')return json(200,solo.start(id,data,profile(id)));
+        if(url.pathname==='/api/solo/finish')return json(200,solo.submit(id,data));
+      if(req.method==='POST'&&url.pathname==='/api/solo/result')return json(200,solo.result(id,data));
+        if (url.pathname === '/api/drift/start') return json(200, drift.start(id, data,profile(id)));
         if (url.pathname === '/api/drift/finish') return json(200, await drift.finish(id, data));
         if (url.pathname === '/api/races/start') return json(200, { ticket: rewards.start(id, data) });
         if (url.pathname === '/api/races/finish') {
@@ -185,6 +190,8 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
         }
         if (url.pathname === '/api/tutorial/complete') {
           run('UPDATE players SET tutorial_complete=1 WHERE id=?', id);
+        } else if (url.pathname === '/api/workshop') {
+          transaction(()=>{const row=statement('SELECT coins,workshop FROM players WHERE id=?',id);const change=require('./workshop.cjs').select(JSON.parse(row.workshop||'{}'),data,row.coins);run('UPDATE players SET coins=coins-?,workshop=? WHERE id=?',change.price,JSON.stringify(change.workshop),id);});
         } else if (url.pathname === '/api/customization') {
           const value = require('./customization.cjs')(data);
           run('UPDATE players SET customization=? WHERE id=?', JSON.stringify(value), id);
@@ -239,24 +246,27 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     const lanHost = lanHosts.find(host => req.headers.host === `${host}:${port}`);
     return lanHost ? `http://${lanHost}:${port}` : origin || `http://127.0.0.1:${port}`;
   }
-  const online = multiplayer ? require('./online.cjs').attachOnline(server, {
-    origin: req => req.headers.origin === requestOrigin(req) && req.headers.host === new URL(requestOrigin(req)).host,
-    store: {
-      ...championships,
-      profile: async id => profile(id),
-      saveRecord: async () => null, // LAN results stay separate from the public competitive ranking.
-      award: async (id, raceId, laps, place, mode, performance) => transaction(() => {
+  async function awardLocal(id,raceId,laps,place,mode,performance={}) { return transaction(() => {
         const ticket = `lan:${raceId}:${id}`;
         const prior = statement('SELECT reward FROM races WHERE id=?', ticket);
         if (prior) return prior.reward;
-        const reward = Math.min(200, 50 + 20 * laps);
+        const economy=require('./economy.cjs');
+        const paid=statement('SELECT COALESCE(SUM(reward),0) AS total FROM races WHERE player_id=? AND claimed>=?',id,Math.floor(clock()/86400000)*86400000).total;
+        const reward=Math.max(0,Math.min(economy.DAILY_LIMIT-paid,economy.reward({mode,laps,place,difficulty:performance.difficulty,score:performance.score})));
         run('INSERT INTO races(id,player_id,track,laps,started,claimed,reward,place) VALUES(?,?,?,?,?,?,?,?)',
           ticket, id, performance.track, laps, clock(), clock(), reward, place);
         run('UPDATE players SET coins=coins+? WHERE id=?', reward, id);
         const bonus = progression.award(id, place, performance, clock());
         if (bonus) run('UPDATE races SET reward=reward+? WHERE id=?', bonus, ticket);
         return reward + bonus;
-      }),
+      }); }
+  const online = multiplayer ? require('./online.cjs').attachOnline(server, {
+    origin: req => req.headers.origin === requestOrigin(req) && req.headers.host === new URL(requestOrigin(req)).host,
+    store: {
+      ...championships,
+      profile: async id => profile(id),
+      saveRecord: async () => null, // LAN results stay separate from the public competitive ranking.
+      award: awardLocal,
     },
   }) : null;
   if (online) server.on('close', () => online.close());

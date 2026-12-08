@@ -96,3 +96,7 @@ ALTER TABLE neurodrive.lap_records ADD CONSTRAINT lap_records_track_check CHECK(
 
 CREATE TABLE IF NOT EXISTS neurodrive.championships(id TEXT PRIMARY KEY, owner TEXT NOT NULL, state JSONB NOT NULL, updated BIGINT NOT NULL);
 CREATE INDEX IF NOT EXISTS championships_owner_idx ON neurodrive.championships(owner,updated DESC);
+
+-- Unknown creation dates belong to pre-existing accounts: do not restart onboarding.
+ALTER TABLE neurodrive.players ADD COLUMN IF NOT EXISTS created_at BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE neurodrive.players ADD COLUMN IF NOT EXISTS workshop JSONB NOT NULL DEFAULT '{}'::jsonb;

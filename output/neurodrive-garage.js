@@ -13,7 +13,7 @@
   let attempt = null;
   let identity = 0;
   let capabilities = { localRewards: true, online: false };
-  let previewFactory, showroom, previewSkin, previewDrag;
+  let previewFactory, showroom, previewSkin, previewDrag, workshopOpen=false, engineDraft;
   let comparing = false, customizationStamp='';
   function customizedSkin(skin, draft=false) {
     if(!skin)return null;
@@ -60,6 +60,7 @@
       try {
         showroom ||= previewFactory(get('garage-preview-canvas'));
         showroom.setSkin(customizedSkin(skin,true));
+        showroom.setWorkshop?.(workshopOpen,engineDraft||player?.workshop?.equipped);
         get('garage-preview-note').textContent = 'Arraste para girar • Setas do teclado também funcionam • Prévia sem compra';
       } catch {
         showroom?.dispose(); showroom = null;
@@ -153,7 +154,7 @@
     preview.append(art, palette, controls);
     return preview;
   }
-  window.NeuroGarage = { getPlayer: () => player, refresh:connect, completeTutorial: async () => {
+  window.NeuroGarage = { setWorkshopView(open) { workshopOpen=open; showroom?.setWorkshop?.(open,engineDraft||player?.workshop?.equipped); }, previewEngine(loadout,slot) { engineDraft=loadout; showroom?.previewEngine?.(loadout,slot); }, getPlayer: () => player, refresh:connect, completeTutorial: async () => {
     const username=player?.username;
     if(!username)throw new Error('Entre na conta para salvar as instruções.');
     const result=await request('tutorial/complete',{});
@@ -176,7 +177,7 @@
     get('menu-back-pause').hidden = page === 'pause' || get('race-menu-resume').hidden;
     get('garage-login-screen').hidden = page !== 'account';
     get('garage-store-screen').hidden = page !== 'store';
-    get('garage-title').textContent = page === 'store' ? 'Loja de pinturas' : 'Sua conta de piloto';
+    get('garage-title').textContent = page === 'store' ? 'Garagem e oficina' : 'Sua conta de piloto';
     for (const tab of ['race', 'account', 'store', 'settings', 'records']) get(`menu-page-${tab}`).setAttribute('aria-pressed', String(page === tab));
     render();
     if (page === 'store' && skins.length) inspectSkin(previewSkin || skins.find((skin) => skin.id === player?.equipped) || skins[0]);
@@ -239,6 +240,8 @@
     return result;
   }
   function render() {
+    window.NeuroPresentation?.sync?.(player);
+    window.NeuroWorkshop?.render(player,act,busy);
     syncCustomization();
     previewActions();
     pilotPanel?.render(player, skins);
@@ -256,7 +259,7 @@
     get('garage-password-form').hidden = !player || !capabilities.online;
     get('account-security-note').hidden = !player || capabilities.online;
     get('garage-change-password').disabled = busy;
-    get('garage-rewards-info').textContent = `${capabilities.online ? 'Conclua corridas nas salas online' : 'Conclua corridas conectado'}: 50 moedas + 20 por volta, até 200 por corrida e 500 por dia (UTC). Copa Neuro online: bônus de 90, 60 ou 30 moedas para o pódio, dentro dos mesmos limites. A classificação não dá moedas.`;
+    get('garage-rewards-info').textContent = 'Todos os modos de disputa dão moedas após validação. Fácil ×1, Normal ×1,4, Difícil ×1,8. Online e Drift usam Normal. Pódio e pontuação rendem bônus. Limites: 600 por disputa e 3.000 por dia UTC. Classificação e demonstração não pagam.';
     get('garage-store-balance').textContent = player ? `Seu saldo: ${player.coins} moedas` : 'Entre na conta para guardar suas compras.';
     if (player) {
       get('garage-name').textContent = player.nickname || player.username;
@@ -268,10 +271,12 @@
         : `Próximo bônus: ${new Date(player.nextBonusAt).toLocaleString('pt-BR')}.`;
     }
     get('garage-skins').replaceChildren();
-    for (const skin of skins) {
+    for (const skin of [...skins].sort((a,b)=>Number(b.id===player?.equipped)-Number(a.id===player?.equipped)||Number(!!player?.owned.includes(b.id))-Number(!!player?.owned.includes(a.id))||Number(!!a.exclusive)-Number(!!b.exclusive)||a.price-b.price)) {
       const owned = player?.owned.includes(skin.id);
       const equipped = player?.equipped === skin.id;
       if (get('garage-filter').value === 'owned' && !owned) continue;
+      if(get('garage-filter').value==='available'&&(owned||skin.exclusive))continue;
+      if(get('garage-filter').value==='exclusive'&&!skin.exclusive)continue;
       const card = document.createElement('article');
       card.className = 'garage-skin';
       const preview = createSkinPreview(skin);
@@ -366,6 +371,7 @@
     get('garage-password').type = get('garage-confirm').type = show ? 'text' : 'password';
     get('garage-show-password').textContent = show ? 'Ocultar senha' : 'Mostrar senha';
   };
+  document.addEventListener?.('DOMContentLoaded',()=>render());
   get('race-reward-retry').onclick = () => { if (attempt?.result) finishRace(attempt.result); };
   get('garage-preview-left').onclick = () => showroom?.rotate(-0.3);
   get('garage-preview-right').onclick = () => showroom?.rotate(0.3);

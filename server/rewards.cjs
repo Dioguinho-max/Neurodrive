@@ -40,7 +40,7 @@ module.exports = function createRewards(db, now = Date.now) {
           || !Number.isInteger(data.place) || data.place < 1 || data.place > 6) throw error(400, 'Tempo ou conclusão da corrida inválidos.');
         const dayStart = Math.floor(now() / 86400000) * 86400000;
         const paid = db.prepare('SELECT COALESCE(SUM(reward),0) AS total FROM races WHERE player_id=? AND claimed>=?').get(id, dayStart).total;
-        const reward = Math.max(0, Math.min(200, 50 + 20 * race.laps, 500 - paid));
+        const reward = Math.max(0,Math.min(require('./economy.cjs').DAILY_LIMIT-paid,require('./economy.cjs').reward({laps:race.laps,place:data.place})));
         db.prepare('UPDATE players SET coins=coins+? WHERE id=?').run(reward, id);
         db.prepare('UPDATE races SET claimed=?, reward=?, place=? WHERE id=?').run(now(), reward, data.place, race.id);
         db.exec('COMMIT');

@@ -1,0 +1,112 @@
+/* Oficina exclusiva da vitrine: nenhum destes recursos entra na corrida. */
+(() => {
+ window.createNeuroEnginePreview = function(THREE, model, outline, redraw) {
+  const body=model.children[0], stripe=model.children[3], root=new THREE.Group(), resources=[];
+  const originalExhaust=model.children.filter(p=>p.position.x===-8.3&&p.position.y===1.9);
+  root.name='workshop-engine-bay';root.visible=false;model.add(root);
+  const metal=new THREE.MeshStandardMaterial({color:'#a9b7c1',metalness:.8,roughness:.3});
+  const dark=new THREE.MeshStandardMaterial({color:'#202c32',metalness:.4,roughness:.65});
+  const blue=new THREE.MeshStandardMaterial({color:'#348cae',metalness:.5,roughness:.35});
+  const warm=new THREE.MeshStandardMaterial({color:'#9a7254',metalness:.7,roughness:.6});
+  const paint=body.material.clone(),accent=stripe.material.clone();resources.push(metal,dark,blue,warm,paint,accent);
+  function mesh(parent,geometry,material,pos){resources.push(geometry);const m=new THREE.Mesh(geometry,material);m.position.set(...pos);parent.add(m);return m;}
+  function box(parent,size,pos,mat=metal){return mesh(parent,new THREE.BoxGeometry(...size),mat,pos);}
+  function pipe(parent,points,r=.16,mat=metal){
+   const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+   return mesh(parent,new THREE.TubeGeometry(curve,24,r,8,false),mat,[0,0,0]);
+  }
+  // Clip each body triangle at the firewall, preserving the rear body and wheel arches.
+  const src=body.geometry.index?body.geometry.toNonIndexed():body.geometry;
+  const positions=src.getAttribute('position'),triangles=[];
+  for(let i=0;i<positions.count;i+=3){
+   let poly=[0,1,2].map(j=>new THREE.Vector3().fromBufferAttribute(positions,i+j)),cut=[];
+   for(let j=0;j<3;j++){const a=poly[j],b=poly[(j+1)%3],inside=a.x<=2;
+    if(inside)cut.push(a);
+    if(inside!==(b.x<=2)){const f=(2-a.x)/(b.x-a.x);cut.push(a.clone().lerp(b,f));}
+   }
+   for(let j=1;j<cut.length-1;j++)for(const p of [cut[0],cut[j],cut[j+1]])triangles.push(p.x,p.y,p.z);
+  }
+  if(src!==body.geometry)src.dispose();
+  const rear=new THREE.BufferGeometry();rear.setAttribute('position',new THREE.Float32BufferAttribute(triangles,3));rear.computeVertexNormals();
+  mesh(root,rear,paint,[0,3,0]);
+  for(const z of [-3.9,3.35]){
+   const side=new THREE.ExtrudeGeometry(outline,{depth:.55,bevelEnabled:false,curveSegments:16});
+   mesh(root,side,paint,[0,3,z]);
+  }
+  box(root,[.25,3.1,6.7],[2,3,0],dark);
+  box(root,[5.8,.2,6.5],[5,2,0],dark);
+  box(root,[.3,2.3,6.6],[7.8,3,0],dark);
+  for(let z=-2.8;z<=2.8;z+=.35)box(root,[.15,1.9,.09],[7.98,3,z],metal);
+  box(root,[9.8,.08,.75],[-2.9,4.64,0],accent);
+  const hood=new THREE.Group();hood.position.set(2.15,4.65,0);root.add(hood);
+  box(hood,[5.8,.18,6.65],[2.9,0,0],paint);
+  box(hood,[5.7,.04,.75],[2.9,.11,0],accent);
+  for(const z of [-2.6,2.6])box(hood,[5,.12,.13],[2.8,-.16,z],dark);
+  box(root,[3.5,1.05,2.6],[4.9,2.9,0],metal);
+  box(root,[3.1,.5,1.95],[4.7,3.66,0],dark);
+  for(let x=3.4;x<6.2;x+=.35)box(root,[.09,.08,1.8],[x,3.96,0],metal);
+  for(const x of [3.5,5.9])for(const z of [-.83,.83])mesh(root,new THREE.CylinderGeometry(.09,.09,.08,8),metal,[x,4,z]);
+  box(root,[1.05,.85,1.15],[2.8,3,-2.4],dark);
+  box(root,[.2,.15,.2],[2.8,3.5,-2.8],blue);
+  pipe(root,[[6.4,3.2,-.7],[7,3.2,-1.3],[7.4,2.7,-1.3]],.2,dark);
+  const groups={},active={},states={induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock'};
+  function part(id,slot){const g=new THREE.Group();g.name='engine-part-'+id;g.userData.slot=slot;g.visible=false;root.add(g);groups[id]=g;return g;}
+  let g=part('stock','induction');
+  box(g,[1.7,.65,1.35],[5,3.2,2.2],dark);
+  for(let x=4.35;x<5.8;x+=.22)box(g,[.08,.08,1.2],[x,3.57,2.2],metal);
+  pipe(g,[[4.4,3.65,.7],[4.3,3.6,1.3],[4.5,3.35,1.7]],.25,dark);
+  g=part('turbo','induction');
+  mesh(g,new THREE.TorusGeometry(.53,.21,10,24),metal,[5.8,3.3,2.1]);
+  mesh(g,new THREE.CylinderGeometry(.3,.3,.5,16),dark,[5.8,3.3,2.1]).rotation.x=Math.PI/2;
+  for(const x of [3.5,4.1,4.7,5.3])pipe(g,[[x,2.9,1.25],[x,2.7,1.7],[5.9,2.7,1.8]],.11,warm);
+  pipe(g,[[5.8,3.3,2.1],[6.7,3.1,2.6],[7.4,2.45,2.5],[7.4,2.45,-2.4],[6,3.5,-2.4],[4.5,3.65,-.9]],.2,metal);
+  box(g,[.45,.6,4.5],[7.4,2.45,0],metal);
+  for(let y=2.23;y<2.8;y+=.12)box(g,[.08,.03,4.3],[7.65,y,0],dark);
+  pipe(g,[[5.8,3.3,2.2],[5.2,3.3,2.8],[4.5,3.3,2.8]],.22,blue);
+  mesh(g,new THREE.CylinderGeometry(.24,.43,.7,16),warm,[4.15,3.3,2.8]).rotation.z=Math.PI/2;
+  pipe(g,[[5.8,2.9,2],[6.2,2.5,2.3],[6.2,1.8,1.5],[1.8,1.8,1.5]],.15,warm);
+  g=part('supercharger','induction');
+  box(g,[2.3,.65,1.4],[4.7,4.25,0],metal);
+  for(let x=3.7;x<5.9;x+=.25)box(g,[.1,.12,1.4],[x,4.62,0],blue);
+  for(const y of [3,4.25])mesh(g,new THREE.CylinderGeometry(.32,.32,.15,20),dark,[6.1,y,0]).rotation.z=Math.PI/2;
+  pipe(g,[[6.2,3,-.3],[6.2,4.25,-.3],[6.2,4.55,0],[6.2,4.25,.3],[6.2,3,.3],[6.2,2.7,0],[6.2,3,-.3]],.055,dark);
+  pipe(g,[[3.7,4.2,0],[3.1,4.2,1.8],[4,3.5,2.5]],.23,metal);
+  mesh(g,new THREE.CylinderGeometry(.25,.4,.75,16),blue,[4,3.15,2.5]);
+  for(const [id,sport]of [['ecu-stock',false],['ecu-sport',true]]){
+   g=part(id,'ecu');box(g,[.65,.55,1.25],[2.7,3.3,2.1],sport?blue:dark);
+   for(let z=1.65;z<2.6;z+=.2)box(g,[.6,.06,.06],[2.7,3.62,z],metal);
+   pipe(g,[[2.8,3.1,1.5],[2.7,3,1],[3.5,3,1]],.07,dark);
+  }
+  for(const [id,sport]of [['exhaust-stock',false],['exhaust-sport',true]]){
+   g=part(id,'exhaust');
+   pipe(g,[[2,1.25,1.5],[-2,1.25,1.5],[-4,1.25,2.2],[-7.8,1.25,2.2]],sport?.23:.16,sport?metal:warm);
+   box(g,[1.9,.6,1],[-5.8,1.25,2.2],sport?metal:dark);
+   for(const z of sport?[1.9,2.5]:[2.2])mesh(g,new THREE.CylinderGeometry(sport?.25:.18,sport?.25:.18,.85,16),metal,[-8.05,1.25,z]).rotation.z=Math.PI/2;
+  }
+  let opened=false,frame=0,start=0,opening=0,changes=[],dead=false;
+  const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const ease=t=>t*t*(3-2*t);
+  function settle(){for(const [id,g]of Object.entries(groups)){g.position.set(0,0,0);g.visible=states[g.userData.slot]===id;}changes=[];}
+  function tick(now){
+   frame=0;if(dead)return;
+   const t=Math.min(1,(now-start)/1500),q=ease(Math.min(1,t*2));
+   hood.rotation.z=opening+(1.3-opening)*q;
+   for(const {old,next,slot}of changes){
+    const out=ease(Math.min(1,t*2)),enter=ease(Math.max(0,t*2-1)),axis=slot==='exhaust'?'x':'y',distance=slot==='exhaust'?-14:8;
+    old.position[axis]=distance*out;old.visible=t<.5;
+    next.visible=t>=.5;next.position[axis]=distance*(1-enter);
+   }
+   redraw();if(t<1&&opened)frame=requestAnimationFrame(tick);else{settle();redraw();}
+  }
+  function animate(){cancelAnimationFrame(frame);start=performance.now();opening=hood.rotation.z;if(reduced()){hood.rotation.z=1.3;settle();redraw();}else frame=requestAnimationFrame(tick);}
+  settle();
+  return {
+   open(value){if(opened===value)return;opened=value;root.visible=value;body.visible=!value;stripe.visible=!value;for(const p of originalExhaust)p.visible=!value;
+    if(value){hood.rotation.z=0;animate();}else{cancelAnimationFrame(frame);frame=0;settle();}redraw();},
+   set(loadout){settle();for(const slot of Object.keys(states)){const id=loadout[slot];if(groups[id]&&groups[id].userData.slot===slot&&states[slot]!==id){changes.push({old:groups[states[slot]],next:groups[id],slot});states[slot]=id;}}
+    if(opened&&changes.length)animate();else{settle();redraw();}},
+   paint(color,color2){paint.color.set(color);accent.color.set(color2);},
+   dispose(){dead=true;cancelAnimationFrame(frame);resources.forEach(r=>r.dispose());model.remove(root);}
+  };
+ };
+})();

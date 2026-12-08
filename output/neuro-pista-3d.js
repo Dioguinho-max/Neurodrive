@@ -1787,7 +1787,7 @@
         function scenery(geometry, material, x, y, z) {
           const mesh = new THREE.Mesh(geometry, material);
           mesh.position.set(x, y, z); previewScene.add(mesh);
-          geometries.add(geometry); surfaces.add(material); return mesh;
+          geometries.add(geometry); surfaces.add(material); if(y===22)mesh.userData.ceilingFixture=true; return mesh;
         }
         scenery(new THREE.BoxGeometry(110, .2, 110), new THREE.MeshStandardMaterial({ color: '#101d29', roughness: .38, metalness: .45 }), 0, -.6, 0);
         scenery(new THREE.BoxGeometry(100, 28, .5), new THREE.MeshStandardMaterial({ color: '#182937', roughness: .8 }), 0, 13, -35);
@@ -1801,6 +1801,8 @@
         const garageGlow = new THREE.PointLight('#76edb2', 4, 70, 1.4);
         garageGlow.position.set(-12, 8, -15); previewScene.add(garageGlow);
         let azimuth = 0.7, elevation = 0.4, disposed = false, lastWidth = 0, lastHeight = 0;
+        let workshopView=false;
+        let enginePreview;
         function draw() {
           if (disposed) return;
           const width = Math.max(1, previewCanvas.clientWidth || 600), height = Math.max(1, previewCanvas.clientHeight || 300);
@@ -1814,8 +1816,16 @@
         }
         return {
           draw,
+          setWorkshop(open,loadout) {
+            if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw());
+            if(open!==workshopView){azimuth=.7;elevation=open?.72:.4;}
+            workshopView=open;enginePreview?.set(loadout||{});enginePreview?.open(open);
+            for(const part of previewScene.children)if(part.userData.ceilingFixture)part.visible=!open;
+            draw();
+          },
+          previewEngine(loadout,slot) { enginePreview?.set(loadout); if(workshopView&&slot){azimuth=slot==='exhaust'?2.5:.7;elevation=slot==='exhaust'?.3:.72;} draw(); },
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },
-          reset() { azimuth = 0.7; elevation = 0.4; draw(); },
+          reset() { azimuth = 0.7; elevation = workshopView?.72:.4; draw(); },
           setSkin(skin) {
             const matte = skin.finish === 'matte', metallic = skin.finish === 'metallic';
             for (const part of model.children.filter((part, index) => index === 0 || index === 2 || part.userData.paint)) {
@@ -1826,10 +1836,11 @@
               paint.clearcoat = matte ? 0.08 : 0.6;
             }
             for (const index of [3, 4]) model.children[index].material.color.set(skin.accent);
+            enginePreview?.paint(skin.color,skin.accent);
             decorateCar(model,skin.customization,true);
             draw();
           },
-          dispose() { disposed = true; const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
+          dispose() { disposed = true; enginePreview?.dispose(); const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
         };
       },
       dispose() {

@@ -1,0 +1,37 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'..',file),'utf8'))(api);
+(async()=>{
+ let now=100000,awards=0,last,submitted,refresh=0;
+ const service=require('../../server/solo.cjs')({award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
+ const player={username:'tester',workshop:{equipped:{induction:'turbo',ecu:'ecu-stock',exhaust:'exhaust-stock'}}};
+ const host={NeuroGarage:{getPlayer:()=>player,refresh:async()=>refresh++}};
+ const fetch=async(url,options)=>{
+  submitted=JSON.parse(options.body);
+  try{const data=url.endsWith('/start')?service.start(1,submitted,player):url.endsWith('/result')?service.result(1,submitted):service.submit(1,submitted);return {ok:true,json:async()=>data};}
+  catch(e){return {ok:false,json:async()=>({error:e.message})};}
+ };
+ new Function('window','fetch','btoa',fs.readFileSync(path.join(__dirname,'../neurodrive-solo-rewards.js'),'utf8'))(host,fetch,btoa);
+ for(const mode of ['survival','overtake','race']){
+  const config={track:'veloz',difficulty:'hard',mode,laps:1,weather:'dry',vehicle:'balanced',tuning:player.workshop.equipped};
+  const track=api.createNeuroTrack('veloz'),race=api.createNeuroRace(track,'hard',config);
+  const recorder=host.createNeuroSoloReward(race,config);
+  let ticks=0;
+  while(race.phase!=='finished'&&ticks<15000){
+   if(mode==='race'){const c=race.cars[0],n=track.nearest(c.x,c.y),p=track.pointAt(n.progress+70),angle=Math.atan2(p.y-c.y,p.x-c.x)-c.angle;race.step({steering:Math.max(-1,Math.min(1,Math.atan2(Math.sin(angle),Math.cos(angle))*1.9)),throttle:c.speed<1.5?.65:0,braking:c.speed>1.6?.4:0});}
+   else race.step({accelerate:ticks<1500,steering:0});ticks++;
+  }
+  assert.equal(race.phase,'finished');now+=ticks/60*1000;
+  const result=await recorder.finish();assert.equal(result.reward,180);
+  assert.equal(last[5].difficulty,'hard');assert.equal(last[3],race.cars[0].place);
+  assert.deepEqual(await recorder.finish(),result);assert.deepEqual(await service.finish(1,submitted),result);
+  await assert.rejects(service.finish(2,submitted),/expirada/);
+ }
+ assert.equal(awards,3);assert.equal(refresh,3);
+ const config={track:'veloz',difficulty:'normal',mode:'survival',laps:1,weather:'dry',vehicle:'balanced',tuning:player.workshop.equipped};
+ const session=service.start(1,config,player);
+ await assert.rejects(service.finish(1,{ticket:session.ticket,frames:Buffer.alloc(905).toString('base64')}),/Duração|concluída/);
+ assert.throws(()=>service.start(1,{...config,tuning:{}},player),/oficina/);
+ assert.equal(awards,3,'Invalid input never awards currency');
+ console.log('OK: solo client controls replay identically with tuning; difficulty and placements come from server; retries and identities are protected.');
+})().catch(e=>{console.error(e);process.exitCode=1});

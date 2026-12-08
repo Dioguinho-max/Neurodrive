@@ -103,7 +103,7 @@ Os sete circuitos de corrida estão disponíveis no solo e no online, incluindo 
 
 ## Dentro e fora da pista
 
-- **Modo apresentação:** em Jogar, use “Jogar agora” para uma volta no Autódromo Veloz, no seco, com dificuldade fácil e câmbio automático. O atalho pede login e mostra instruções curtas apenas enquanto essa conta ainda não as concluiu; “Rever controles” permite consultá-las novamente. Esta demonstração não concede recompensas de corrida. Atualize também o backend para salvar a conclusão das instruções (PostgreSQL público ou SQLite do pendrive).
+- **Modo apresentação:** “Experimente o NeuroDrive” aparece apenas para contas criadas há menos de 30 minutos. O prazo é contado desde o cadastro, inclusive entre sessões e dispositivos. Contas antigas ou sem data conhecida não recebem o convite. A demonstração continua sem recompensa.
 
 - **Abertura e menu mobile:** tela de carregamento até o menu estar pronto, navegação por toque e layout para celular em pé ou deitado. No celular, toque em “Entrar no jogo” para solicitar tela cheia já no menu; navegadores sem suporte oferecem a opção de continuar normalmente.
 
@@ -258,4 +258,12 @@ Antes de publicar alterações no tratamento de dados, revise estes textos e a d
 
 Escolha **Sobrevivência** no menu Jogar ou ao criar uma sala online. São seis carros; bots completam as vagas. Depois da largada há 15 segundos de preparação e um ciclo de 30 segundos: o primeiro corte acontece aos 45 segundos, seguido de eliminações a cada 30 segundos. O último colocado sai da disputa; o último sobrevivente vence.
 
-O contador avisa quando faltam dez segundos e destaca quem está em risco. Eliminados deixam de colidir e podem acompanhar os sobreviventes. No solo, use as setas de espectador; no online, use o seletor de pilotos. A revanche online mantém o placar da sessão. Esta primeira versão usa pista seca, sem desgaste, Safety Car ou recompensas em moedas. Recordes competitivos não são enviados neste modo.
+O contador avisa quando faltam dez segundos e destaca quem está em risco. Eliminados deixam de colidir e podem acompanhar os sobreviventes. No solo, use as setas de espectador; no online, use o seletor de pilotos. A revanche online mantém o placar da sessão. Esta primeira versão usa pista seca, sem desgaste ou Safety Car, com moedas por participação ativa. Recordes competitivos não são enviados neste modo.
+
+### Garagem, oficina e recompensas
+
+A garagem tem abas **Pinturas**, **Visual** e **Motor**, com filtros para pinturas possuídas, disponíveis e exclusivas. Equipar uma pintura continua sendo apenas visual. Na oficina, turbo (900 moedas) e supercharger (900) ocupam o mesmo espaço: escolha um deles. ECU esportiva (450) e escapamento esportivo (300) podem ser combinados. Peças compradas podem ser reinstaladas gratuitamente; valem a partir da próxima largada no solo e online. O turbo acumula pressão em alta rotação, enquanto o supercharger responde imediatamente.
+
+Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Conquistas concedem bônus adicionais uma única vez. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
+
+A oficina tem prévia 3D com capô aberto, motor e tubulações visíveis. Use **Ver montagem** para experimentar visualmente turbo, supercharger, ECU e escapamento, com animação de retirada e instalação, sem gastar moedas. A compra é feita separadamente. A vitrine respeita a preferência de movimento reduzido e não adiciona esses detalhes aos carros durante a corrida.

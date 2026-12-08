@@ -11,8 +11,9 @@
     <link rel="stylesheet" href="neurodrive-race.css">
     <script src="vendor/three.min.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css">
     <script src="neuro-pista-track.js" defer></script>
+    <script src="neurodrive-engine-preview.js" defer></script>
     <script src="neuro-pista-3d.js" defer></script>
-    <script src="neurodrive-race-engine.js" defer></script><script src="neurodrive-vehicles.js" defer></script>
+    <script src="neurodrive-tuning.js" defer></script><script src="neurodrive-race-engine.js" defer></script><script src="neurodrive-vehicles.js" defer></script>
     <script src="neurodrive-audio.js?v=original-restored-1" defer></script><script src="neurodrive-feedback.js" defer></script><script src="neurodrive-sectors.js" defer></script><link rel="stylesheet" href="neurodrive-sectors.css">
     <script src="neurodrive-profile.js" defer></script>
     <script src="neurodrive-achievements.js" defer></script><link rel="stylesheet" href="neurodrive-achievements.css">
@@ -48,6 +49,7 @@
 <script src="neurodrive-race-setup.js" defer></script>
 <link rel="stylesheet" href="neurodrive-legal.css">
 <script src="neurodrive-survival.js" defer></script>
+<script src="neurodrive-solo-rewards.js" defer></script><script src="neurodrive-workshop.js" defer></script><link rel="stylesheet" href="neurodrive-workshop.css">
 </head>
   <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">1.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><aside id="overtake-hud" hidden role="status"></aside><nav id="survival-watch" hidden aria-label="Modo espectador"><button id="survival-prev" class="btn" type="button" aria-label="Piloto anterior">←</button><span id="survival-pilot" translate="no"></span><button id="survival-next" class="btn" type="button" aria-label="Próximo piloto">→</button></nav><aside id="survival-hud" hidden><strong id="survival-title"></strong><span id="survival-clock"></span><small id="survival-notice" role="status"></small></aside><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
     <main id="neuro-race">
@@ -174,7 +176,7 @@
             <path d="M-9-1H9V11H-9Z" fill="#ffffff20"/><path d="M-9-27H-4M4-27H9" stroke="#fff4bd" stroke-width="3"/>
             <path d="M-10 27H-5M5 27H10" stroke="#fe7373" stroke-width="3"/><path d="M-16 30H16" stroke="#10212c" stroke-width="4"/>
           </g></defs></svg>
-          <section class="presentation-entry"><div><strong>Experimente o NeuroDrive</strong><p>Uma volta · Autódromo Veloz · Câmbio automático</p></div><button class="btn btn-primary" id="presentation-play" type="button">Jogar agora</button><button class="btn" id="presentation-help" type="button">Rever controles</button></section>
+          <section class="presentation-entry" id="presentation-entry" hidden><div><strong>Experimente o NeuroDrive</strong><p>Uma volta · Autódromo Veloz · Câmbio automático</p></div><button class="btn btn-primary" id="presentation-play" type="button">Jogar agora</button><button class="btn" id="presentation-help" type="button">Rever controles</button></section>
           <div class="mode-shortcuts" aria-label="Escolha como jogar">
             <button id="mode-shortcut-race" class="mode-shortcut" type="button" aria-pressed="true"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-20 100 Q90 80 110 35 T260 0"/><path class="mode-line" d="M-20 100 Q90 80 110 35 T260 0"/><use class="mode-car" href="#mode-car-icon" transform="translate(108 48) rotate(30) scale(.85)"/></svg><strong>Corrida</strong><small>Conquiste seu lugar no grid</small></button>
             <button id="mode-shortcut-drift" class="mode-shortcut" type="button" aria-pressed="false"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-10 60 Q70 0 130 40 T255 20"/><path class="mode-line" d="M-10 60 Q70 0 130 40 T255 20"/><use class="mode-car" href="#mode-car-icon" transform="translate(123 44) rotate(-45) scale(.85)"/></svg><strong>Drift</strong><small>Conecte curvas e multiplique pontos</small></button>
@@ -183,7 +185,7 @@
           <button id="mode-shortcut-championship" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🏆</span><strong>Campeonato</strong><small>Seu calendário · sua disputa pelo título</small><span aria-hidden="true">→</span></button>
           <a class="menu-cup-link" href="online.html?mode=tournament">Copa Neuro · disputar moedas →</a>
           <button id="mode-shortcut-overtake" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">↗</span><strong>Desafio de ultrapassagem</strong><small>Do último ao terceiro em 90 segundos</small></button>
-          <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button><p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste e sem moedas.</p><input type="hidden" id="menu-mode" value="single">
+          <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button><p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>
           <section id="drift-menu-goals" hidden aria-label="Metas e recorde de Drift"><strong>Medalhas do circuito</strong><p id="drift-menu-targets"></p><p id="drift-menu-record"></p><small>Recorde local deste navegador, separado das moedas e das medalhas da conta.</small></section>
 <fieldset id="race-vehicle-panel" class="vehicle-picker"><legend>Escolha seu carro</legend><input type="hidden" id="race-vehicle" value="balanced"><div class="vehicle-grid"><button type="button" class="vehicle-card" data-vehicle="balanced" aria-pressed="true"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="1" y="17" width="4" height="9" rx="1" fill="#071019"/><rect x="19" y="17" width="4" height="9" rx="1" fill="#071019"/><path d="M3 22V12L6 5H18L21 12V22Z" fill="#98efc7"/><path d="M6 11L8 7H16L18 11Z" fill="#132633"/><path d="M5 17H8M16 17H19" stroke="#fff" stroke-width="2"/></svg><strong>Equilibrado</strong><small>Controle e velocidade equilibrados</small></button><button type="button" class="vehicle-card" data-vehicle="agile" aria-pressed="false"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="1" y="17" width="4" height="9" rx="1" fill="#071019"/><rect x="19" y="17" width="4" height="9" rx="1" fill="#071019"/><path d="M3 22V12L6 5H18L21 12V22Z" fill="#98efc7"/><path d="M6 11L8 7H16L18 11Z" fill="#132633"/><path d="M5 17H8M16 17H19" stroke="#fff" stroke-width="2"/></svg><strong>Ágil</strong><small>Mais curvas e frenagem · menor velocidade final</small></button><button type="button" class="vehicle-card" data-vehicle="power" aria-pressed="false"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="1" y="17" width="4" height="9" rx="1" fill="#071019"/><rect x="19" y="17" width="4" height="9" rx="1" fill="#071019"/><path d="M3 22V12L6 5H18L21 12V22Z" fill="#98efc7"/><path d="M6 11L8 7H16L18 11Z" fill="#132633"/><path d="M5 17H8M16 17H19" stroke="#fff" stroke-width="2"/></svg><strong>Velocista</strong><small>Mais velocidade final · exige frear antes</small></button><button type="button" class="vehicle-card" data-vehicle="drift" aria-pressed="false"><svg width="24" height="28" viewBox="0 0 24 28" aria-hidden="true"><rect x="1" y="17" width="4" height="9" rx="1" fill="#071019"/><rect x="19" y="17" width="4" height="9" rx="1" fill="#071019"/><path d="M3 22V12L6 5H18L21 12V22Z" fill="#98efc7"/><path d="M6 11L8 7H16L18 11Z" fill="#132633"/><path d="M5 17H8M16 17H19" stroke="#fff" stroke-width="2"/></svg><strong>Drift</strong><small>Traseira mais solta no Drift · menos aderência</small></button></div><p>Todos gratuitos. A pintura não altera o desempenho. Escolha válida para a próxima disputa.</p></fieldset>
@@ -326,14 +328,20 @@
               </section>
             </div>
             </div>
-            <div id="garage-store-screen" hidden>
+            <div id="garage-store-screen" hidden><p class="workshop-heading">Seu carro, sua identidade</p><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button></nav>
             <section class="garage-showroom" aria-label="Vitrine 3D de pinturas">
               <div class="garage-showroom-heading"><strong id="garage-preview-name">Escolha uma pintura</strong><span>PRÉVIA 3D</span></div>
               <canvas id="garage-preview-canvas" tabindex="0" aria-label="Carro em 3D. Arraste ou use as setas para girar."></canvas>
               <p id="garage-preview-note">Escolha Ver em 3D em uma skin. Experimente antes de comprar.</p>
               <div class="garage-actions"><button class="btn" id="garage-preview-left" type="button" aria-label="Girar carro para a esquerda">↶ Girar</button><button class="btn" id="garage-preview-right" type="button" aria-label="Girar carro para a direita">Girar ↷</button><button class="btn" id="garage-preview-reset" type="button">Restaurar câmera</button></div>
             </section>
-            <form id="garage-customization" class="garage-customization">
+
+            <section id="workshop-paint"><div class="garage-actions"><button class="btn" id="garage-compare" aria-pressed="false">Comparar com equipada</button><button class="btn btn-primary" id="garage-preview-equip">Equipar seleção</button></div><p id="garage-equipped-notice" role="status" aria-live="polite"></p><p id="garage-store-balance"></p>
+            <button class="btn" id="garage-store-login">Entrar para comprar</button>
+            <label class="form-label">Mostrar<select class="form-select" id="garage-filter"><option value="all">Todas as skins</option><option value="owned">Minha garagem</option><option value="available">Para comprar</option><option value="exclusive">Exclusivas</option></select></label>
+            <p class="text-small">Skins são apenas visuais. Nova conta: 500 moedas. Bônus de 100 a cada 24 horas. Sem dinheiro real.</p>
+            <p class="text-small" id="garage-rewards-info">Disputas validadas rendem moedas. A dificuldade aumenta a premiação. Consulte as regras ao conectar sua conta.</p>
+            <div id="garage-skins" class="garage-skins" aria-label="Loja de pinturas"></div></section>            <form id="garage-customization" class="garage-customization" hidden>
               <h3>Seu estilo na pista</h3>
               <p class="text-small">Personalize número, rodas e patrocinador. Grátis, sem alterar o desempenho. Entre na conta para salvar.</p>
               <div class="garage-custom-fields">
@@ -342,13 +350,7 @@
                 <label class="form-label">Patrocinador<select class="form-select" id="garage-decal"><option value="neurodrive">NeuroDrive</option><option value="apex">Apex Motors</option><option value="pulso">Pulso Racing</option><option value="vertex">Vertex Performance</option><option value="nova">Nova Energy</option><option value="none">Sem patrocinador</option></select></label>
               </div>
               <button type="submit" class="btn btn-primary" id="garage-custom-save">Salvar personalização</button>
-            </form>
-            <div class="garage-actions"><button class="btn" id="garage-compare" aria-pressed="false">Comparar com equipada</button><button class="btn btn-primary" id="garage-preview-equip">Equipar seleção</button></div><p id="garage-equipped-notice" role="status" aria-live="polite"></p><p id="garage-store-balance"></p>
-            <button class="btn" id="garage-store-login">Entrar para comprar</button>
-            <label class="form-label">Mostrar<select class="form-select" id="garage-filter"><option value="all">Todas as skins</option><option value="owned">Minha garagem</option></select></label>
-            <p class="text-small">Skins são apenas visuais. Nova conta: 500 moedas. Bônus de 100 a cada 24 horas. Sem dinheiro real.</p>
-            <p class="text-small" id="garage-rewards-info">Conclua corridas conectado: 50 moedas + 20 por volta, até 200 por corrida e 500 por dia (UTC). A classificação não dá moedas.</p>
-            <div id="garage-skins" class="garage-skins" aria-label="Loja de pinturas"></div>
+            </form><section id="workshop-engine" hidden></section>
             </div>
             <button class="btn" id="garage-retry" type="button" hidden>Tentar conectar novamente</button>
           </section>

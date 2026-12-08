@@ -29,7 +29,14 @@
   let race = window.createNeuroRace(track, 'normal', { session: 'qualifying' });
   let qualifyingGrid = null;
   let sessionDifficulty = 'normal';
-  let renderer, survivalWatch=null;
+  let renderer, survivalWatch=null, soloReward=null;
+  async function claimSolo(){
+    const attempt=soloReward;if(!attempt)return;
+    get("race-reward").textContent="Validando recompensa…";
+    get("race-reward-retry").hidden=true;
+    try{const result=await attempt.finish();if(attempt!==soloReward)return;get("race-reward").textContent=result.reward?"+"+result.reward+" moedas!":result.reason||"Limite diário de moedas atingido.";}
+    catch(error){if(attempt!==soloReward)return;get("race-reward").textContent=error.message;get("race-reward-retry").hidden=false;}
+  }
   function cycleSurvivor(direction){
     const cars=race.standings().filter(c=>!c.done&&!c.eliminated);
     if(!cars.length)return;
@@ -262,10 +269,10 @@
         const attempt = driftOnline;
         get('drift-online-status').textContent = 'Validando pontuação no servidor…';
         attempt.finish().then(result => {
-          if(result.rewardSkin)window.NeuroGarage?.refresh?.();
-          if (attempt === driftOnline) get('drift-online-status').textContent = `Pontuação validada: ${result.score} pts`;
+          if(result.rewardSkin||result.reward)window.NeuroGarage?.refresh?.();
+          if (attempt === driftOnline) get('drift-online-status').textContent = `Pontuação validada: ${result.score} pts · +${result.reward||0} moedas`;
         }).catch(error => {
-          if (attempt === driftOnline) get('drift-online-status').textContent = error.message; });
+          if (attempt === driftOnline) { get('drift-online-status').textContent = error.message; get('race-reward-retry').hidden=false; } });
       }
       driftResult ??= driftCareer.record(track.id, race.driftScore.total, race.driftScore.best);
       const award = driftCareer.status(track.id, race.driftScore.total);
@@ -289,12 +296,12 @@
     if(race.survival){
       get('race-results-stage').textContent=track.name+' · '+(window.NeuroI18n?.t('Sobrevivência')||'Sobrevivência');
       get('race-results-title').textContent=ranking[0].name+' · '+(window.NeuroI18n?.t('Vencedor')||'Vencedor');
-      get('race-results-note').textContent='O último sobrevivente venceu. Sem moedas neste modo.';
+      get('race-results-note').textContent='O último sobrevivente venceu. Confira sua recompensa abaixo.';
       get('race-results-improvement').hidden=true;
       get('race-podium').innerHTML=ranking.map(c=>'<div class="survival-result-row" data-place="'+c.place+'"><strong>'+c.place+'º</strong><b>'+String(c.name).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]))+'</b><span>'+timeLabel(c.eliminatedAt??c.finishTime)+'</span></div>').join('');
       get('race-podium').hidden=false;
       for(const id of ['race-results-table','race-results-continue','championship-next','championship-results','race-results-return'])get(id).hidden=true;
-      get('race-reward').textContent='';get('race-results-close').textContent='Voltar ao menu';
+      get('race-results-close').textContent='Voltar ao menu';
       if(!get('race-results').open)get('race-results').showModal();return;
     }
     get('race-results-stage').textContent = `${track.name} · ${race.qualifying ? 'Classificação encerrada' : `🏁 Bandeirada · ${race.cars[0].place}º lugar`}`;
@@ -595,9 +602,10 @@
       get('race-recover').disabled = true;
       if (!resultsPresented) {
         resultsPresented = true;
+        if(soloReward)claimSolo();
         if(race.overtake){clearInput();showResults();return;}
         if (!qualifying && championship) championship.score(ranking);
-        if (!qualifying&&!race.survival) window.NeuroGarage?.finishRace({ elapsed: race.elapsed, completedLaps: player.completedLaps, place: player.place });
+        if (!qualifying&&!race.survival&&!window.createNeuroSoloReward) window.NeuroGarage?.finishRace({ elapsed: race.elapsed, completedLaps: player.completedLaps, place: player.place });
         clearInput();
         finale = { elapsed: 0 };
         renderer?.setFinishCamera?.(true);
@@ -638,17 +646,20 @@
       qualifyingGrid = null;
     }
     if(qualifying || drift || overtake || survival) sessionVehicle=window.neuroVehicleId(get('race-vehicle').value);
-    race = window.createNeuroRace(track, sessionDifficulty, {
-      vehicle:sessionVehicle,
+    const raceOptions = {
+      vehicle:sessionVehicle, tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
       mode: survival ? 'survival' : overtake ? 'overtake' : drift ? 'drift' : 'race',
       driftSetup: get('drift-setup').value === 'loose' ? 'loose' : 'stable',
       session: qualifying ? 'qualifying' : 'race', grid: qualifyingGrid, laps: Number(get('race-laps').value),
       transmission: get('race-transmission').value, pitStart: qualifying, weather: survival?'dry':get('menu-weather').value,
-    });
+    };
+    race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
+    soloReward=!presentation&&!qualifying&&!drift?window.createNeuroSoloReward?.(race,{...raceOptions,track:track.id,difficulty:sessionDifficulty,laps:Number(get('race-laps').value)})||null:null;
+    get('race-reward-retry').onclick=()=>{if(soloReward)claimSolo();else if(driftOnline){driftOnlineSubmitted=false;get('race-reward-retry').hidden=true;showResults();}};
     if (drift && !track.experimental) driftOnline = window.NeuroDriftOnline?.start(race, track.id, race.cars[0].driftSetup);
     get('race-reward').textContent = qualifying ? 'A classificação define o grid. As moedas são concedidas na corrida.' : '';
     get('race-reward-retry').hidden = true;
-    window.NeuroGarage?.beginRace(presentation || qualifying || drift || overtake || survival || track.experimental ? null : { track: track.id, laps: race.laps });
+    window.NeuroGarage?.beginRace(window.createNeuroSoloReward || presentation || qualifying || drift || overtake || survival || track.experimental ? null : { track: track.id, laps: race.laps });
     get('race-pit-compound').value = race.cars[0].tyreCompound;
     started = true;
     paused = false;
