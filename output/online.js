@@ -102,6 +102,21 @@
       row.append(name,detail);get('online-stat-drivers').append(row);
     });
   }
+  if(get('online-saves-refresh'))get('online-saves-refresh').onclick=()=>send({type:'championships'});
+  for(const [id,value]of [['online-calendar-2','veloz'],['online-calendar-3','tecnico']]){
+    if(get(id)){get(id).innerHTML=get('online-track').innerHTML;get(id).value=value;}
+  }
+  function showSavedChampionships(items){
+    const target=get('online-saves-list');if(!target)return;
+    target.replaceChildren();get('online-saves').hidden=!!room;
+    const available=items.filter(c=>!(c.round===c.calendar.length&&c.scored));
+    if(!available.length){const p=document.createElement('p');p.textContent=translated('Nenhum campeonato em andamento.');target.append(p);}
+    for(const c of available){
+      const button=document.createElement('button');button.className='btn';button.type='button';
+      button.textContent=translated('Retomar campeonato')+' · '+c.calendar.map(t=>circuitNames[t]||t).join(' → ')+' · '+translated('Etapa')+' '+(c.round+(c.scored?1:0))+'/3';
+      button.onclick=()=>send({type:'resume-championship',id:c.id});target.append(button);
+    }
+  }
   function renderEvent() {
     renderRules(); renderStats();
     const c = room?.championship, votes = room?.votes || {};
@@ -111,6 +126,8 @@
     get('online-championship').hidden = !c;
     get('online-scores').replaceChildren();
     if (c) {
+      if(get('online-save-status'))get('online-save-status').textContent=translated(c.saveError?'Falha ao salvar. Aguarde a reconexão.':c.saving?'Salvando campeonato…':c.saved?'Campeonato salvo na conta do criador.':'');
+      if(get('online-calendar-summary'))get('online-calendar-summary').textContent=(c.calendar||[]).map((id,i)=>(i+1)+'. '+(circuitNames[id]||id)).join(' → ');
       get('online-championship-title').textContent = `${translated(c.complete ? 'Campeonato encerrado' : 'Campeonato')} · ${c.round} / ${c.total}`;
       const leader = c.standings[0];
       const champions = leader?.points > 0 ? c.standings.filter(p => p.points === leader.points && p.wins === leader.wins) : [];
@@ -164,14 +181,17 @@
     const finished = latest?.stage === 'race' && latest?.phase === 'finished';
     get('online-rematch-panel').hidden = !finished;
     const owner = room?.owner === self;
-    const pending = latest?.cars.some(c => c.rewardPending);
+    const pending = latest?.cars.some(c => c.rewardPending)||room?.championship?.saving||room?.championship?.saveError;
     const complete = room?.championship?.complete;
-    get('online-voting').hidden = !finished || Boolean(complete);
+    get('online-voting').hidden = !finished || Boolean(complete) || Boolean(room?.championship);
     get('online-rematch-controls').hidden = !owner || Boolean(complete);
     get('online-rematch-same').disabled = get('online-rematch-change').disabled = !finished || pending;
     const votes = Object.values(room?.votes || {});
     const maxVotes = Math.max(0,...Object.keys(circuitNames).map(id=>votes.filter(v=>v===id).length));
-    if (maxVotes && votes.filter(v=>v===room.track).length < maxVotes) get('online-rematch-same').disabled = true;
+    if (!room?.championship?.calendar && maxVotes && votes.filter(v=>v===room.track).length < maxVotes) get('online-rematch-same').disabled = true;
+    get('online-rematch-track').disabled=!!room?.championship?.calendar;
+    get('online-rematch-same').hidden=!!room?.championship?.calendar;
+    if(room?.championship?.calendar)get('online-rematch-track').value=room.championship.calendar[room.championship.round]||room.track;
     get('online-rematch-change').textContent = room?.championship ? 'Confirmar próxima etapa' : 'Preparar outra pista';
     get('online-rematch-message').textContent = pending ? 'Salvando recompensas antes da próxima disputa…' : owner ? 'Mesma sala, mesmos amigos. Todos confirmam novamente antes de largar.' : 'Aguardando o dono preparar a próxima disputa.';
     if (complete) get('online-rematch-message').textContent = 'Campeonato encerrado. Crie uma nova sala para disputar outro.';
@@ -249,17 +269,18 @@
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
         if (message.type === 'auth') {
-          self = message.id; get('online-connect').hidden = true; resetRoom(); say(`Conectado como ${message.name}. Crie uma sala ou informe o código.`);
+          self = message.id; send({type:'championships'}); get('online-connect').hidden = true; resetRoom(); say(`Conectado como ${message.name}. Crie uma sala ou informe o código.`);
+        } else if(message.type==='championships'){showSavedChampionships(message.items||[]);
         } else if (message.type === 'record') { receiveRecord(message);
         } else if (message.type === 'pong') {
           const measured = Math.max(0, performance.now() - message.time);
           rtt = rtt ? rtt * 0.7 + measured * 0.3 : measured;
           get('online-connection').textContent = `Conexão: ${Math.round(rtt)} ms · Imagem: ${fps} FPS${rtt > 250 ? ' · atraso alto na rede' : ''}`;
         } else if (message.type === 'error') say(message.message);
-        else if (message.type === 'left') { resetRoom(); say('Você saiu da sala.'); menu(); }
+        else if (message.type === 'left') { resetRoom();send({type:'championships'}); say('Você saiu da sala.'); menu(); }
         else if (message.type === 'lobby') {
           if (message.reset) resetRoom();
-          room = message; get('online-options').hidden = true; get('online-room').hidden = false;
+          room = message;if(get('online-saves'))get('online-saves').hidden=true; get('online-options').hidden = true; get('online-room').hidden = false;
           invites?.update(room);
           try { window.sessionStorage?.removeItem('neurodrive-invite'); } catch {}
           get('online-rematch-track').value = room.track;
@@ -375,6 +396,7 @@
     const tournament = get('online-mode').value === 'tournament';
     get('online-cup-help').hidden = !tournament;
     get('online-championship-help').hidden = get('online-mode').value !== 'championship';
+    if(get('online-calendar'))get('online-calendar').hidden=get('online-mode').value!=='championship';
     const challenge=Boolean(window.NeuroChallenges?.names[get('online-mode').value]);
     get('online-challenge-help').hidden=!challenge;
     get('online-weather').disabled=challenge;
@@ -387,7 +409,7 @@
   try { if(invited)window.sessionStorage?.setItem('neurodrive-invite',invited);else invited=social?.roomCode(window.sessionStorage?.getItem('neurodrive-invite')); } catch {}
   if(invited)get('online-code').value=invited;
   get('online-create').onclick = () => send({ type: 'create', track: get('online-track').value,
-    mode: get('online-mode').value, weather: get('online-weather').value, laps: Number(get('online-laps').value) });
+    calendar:[get('online-track').value,get('online-calendar-2')?.value||'veloz',get('online-calendar-3')?.value||'tecnico'],mode: get('online-mode').value, weather: get('online-weather').value, laps: Number(get('online-laps').value) });
   get('online-join').onsubmit = (event) => { event.preventDefault(); send({ type: 'join', code: get('online-code').value.trim().toUpperCase() }); };
   get('online-ready').onclick = async () => {
     if (!room || latest || preparing) return;
@@ -508,9 +530,9 @@
       get('online-spectator-prev').disabled=get('online-spectator-next').disabled=targets.length<2;
       easterEgg?.update(renderer);
       drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
-      minimap?.update(trackId, cars, player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
+      minimap?.update(trackId, cars, targets.length?spectator.id:player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
       window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing');
-      renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(player, latest, !player.done && !document.hidden);
+      renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(targets.length?spectator:player, latest, (!player.done||targets.length>0) && !document.hidden);
     }
     requestAnimationFrame(draw);
     if (renderFrame || !latest || document.hidden) fpsDisplay?.tick(now, Boolean(renderFrame));

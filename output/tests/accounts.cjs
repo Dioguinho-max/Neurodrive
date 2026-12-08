@@ -31,7 +31,7 @@ async function api(route, data, cookie = '', extra = {}) {
     assert.equal((await fetch(base + '/server/data/neurodrive.sqlite')).status, 404);
     const catalog = (await api('catalog')).data.skins;
     assert.equal(catalog.filter(skin => !skin.exclusive).length, 14);
-    assert.equal(catalog.filter(skin => skin.exclusive).length, 2);
+    assert.equal(catalog.filter(skin => skin.exclusive).length, 4);
     assert.equal((await api('me')).status, 401);
     assert.equal((await api('register', { username: 'piloto', password: 'curta' })).status, 400);
     const credentials = { username: 'piloto', password: 'SenhaTeste_12345' };

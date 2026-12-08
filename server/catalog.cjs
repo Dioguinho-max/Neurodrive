@@ -1,5 +1,7 @@
 'use strict';
 module.exports = Object.freeze([
+  {id:'champion-exclusive',name:'Coroa do Asfalto',price:0,exclusive:true,unlock:'Vença um campeonato online',color:'#17243d',accent:'#ffd568',finish:'metallic'},
+  {id:'drift-gold-exclusive',name:'Ouro de Lado',price:0,exclusive:true,unlock:'Conquiste ouro no Drift validado',color:'#5c245c',accent:'#ffda80',finish:'metallic'},
   { id: 'original', name: 'Verde Neuro', price: 0, color: '#48e6a4', accent: '#163d33' },
   { id: 'podium-exclusive', name: 'Glória do Pódio', price: 0, exclusive: true, color: '#26364f', accent: '#ffda80', finish: 'metallic' },
   { id: 'storm-exclusive', name: 'Tempestade', price: 0, exclusive: true, color: '#285b86', accent: '#b1f5f1', finish: 'metallic' },

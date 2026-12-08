@@ -267,3 +267,15 @@ console.log('OK: drift menu, timer, dedicated results and return to normal racin
   assert.equal(receipt,null);assert.equal(nodes['race-menu'].open,false);
   console.log('OK: presentation starts a dry one-lap easy automatic race directly, without reward ticket.');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
+nodes['mode-shortcut-overtake'].onclick();
+assert.equal(nodes['menu-mode'].value,'overtake');
+assert.equal(nodes['race-menu-play'].textContent,'Iniciar desafio');
+nodes['race-menu-play'].onclick();
+assert.equal(lastCars.length,6);assert(lastCars.every(c=>!c.pitExit));
+for(let i=0;i<960;i++)frame(championshipTime+=100);
+assert.equal(nodes['race-results'].open,true);
+assert.equal(nodes['overtake-retry'].hidden,false);
+assert.equal(nodes['race-podium'].hidden,true);
+nodes['overtake-retry'].onclick();assert.equal(nodes['race-results'].open,false);
+console.log('OK: overtaking menu, dedicated results and one-click retry.');

@@ -55,9 +55,17 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           gained:finished&&grid ? grid-c.place:null,gap:finished&&winner?Math.max(0,c.finishTime-winner.finishTime):null};
       }).sort((a,b)=>(a.place??99)-(b.place??99)) };
   }
+  function persist(room){
+    const c=room.championship;
+    if(!c||!store.saveChampionship)return Promise.resolve();
+    const data=JSON.parse(JSON.stringify({id:c.id,owner:c.owner,calendar:c.calendar,round:c.round,scored:c.scored,scores:[...c.scores.values()],track:room.track,...rules(room)}));
+    c.pending=(c.pending||0)+1;
+    room.saveChain=(room.saveChain||Promise.resolve()).then(()=>store.saveChampionship(c.owner,data)).then(()=>{c.error=false;},()=>{c.error=true;}).finally(()=>{c.pending--;});
+    return room.saveChain;
+  }
   function eventData(room) {
     const standings = [...(room.championship?.scores.values() || [])].sort((a,b) => b.points-a.points || b.wins-a.wins || a.id.localeCompare(b.id));
-    return { championship: room.championship ? { round: room.championship.round, total: 3,
+    return { championship: room.championship ? { round: room.championship.round, total: 3, calendar:room.championship.calendar, saved:!!store.saveChampionship&&!room.championship.pending&&!room.championship.error, saving:!!room.championship.pending, saveError:!!room.championship.error,
       complete: room.championship.round === 3 && room.championship.scored === room.raceId, standings } : null,
       sessionStandings:[...(room.sessionScores?.values()||[])].sort((a,b)=>b.points-a.points||b.wins-a.wins||a.name.localeCompare(b.name)), votes: Object.fromEntries(room.votes || []), rules:rules(room), stats:raceStats(room) };
   }
@@ -71,10 +79,11 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       const valid = car.done && !car.disconnected && car.finishTime != null && car.place > 0;
       const points = valid ? [25,18,15,12,10,8][car.place-1] || 0 : 0;
       score.points += points;
-      (score.history ||= []).push({round:c.round,points,place:valid?car.place:null});
+      (score.history ||= []).push({round:c.round,track:room.track,points,place:valid?car.place:null,bestLap:car.bestLap,finishTime:valid?car.finishTime:null});
       if (valid && car.place === 1) score.wins++;
     }
     c.scored = room.raceId;
+    persist(room);
   }
   function presence(room) {
     const data = { type: 'presence', code: room.code, owner: room.owner, players: players(room), ...eventData(room) };
@@ -85,7 +94,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       if (peer.pingAt && Date.now() - peer.pingAt > 15000) { peer.ws.terminate(); continue; }
       if (!peer.pingAt && peer.ws.readyState === WebSocket.OPEN) { peer.pingAt = Date.now(); peer.ws.ping(); }
     }
-    rooms.forEach(presence);
+    rooms.forEach(room=>{if(room.championship?.error&&!room.championship.pending)persist(room);presence(room);});
   }, 3000);
   heartbeat.unref?.();
   function lobby(room, reset = false, reason = null) {
@@ -118,18 +127,20 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (!room.race || room.stage !== 'race' || room.race.phase !== 'finished') throw new Error('Aguarde todos terminarem a corrida.');
     if (!challengeModes.includes(room.mode) && room.race.cars.some(car => car.player && car.done && !car.disconnected && car.finishTime !== null && !room.rewards.get(car.id)?.saved))
       throw new Error('Aguarde o salvamento das recompensas.');
-    const track = msg.track || room.track;
+    if(room.championship?.pending||room.championship?.error)throw new Error('Aguarde o salvamento do campeonato.');
+    const track = room.championship?.calendar?.[room.championship.round] || msg.track || room.track;
     if (!['serra','veloz','tecnico','urbano','costa','canion','boreal'].includes(track)) throw new Error('Circuito inválido.');
     const counts = circuits.map(id => [...(room.votes?.values() || [])].filter(v => v === id).length);
-    if (Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
+    if (!room.championship && Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
     if (room.championship) {
       if (room.championship.round === 3) throw new Error('Campeonato encerrado. Crie uma nova sala para disputar outro.');
-      room.championship.round++;
+      room.championship.round++;room.championship.scored=null;
     }
     room.votes = new Map();
     clearInterval(room.timer);
     room.race = null; room.stage = null; room.grid = null; room.finishedAt = null; room.track = track;
     room.peers.forEach(p => { p.ready = false; p.loading = false; p.input = {}; p.lastInput = 0; });
+    persist(room);
     lobby(room, true);
   }
   function snapshot(room) {
@@ -154,6 +165,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   function start(room) {
     if (room.race) throw new Error('A prova já começou.');
     if (room.peers.size < 2 || [...room.peers].some((p) => !p.ready || p.loading)) throw new Error('São necessários dois pilotos, e todos precisam marcar Pronto.');
+    if(room.championship?.pending||room.championship?.error)throw new Error('Aguarde o salvamento do campeonato.');
     room.raceId = crypto.randomUUID();
     room.stats = null;
     const peers = [...room.peers];
@@ -173,6 +185,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       Object.assign(car, { accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
         skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
     });
+    persist(room);
     let ticks = 0, snapshotDue = false;
     const advance = createOnlineClock(() => {
       const inputs = {};
@@ -270,6 +283,29 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           send(peer, { type: 'auth', id: peer.id, name: (peer.profile.nickname || peer.profile.username) });
           return;
         }
+        if(msg.type==='championships'){
+          if(peer.loadingSaves)return;peer.loadingSaves=true;
+          try{send(peer,{type:'championships',items:await store.listChampionships?.(peer.id)||[]});}finally{peer.loadingSaves=false;}
+          return;
+        }
+        if(msg.type==='resume-championship'){
+          if(peer.room||peer.resuming)throw new Error('Saia da sala atual primeiro.');
+          if(!store.loadChampionship||typeof msg.id!=='string'||msg.id.length>64)throw new Error('Campeonato indisponível.');
+          peer.resuming=true;
+          try{
+            const saved=await store.loadChampionship(peer.id,msg.id);
+            if(!saved||saved.round===3&&saved.scored)throw new Error('Campeonato encerrado ou indisponível.');
+            if(peer.room||ws.readyState!==WebSocket.OPEN)return;
+            if([...rooms.values()].some(r=>r.championship?.id===saved.id))throw new Error('Este campeonato já está aberto em uma sala.');
+            if(rooms.size>=20)throw new Error('Servidor cheio. Tente mais tarde.');
+            let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase();}while(rooms.has(code));
+            const round=saved.round+(saved.scored?1:0);
+            const room={code,owner:peer.id,mode:'championship',track:saved.calendar[round-1],weather:saved.weather,laps:saved.laps,difficulty:saved.difficulty,tyreWear:saved.tyreWear,peers:new Set([peer]),votes:new Map(),
+              championship:{id:saved.id,owner:saved.owner,calendar:saved.calendar,round,scored:null,scores:new Map(saved.scores.map(p=>[p.id,p]))}};
+            peer.room=room;peer.ready=false;peer.loading=false;rooms.set(code,room);await persist(room);lobby(room);
+          }finally{peer.resuming=false;}
+          return;
+        }
         if (msg.type === 'ping' && Number.isFinite(msg.time)) { send(peer, { type: 'pong', time: msg.time }); return; }
         if (msg.type === 'leave') { leave(peer); send(peer, { type: 'left' }); return; }
         if (msg.type === 'rematch') { rematch(peer, msg); return; }
@@ -282,7 +318,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           if(challengeModes.includes(room.mode)) throw new Error('As regras dos desafios são fixas.');
           Object.assign(room,{difficulty:msg.difficulty,tyreWear:msg.tyreWear,weather:msg.weather,laps:room.mode==='tournament'?3:msg.laps});
           room.peers.forEach(p=>{p.ready=false;p.loading=false;});
-          lobby(room,true,'settings'); return;
+          persist(room);lobby(room,true,'settings'); return;
         }
         if(msg.type==='safety-test'){
           const room=peer.room;
@@ -298,7 +334,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           room.votes ||= new Map(); room.votes.set(peer.id, msg.track); presence(room); return;
         }
         if (msg.type === 'create') {
-          if (peer.room) throw new Error('Saia da sala atual primeiro.');
+          if (peer.room||peer.resuming) throw new Error('Saia da sala atual primeiro.');
           if (rooms.size >= 20) throw new Error('Servidor cheio. Tente mais tarde.');
           if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
           let code;
@@ -309,10 +345,14 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           room.difficulty = ['easy','normal','hard'].includes(msg.difficulty) ? msg.difficulty : 'normal';
           room.tyreWear = ['reduced','normal','intense'].includes(msg.tyreWear) ? msg.tyreWear : 'normal';
           room.votes = new Map();
-          if (mode === 'championship') room.championship = { round:1, scores:new Map(), scored:null };
-          peer.room = room; peer.ready = false; peer.loading = false; rooms.set(code, room); lobby(room);
+          if (mode === 'championship') {
+            const calendar=Array.isArray(msg.calendar)?msg.calendar:[msg.track,'veloz','tecnico'];
+            if(calendar.length!==3||calendar.some(t=>!circuits.includes(t)))throw new Error('Calendário inválido.');
+            room.track=calendar[0];room.championship = {id:crypto.randomUUID(),owner:peer.id,calendar,round:1,scores:new Map(),scored:null};
+          }
+          peer.room = room; peer.ready = false; peer.loading = false; rooms.set(code, room); await persist(room); lobby(room);
         } else if (msg.type === 'join') {
-          if (peer.room) throw new Error('Saia da sala atual primeiro.');
+          if (peer.room||peer.resuming) throw new Error('Saia da sala atual primeiro.');
           const room = rooms.get(typeof msg.code === 'string' ? msg.code.toUpperCase() : '');
           if (!room || room.race || room.peers.size >= 6) throw new Error('Sala indisponível ou já em corrida.');
           if (room.championship?.scores.size && !room.championship.scores.has(peer.id)) throw new Error('Este campeonato já começou.');

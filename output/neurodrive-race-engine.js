@@ -446,19 +446,20 @@
   }
 
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
+    const overtake = options.mode === 'overtake' && !options.online ? {limit:90,target:3,success:false,invalid:false} : null;
     const drift = options.mode === 'drift' && !options.online;
     const driftScore = { total: 0, combo: 0, multiplier: 1, chain: 0, idle: 0, best: 0, angle: 0, active: false };
-    const qualifying = !drift && options.session === 'qualifying';
+    const qualifying = !overtake && !drift && options.session === 'qualifying';
     const weatherMode = !drift && ['dry', 'rain', 'changing'].includes(options.weather) ? options.weather : 'dry';
     let wetness = weatherMode === 'rain' ? 1 : 0;
     let rainIntensity = weatherMode === 'rain' ? 1 : 0;
     const pitStart = qualifying && options.pitStart === true;
     const pitRoutes = pitStart ? Array.from({ length: 6 }, (_, index) => track.pit.route(index)) : [];
-    const requestedGrid = options.grid || [];
+    const requestedGrid = overtake ? [2,3,4,5,6,1] : options.grid || [];
     const grid = [...new Set(requestedGrid.filter((id) => Number.isInteger(id) && id >= 1 && id <= 6))];
     for (let id = 1; id <= 6; id++) if (!grid.includes(id)) grid.push(id);
     const requestedLaps = Number(options.laps);
-    const laps = qualifying ? 3 : Number.isInteger(requestedLaps) && requestedLaps >= 1 && requestedLaps <= 50 ? requestedLaps : 3;
+    const laps = overtake ? 50 : qualifying ? 3 : Number.isInteger(requestedLaps) && requestedLaps >= 1 && requestedLaps <= 50 ? requestedLaps : 3;
     // Reference strategy: 5 laps / 1 stop, 10 / 2, 20 / 3; one extra stop per 10 laps.
     // A normal stint consumes about 70%, preserving a margin for reaching pit entry.
     const plannedStops = laps < 5 ? 0 : laps < 10 ? 1 : 2 + Math.floor((laps - 10) / 10);
@@ -511,7 +512,7 @@
         gripUsage: 0, sliding: false, offRoad: false, bodyRoll: 0,
         progress: distance - startDistance, checkpoint: 0,
         finishTime: null, place: null, cooldown: 0, stalled: 0, wallContact: false, wallCooldown: 0,
-        tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
+        tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !overtake && !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
         bestLap: null, lastLap: null, lastLapKind: '', checkpointTimes: [],
         sectorTiming: { current: [null,null,null], best: [null,null,null], reference: null, checkpoints: [], delta: null, invalid: false },
         lapStart: 0, completedLaps: 0, invalidLap: false,
@@ -796,7 +797,7 @@
       });
     }
 
-    const safety = createSafetyControl(track,cars,{standings,get phase(){return phase;},get elapsed(){return elapsed;},laps}, !qualifying&&!drift&&!options.challengeSolo&&laps>=3&&options.safetyCar!==false);
+    const safety = createSafetyControl(track,cars,{standings,get phase(){return phase;},get elapsed(){return elapsed;},laps}, !overtake&&!qualifying&&!drift&&!options.challengeSolo&&laps>=3&&options.safetyCar!==false);
 
     function step(input = {}) {
       if (phase === 'finished') return;
@@ -991,6 +992,12 @@
           car.invalidLap = false;
         }
       }
+      if(overtake){
+        const player=cars[0], position=standings().findIndex(c=>c.id===player.id)+1;
+        if(player.cooldown)overtake.invalid=true;
+        overtake.success=!overtake.invalid&&elapsed<=overtake.limit&&position<=overtake.target&&player.progress>100&&!player.offRoad&&!player.cooldown;
+        if(overtake.success||elapsed>=overtake.limit){player.done=true;player.place=position;player.finishTime=elapsed;phase='finished';}
+      }
       safety.after();
       drivingReview?.update(elapsed);
       if (qualifying ? cars.every((car) => car.done) || elapsed >= 300
@@ -999,7 +1006,7 @@
     }
 
     return {
-      cars, laps, pointAt, step, standings, qualifying, requestPit, drift, driftScore,
+      cars, laps, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake,
       safety, get safetyCar(){return safety.state;},
       setTransmission: (mode) => { cars[0].manual = mode === 'manual'; previousShifts.clear(); },
       recoverCar: (id) => { const car = cars.find((item) => item.id === id); if (car) recover(car); },

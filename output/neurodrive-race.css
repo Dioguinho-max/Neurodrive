@@ -271,3 +271,9 @@ body { overflow: hidden; }
 .garage-custom-fields input,.garage-custom-fields select {width:100%;min-height:44px;box-sizing:border-box;}
 .garage-custom-fields input[type=color] {padding:4px;border:1px solid #59727e;border-radius:6px;background:#172c39;}
 @media(max-width:600px){.garage-custom-fields{grid-template-columns:1fr 1fr;gap:12px}.garage-custom-fields label:last-child{grid-column:1/-1}.garage-customization{padding:14px}}
+
+#overtake-hud{position:fixed;top:14%;left:50%;transform:translateX(-50%);padding:10px 18px;border:1px solid #9cf0c9;border-radius:9px;background:#10212ad9;color:#dffbed;z-index:8;font-weight:750;pointer-events:none}#overtake-hud[hidden]{display:none}
+
+#neuro-race[data-overtake=true] #race-pit-panel{display:none}
+
+#neuro-race[data-overtake=true] .drive-session>span:nth-child(2){display:none}

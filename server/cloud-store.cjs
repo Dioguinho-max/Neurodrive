@@ -18,7 +18,18 @@ class CloudStore {
   async init() { await this.pool.query(fs.readFileSync(path.join(__dirname, 'cloud-schema.sql'), 'utf8')); }
   async saveRecord(id, record) { return this.transaction(db => require('./records.cjs').save(db, id, record)); }
   async records(id, filters) { return require('./records.cjs').board(this.pool, id, filters); }
+  async saveChampionship(owner,state){
+    if(String(state.owner)!==String(owner))throw new Error('Championship owner mismatch');
+    await this.transaction(async db=>{
+      const saved=await db.query('INSERT INTO neurodrive.championships VALUES($1,$2,$3::jsonb,$4) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state,updated=EXCLUDED.updated WHERE neurodrive.championships.owner=EXCLUDED.owner RETURNING id',[state.id,String(owner),JSON.stringify(state),Date.now()]);
+      if(!saved.rows.length)throw new Error('Championship owner mismatch');
+      for(const id of require('./championship.cjs').winners(state))await db.query("INSERT INTO neurodrive.inventory VALUES($1,'champion-exclusive') ON CONFLICT DO NOTHING",[id]);
+    });
+  }
+  async listChampionships(owner){return (await this.pool.query('SELECT state FROM neurodrive.championships WHERE owner=$1 ORDER BY updated DESC LIMIT 20',[String(owner)])).rows.map(r=>r.state);}
+  async loadChampionship(owner,id){return (await this.pool.query('SELECT state FROM neurodrive.championships WHERE id=$1 AND owner=$2',[id,String(owner)])).rows[0]?.state||null;}
   async saveDrift(id, result) {
+    if(result.score>=require('./championship.cjs').gold[result.track])await this.pool.query("INSERT INTO neurodrive.inventory VALUES($1,'drift-gold-exclusive') ON CONFLICT DO NOTHING",[id]);
     if (result.score <= 0) return;
     await this.pool.query(`INSERT INTO neurodrive.drift_records(player_id,track,score,combo,setup,achieved) VALUES($1,$2,$3,$4,$5,$6)
       ON CONFLICT(player_id,track) DO UPDATE SET score=EXCLUDED.score,combo=EXCLUDED.combo,setup=EXCLUDED.setup,achieved=EXCLUDED.achieved

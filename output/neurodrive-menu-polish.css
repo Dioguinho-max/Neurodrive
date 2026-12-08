@@ -75,3 +75,5 @@
 .circuit-picker-controls .btn:hover{background:#a1efc714!important}
 @media(max-width:600px){.circuit-panorama{aspect-ratio:4/3}.circuit-picker .circuit-preview-info h4{font-size:26px}#race-menu .circuit-picker .circuit-preview-info,#online-lobby .circuit-picker .circuit-preview-info{left:14px;right:14px;bottom:70px}.circuit-picker #circuit-preview-description{display:none}}
 @media(prefers-reduced-motion:reduce){.circuit-panorama-media{will-change:auto}}
+
+#online-calendar{grid-column:1/-1;min-width:0}#online-create-panel>.viz-controls{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:600px){#online-create-panel>.viz-controls{grid-template-columns:minmax(0,1fr)}}

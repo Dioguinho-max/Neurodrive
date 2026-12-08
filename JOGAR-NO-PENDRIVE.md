@@ -111,3 +111,12 @@ O gerador inclui o executável Node usado para rodar esse comando, os arquivos d
 Ao criar a sala, escolha **Corrida curta**, **Melhor volta** ou **Duelo de Drift**. Todos entram pelo mesmo endereço do hospedeiro, selecionam seus carros e confirmam **Pronto**. Melhor volta e Drift duram dois minutos e não têm colisão entre os jogadores. Os desafios não concedem moedas; o placar da sessão acumula pontos nas revanches e permanece enquanto a sala existir.
 
 O Drift aceita Espaço, A / ✕ no controle ou o botão de freio de mão no celular. Câmera, som de passagem e vibração opcional ficam em **Ajustes → Sensação de pilotagem**. Reinicie o servidor do pendrive e recarregue as páginas dos amigos depois de atualizar os arquivos.
+
+
+## Continuar um campeonato em outro dia
+
+Escolha **Campeonato** no online e defina as três pistas. Ao terminar cada etapa, aguarde **Campeonato salvo na conta do criador**. Depois, o criador pode entrar novamente com a mesma conta e usar **Seus campeonatos salvos → Retomar campeonato**. Compartilhe o novo código: somente os participantes originais podem entrar após a primeira largada.
+
+O progresso fica no banco de server/data, junto com as contas locais. Preserve essa pasta ao mover ou atualizar o pendrive. Se fechar no meio de uma etapa, ela recomeça pela classificação; os resultados das etapas concluídas permanecem. O campeão ganha **Coroa do Asfalto**; ouro no Drift solo validado libera **Ouro de Lado**.
+
+No solo, o **Desafio de ultrapassagem** oferece partidas de até 90 segundos, largando em último e buscando o terceiro lugar. No online, quem já terminou pode acompanhar os demais usando as setas do modo espectador.

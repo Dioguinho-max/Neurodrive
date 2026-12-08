@@ -51,3 +51,5 @@
   #online-rematch-controls .btn { flex: 1 1 100%; }
 }
 @media (max-width: 600px) { #online-ranking { left: 8px; font-size: 12px; } }
+
+#online-saves{margin-top:22px;padding:20px;border:1px solid #355762;border-radius:12px}#online-saves-list{display:grid;gap:12px;margin-top:14px}#online-saves-list .btn{white-space:normal;text-align:left;line-height:1.6}#online-save-status{color:#9cf0c9}#online-calendar{display:grid;grid-template-columns:1fr 1fr;gap:12px}#online-calendar>p{grid-column:1/-1}#online-calendar[hidden],#online-saves[hidden]{display:none}@media(max-width:600px){#online-calendar{grid-template-columns:1fr}}

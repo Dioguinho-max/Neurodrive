@@ -153,7 +153,7 @@
     preview.append(art, palette, controls);
     return preview;
   }
-  window.NeuroGarage = { getPlayer: () => player, completeTutorial: async () => {
+  window.NeuroGarage = { getPlayer: () => player, refresh:connect, completeTutorial: async () => {
     const username=player?.username;
     if(!username)throw new Error('Entre na conta para salvar as instruções.');
     const result=await request('tutorial/complete',{});
@@ -279,12 +279,12 @@
       name.textContent = skin.name;
       name.title = skin.finish === 'matte' ? 'Pintura fosca' : skin.finish === 'metallic' ? 'Pintura metálica' : 'Pintura brilhante';
       const price = document.createElement('span');
-      price.textContent = owned ? 'Na sua garagem' : skin.exclusive ? 'Exclusiva dos desafios' : `${skin.price} moedas`;
+      price.textContent = owned ? 'Na sua garagem' : skin.exclusive ? (skin.unlock || 'Exclusiva dos desafios') : `${skin.price} moedas`;
       price.textContent += ` · ${skin.finish === 'matte' ? 'Fosca' : skin.finish === 'metallic' ? 'Metálica' : 'Brilhante'}`;
       const button = document.createElement('button');
       button.className = 'btn';
       button.type = 'button';
-      button.textContent = equipped ? 'Equipada' : !player ? 'Entre para usar' : owned ? 'Equipar' : skin.exclusive ? 'Exclusiva dos desafios' : player.coins < skin.price ? `Faltam ${skin.price - player.coins} moedas` : 'Comprar e equipar';
+      button.textContent = equipped ? 'Equipada' : !player ? 'Entre para usar' : owned ? 'Equipar' : skin.exclusive ? (skin.unlock || 'Exclusiva dos desafios') : player.coins < skin.price ? `Faltam ${skin.price - player.coins} moedas` : 'Comprar e equipar';
       button.disabled = busy || !player || equipped || (!owned && (skin.exclusive || player.coins < skin.price));
       button.onclick = () => act(owned ? 'equip' : 'buy', { skin: skin.id }, `${skin.name} equipada!`);
       card.append(preview, name, price, button);

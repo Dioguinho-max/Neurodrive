@@ -136,10 +136,11 @@
     get('drift-arena-option').disabled = !isDrift;
     if (!isDrift && get('menu-track').value === 'arena') get('menu-track').value = 'serra';
     get('menu-track').disabled = get('menu-mode').value === 'championship';
+    get('mode-shortcut-overtake')?.setAttribute('aria-pressed',String(get('menu-mode').value==='overtake'));
     get('mode-shortcut-race').setAttribute('aria-pressed', String(get('menu-mode').value === 'single'));
     get('mode-shortcut-championship').setAttribute('aria-pressed', String(get('menu-mode').value === 'championship'));
     get('mode-shortcut-drift').setAttribute('aria-pressed', String(isDrift));
-    get('race-menu-play').textContent = isDrift ? 'Iniciar Drift' : 'Iniciar classificação';
+    get('race-menu-play').textContent = isDrift ? 'Iniciar Drift' : get('menu-mode').value==='overtake'?'Iniciar desafio':'Iniciar classificação';
     window.updateNeuroCircuitPreview?.(get);
     get('drift-board-list').textContent = '';
     get('drift-board-status').textContent = '';
@@ -186,6 +187,7 @@
     const leader = ranking[0];
     const tower = [];
     get('race-tower-title').textContent = race.qualifying ? 'CLASSIFICAÇÃO · MELHOR VOLTA' : `CORRIDA · ${race.laps} VOLTAS`;
+    if(race.overtake)get('race-tower-title').textContent='Desafio de ultrapassagem';
     get('race-timing-note').textContent = race.qualifying
       ? 'Diferença para a melhor volta da sessão. Aquecimento e voltas inválidas não entram no melhor tempo.'
       : 'Diferença medida na passagem pelo último checkpoint comum com o líder; na chegada, usa o tempo final. — indica dados insuficientes. Tempo total para em cada chegada.';
@@ -227,19 +229,32 @@
     get('race-menu').close();
     clearFinale();
     clearInput();
+    get('overtake-retry').hidden=!race.overtake;
     get('drift-result-medal').hidden = !race.drift;
     get('drift-online-status').hidden = !race.drift;
     get('race-results').setAttribute('data-drift', String(Boolean(race.drift)));
     get('race-results-stay').hidden = true;
     get('race-results-improvement').hidden = Boolean(race.drift);
+    if(race.overtake){
+      get('race-results-stage').textContent=track.name+' · Desafio de ultrapassagem';
+      get('race-results-title').textContent=race.overtake.success?'Objetivo alcançado!':'Tente mais uma vez';
+      get('race-results-note').textContent=race.cars[0].place+'º lugar · '+timeLabel(race.elapsed)+' · Meta: terceiro lugar em 90 segundos.';
+      get('race-results-improvement').hidden=true;
+      for(const id of ['race-results-table','race-podium','race-results-continue','championship-next','championship-results','race-results-return'])get(id).hidden=true;
+      get('race-results-close').textContent='Voltar ao menu';
+      if(!get('race-results').open)get('race-results').showModal();
+      return;
+    }
     if (race.drift) {
       if (driftOnline && !driftOnlineSubmitted) {
         driftOnlineSubmitted = true;
         const attempt = driftOnline;
         get('drift-online-status').textContent = 'Validando pontuação no servidor…';
         attempt.finish().then(result => {
+          if(result.rewardSkin)window.NeuroGarage?.refresh?.();
           if (attempt === driftOnline) get('drift-online-status').textContent = `Pontuação validada: ${result.score} pts`;
-        }).catch(error => { if (attempt === driftOnline) get('drift-online-status').textContent = error.message; });
+        }).catch(error => {
+          if (attempt === driftOnline) get('drift-online-status').textContent = error.message; });
       }
       driftResult ??= driftCareer.record(track.id, race.driftScore.total, race.driftScore.best);
       const award = driftCareer.status(track.id, race.driftScore.total);
@@ -294,6 +309,7 @@
     if (!get('race-results').open) get('race-results').showModal();
   }
 
+  get('overtake-retry').onclick=()=>startSession(false);
   get('race-show-results').onclick = showResults;
   get('championship-next').onclick = () => {
     if (!championship || race.qualifying || race.phase !== 'finished' || championship.stage >= championship.tracks.length - 1) return;
@@ -396,14 +412,16 @@
   };
   get('race-menu-resume').onclick = resumeFromMenu;
   get('menu-mode').onchange = () => {
+    const overtake=get('menu-mode').value==='overtake';
     const drift = get('menu-mode').value === 'drift';
+    if(overtake&&get('menu-track').value==='arena')get('menu-track').value='serra';
     if (drift) get('menu-track').value = 'arena';
     get('drift-help').hidden = !drift;
     updateDriftGoals();
-    for (const id of ['menu-laps', 'menu-weather', 'menu-difficulty']) get(id).disabled = drift;
+    for (const id of ['menu-laps', 'menu-weather', 'menu-difficulty']) get(id).disabled = drift || (overtake&&id==='menu-laps');
   };
   get('menu-track').onchange = updateDriftGoals;
-  for (const [id, mode] of [['mode-shortcut-race', 'single'], ['mode-shortcut-drift', 'drift'], ['mode-shortcut-championship', 'championship']]) {
+  for (const [id, mode] of [['mode-shortcut-race', 'single'], ['mode-shortcut-drift', 'drift'], ['mode-shortcut-championship', 'championship'], ['mode-shortcut-overtake','overtake']]) {
     get(id).onclick = () => {
       get('menu-mode').value = mode;
       get('menu-mode').onchange();
@@ -441,6 +459,11 @@
   if(get('presentation-help'))get('presentation-help').onclick=()=>window.NeuroPresentation?.instructions(true);
 
   function refresh() {
+    get('neuro-race').setAttribute('data-overtake',String(!!race.overtake));
+    if(get('overtake-hud')){
+      get('overtake-hud').hidden=!race.overtake||!started||paused||intro?.active||race.phase==='finished';
+      if(race.overtake)get('overtake-hud').textContent=Math.max(0,Math.ceil(90-race.elapsed))+' s · '+(race.standings().findIndex(c=>c.id===race.cars[0].id)+1)+'º → 3º';
+    }
     const player = race.cars[0];
     if (started && !race.drift && career.record(track.id, player.bestLap)) recordNoticeUntil = Date.now() + 10000;
     const recordNotice = Date.now() < recordNoticeUntil ? `Novo recorde pessoal! ${timeLabel(career.records[track.id])}` : '';
@@ -518,6 +541,7 @@
     const lapLabel = player.completedLaps === 0 ? 'aquecimento' : `tentativa ${Math.min(2, player.completedLaps)}/2`;
     get('race-session').textContent = `${track.name} · ${(track.length / 4000).toFixed(2)} km · ${phaseLabel}`
       + (qualifying ? ` · ${lapLabel} · melhor: ${playerBest}${player.invalidLap ? ' · VOLTA INVALIDADA' : ''}` : ` · ${race.laps} voltas`);
+    if(race.overtake)get('race-session').textContent=track.name+' · Desafio de ultrapassagem · 90 segundos';
     const banner = !started ? 'Pronto para largar?' : paused ? 'Pausado'
       : player.pitExit ? (player.pitWait > 0 ? 'Aguardando liberação dos boxes' : 'Saída automática dos boxes · limite 60 km/h')
       : player.pitReleasedAt !== undefined && race.elapsed - player.pitReleasedAt < 3 ? 'Você está no controle · volta de aquecimento'
@@ -539,6 +563,7 @@
       get('race-recover').disabled = true;
       if (!resultsPresented) {
         resultsPresented = true;
+        if(race.overtake){clearInput();showResults();return;}
         if (!qualifying && championship) championship.score(ranking);
         if (!qualifying) window.NeuroGarage?.finishRace({ elapsed: race.elapsed, completedLaps: player.completedLaps, place: player.place });
         clearInput();
@@ -557,7 +582,9 @@
     get('drift-result-medal').hidden = true;
     driftVisualMultiplier = 1;
     driftVisualTotal = 0;
+    const overtake=get('menu-mode').value==='overtake';
     const drift = get('menu-mode').value === 'drift';
+    if(overtake){qualifying=false;championship=null;qualifyingGrid=null;sessionDifficulty=get('race-difficulty').value;}
     if (drift) { qualifying = false; championship = null; qualifyingGrid = null; }
     easterEgg?.reset();
     intro?.finish();
@@ -575,10 +602,10 @@
       sessionDifficulty = get('race-difficulty').value;
       qualifyingGrid = null;
     }
-    if(qualifying || drift) sessionVehicle=window.neuroVehicleId(get('race-vehicle').value);
+    if(qualifying || drift || overtake) sessionVehicle=window.neuroVehicleId(get('race-vehicle').value);
     race = window.createNeuroRace(track, sessionDifficulty, {
       vehicle:sessionVehicle,
-      mode: drift ? 'drift' : 'race',
+      mode: overtake ? 'overtake' : drift ? 'drift' : 'race',
       driftSetup: get('drift-setup').value === 'loose' ? 'loose' : 'stable',
       session: qualifying ? 'qualifying' : 'race', grid: qualifyingGrid, laps: Number(get('race-laps').value),
       transmission: get('race-transmission').value, pitStart: qualifying, weather: get('menu-weather').value,
@@ -586,7 +613,7 @@
     if (drift && !track.experimental) driftOnline = window.NeuroDriftOnline?.start(race, track.id, race.cars[0].driftSetup);
     get('race-reward').textContent = qualifying ? 'A classificação define o grid. As moedas são concedidas na corrida.' : '';
     get('race-reward-retry').hidden = true;
-    window.NeuroGarage?.beginRace(presentation || qualifying || drift || track.experimental ? null : { track: track.id, laps: race.laps });
+    window.NeuroGarage?.beginRace(presentation || qualifying || drift || overtake || track.experimental ? null : { track: track.id, laps: race.laps });
     get('race-pit-compound').value = race.cars[0].tyreCompound;
     started = true;
     paused = false;

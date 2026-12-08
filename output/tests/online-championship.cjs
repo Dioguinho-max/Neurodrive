@@ -73,17 +73,11 @@ async function advance(n) { for(let i=0;i<n;i++){tick();if(i%15===0)await pause(
         a.send({type:'rematch',track:'serra'});assert.match((await a.next(m=>m.type==='error')).message,/encerrado/);break;
       }
       a.send({type:'vote',track:'invalid'});assert.match((await a.next(m=>m.type==='error')).message,/inválido/);
-      a.send({type:'vote',track:'serra'});a.send({type:'vote',track:'veloz'});b.send({type:'vote',track:'veloz'});
-      const voted=await a.next(m=>m.type==='presence'&&m.votes?.a==='veloz'&&m.votes?.b==='veloz');
-      assert.equal(Object.keys(voted.votes).length,2,'Replacing a vote does not add votes');
       b.send({type:'rematch',track:'veloz'});assert.match((await b.next(m=>m.type==='error')).message,/dono/);
-      a.send({type:'rematch',track:'serra'});assert.match((await a.next(m=>m.type==='error')).message,/votadas/);
-      b.send({type:'vote',track:'serra'});
-      await a.next(m=>m.type==='presence'&&m.votes?.a==='veloz'&&m.votes?.b==='serra');
-      a.send({type:'rematch',track:'veloz'});
+      a.send({type:'rematch',track:'serra'});
       const next=await a.next(m=>m.type==='lobby'&&m.reset);
       assert.equal(next.code,room.code);assert.equal(next.championship.round,round+1);
-      assert.equal(next.track,'veloz');assert.deepEqual(next.votes,{});assert(next.players.every(p=>!p.ready));
+      assert.equal(next.track,['serra','veloz','tecnico'][round]);assert.deepEqual(next.votes,{});assert(next.players.every(p=>!p.ready));
       outsider.send({type:'join',code:room.code});assert.match((await outsider.next(m=>m.type==='error')).message,/começou/);
     }
     assert.equal(awards.length,5,'One reward per valid player finish');

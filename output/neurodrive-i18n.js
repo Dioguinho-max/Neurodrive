@@ -2,6 +2,32 @@
 (() => {
   'use strict';
   const dictionary = {
+    "Desafio de ultrapassagem": "Overtaking challenge",
+    "Do último ao terceiro em 90 segundos": "From last to third in 90 seconds",
+    "Iniciar desafio": "Start challenge",
+    "Objetivo alcançado!": "Goal achieved!",
+    "Tente mais uma vez": "Try again",
+    "Seus campeonatos salvos": "Your saved championships",
+    "O criador retoma a disputa e compartilha o novo código. Etapas concluídas são preservadas; uma etapa interrompida recomeça.": "The host resumes the championship and shares a new room code. Completed rounds are preserved; interrupted rounds restart.",
+    "Atualizar campeonatos": "Refresh championships",
+    "Nenhum campeonato em andamento.": "No championship in progress.",
+    "Retomar campeonato": "Resume championship",
+    "Campeonato salvo na conta do criador.": "Championship saved to the host account.",
+    "Salvando campeonato…": "Saving championship\u2026",
+    "Falha ao salvar. Aguarde a reconexão.": "Could not save. Wait for reconnection.",
+    "Aguarde o salvamento do campeonato.": "Wait for the championship to save.",
+    "A primeira etapa usa a pista escolhida acima.": "Round one uses the track selected above.",
+    "Etapa 2": "Round 2",
+    "Etapa 3": "Round 3",
+    "Vença um campeonato online": "Win an online championship",
+    "Conquiste ouro no Drift validado": "Earn gold in a server-validated Drift run",
+    "Coroa do Asfalto": "Asphalt Crown",
+    "Ouro de Lado": "Sideways Gold",
+    "Calendário inválido.": "Invalid calendar.",
+    "Este campeonato já está aberto em uma sala.": "This championship is already open in a room.",
+    "Campeonato encerrado ou indisponível.": "Championship finished or unavailable.",
+    "Campeonato indisponível.": "Championship unavailable.",
+
     "Fantasma da melhor volta (solo)": "Best lap ghost (solo)",
     "Desligado por padrão. Grave uma volta limpa completa após cruzar a largada. Salvo neste navegador por pista, carro e clima; sem colisões.": "Off by default. Complete a clean timed lap after crossing the start line. Saved in this browser by track, car and weather; no collisions.",
     "Seu estilo na pista": "Your style on track",
@@ -389,6 +415,9 @@
     'CLASSIFICAÇÃO · CONQUISTE SUA POLE':'QUALIFYING · TAKE POLE POSITION', 'GRID FORMADO · CADA POSIÇÃO IMPORTA':'GRID SET · EVERY POSITION COUNTS',
   };
   const patterns = [
+    [/^(.+) · Desafio de ultrapassagem( · 90 segundos)?$/,(_,name,time)=>name+' · Overtaking challenge'+(time?' · 90 seconds':'')],
+    [/^(\d+)º lugar · (.+) · Meta: terceiro lugar em 90 segundos\.$/,(_,place,time)=>'P'+place+' · '+time+' · Goal: reach third place in 90 seconds.'],
+
     [/^([\d.]+) km · Traçado completo$/, (_, km) => `${km} km · Full layout`],
     [/^Sua posição: (\d+) · (\d+) pts$/, (_, rank, score) => `Your position: ${rank} · ${score} pts`],
     [/^Pontuação validada: (\d+) pts$/, (_, score) => `Validated score: ${score} pts`],

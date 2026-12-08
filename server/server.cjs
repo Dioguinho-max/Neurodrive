@@ -34,6 +34,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
   }
   const rewards = require('./rewards.cjs')(db, clock);
   const progression = require('./progression.cjs').local(db);
+  const championships = require('./championship.cjs').local(db);
   const publicRoot = fs.realpathSync(path.join(__dirname, '..', 'output'));
   const attempts = new Map();
   const statement = (sql, ...params) => db.prepare(sql).get(...params);
@@ -43,6 +44,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     combo INTEGER NOT NULL, setup TEXT NOT NULL, achieved INTEGER NOT NULL, PRIMARY KEY(player_id,track));`);
   const drift = require('./drift.cjs').createDriftService({
     saveDrift(id, result) {
+      if(result.score>=require('./championship.cjs').gold[result.track])run("INSERT OR IGNORE INTO inventory VALUES(?,'drift-gold-exclusive')",id);
       if (result.score > 0) run(`INSERT INTO drift_records VALUES(?,?,?,?,?,?) ON CONFLICT(player_id,track)
         DO UPDATE SET score=excluded.score,combo=excluded.combo,setup=excluded.setup,achieved=excluded.achieved
         WHERE excluded.score>drift_records.score`, id, result.track, result.score, result.combo, result.setup, Date.now());
@@ -240,6 +242,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
   const online = multiplayer ? require('./online.cjs').attachOnline(server, {
     origin: req => req.headers.origin === requestOrigin(req) && req.headers.host === new URL(requestOrigin(req)).host,
     store: {
+      ...championships,
       profile: async id => profile(id),
       saveRecord: async () => null, // LAN results stay separate from the public competitive ranking.
       award: async (id, raceId, laps, place, mode, performance) => transaction(() => {

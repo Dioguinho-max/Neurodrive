@@ -34,7 +34,7 @@ function createDriftService(store, clock = Date.now) {
         });
         if (result.error) throw fail(400, 'Tentativa inválida.');
         await store.saveDrift(id, { ...result, track: attempt.track, setup: attempt.setup });
-        return result;
+        return {...result, rewardSkin:result.score>=require('./championship.cjs').gold[attempt.track]?'drift-gold-exclusive':null};
       } finally { busy--; }
     },
   };

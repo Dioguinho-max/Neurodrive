@@ -236,3 +236,14 @@ As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR c
 - **Fantasma opcional no solo:** ative em Ajustes. Fica desligado por padrão, não colide e reproduz sua melhor volta limpa, salva neste navegador por circuito, modelo de carro e clima. Cruze a largada e complete uma volta cronometrada para gravá-la. Voltas invalidadas, com passagem pelos boxes ou safety car não substituem o fantasma.
 - **Personalização na garagem:** escolha número de 0 a 99, cor das rodas e patrocinador fictício, com prévia 3D. Salve gratuitamente na conta; as escolhas acompanham suas pinturas no solo e nas próximas partidas online, sem mudar o desempenho.
 - A personalização usa a mesma conta local no pendrive ou o PostgreSQL na nuvem. A coluna necessária é criada na inicialização do backend; publique o backend junto com o frontend.
+
+
+### Desafios e campeonatos com amigos
+
+- **Espectador online:** terminou antes dos amigos? Use as setas de acompanhamento para trocar de carro. Câmera, instrumentos, som do motor e destaque no minimapa acompanham o piloto observado até a última chegada.
+- **Desafio de ultrapassagem:** no menu Jogar, largue em sexto e alcance o terceiro lugar (ou melhor) em até 90 segundos. Escolha pista e dificuldade, sem classificação, desgaste de pneus ou moedas. O resultado oferece **Tentar novamente**.
+- **Pinturas exclusivas:** **Ouro de Lado** é liberada por uma nova medalha de ouro no Drift solo validado pelo servidor; entre na conta antes de iniciar. **Coroa do Asfalto** é liberada para o campeão de um campeonato online, incluindo títulos compartilhados por empate em pontos e vitórias. As pinturas são gratuitas e ficam na garagem da conta; não podem ser compradas.
+- **Campeonato online salvo:** o criador escolhe um calendário de três etapas. Pontos, posições e tempos das etapas concluídas ficam no banco. Aguarde o aviso **Campeonato salvo na conta do criador** antes de fechar. Para continuar, o criador entra com a mesma conta, usa **Seus campeonatos salvos** e compartilha o novo código com os participantes originais.
+- Se a sala ou o servidor fechar durante uma etapa, essa etapa recomeça pela classificação; as etapas concluídas permanecem. O criador retoma o campeonato no mesmo backend/banco. No pendrive, preserve a pasta de dados. Campeonatos encerrados não são reabertos.
+
+O salvamento e as novas pinturas exigem atualizar frontend e backend juntos. A tabela de campeonatos é criada automaticamente na inicialização; não é necessário apagar contas existentes.

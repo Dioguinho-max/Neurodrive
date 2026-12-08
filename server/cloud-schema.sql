@@ -93,3 +93,6 @@ ALTER TABLE neurodrive.drift_records DROP CONSTRAINT IF EXISTS drift_records_tra
 ALTER TABLE neurodrive.drift_records ADD CONSTRAINT drift_records_track_check CHECK(track IN ('serra','veloz','tecnico','arena','urbano','costa','canion','boreal'));
 ALTER TABLE neurodrive.lap_records DROP CONSTRAINT IF EXISTS lap_records_track_check;
 ALTER TABLE neurodrive.lap_records ADD CONSTRAINT lap_records_track_check CHECK(track IN ('serra','veloz','tecnico','urbano','costa','canion','boreal'));
+
+CREATE TABLE IF NOT EXISTS neurodrive.championships(id TEXT PRIMARY KEY, owner TEXT NOT NULL, state JSONB NOT NULL, updated BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS championships_owner_idx ON neurodrive.championships(owner,updated DESC);
