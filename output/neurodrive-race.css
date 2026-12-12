@@ -34,7 +34,7 @@
 #neuro-race header { justify-content: space-between; margin-bottom: 16px; }
 #neuro-race header h1 { margin-bottom: 0; }
 .race-stage { position: relative; }
-.race-tower { position: absolute; left: 12px; top: 64px; width: 210px; color: #f5f6fb; background: #101521ed; border-left: 3px solid #e14949; border-radius: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.race-tower { position: absolute; left: 12px; top: 16px; width: 210px; color: #f5f6fb; background: #101521ed; border-left: 3px solid #e14949; border-radius: 4px; pointer-events: none; font-variant-numeric: tabular-nums; }
 .race-tower-title { padding: 9px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; border-bottom: 1px solid #ffffff30; }
 .race-tower ol { list-style: none; padding: 0; margin: 0; }
 .race-tower li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid #ffffff18; }
@@ -57,7 +57,7 @@
 .podium-place strong { display: block; font-size: 26px; margin-bottom: 12px; }
 .podium-place span { display: block; margin-top: 8px; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) {
-  .race-tower { left: 6px; top: 54px; width: 154px; }
+  .race-tower { left: 6px; top: 16px; width: 154px; }
   .race-tower li { padding: 5px; gap: 3px; font-size: 12px; }
   .race-tower-foot { display: none; }
   .race-results { padding: 16px; }
@@ -96,12 +96,9 @@ body { overflow: hidden; }
 .race-stage { position: absolute; inset: 0; z-index: 0; }
 #neuro-race #np-track-3d { display: block; width: 100%; height: 100%; min-height: 0; border: 0; border-radius: 0; }
 #race-speed-lines { border-radius: 0; }
-#neuro-race .game-toolbar { position: absolute; z-index: 2; top: 0; left: 0; right: 0; margin: 0; padding: 16px 24px; justify-content: flex-end; background: linear-gradient(#07111be8, #07111b00); }
-.game-brand { margin-right: auto; font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: -1px; }
-.game-brand span { color: #8bf0ba; }
+#neuro-race .game-toolbar { position: absolute; z-index: 2; top: 0; left: 0; right: 0; margin: 0; padding: 16px 24px; justify-content: flex-end; background: none; }
 .game-toolbar .btn { background: #101923cf; min-height: 42px; }
-#race-session { position: absolute; z-index: 1; top: 64px; left: 24px; right: 24px; margin: 0; color: #e1ecf4; font-size: 12px; text-shadow: 0 2px 4px #000; pointer-events: none; }
-.race-tower { top: 106px; left: 24px; width: 204px; box-shadow: 0 10px 30px #0003; }
+.race-tower { top: 16px; left: 16px; width: 204px; box-shadow: 0 10px 30px #0003; }
 .race-tower-foot { display: none; }
 #race-banner { inset: 18% 16% auto; font-size: clamp(24px, 4vw, 54px); font-weight: 800; }
 #race-message { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -170,9 +167,7 @@ body { overflow: hidden; }
 }
 @media (max-width: 700px) {
   #neuro-race .game-toolbar { padding: 10px 12px; gap: 6px; }
-  .game-brand { font-size: 17px; }
-  #race-session { top: 62px; left: 12px; right: 12px; font-size: 10px; }
-  .race-tower { left: 10px; top: 104px; width: 150px; }
+  .race-tower { left: 10px; top: 16px; width: 150px; }
   .race-tower li { font-size: 11px; padding: 5px; }
   .race-tower-title { font-size: 9px; }
   .race-menu { padding: 12px; }
@@ -184,7 +179,7 @@ body { overflow: hidden; }
   .menu-content { padding: 20px; border-radius: 0 0 16px 16px; }
 }
 @media (max-height: 520px) {
-  .race-tower { top: 92px; }
+  .race-tower { top: 16px; }
   .race-tower li { padding: 4px; }
   .race-menu[open] { align-content: start; }
 }
@@ -292,3 +287,5 @@ body { overflow: hidden; }
 .survival-result-row strong{font-size:18px;color:#9cf0c9}.survival-result-row b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.survival-result-row span{font-variant-numeric:tabular-nums;color:#bfd1dc}
 .survival-result-row[data-place="1"]{border-color:#edce70;background:#3b3929}.survival-result-row[data-place="1"] strong{color:#ffe49b}
 @media(max-width:900px),(pointer:coarse){#race-results[data-survival=true] #race-podium{gap:3px;margin:8px 0}.survival-result-row{padding:5px 9px;font-size:12px}.survival-result-row strong{font-size:15px}}
+
+#race-session { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; pointer-events:none; }

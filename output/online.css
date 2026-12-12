@@ -1,4 +1,4 @@
-#online-ranking { position: absolute; top: 80px; left: 20px; background: #081320e6; padding: 16px 16px 16px 36px; color: #fff; z-index: 1; }
+#online-ranking { position: absolute; top: 16px; left: 16px; margin: 0; background: #081320e6; padding: 16px 16px 16px 36px; color: #fff; z-index: 1; }
 #online-ranking li { padding: 6px; }
 #online-ranking li[data-self="true"] { color: #8bf0ba; font-weight: 700; }
 #online-lobby { width: min(880px, calc(100% - 32px)); max-width: 880px; max-height: 90dvh; padding: clamp(20px, 4vw, 44px); border-radius: 6px; background: linear-gradient(130deg, #102735f5, #080f1af5); border: 1px solid #8bf0ba55; border-top: 4px solid #8bf0ba; box-shadow: 0 30px 100px #000b; }
