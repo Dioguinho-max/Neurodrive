@@ -7,26 +7,32 @@
  {id:'ecu-stock',slot:'ecu',name:'ECU original',price:0,detail:'Mapeamento de fábrica.'},
  {id:'ecu-sport',slot:'ecu',name:'ECU esportiva',price:450,detail:'+6% de força e +3 km/h de limite.'},
  {id:'exhaust-stock',slot:'exhaust',name:'Escapamento original',price:0,detail:'Conjunto de fábrica.'},
- {id:'exhaust-sport',slot:'exhaust',name:'Escapamento esportivo',price:300,detail:'+3% de força e +2 km/h de limite.'}
+ {id:'exhaust-sport',slot:'exhaust',name:'Escapamento esportivo',price:300,detail:'+3% de força e +2 km/h de limite.'},
+ {id:'cooling-stock',slot:'cooling',name:'Arrefecimento original',price:0,detail:'Conjunto de fábrica.'},
+ {id:'intercooler',slot:'cooling',name:'Intercooler de competição',price:650,detail:'+5% de força e +2 km/h com turbo ou supercharger. Sem ganho no aspirado.'},
+ {id:'cam-stock',slot:'cam',name:'Comando original',price:0,detail:'Conjunto de fábrica.'},
+ {id:'cam-sport',slot:'cam',name:'Comando esportivo',price:550,detail:'Até +8% de força acima de 3500 rpm e +4 km/h de limite.'},
+ {id:'fuel-stock',slot:'fuel',name:'Injeção original',price:0,detail:'Conjunto de fábrica.'},
+ {id:'fuel-sport',slot:'fuel',name:'Injeção esportiva',price:400,detail:'+4% de força e +2 km/h de limite.'}
  ];
- const defaults={induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock'};
+ const defaults={induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
  const normalize=value=>Object.fromEntries(Object.entries(defaults).map(([slot,id])=>[slot,parts.some(p=>p.slot===slot&&p.id===value?.[slot])?value[slot]:id]));
  const cache=new WeakMap();
  window.NeuroTuning={parts,defaults,normalize,
   spec(base,value){
-   const t=value||defaults,key=(t.induction==='turbo'?'turbo':t.induction==='supercharger'?'supercharger':'stock')+':'+(t.ecu==='ecu-sport')+':'+(t.exhaust==='exhaust-sport');
+   const t=value||defaults,key=(t.induction==='turbo'?'turbo':t.induction==='supercharger'?'supercharger':'stock')+':'+(t.ecu==='ecu-sport')+':'+(t.exhaust==='exhaust-sport')+':'+(t.cooling==='intercooler')+':'+(t.cam==='cam-sport')+':'+(t.fuel==='fuel-sport');
    let variants=cache.get(base);if(!variants){variants=new Map();cache.set(base,variants);}
    if(!variants.has(key))variants.set(key,{...base,
-    speed:base.speed+(t.induction==='turbo'?15:t.induction==='supercharger'?8:0)+(t.ecu==='ecu-sport'?3:0)+(t.exhaust==='exhaust-sport'?2:0),
-    power:base.power*(1+(t.ecu==='ecu-sport'?.06:0)+(t.exhaust==='exhaust-sport'?.03:0))});
+    speed:base.speed+(t.induction==='turbo'?15:t.induction==='supercharger'?8:0)+(t.ecu==='ecu-sport'?3:0)+(t.exhaust==='exhaust-sport'?2:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?2:0)+(t.cam==='cam-sport'?4:0)+(t.fuel==='fuel-sport'?2:0),
+    power:base.power*(1+(t.ecu==='ecu-sport'?.06:0)+(t.exhaust==='exhaust-sport'?.03:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?.05:0)+(t.fuel==='fuel-sport'?.04:0))});
    return variants.get(key);
   },
   force(car,pedal){
-   const type=car.tuning?.induction;
-   if(type!=='turbo'){car.boost=0;return type==='supercharger'?1.15:1;}
+   const type=car.tuning?.induction,cam=car.tuning?.cam==='cam-sport'?1+.08*Math.max(0,Math.min(1,((car.rpm||900)-3500)/3000)):1;
+   if(type!=='turbo'){car.boost=0;return cam*(type==='supercharger'?1.15:1);}
    const target=type==='turbo'?Math.max(0,Math.min(1,((car.rpm||900)-2600)/3600))*Math.max(0,pedal):0;
    car.boost=(car.boost||0)+(target-(car.boost||0))*(target>(car.boost||0)?.025:.12);
-   return type==='turbo'?1+.24*car.boost:type==='supercharger'?1.15:1;
+   return cam*(1+.24*car.boost);
   }
  };
 })();

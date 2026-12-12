@@ -1,6 +1,6 @@
 /* Oficina exclusiva da vitrine: nenhum destes recursos entra na corrida. */
 (() => {
- window.createNeuroEnginePreview = function(THREE, model, outline, redraw) {
+ window.createNeuroEnginePreview = function(THREE, model, outline, redraw, roundedBox) {
   const body=model.children[0], stripe=model.children[3], root=new THREE.Group(), resources=[];
   const originalExhaust=model.children.filter(p=>p.position.x===-8.3&&p.position.y===1.9);
   root.name='workshop-engine-bay';root.visible=false;model.add(root);
@@ -10,7 +10,7 @@
   const warm=new THREE.MeshStandardMaterial({color:'#9a7254',metalness:.7,roughness:.6});
   const paint=body.material.clone(),accent=stripe.material.clone();resources.push(metal,dark,blue,warm,paint,accent);
   function mesh(parent,geometry,material,pos){resources.push(geometry);const m=new THREE.Mesh(geometry,material);m.position.set(...pos);parent.add(m);return m;}
-  function box(parent,size,pos,mat=metal){return mesh(parent,new THREE.BoxGeometry(...size),mat,pos);}
+  function box(parent,size,pos,mat=metal){return mesh(parent,roundedBox && Math.min(...size)>.3 ? roundedBox(...size,Math.min(.16,Math.min(...size)*.26)) : new THREE.BoxGeometry(...size),mat,pos);}
   function pipe(parent,points,r=.16,mat=metal){
    const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
    return mesh(parent,new THREE.TubeGeometry(curve,24,r,8,false),mat,[0,0,0]);
@@ -43,13 +43,15 @@
   box(hood,[5.7,.04,.75],[2.9,.11,0],accent);
   for(const z of [-2.6,2.6])box(hood,[5,.12,.13],[2.8,-.16,z],dark);
   box(root,[3.5,1.05,2.6],[4.9,2.9,0],metal);
-  box(root,[3.1,.5,1.95],[4.7,3.66,0],dark);
-  for(let x=3.4;x<6.2;x+=.35)box(root,[.09,.08,1.8],[x,3.96,0],metal);
+  for(let x=3.5;x<6;x+=.65){
+   pipe(root,[[x,3,-.9],[x,3.35,-1.65],[x,3.2,-2.1],[6.15,3,-2.1]],.14,metal);
+   pipe(root,[[x,3.6,.7],[x,3.55,1.1],[x+.2,3,1.3]],.055,dark);
+  }
   for(const x of [3.5,5.9])for(const z of [-.83,.83])mesh(root,new THREE.CylinderGeometry(.09,.09,.08,8),metal,[x,4,z]);
   box(root,[1.05,.85,1.15],[2.8,3,-2.4],dark);
   box(root,[.2,.15,.2],[2.8,3.5,-2.8],blue);
   pipe(root,[[6.4,3.2,-.7],[7,3.2,-1.3],[7.4,2.7,-1.3]],.2,dark);
-  const groups={},active={},states={induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock'};
+  const groups={},states={cooling:"cooling-stock",fuel:"fuel-stock",cam:"cam-stock",induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock'};
   function part(id,slot){const g=new THREE.Group();g.name='engine-part-'+id;g.userData.slot=slot;g.visible=false;root.add(g);groups[id]=g;return g;}
   let g=part('stock','induction');
   box(g,[1.7,.65,1.35],[5,3.2,2.2],dark);
@@ -83,28 +85,50 @@
    box(g,[1.9,.6,1],[-5.8,1.25,2.2],sport?metal:dark);
    for(const z of sport?[1.9,2.5]:[2.2])mesh(g,new THREE.CylinderGeometry(sport?.25:.18,sport?.25:.18,.85,16),metal,[-8.05,1.25,z]).rotation.z=Math.PI/2;
   }
+  for(const sport of [false,true]){
+   g=part(sport?'intercooler':'cooling-stock','cooling');
+   const width=sport?5.1:3.6;
+   box(g,[.44,.72,width],[7.31,3.45,0],sport?metal:dark);
+   for(let z=-width/2+.1;z<width/2;z+=.17)box(g,[.38,.06,.06],[7.31,3.85,z],sport?dark:metal);
+   for(const side of [-1,1])pipe(g,[[7.3,3.45,side*width*.45],[7,3.55,side*2.65],[6.65,3.4,side*2.5]],.16,sport?blue:dark);
+   g=part(sport?'cam-sport':'cam-stock','cam');
+   box(g,[3.1,.5,1.95],[4.7,3.66,0],sport?blue:dark);
+   for(const z of [-.53,.53]){
+    pipe(g,[[3.4,3.97,z],[4.7,3.97,z],[6,3.97,z]],.095,metal);
+    for(let x=3.6;x<6;x+=.55)mesh(g,new THREE.CylinderGeometry(.16,.16,.16,16),sport?warm:metal,[x,4,z]).rotation.z=Math.PI/2;
+   }
+   g=part(sport?'fuel-sport':'fuel-stock','fuel');
+   pipe(g,[[3.35,3.8,-1.28],[4.7,3.8,-1.28],[6.1,3.8,-1.28]],.11,sport?blue:metal);
+   for(let x=3.5;x<6;x+=.65){
+    mesh(g,new THREE.CylinderGeometry(.13,.08,.46,12),sport?warm:dark,[x,3.56,-1.28]);
+    pipe(g,[[x,3.8,-1.28],[x,3.86,-1.62],[3.1,3.56,-1.8]],.035,dark);
+   }
+  }
   let opened=false,frame=0,start=0,opening=0,changes=[],dead=false;
   const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const ease=t=>t*t*(3-2*t);
   function settle(){for(const [id,g]of Object.entries(groups)){g.position.set(0,0,0);g.visible=states[g.userData.slot]===id;}changes=[];}
   function tick(now){
    frame=0;if(dead)return;
-   const t=Math.min(1,(now-start)/1500),q=ease(Math.min(1,t*2));
-   hood.rotation.z=opening+(1.3-opening)*q;
+   const t=Math.min(1,Math.max(0,now-start)/(changes.length?2600:1100)),q=ease(Math.min(1,t*2));
+   hood.rotation.z=opening+(1.57-opening)*q;
    for(const {old,next,slot}of changes){
-    const out=ease(Math.min(1,t*2)),enter=ease(Math.max(0,t*2-1)),axis=slot==='exhaust'?'x':'y',distance=slot==='exhaust'?-14:8;
+    const out=ease(Math.min(1,t*2)),enter=ease(Math.max(0,t*2-1)),axis=slot==='exhaust'?'x':'y',distance=slot==='exhaust'?-11:6;
     old.position[axis]=distance*out;old.visible=t<.5;
     next.visible=t>=.5;next.position[axis]=distance*(1-enter);
    }
    redraw();if(t<1&&opened)frame=requestAnimationFrame(tick);else{settle();redraw();}
   }
-  function animate(){cancelAnimationFrame(frame);start=performance.now();opening=hood.rotation.z;if(reduced()){hood.rotation.z=1.3;settle();redraw();}else frame=requestAnimationFrame(tick);}
+  function animate(){cancelAnimationFrame(frame);start=performance.now();opening=hood.rotation.z;if(reduced()){hood.rotation.z=1.57;settle();redraw();}else frame=requestAnimationFrame(tick);}
   settle();
   return {
    open(value){if(opened===value)return;opened=value;root.visible=value;body.visible=!value;stripe.visible=!value;for(const p of originalExhaust)p.visible=!value;
     if(value){hood.rotation.z=0;animate();}else{cancelAnimationFrame(frame);frame=0;settle();}redraw();},
-   set(loadout){settle();for(const slot of Object.keys(states)){const id=loadout[slot];if(groups[id]&&groups[id].userData.slot===slot&&states[slot]!==id){changes.push({old:groups[states[slot]],next:groups[id],slot});states[slot]=id;}}
-    if(opened&&changes.length)animate();else{settle();redraw();}},
+   clonePart(id){const p=groups[id]?.clone(true);if(p){p.visible=true;p.position.set(0,0,0);}return p;},
+   set(loadout,instant=false){
+    if(!instant&&!Object.keys(states).some(k=>loadout[k]&&states[k]!==loadout[k]))return;
+    cancelAnimationFrame(frame);frame=0;settle();hood.rotation.z=1.57;for(const slot of Object.keys(states)){const id=loadout[slot];if(groups[id]&&groups[id].userData.slot===slot&&states[slot]!==id){changes.push({old:groups[states[slot]],next:groups[id],slot});states[slot]=id;}}
+    if(opened&&changes.length&&!instant)animate();else{settle();redraw();}},
    paint(color,color2){paint.color.set(color);accent.color.set(color2);},
    dispose(){dead=true;cancelAnimationFrame(frame);resources.forEach(r=>r.dispose());model.remove(root);}
   };

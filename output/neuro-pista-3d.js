@@ -1801,7 +1801,8 @@
         const garageGlow = new THREE.PointLight('#76edb2', 4, 70, 1.4);
         garageGlow.position.set(-12, 8, -15); previewScene.add(garageGlow);
         let azimuth = 0.7, elevation = 0.4, disposed = false, lastWidth = 0, lastHeight = 0;
-        let workshopView=false;
+        let workshopView=false,previewZoom=1,focusSlot='';
+        const partImages=new Map();
         let enginePreview;
         function draw() {
           if (disposed) return;
@@ -1810,22 +1811,46 @@
             previewRenderer.setSize(width, height, false); view.aspect = width / height; view.updateProjectionMatrix();
             lastWidth = width; lastHeight = height;
           }
-          const radius = view.aspect < 1.4 ? 44 : 35;
-          view.position.set(Math.cos(azimuth) * radius * Math.cos(elevation), 3 + Math.sin(elevation) * radius, Math.sin(azimuth) * radius * Math.cos(elevation));
-          view.lookAt(0, 3, 0); previewRenderer.render(previewScene, view);
+          const rear=workshopView&&focusSlot==='exhaust';
+          const x=workshopView?(rear?-6:4.8):0,y=workshopView?(rear?1.8:4.7):3;
+          const radius=previewZoom*(workshopView?Math.max(15,15/view.aspect):view.aspect<1.4?44:35);
+          view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,Math.sin(azimuth)*radius*Math.cos(elevation));
+          view.lookAt(x,y,0); previewRenderer.render(previewScene, view);
         }
         return {
           draw,
           setWorkshop(open,loadout) {
-            if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw());
-            if(open!==workshopView){azimuth=.7;elevation=open?.72:.4;}
+            if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw(),roundedBox);
+            if(open!==workshopView){previewZoom=1;focusSlot='';azimuth=.45;elevation=open?.93:.4;}
             workshopView=open;enginePreview?.set(loadout||{});enginePreview?.open(open);
             for(const part of previewScene.children)if(part.userData.ceilingFixture)part.visible=!open;
             draw();
           },
-          previewEngine(loadout,slot) { enginePreview?.set(loadout); if(workshopView&&slot){azimuth=slot==='exhaust'?2.5:.7;elevation=slot==='exhaust'?.3:.72;} draw(); },
+          partImage(id){
+            if(partImages.has(id))return partImages.get(id);
+            const part=enginePreview?.clonePart(id);if(!part)return;
+            const thumb=new THREE.Scene();thumb.background=new THREE.Color('#10212c');thumb.environment=previewScene.environment;
+            thumb.add(part,new THREE.HemisphereLight('#ecf9ff','#253948',3));
+            const lamp=new THREE.DirectionalLight('#ffffff',4);lamp.position.set(4,8,6);thumb.add(lamp);
+            const bounds=new THREE.Box3().setFromObject(part),size=bounds.getSize(new THREE.Vector3());
+            part.position.sub(bounds.getCenter(new THREE.Vector3()));
+            const camera=new THREE.OrthographicCamera(-1,1,.5,-.5,.1,100);
+            camera.position.set(size.z>size.x?15:6,9,size.z>size.x?6:15);camera.lookAt(0,0,0);camera.updateMatrixWorld();
+            const projected=new THREE.Box3().setFromObject(part).applyMatrix4(camera.matrixWorldInverse).getSize(new THREE.Vector3());
+            camera.zoom=.9/Math.max(projected.x/2,projected.y);camera.updateProjectionMatrix();
+            try{
+              previewRenderer.setSize(320,160,false);previewRenderer.render(thumb,camera);
+              const url=previewCanvas.toDataURL('image/png');partImages.set(id,url);return url;
+            }finally{lastWidth=0;draw();}
+          },
+          zoom(amount){previewZoom=Math.max(.55,Math.min(2,previewZoom+amount));draw();},
+          playInstallation(before,after,slot){enginePreview?.set(before,true);this.previewEngine(after,slot);},
+          previewEngine(loadout,slot){
+            if(workshopView&&slot){focusSlot=slot;previewZoom=1;azimuth=slot==='exhaust'?2.7:slot==='fuel'?-.45:.45;elevation=slot==='exhaust'?.22:.93;}
+            enginePreview?.set(loadout);draw();
+          },
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },
-          reset() { azimuth = 0.7; elevation = workshopView?.72:.4; draw(); },
+          reset() { previewZoom=1;focusSlot='';azimuth=workshopView?.45:.7;elevation=workshopView?.93:.4; draw(); },
           setSkin(skin) {
             const matte = skin.finish === 'matte', metallic = skin.finish === 'metallic';
             for (const part of model.children.filter((part, index) => index === 0 || index === 2 || part.userData.paint)) {

@@ -2,6 +2,14 @@
 (() => {
   'use strict';
   const dictionary = {
+"Montagem":"Installation","Aproximar +":"Zoom in +","Afastar −":"Zoom out −",
+"Arrefecimento":"Cooling","Comando de válvulas":"Camshaft","Injeção":"Fuel injection",
+"Arrefecimento original":"Stock cooling","Intercooler de competição":"Race intercooler",
+"Comando original":"Stock camshaft","Comando esportivo":"Sport camshaft",
+"Injeção original":"Stock injection","Injeção esportiva":"Sport injection",
+"+5% de força e +2 km/h com turbo ou supercharger. Sem ganho no aspirado.":"+5% power and +2 km/h with turbo or supercharger. No gain with stock induction.",
+"Até +8% de força acima de 3500 rpm e +4 km/h de limite.":"Up to +8% power above 3500 rpm and +4 km/h top speed.",
+"+4% de força e +2 km/h de limite.":"+4% power and +2 km/h top speed.",
 "Ver montagem":"Preview installation",
 "Mostrar peças instaladas":"Show installed parts",
 "Peças instaladas":"Installed parts",

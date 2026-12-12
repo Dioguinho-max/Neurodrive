@@ -3,6 +3,28 @@
   'use strict';
   window.createNeuroAudio = function createNeuroAudio() {
     let context, master, engineGain, filter, low, high;
+    let inductionTone, inductionGain, lastBoost=0, releaseAt=-1;
+    function updateInduction(car,now){
+      const type=car.tuning?.induction, turbo=type==='turbo', blower=type==='supercharger';
+      if(!turbo&&!blower){muteInduction(now);return;}
+      if(!inductionTone){
+        inductionTone=context.createOscillator();inductionGain=context.createGain();
+        inductionGain.gain.value=0;inductionTone.connect(inductionGain);inductionGain.connect(master);inductionTone.start();
+      }
+      const load=Math.max(0,Math.min(1,car.throttle||0)),boost=Math.max(0,Math.min(1,car.boost||0));
+      const rpm=Math.min(1,car.rpm/8000);
+      if(turbo&&lastBoost>.35&&(load<.2||car.shiftTicks)&&now-releaseAt>.35)releaseAt=now;
+      lastBoost=turbo&&load>.2&&!car.shiftTicks?boost:0;
+      const age=now-releaseAt;
+      const flutter=turbo&&age<.3?Math.exp(-age*9)*(.55+.45*Math.cos(age*80)):0;
+      const wave=turbo?'sine':'triangle';
+      if(inductionTone.type!==wave)inductionTone.type=wave;
+      inductionTone.frequency.setTargetAtTime(turbo?620+930*boost+180*flutter:165+750*rpm,now,turbo?.075:.024);
+      inductionGain.gain.setTargetAtTime(turbo?.023*boost*load+.039*flutter:.041*rpm*(.15+.85*load),now,turbo?.018:.035);
+    }
+    function muteInduction(now){
+      inductionGain?.gain.setTargetAtTime(0,now,.015);lastBoost=0;releaseAt=-1;
+    }
     let rainSource, rainGain;
     let enabled = true, volume = 0.3;
     let lastCountdown = null;
@@ -92,6 +114,7 @@
       if (token !== introToken || !introActive || !enabled) return;
       if (!ready) { introActive = false; return; }
       const now = context.currentTime;
+      muteInduction(now);
       engineGain.gain.setTargetAtTime(0, now, .03);
       rainGain?.gain.setTargetAtTime(0, now, .03);
       master.gain.setTargetAtTime(volume, now, .03);
@@ -170,6 +193,7 @@
       for(const source of passVoices){try{source.stop();}catch{}}passVoices.clear();
       if (!context) return;
       const now = context.currentTime;
+      muteInduction(now);
       engineGain.gain.cancelScheduledValues(now);
       engineGain.gain.setTargetAtTime(0, now, 0.015);
       if (rainGain) {
@@ -235,6 +259,7 @@
       const now = context.currentTime;
       master.gain.setTargetAtTime(volume * (window.NeuroRadioSpeaking ? .72 : 1), now, 0.08);
       updateRain(car, now);
+      updateInduction(car,now);
       const combustionFrequency = car.rpm / 60 * 2;
       low.frequency.setTargetAtTime(car.rpm / 60, now, 0.035);
       high.frequency.setTargetAtTime(combustionFrequency, now, 0.025);
@@ -258,6 +283,7 @@
       dispose() {
         if (context) {
           silence(); rainSource?.stop(); rainSource?.disconnect();
+          inductionTone?.stop();inductionTone?.disconnect();inductionGain?.disconnect();inductionTone=inductionGain=null;
           context.close(); context = null; rainSource = null; rainGain = null; introNoise = null;
         }
       },

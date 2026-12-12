@@ -8,6 +8,12 @@ const bought=workshop.select({}, {part:'turbo'},1000);assert.equal(bought.price,
 assert.equal(workshop.select(bought.workshop,{part:'turbo'},0).price,0);
 const swapped=workshop.select(bought.workshop,{part:'supercharger'},1000);
 assert.equal(swapped.workshop.equipped.induction,'supercharger');assert(swapped.workshop.owned.includes('turbo'));
+const base={speed:205,power:1};
+assert.equal(workshop.spec(base,{cooling:'intercooler'}).power,1);
+assert.equal(workshop.spec(base,{induction:'turbo',cooling:'intercooler'}).power,1.05);
+assert.equal(workshop.spec(base,{fuel:'fuel-sport'}).power,1.04);
+assert.equal(workshop.force({rpm:7000,tuning:{cam:'cam-sport'}},1),1.08);
+assert.equal(workshop.force({rpm:2000,tuning:{cam:'cam-sport'}},1),1);
 const straight={length:1e8,halfWidth:100,contains:()=>true,nearest:(x,y)=>({x,y:0,tx:1,ty:0,distance:Math.abs(y),progress:x})};
 const results={};
 for(const type of ['stock','turbo','supercharger']){

@@ -14,7 +14,7 @@
   let identity = 0;
   let capabilities = { localRewards: true, online: false };
   let previewFactory, showroom, previewSkin, previewDrag, workshopOpen=false, engineDraft;
-  let comparing = false, customizationStamp='';
+  let comparing = false, customizationStamp='', assemblyToken=0;
   function customizedSkin(skin, draft=false) {
     if(!skin)return null;
     return {...skin,customization:draft?readCustomization():player?.customization||{}};
@@ -154,7 +154,17 @@
     preview.append(art, palette, controls);
     return preview;
   }
-  window.NeuroGarage = { setWorkshopView(open) { workshopOpen=open; showroom?.setWorkshop?.(open,engineDraft||player?.workshop?.equipped); }, previewEngine(loadout,slot) { engineDraft=loadout; showroom?.previewEngine?.(loadout,slot); }, getPlayer: () => player, refresh:connect, completeTutorial: async () => {
+  window.NeuroGarage = {
+    partImage(id){return showroom?.partImage?.(id);},
+    showEngineAssembly(before,after,slot){
+      const token=++assemblyToken;
+      if(page!=='store'||!workshopOpen)return;
+      get('garage-preview-canvas')?.scrollIntoView?.({block:'center',behavior:'instant'});
+      const name=window.NeuroTuning?.parts.find(p=>p.id===after[slot])?.name||'';
+      get('garage-preview-note').textContent=(window.NeuroI18n?.t('Montagem')||'Montagem')+' · '+(window.NeuroI18n?.t(name)||name);
+      setTimeout(()=>{if(token===assemblyToken&&page==='store'&&workshopOpen){engineDraft=after;showroom?.playInstallation?.(before,after,slot);}},120);
+    },
+    setWorkshopView(open) { if(!open)assemblyToken++;workshopOpen=open; showroom?.setWorkshop?.(open,engineDraft||player?.workshop?.equipped); }, previewEngine(loadout,slot) { assemblyToken++;engineDraft=loadout; showroom?.previewEngine?.(loadout,slot); }, getPlayer: () => player, refresh:connect, completeTutorial: async () => {
     const username=player?.username;
     if(!username)throw new Error('Entre na conta para salvar as instruções.');
     const result=await request('tutorial/complete',{});
@@ -297,7 +307,8 @@
     }
   }
   async function act(route, data, message) {
-    if (busy) return;
+    if (busy) return false;
+    let saved=false;
     busy = true;
     get('garage-status').textContent = 'Salvando…';
     render();
@@ -317,10 +328,12 @@
       get('garage-show-password').textContent = 'Mostrar senha';
       for (const id of ['garage-current-password', 'garage-new-password', 'garage-new-confirm']) get(id).value = '';
       get('garage-status').textContent = message;
+      saved=true;
     } catch (error) {
       if (error.status === 401 && !['login', 'register', 'password'].includes(route)) player = null;
       get('garage-status').textContent = error.status ? error.message : 'Conexão interrompida. Tente novamente; uma compra repetida não cobra duas vezes.';
     } finally { busy = false; render(); }
+    return saved;
   }
   async function connect() {
     if (busy) return;
@@ -375,6 +388,8 @@
   get('race-reward-retry').onclick = () => { if (attempt?.result) finishRace(attempt.result); };
   get('garage-preview-left').onclick = () => showroom?.rotate(-0.3);
   get('garage-preview-right').onclick = () => showroom?.rotate(0.3);
+  if(get('garage-preview-closer'))get('garage-preview-closer').onclick=()=>showroom?.zoom?.(-.15);
+  if(get('garage-preview-farther'))get('garage-preview-farther').onclick=()=>showroom?.zoom?.(.15);
   get('garage-preview-reset').onclick = () => showroom?.reset();
   get('garage-preview-equip').onclick = () => {
     if (!previewSkin || get('garage-preview-equip').disabled) return;
