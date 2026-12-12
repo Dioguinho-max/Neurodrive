@@ -78,6 +78,7 @@
     const key=JSON.stringify([r,room.owner,room.mode]);
     if(key===rulesKey) return;
     rulesKey=key;
+    if(get('online-rule-period'))get('online-rule-period').value=r.night?'night':'day';
     get('online-rule-weather').value=r.weather;
     get('online-rule-laps').value=String(r.laps);
     get('online-rule-laps').disabled=room.mode==='tournament';
@@ -85,7 +86,7 @@
     get('online-rule-difficulty').value=r.difficulty;
     get('online-rule-wear').value=r.tyreWear;
     const climate={dry:'Seco',rain:'Chuva',changing:'Variável'}, level={easy:'Fácil',normal:'Normal',hard:'Difícil'}, wear={reduced:'Reduzido · 60%',normal:'Normal · 100%',intense:'Intenso · 150%'};
-    get('online-rules-summary').textContent=`${r.laps} ${translated('voltas')} · ${translated(climate[r.weather])} · ${translated('Dificuldade da IA')}: ${translated(level[r.difficulty])} · ${translated('Desgaste dos pneus')}: ${translated(wear[r.tyreWear])}`;
+    get('online-rules-summary').textContent=`${translated(r.night?'Noite':'Dia')} · ${r.laps} ${translated('voltas')} · ${translated(climate[r.weather])} · ${translated('Dificuldade da IA')}: ${translated(level[r.difficulty])} · ${translated('Desgaste dos pneus')}: ${translated(wear[r.tyreWear])}`;
   }
   function renderStats() {
     const stats=room?.stats;
@@ -317,6 +318,10 @@
           }
           const player = latest.cars.find((car) => car.id === latest.self);
           const introKey = `${latest.raceId}:${latest.stage === 'waiting' ? 'race' : latest.stage}`;
+          if(window.NeuroLights && window.NeuroLights.session!==introKey){
+            window.NeuroLights.session=introKey;
+            window.NeuroLights.start(player);
+          }
           const safeIntro = latest.phase === 'countdown' && latest.countdown > 1
             || latest.stage === 'waiting'
             || latest.stage === 'qualifying' && player.pitExit && !player.done;
@@ -325,6 +330,7 @@
           if (introSession !== introKey && startIntro && renderer && !document.hidden) {
             intro?.finish(); introSession = introKey; introPrevious = null;
             get('online-lobby').close();
+
             intro?.start(window.createNeuroTrack(trackId), latest.stage === 'qualifying', player.weatherMode || room?.weather || 'dry');
           }
           if (!safeIntro && intro?.active) intro.finish();
@@ -412,7 +418,7 @@
   try { if(invited)window.sessionStorage?.setItem('neurodrive-invite',invited);else invited=social?.roomCode(window.sessionStorage?.getItem('neurodrive-invite')); } catch {}
   if(invited)get('online-code').value=invited;
   get('online-create').onclick = () => send({ type: 'create', track: get('online-track').value,
-    calendar:[get('online-track').value,get('online-calendar-2')?.value||'veloz',get('online-calendar-3')?.value||'tecnico'],mode: get('online-mode').value, weather: get('online-weather').value, laps: Number(get('online-laps').value) });
+    calendar:[get('online-track').value,get('online-calendar-2')?.value||'veloz',get('online-calendar-3')?.value||'tecnico'],mode: get('online-mode').value, night:get('online-period')?.value==='night', weather: get('online-weather').value, laps: Number(get('online-laps').value) });
   get('online-join').onsubmit = (event) => { event.preventDefault(); send({ type: 'join', code: get('online-code').value.trim().toUpperCase() }); };
   get('online-ready').onclick = async () => {
     if (!room || latest || preparing) return;
@@ -432,7 +438,7 @@
   get('online-rematch-change').onclick = () => send({ type: 'rematch', track: get('online-rematch-track').value });
   for (const id of Object.keys(circuitNames)) get('online-vote-' + id).onclick = () => send({ type:'vote', track:id });
   window.addEventListener('neurodrive:language', () => { eventKey = ''; rulesKey='';statsKey=''; renderEvent(); });
-  get('online-save-rules').onclick=()=>send({type:'settings', weather:get('online-rule-weather').value,laps:Number(get('online-rule-laps').value),difficulty:get('online-rule-difficulty').value,tyreWear:get('online-rule-wear').value});
+  get('online-save-rules').onclick=()=>send({type:'settings', night:get('online-rule-period')?.value==='night', weather:get('online-rule-weather').value,laps:Number(get('online-rule-laps').value),difficulty:get('online-rule-difficulty').value,tyreWear:get('online-rule-wear').value});
   window.createNeuroVehiclePicker?.('online',()=>{ if(room && !latest) send({type:'ready',ready:false,vehicle:get('online-vehicle').value}); });
   get('online-manual').onchange = () => { if (room) send({ type: 'ready', ready: false, manual: get('online-manual').checked, vehicle:get('online-vehicle').value }); };
   get('online-start').onclick = () => send({ type: 'start' });
@@ -473,7 +479,7 @@
   });
   setInterval(() => {
     if (!latest || latest.phase === 'finished' || latest.cars.find(c=>c.id===latest.self)?.done) return;
-    const input = { type: 'input' };
+    const input = { type: 'input',lights:window.NeuroLights?.value };
     if (!get('online-lobby').open && !intro?.active && !document.hidden) { Object.assign(input, gamepad?.input()); keys.forEach((key) => { input[actions[key]] = true; }); pointers.forEach((key) => { input[key] = true; }); }
     else { input.brake = true; input.noReverse = true; }
     const encoded = JSON.stringify(input), now = performance.now();
@@ -536,6 +542,7 @@
       drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
       minimap?.update(trackId, cars.filter(c=>!c.eliminated), targets.length?spectator.id:player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
       window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing');
+      if(window.NeuroLights)player.lights=window.NeuroLights.value;
       renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(targets.length?spectator:player, latest, (!player.done||targets.length>0) && !document.hidden);
     }
     requestAnimationFrame(draw);

@@ -8,6 +8,15 @@ const bought=workshop.select({}, {part:'turbo'},1000);assert.equal(bought.price,
 assert.equal(workshop.select(bought.workshop,{part:'turbo'},0).price,0);
 const swapped=workshop.select(bought.workshop,{part:'supercharger'},1000);
 assert.equal(swapped.workshop.equipped.induction,'supercharger');assert(swapped.workshop.owned.includes('turbo'));
+new Function('window',fs.readFileSync(path.join(__dirname,'..','neurodrive-dyno.js'),'utf8'))(api);
+const sweep=api.NeuroDyno.sweep;
+const stock=sweep(),turbo=sweep({induction:'turbo'});
+assert.deepEqual(stock,sweep({cooling:'intercooler'}));
+assert.equal(stock[0].rpm,1000);
+assert.equal(stock.at(-1).rpm,8000);
+assert.equal(stock[40].torque,turbo[40].torque);
+assert(turbo.at(-1).power>stock.at(-1).power*1.2);
+assert.deepEqual(stock,sweep());
 const base={speed:205,power:1};
 assert.equal(workshop.spec(base,{cooling:'intercooler'}).power,1);
 assert.equal(workshop.spec(base,{induction:'turbo',cooling:'intercooler'}).power,1.05);

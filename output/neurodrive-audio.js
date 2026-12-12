@@ -2,7 +2,13 @@
 (() => {
   'use strict';
   window.createNeuroAudio = function createNeuroAudio() {
-    let context, master, engineGain, filter, low, high;
+    let context, master, engineGain, filter, low, high, bassMix, exhaustMix, stockWave;
+    let tone='stock';
+    const profiles={
+      stock:{bass:.75,pulse:.4,cutoff:1},
+      sport:{bass:.87,pulse:.51,cutoff:1.26,harmonics:[0,1,.58,.29,.19,.1,.05]},
+      race:{bass:.58,pulse:.71,cutoff:1.62,harmonics:[0,1,.62,.51,.28,.22,.14,.08,.045]}
+    };
     let induction, lastLoad = 0, lastPressure = 0, lastRelease = -1;
     function createInduction() {
       // Turbulent airflow through a moving resonance, without a fixed whistle.
@@ -227,12 +233,14 @@
           // Grave do virabrequim + pulsos de combustão com poucos harmônicos.
           // Remove a serra aguda e a oitava desafinada do timbre anterior.
           low.type = 'triangle';
-          high.setPeriodicWave(context.createPeriodicWave(
+          stockWave=context.createPeriodicWave(
             new Float32Array([0, 0, 0, 0, 0, 0]),
             new Float32Array([0, 1, 0.38, 0.16, 0.07, 0.025]),
-          ));
-          const bassMix = context.createGain();
-          const exhaustMix = context.createGain();
+          );
+          high.setPeriodicWave(stockWave);
+          tone='stock';
+          bassMix = context.createGain();
+          exhaustMix = context.createGain();
           bassMix.gain.value = 0.75;
           exhaustMix.gain.value = 0.4;
           low.connect(bassMix);
@@ -324,7 +332,17 @@
       const combustionFrequency = car.rpm / 60 * 2;
       low.frequency.setTargetAtTime(car.rpm / 60, now, 0.035);
       high.frequency.setTargetAtTime(combustionFrequency, now, 0.025);
-      filter.frequency.setTargetAtTime(260 + car.rpm * 0.12 + car.throttle * 300, now, 0.04);
+      const choice=car.skin?.customization?.sound;
+      const style=choice==='sport'||choice==='race'?choice:'stock';
+      const profile=profiles[style];
+      if(tone!==style){
+        tone=style;
+        const h=profile.harmonics;
+        high.setPeriodicWave(h?context.createPeriodicWave(new Float32Array(h.length),new Float32Array(h)):stockWave);
+        bassMix.gain.setTargetAtTime(profile.bass,now,.04);
+        exhaustMix.gain.setTargetAtTime(profile.pulse,now,.04);
+      }
+      filter.frequency.setTargetAtTime((260 + car.rpm * 0.12 + car.throttle * 300)*profile.cutoff, now, 0.04);
       // O corte interrompe a pulsação do motor; a troca reduz a carga e o giro.
       const cut = car.limiter && now % 0.12 < 0.04;
       const level = cut ? 0.04 : car.shiftTicks ? 0.045 : 0.11 + car.throttle * 0.10;

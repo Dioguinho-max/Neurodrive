@@ -1,0 +1,7 @@
+#drive-lights{position:absolute;pointer-events:auto;touch-action:manipulation;background:none;border:0;cursor:pointer;left:50%;transform:translateX(-50%);top:10%;height:24%;width:52px;min-height:35px;color:#8193a2;z-index:2}
+#drive-lights svg{width:76%;height:62%;inset:19% 12%;filter:drop-shadow(0 1px 3px #000)}
+#drive-lights[data-level="1"],#drive-lights[data-level="2"]{color:#56f385}
+#drive-lights[data-level="3"]{color:#519aff}
+#drive-lights:not([data-level="1"]) .position,#drive-lights[data-level="1"] .beam{display:none}
+#drive-lights[data-level="2"] .rays{transform:skewY(-17deg) translateY(2px)}
+@media(pointer:coarse),(max-width:900px){#drive-lights{width:40px;top:8%}#drive-lights svg{height:44%;top:24%}}

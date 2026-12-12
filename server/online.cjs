@@ -40,7 +40,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   const players = room => [...room.peers].map(p => ({ id: p.id, name: p.profile.nickname || p.profile.username,
     ready: p.ready, loading: Boolean(p.loading), ping: p.rtt == null ? null : Math.round(p.rtt) }));
   const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'];
-  function rules(room) { return { difficulty:room.difficulty || 'normal', tyreWear:room.tyreWear || 'normal', weather:room.weather, laps:room.laps }; }
+  function rules(room) { return { ...(room.night?{night:true}:{}),difficulty:room.difficulty || 'normal', tyreWear:room.tyreWear || 'normal', weather:room.weather, laps:room.laps }; }
   function raceStats(room) {
     if (challengeModes.includes(room.mode) || room.stage !== 'race' || room.race?.phase !== 'finished') return null;
     if (room.stats) return room.stats;
@@ -179,8 +179,11 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     }
     const challenge=challengeModes.includes(room.mode);
     room.stage = challenge?'race':'qualifying';
-    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, weather: room.weather, tyreWear:room.tyreWear });
-    if(challenge) room.race=createChallenge(engine,engine.createNeuroTrack(room.track),room.mode,peers);
+    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, night:room.night,weather: room.weather, tyreWear:room.tyreWear });
+    if(challenge){
+      room.race=createChallenge(engine,engine.createNeuroTrack(room.track),room.mode,peers);
+      for(const car of room.race.cars){car.night=room.night;car.lights=room.night?2:0;}
+    }
     room.rewards = new Map();
     room.recordSeen = new Map();
     room.recordSummaries = new Map(); room.recordNotices = new Map();
@@ -200,7 +203,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           const qualifiers = room.race.cars;
           room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', {
             online: true, humans: qualifiers.filter(car => car.player).map(car => car.id),
-            laps: room.laps, grid: room.grid.map(car => car.id), weather: room.weather, tyreWear:room.tyreWear,
+            laps: room.laps, grid: room.grid.map(car => car.id), night:room.night,weather: room.weather, tyreWear:room.tyreWear,
           });
           for (const car of room.race.cars) {
             const prior = qualifiers.find(item => item.id === car.id);
@@ -305,7 +308,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
             if(rooms.size>=20)throw new Error('Servidor cheio. Tente mais tarde.');
             let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase();}while(rooms.has(code));
             const round=saved.round+(saved.scored?1:0);
-            const room={code,owner:peer.id,mode:'championship',track:saved.calendar[round-1],weather:saved.weather,laps:saved.laps,difficulty:saved.difficulty,tyreWear:saved.tyreWear,peers:new Set([peer]),votes:new Map(),
+            const room={night:saved.night===true,code,owner:peer.id,mode:'championship',track:saved.calendar[round-1],weather:saved.weather,laps:saved.laps,difficulty:saved.difficulty,tyreWear:saved.tyreWear,peers:new Set([peer]),votes:new Map(),
               championship:{id:saved.id,owner:saved.owner,calendar:saved.calendar,round,scored:null,scores:new Map(saved.scores.map(p=>[p.id,p]))}};
             peer.room=room;peer.ready=false;peer.loading=false;rooms.set(code,room);await persist(room);lobby(room);
           }finally{peer.resuming=false;}
@@ -321,7 +324,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           if (!['easy','normal','hard'].includes(msg.difficulty) || !['reduced','normal','intense'].includes(msg.tyreWear)
             || !['dry','rain','changing'].includes(msg.weather) || ![1,3,5,10].includes(msg.laps)) throw new Error('Regras inválidas.');
           if(challengeModes.includes(room.mode)) throw new Error('As regras dos desafios são fixas.');
-          Object.assign(room,{difficulty:msg.difficulty,tyreWear:msg.tyreWear,weather:msg.weather,laps:room.mode==='tournament'?3:msg.laps});
+          Object.assign(room,{night:msg.night===true,difficulty:msg.difficulty,tyreWear:msg.tyreWear,weather:msg.weather,laps:room.mode==='tournament'?3:msg.laps});
           room.peers.forEach(p=>{p.ready=false;p.loading=false;});
           persist(room);lobby(room,true,'settings'); return;
         }
@@ -345,7 +348,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           let code;
           do { code = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
           const mode = ['tournament','championship',...challengeModes].includes(msg.mode) ? msg.mode : 'race';
-          const room = { weather: ['dry', 'rain', 'changing'].includes(msg.weather) ? msg.weather : 'dry', code, owner: peer.id, track: msg.track, mode, laps: mode === 'tournament' ? 3 : msg.laps, peers: new Set([peer]) };
+          const room = { night:msg.night===true, weather: ['dry', 'rain', 'changing'].includes(msg.weather) ? msg.weather : 'dry', code, owner: peer.id, track: msg.track, mode, laps: mode === 'tournament' ? 3 : msg.laps, peers: new Set([peer]) };
           if(challengeModes.includes(mode)){room.weather='dry';room.laps=1;}
           room.difficulty = ['easy','normal','hard'].includes(msg.difficulty) ? msg.difficulty : 'normal';
           room.tyreWear = ['reduced','normal','intense'].includes(msg.tyreWear) ? msg.tyreWear : 'normal';
@@ -370,6 +373,8 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           peer.ready = msg.ready === true; peer.loading = false; peer.manual = msg.manual === true; peer.vehicle = engine.neuroVehicleId(msg.vehicle ?? peer.vehicle); lobby(peer.room);
         } else if (msg.type === 'start' && peer.room?.owner === peer.id) start(peer.room);
         else if (msg.type === 'input' && peer.room?.race) {
+          const driver=peer.room.race.cars.find(c=>c.id===peer.carId);
+          if(driver&&Number.isInteger(msg.lights)&&msg.lights>=0&&msg.lights<=3)driver.lights=msg.lights;
           peer.input = Object.fromEntries(['accelerate', 'brake', 'left', 'right', 'shiftUp', 'shiftDown', 'noReverse', 'handbrake'].map((key) => [key, msg[key] === true]));
           for (const key of ['steering', 'throttle', 'braking']) {
             peer.input[key] = Number.isFinite(msg[key]) ? Math.max(key === 'steering' ? -1 : 0, Math.min(1, msg[key])) : 0;

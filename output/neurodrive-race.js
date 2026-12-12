@@ -647,13 +647,14 @@
     }
     if(qualifying || drift || overtake || survival) sessionVehicle=window.neuroVehicleId(get('race-vehicle').value);
     const raceOptions = {
-      vehicle:sessionVehicle, tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
+      night:get('menu-period')?.value==='night',vehicle:sessionVehicle, tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
       mode: survival ? 'survival' : overtake ? 'overtake' : drift ? 'drift' : 'race',
       driftSetup: get('drift-setup').value === 'loose' ? 'loose' : 'stable',
       session: qualifying ? 'qualifying' : 'race', grid: qualifyingGrid, laps: Number(get('race-laps').value),
       transmission: get('race-transmission').value, pitStart: qualifying, weather: survival?'dry':get('menu-weather').value,
     };
     race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
+    window.NeuroLights?.start(race.cars[0]);
     soloReward=!presentation&&!qualifying&&!drift?window.createNeuroSoloReward?.(race,{...raceOptions,track:track.id,difficulty:sessionDifficulty,laps:Number(get('race-laps').value)})||null:null;
     get('race-reward-retry').onclick=()=>{if(soloReward)claimSolo();else if(driftOnline){driftOnlineSubmitted=false;get('race-reward-retry').hidden=true;showResults();}};
     if (drift && !track.experimental) driftOnline = window.NeuroDriftOnline?.start(race, track.id, race.cars[0].driftSetup);

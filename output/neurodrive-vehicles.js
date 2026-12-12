@@ -5,6 +5,11 @@
     const value=document.getElementById(prefix+'-vehicle');
     if(!panel || !value) return;
     const buttons=panel.querySelectorAll('[data-vehicle]');
+    for(const button of buttons){
+      const spec=window.NeuroVehicles[button.dataset.vehicle];
+      if(!spec)continue;
+      const stats=document.createElement('small');stats.textContent=spec.mass+' kg · '+spec.speed+' km/h';button.append(stats);
+    }
     function refresh(){for(const button of buttons)button.setAttribute('aria-pressed',String(button.dataset.vehicle===value.value));}
     try{value.value=window.neuroVehicleId(localStorage.getItem('neurodrive-vehicle'));}catch{}
     refresh();

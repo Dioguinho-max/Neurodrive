@@ -19,8 +19,9 @@
     if(!skin)return null;
     return {...skin,customization:draft?readCustomization():player?.customization||{}};
   }
+  const styleKeys=["spoiler","wheels","skirts","bumper","suspension","sound"];
   function readCustomization(){
-    return {number:Number(get('garage-number').value),rim:get('garage-rim').value,decal:get('garage-decal').value};
+    return {...Object.fromEntries(styleKeys.map(key=>[key,get("garage-"+key)?.value||"stock"])),number:Number(get('garage-number').value),rim:get('garage-rim').value,decal:get('garage-decal').value};
   }
   function syncCustomization(){
     if(!get('garage-customization'))return;
@@ -28,12 +29,53 @@
     if(stamp!==customizationStamp){
       customizationStamp=stamp;
       const c=player?.customization||{};
+      for(const key of styleKeys){const field=get('garage-'+key);if(field)field.value=c[key]||'stock';}
       get('garage-number').value=c.number??1;
       get('garage-rim').value=c.rim||'#c5ced8';
       get('garage-decal').value=c.decal||'neurodrive';
       if(showroom&&previewSkin)showroom.setSkin(customizedSkin(previewSkin));
     }
     get('garage-custom-save').disabled=busy||!player;
+  }
+  const listen=get('garage-listen');
+  if(listen){
+    let sample;
+    function stop(){
+      sample?.dispose();sample=null;
+      listen.textContent=window.NeuroI18n?.t('Ouvir ronco')||'Ouvir ronco';
+    }
+    get('garage-sound').onchange=stop;
+    listen.onclick=async()=>{
+      if(sample)return stop();
+      if(!get('race-sound').checked || !Number(get('race-volume').value)){
+        listen.textContent=window.NeuroI18n?.t('Ative o som nos ajustes')||'Ative o som nos ajustes';
+        return;
+      }
+      const audio=sample=window.createNeuroAudio();
+      audio.setVolume(Number(get('race-volume').value)/100);
+      listen.textContent=window.NeuroI18n?.t('Parar prévia')||'Parar prévia';
+      const ready=await audio.unlock();
+      if(audio!==sample)return;
+      if(!ready)return stop();
+      const car={skin:{customization:readCustomization()},tuning:player?.workshop?.equipped};
+      const start=performance.now();
+      let tick=0;
+      function play(now){
+        if(audio!==sample)return;
+        const elapsed=(now-start)/1000;
+        if(elapsed>=3 || !listen.getClientRects().length || document.hidden)return stop();
+        car.throttle=elapsed<1.9?.85:0;
+        car.rpm=950+6250*Math.max(0,Math.min(elapsed/1.9,(3-elapsed)/1.1));
+        while(tick<elapsed*60){
+          window.NeuroTuning?.force(car,car.throttle);
+          tick++;
+        }
+        audio.update(car,{},true);
+        requestAnimationFrame(play);
+      }
+      requestAnimationFrame(play);
+    };
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&sample)stop();});
   }
   if(get('garage-customization')){
     get('garage-customization').oninput=()=>{comparing=false;previewActions();if(showroom&&previewSkin)showroom.setSkin(customizedSkin(previewSkin,true));};

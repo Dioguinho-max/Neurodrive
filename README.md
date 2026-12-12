@@ -12,6 +12,21 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laborat
 
 </div>
 
+## Carros, iluminação e danos
+
+Em **Configurar disputa → Horário**, escolha Dia ou Noite. No online, o dono da sala define o horário. À noite a largada usa farol baixo. Pressione **L** ou toque no símbolo no velocímetro para alternar as luzes. No teclado, **0** apaga, **1** liga as luzes de posição, **2** ativa o farol baixo e **3** o alto.
+
+Todos os pilotos usam a carroceria tradicional do NeuroDrive. Os perfis alteram a pilotagem e a massa influencia a troca de impulso entre carros.
+
+| Perfil | Massa | Limite original |
+| --- | ---: | ---: |
+| Equilibrado | 1.400 kg | 205 km/h |
+| Ágil | 1.220 kg | 195 km/h |
+| Velocista | 1.530 kg | 215 km/h |
+| Drift | 1.680 kg | 200 km/h |
+
+Batidas deixam marcas no lado atingido. Impactos maiores podem amassar o para-choque e apagar uma lanterna. Os danos são visuais e zeram na próxima sessão.
+
 ## Assista ao trailer da versão 1.0
 
 [![NeuroDrive 1.0: oficina 3D, instalação do turbo, circuitos, campeonato, Safety Car e pódio](docs/media/neurodrive-trailer-1.0-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
@@ -236,7 +251,7 @@ As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR c
 
 ### Seu carro e sua melhor volta
 - **Fantasma opcional no solo:** ative em Ajustes. Fica desligado por padrão, não colide e reproduz sua melhor volta limpa, salva neste navegador por circuito, modelo de carro e clima. Cruze a largada e complete uma volta cronometrada para gravá-la. Voltas invalidadas, com passagem pelos boxes ou safety car não substituem o fantasma.
-- **Personalização na garagem:** escolha número de 0 a 99, cor das rodas e patrocinador fictício, com prévia 3D. Salve gratuitamente na conta; as escolhas acompanham suas pinturas no solo e nas próximas partidas online, sem mudar o desempenho.
+- Em **Garagem → Visual**, ajuste número, patrocinador, aerofólio, modelo e cor das rodas, saias laterais, para-choques e altura da suspensão. Use **Ouvir ronco** para comparar Original, Esportivo e Competição. Salve gratuitamente na conta para usar no solo e online. Essas escolhas preservam o desempenho.
 - A personalização usa a mesma conta local no pendrive ou o PostgreSQL na nuvem. A coluna necessária é criada na inicialização do backend; publique o backend junto com o frontend.
 
 
@@ -267,5 +282,7 @@ O contador avisa quando faltam dez segundos e destaca quem está em risco. Elimi
 A garagem tem abas **Pinturas**, **Visual** e **Motor**, com filtros para pinturas possuídas, disponíveis e exclusivas. Equipar uma pintura continua sendo apenas visual. Na oficina, turbo (900 moedas) e supercharger (900) ocupam o mesmo espaço: escolha um deles. ECU esportiva (450) e escapamento esportivo (300) podem ser combinados. Peças compradas podem ser reinstaladas gratuitamente; valem a partir da próxima largada no solo e online. O turbo acumula pressão em alta rotação, enquanto o supercharger responde imediatamente.
 
 Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Conquistas concedem bônus adicionais uma única vez. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
+
+Em **Motor → Dinamômetro**, use **Testar motor** ou arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro Equilibrado com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.
 
 A oficina tem prévia 3D com capô aberto, motor e tubulações visíveis. Use **Ver montagem** para experimentar visualmente turbo, supercharger, ECU e escapamento, com animação de retirada e instalação, sem gastar moedas. A compra é feita separadamente. A vitrine respeita a preferência de movimento reduzido e não adiciona esses detalhes aos carros durante a corrida.

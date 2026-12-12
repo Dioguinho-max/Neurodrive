@@ -11,7 +11,7 @@ function setup(protocol, fetcher) {
   const elements = Object.fromEntries([...read('corrida.html').matchAll(/id="([^"]+)"/g)].map((match) => [match[1], node()]));
   const host = { location: { protocol } };
   new Function('window', 'document', 'fetch', read('neurodrive-garage.js'))(host, {
-    getElementById: (id) => elements[id], createElement: node,
+    getElementById: (id) => elements[id], createElement: node, addEventListener() {},
   }, fetcher);
   return { elements, host };
 }

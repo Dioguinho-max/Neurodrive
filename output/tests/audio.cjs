@@ -74,6 +74,17 @@ new Function('window', read('neurodrive-audio.js'))(host);
   assert(Math.abs(oscillators[1].frequency.value - 8000 / 30) < 0.001);
   for (const count of [2, 1, 0]) { race.countdown = count; if (!count) race.phase = 'racing'; audio.update(car, race, true); }
   assert.equal(oscillators.length, 6, 'Dois osciladores de motor e quatro bipes');
+  const stockWave=oscillators[1].wave;
+  car.skin={customization:{sound:'sport'}};
+  audio.update(car,race,true);
+  const sportWave=oscillators[1].wave;
+  assert.notDeepEqual(sportWave,stockWave);
+  car.skin.customization.sound='race';
+  audio.update(car,race,true);
+  assert.notDeepEqual(oscillators[1].wave,sportWave);
+  delete car.skin;
+  audio.update(car,race,true);
+  assert.equal(oscillators[1].wave,stockWave);
   const beforeLights = oscillators.length;
   for (let stage = 1; stage <= 5; stage++) {
     for (let snapshot = 0; snapshot < 3; snapshot++) {

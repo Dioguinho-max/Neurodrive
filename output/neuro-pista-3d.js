@@ -49,7 +49,7 @@
     const drivingFog = { near: track.theme === 'urban' ? 3200 : 1700, far: track.theme === 'urban' ? 7200 : 4200 };
     scene.fog = new THREE.Fog(scene.background, drivingFog.near, drivingFog.far);
     const camera = new THREE.PerspectiveCamera(45, 1, 0.5, 5000);
-    scene.add(new THREE.HemisphereLight('#eef8ff', '#526845', 2.4));
+    const skyLight=new THREE.HemisphereLight('#eef8ff','#526845',2.4);scene.add(skyLight);
 
     const sun = new THREE.DirectionalLight('#fff5dd', 3);
     sun.position.set(-400, 900, 350);
@@ -79,6 +79,7 @@
     textures.push(asphaltMap);
     const asphalt = material('#555c65', { map: asphaltMap, roughness: 0.96 });
     const dryAsphaltColor = asphalt.color.clone(), wetAsphaltColor = asphalt.color.clone().multiplyScalar(.6);
+    const updateLighting=window.createNeuroLighting?.(THREE,scene,track,skyLight,sun,textures);
     const drySkyColor = scene.background.clone(), rainySkyColor = new THREE.Color('#627789');
     let environmentMap = null;
     function getEnvironment() {
@@ -1051,7 +1052,7 @@
       const wheel=addMesh(options.quality === 'ultra' ? ultraWheelGeometry : wheelGeometry,tireRubber,parent);
       wheel.userData.raceWheel=true;
       addMesh(hubGeometry,rubber,wheel).userData.performanceDetail=true;
-      for(let spoke=0;spoke<3;spoke++){const part=addMesh(spokeGeometry,alloy,wheel);part.rotation.z=spoke*Math.PI/3;part.userData.rimColor=true;}
+      for(let spoke=0;spoke<6;spoke++){const part=addMesh(spokeGeometry,alloy,wheel);part.userData.spoke=spoke;part.visible=spoke<3;part.rotation.z=spoke*Math.PI/3;part.userData.rimColor=true;}
       for(const face of [-1,1]){
         const rim=addMesh(rimGeometry,alloy,wheel,[0,0,face*.64]);rim.userData.rimColor=true;rim.userData.performanceDetail=!!side&&face!==side;
         addMesh(sidewallGeometry,tireRubber,wheel,[0,0,face*.56]).userData.performanceDetail=true;
@@ -1199,13 +1200,14 @@
       for(const side of [-1,1]){const panel=addMesh(new THREE.PlaneGeometry(7,1.8),mat,model.group,[0,3,side*4.04]);if(side<0)panel.rotation.y=Math.PI;}
       const rear=addMesh(new THREE.PlaneGeometry(6, .9),mat,model.group,[-8.65,4.65,0]);rear.rotation.y=-Math.PI/2;
     }
+    const rideOffset = c => c?.suspension==='low' ? -.24 : c?.suspension==='high' ? .32 : 0;
     const carLooks = new WeakMap();
     const sponsors = {neurodrive:['NEURODRIVE','MOTORSPORT','#9cf0c9'],apex:['APEX','MOTORS','#78d4ef'],pulso:['PULSO','RACING','#ff648c'],vertex:['VERTEX','PERFORMANCE','#f5d676'],nova:['NOVA','ENERGY','#b3fa74'],none:['','','#ffffff']};
     function decorateCar(group, custom = {}, preview = false) {
       const number = Number.isInteger(custom.number) ? custom.number : group.userData.defaultNumber || 1;
       const rim = /^#[0-9a-f]{6}$/i.test(custom.rim || '') ? custom.rim : '#c5ced8';
       const sponsor = sponsors[custom.decal] || sponsors.neurodrive;
-      const key = [number,rim,custom.decal,group.children.length].join(':');
+      const key = [number,rim,custom.decal,custom.spoiler,custom.wheels,custom.skirts,custom.bumper,custom.suspension,group.children.length].join(':');
       let look = carLooks.get(group);
       if (look?.key === key) return;
       if (!look) {
@@ -1216,6 +1218,15 @@
         carLooks.set(group,look);
       }
       look.key=key;look.rim.color.set(rim);
+      const wing=group.children[5],gt=custom.spoiler==='gt',lip=custom.spoiler==='lip';
+      wing.scale.set(gt?1.3:lip?.6:1,gt?.52:lip?.45:1,gt?1.14:lip?.78:1);
+      wing.position.y=gt?6.12:lip?4.82:5;
+      wing.rotation.z=gt?-.12:0;
+      for(const bumper of [group.children[6],group.children[7]]){
+        const race=custom.bumper==='race',sport=custom.bumper==='sport';
+        bumper.scale.set(race?2:sport?1.5:1,race?1.6:sport?1.3:1,race?1.14:sport?1.06:1);
+        bumper.position.y=race?1.4:sport?1.55:1.7;
+      }
       const c=look.context;
       if(c){
         c.fillStyle='#101923';c.fillRect(0,0,512,128);
@@ -1228,8 +1239,36 @@
       }
       group.traverse(part=>{
         if(part.userData.rimColor)part.material=look.rim;
+        if(part.userData.spoke!==undefined){
+          const count=custom.wheels==='mesh'?6:custom.wheels==='split'?4:3;
+          part.visible=part.userData.spoke<count;
+          part.rotation.z=part.userData.spoke*Math.PI/count;
+          part.scale.y=count===6?.58:count===4?1.45:1;
+        }
+        if(part.userData.wingSupport)part.visible=custom.spoiler==='gt';
+        if(part.userData.skirt){
+          const race=custom.skirts==='race',sport=custom.skirts==='sport';
+          part.scale.set(race?1.1:1,race?2.5:sport?1.8:1,race?5:sport?3:1);
+          part.position.y=race?1.34:sport?1.55:1.9;
+        }
         if(part.userData.raceDecal&&look.map){part.material.map=look.map;part.material.needsUpdate=true;}
       });
+    }
+    const runningLamp=material('#fffbd6',{emissive:'#ffdf99',emissiveIntensity:.75});
+    const highLamp=material('#ffffff',{emissive:'#bde6ff',emissiveIntensity:3});
+    const tailLamp=material('#de1e24',{emissive:'#da0905',emissiveIntensity:.6});
+    const scuff=material('#90979b',{roughness:1});
+    function updateExterior(model,car){
+      const damage=car.damage;
+      const front=damage?.front||0,rear=damage?.rear||0;
+      model.group.children[6].position.x=8.2-front*.09;
+      model.group.children[7].position.x=-8.2+rear*.09;
+      for(const p of model.marks)p.visible=(damage?.[p.userData.face]||0)>=p.userData.severity;
+      const lights=car.lights??(car.night?2:0);
+      for(const p of model.lenses)p.material=front===2&&p.position.z>0?rubber:
+        lights===3?highLamp:lights===2?headlights:lights===1?runningLamp:alloy;
+      for(const p of model.brakes)p.material=rear===2&&p.position.z<0?rubber:
+        car.activations[2][1]<0&&car.alive?brakeMaterial:lights?tailLamp:red;
     }
     function createCarModel(index) {
       const group = new THREE.Group();group.userData.defaultNumber=index+1;
@@ -1250,7 +1289,9 @@
       addMesh(grilleGeometry, rubber, group, [8.03, 2.8, 0]);
       for (const side of [-1, 1]) {
         addMesh(exhaustGeometry, alloy, group, [-8.3, 1.9, side * 2.5]);
-        addMesh(new THREE.BoxGeometry(5, 0.3, 0.15), rubber, group, [0, 1.9, side * 4]);
+        addMesh(new THREE.BoxGeometry(5, 0.3, 0.15), rubber, group, [0, 1.9, side * 4]).userData.skirt=true;
+        const support=addMesh(new THREE.BoxGeometry(.48,1.45,.22),rubber,group,[-7,5.32,side*2.8]);
+        support.userData.wingSupport=true;support.visible=false;
       }
       const decalCanvas = document.createElement('canvas');
       decalCanvas.width = 512; decalCanvas.height = 128;
@@ -1276,6 +1317,17 @@
       for (const side of [-1, 1]) {
         const mirror = addMesh(mirrorGeometry, body.material, group, [2, 4.7, side * 4.4]);
         mirror.userData.paint = true;
+      }
+      const marks=[],lenses=[];
+      for(const side of [-1,1]){
+        for(const end of [false,true])for(let i=0;i<3;i++){
+          const face=end?(side>0?'front':'rear'):(side>0?'right':'left');
+          const mark=addMesh(new THREE.BoxGeometry(end?.045:1.9-i*.35,.056,end?1.35-i*.2:.045),
+            i===1?rubber:scuff,group,end?[side*8.12,2.25+i*.11,2.78]:[.65+i*.18,2.22+i*.11,side*4.06]);
+          if(end)mark.rotation.x=.12;else mark.rotation.z=-.1;
+          mark.userData.face=face;mark.userData.severity=i===2?2:1;mark.userData.scuff=true;
+          mark.visible=false;marks.push(mark);
+        }
       }
       const frontWheels = [], wheels = [];
       for (const x of [-5, 5]) {
@@ -1328,11 +1380,11 @@
       }
       const brakes = [];
       for (const z of [-2.5, 2.5]) {
-        addMesh(lampGeometry, headlights, group, [8.1, 3.4, z]);
-        brakes.push(addMesh(lampGeometry, red, group, [-8.1, 3.4, z]));
+        const lens=addMesh(lampGeometry, headlights, group, [8.1, 3.4, z]);lens.userData.lens=true;lenses.push(lens);
+        const tail=addMesh(lampGeometry,red,group,[-8.1,3.4,z]);tail.userData.tail=true;brakes.push(tail);
       }
       scene.add(group);
-      return { group, body, roof, frontWheels, wheels, brakes, stripes, playerPaint, playerStripe, lastX: null, lastY: null, spin: 0 };
+      return { group, body, roof, marks,lenses,frontWheels, wheels, brakes, stripes, playerPaint, playerStripe, lastX: null, lastY: null, spin: 0 };
     }
 
     // Mola criticamente amortecida: retorna sem oscilar e independe do FPS.
@@ -1760,10 +1812,10 @@
           pivot.position.y = wheelRadius; pivot.position.z = Math.sign(pivot.position.z) * 4;
           pivot.rotation.set(0, 0, 0); pivot.children[0].visible = true; pivot.children[0].scale.set(1, 1, 1);
         });
-        source.wheels.forEach(({ pivot, strut, arms, x, z }) => {
+        const previewWheels=source.wheels.map(({ pivot, strut, arms, x, z }) => {
           const clone = part => model.children[source.group.children.indexOf(part)];
           const previewArms = arms.map(clone); previewArms.forEach(arm => { arm.visible = true; });
-          placeSuspension({ pivot: clone(pivot), strut: clone(strut), arms: previewArms, x, z });
+          return { pivot: clone(pivot), strut: clone(strut), arms: previewArms, x, z };
         });
         const geometries = new Set(), surfaces = new Set();
         model.traverse((part) => {
@@ -1775,6 +1827,14 @@
           if (part.material) { part.material = part.material.clone(); surfaces.add(part.material); }
         });
         model.children[3].visible = model.children[4].visible = true;
+        model.children[6].position.x=8.2;model.children[7].position.x=-8.2;
+        for(const p of model.children){
+          if(p.userData.scuff)p.visible=false;
+          if(p.userData.tail||p.userData.lens){
+            p.material=(p.userData.tail?red:headlights).clone();
+            surfaces.add(p.material);
+          }
+        }
         previewScene.add(model);
         previewScene.add(new THREE.HemisphereLight('#e2f2ff', '#34414f', 2.4));
         const key = new THREE.DirectionalLight('#fff3df', 3); key.position.set(15, 25, 15); previewScene.add(key);
@@ -1862,6 +1922,11 @@
             }
             for (const index of [3, 4]) model.children[index].material.color.set(skin.accent);
             enginePreview?.paint(skin.color,skin.accent);
+            model.position.y=rideOffset(skin.customization);
+            for(const assembly of previewWheels){
+              assembly.pivot.position.y=wheelRadius-model.position.y;
+              placeSuspension(assembly);
+            }
             decorateCar(model,skin.customization,true);
             draw();
           },
@@ -1882,6 +1947,7 @@
         models.forEach((model) => { materials.add(model.playerPaint); materials.add(model.playerStripe); });
         materials.forEach((surface) => surface.dispose());
         textures.forEach((texture) => texture.dispose());
+        for(const mat of [runningLamp,highLamp,tailLamp,scuff,headlights])materials.add(mat);
         sun.shadow.map?.dispose();
         renderer.dispose();
       },
@@ -1896,9 +1962,10 @@
         const wet = clamp(leader?.wetness || 0, 0, 1);
         const rain = clamp(leader?.rainIntensity || 0, 0, 1);
         asphalt.roughness = .96 - wet * .63;
-        asphalt.color.lerpColors(dryAsphaltColor, wetAsphaltColor, wet);
+        asphalt.color.lerpColors(dryAsphaltColor, wetAsphaltColor, leader.night ? wet * .68 : wet);
         scene.background.lerpColors(drySkyColor, rainySkyColor, rain);
         sun.intensity = 3 - rain * 1.8;
+        updateLighting?.(target||leader,leader.night,leader.wetness||0);
         const engineerTime = Date.now();
         for (const engineer of pitEngineers) {
           // Não anima nem redesenha monitores fora do alcance da câmera.
@@ -1999,7 +2066,7 @@
           const visualPitch = smoothSuspension(model, 'pitchSpring', pitch, suspensionDt, 12, resetSuspension);
           const visualHeight = smoothSuspension(model, 'heightSpring', track.heightAt(car.x, car.y) + .15, suspensionDt, 14, resetSuspension);
           const roadHeight = track.heightAt(car.x, car.y) + .15;
-          model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift;
+          model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift + rideOffset(car.skin?.customization);
           model.lastHeading = car.angle; model.suspensionTime = suspensionTime;
           model.group.rotation.set(visualBank + model.suspensionRoll, -car.angle, visualPitch, 'YZX');
           model.group.updateMatrixWorld(true);
@@ -2132,7 +2199,7 @@
           model.roof.material = surface;
           model.group.children.filter((part) => part.userData.paint).forEach((part) => { part.material = surface; });
           model.frontWheels.forEach((wheel) => { wheel.rotation.y = -car.steering * 0.4; });
-          model.brakes.forEach((lamp) => { lamp.material = car.activations[2][1] < 0 && car.alive ? brakeMaterial : red; });
+          if(!car.safetyVehicle&&car.vehicle)updateExterior(model,car);
         });
 
         sensors.visible = showSensors;

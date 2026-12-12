@@ -1,10 +1,11 @@
 (() => {
  const get=id=>document.getElementById(id),t=s=>window.NeuroI18n?.t(s)||s;
+ let refreshDyno;
  let category='induction',section='paint',lastKey='',profile,buy,draft,equippedStamp='';
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=t(text);if(cls)n.className=cls;return n;};
  function select(value){
   if(section!==value){
-   if(section==='engine'){draft=window.NeuroTuning.normalize(profile?.workshop?.equipped);window.NeuroGarage?.previewEngine?.(draft);}
+   if(section==='engine'){draft=window.NeuroTuning.normalize(profile?.workshop?.equipped);refreshDyno?.(draft,draft);window.NeuroGarage?.previewEngine?.(draft);}
    get('workshop-tab-'+value)?.closest('nav')?.scrollIntoView({block:'start'});
   }
   section=value;
@@ -29,13 +30,15 @@
   profile=player;buy=act;
   const root=get('workshop-engine');if(!root||!window.NeuroTuning)return;
   const key=JSON.stringify([player?.username,player?.coins,player?.workshop,busy,document.documentElement.lang]);
-  if(key===lastKey)return;lastKey=key;root.replaceChildren();
+  if(key===lastKey)return;lastKey=key;
+  const dynoOpen=root.querySelector?.('.dyno')?.open;
+  root.replaceChildren();
   root.append(node('p','As peças valem no solo e online. Trocas entram na próxima largada. Mais potência exige cuidado nas curvas.','workshop-note'));
   const equipped=window.NeuroTuning.normalize(player?.workshop?.equipped),owned=player?.workshop?.owned||[];
   const stamp=JSON.stringify([player?.username,equipped]);
   if(stamp!==equippedStamp){equippedStamp=stamp;draft={...equipped};window.NeuroGarage?.previewEngine?.(draft);}
   const previewNote=node('p','Prévia sem compra · Escolha uma peça para ver a montagem.','workshop-note');previewNote.setAttribute('aria-live','polite');root.append(previewNote);
-  const restore=node('button','Mostrar peças instaladas','btn');restore.type='button';restore.onclick=()=>{draft={...equipped};window.NeuroGarage?.previewEngine?.(draft);previewNote.textContent=t('Peças instaladas');get('garage-preview-note').textContent=previewNote.textContent;};root.append(restore);
+  const restore=node('button','Mostrar peças instaladas','btn');restore.type='button';restore.onclick=()=>{draft={...equipped};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft);previewNote.textContent=t('Peças instaladas');get('garage-preview-note').textContent=previewNote.textContent;};root.append(restore);
   const spec=window.NeuroTuning.spec(window.NeuroVehicles.balanced,equipped);
   const summary=node('div','', 'workshop-summary');
   summary.append(node('strong',t('Limite estimado')+': '+spec.speed+' km/h'),node('span','Referência: carro Equilibrado. A velocidade real depende da pista e da pilotagem.'));
@@ -71,11 +74,16 @@
      }
     };
     const preview=node('button','Ver montagem','btn secondary');preview.type='button';
-    preview.onclick=()=>{draft={...draft,[slot]:part.id};window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(part.name);get('garage-preview-note').textContent=previewNote.textContent;get('garage-preview-canvas')?.scrollIntoView?.({block:'center',behavior:'smooth'});};
+    preview.onclick=()=>{draft={...draft,[slot]:part.id};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(part.name);get('garage-preview-note').textContent=previewNote.textContent;const showGraph=root.querySelector?.('.dyno[open]');
+      const target=showGraph?root:get('garage-preview-canvas');
+      target?.scrollIntoView?.({block:showGraph?'start':'center',behavior:'smooth'});};
     item.append(button,preview);list.append(item);
    }group.append(list);root.append(group);
   }
   choose(category);root.append(summary);
+  refreshDyno=window.NeuroDyno?.mount(root);
+  if(dynoOpen)root.querySelector('.dyno').open=true;
+  refreshDyno?.(equipped,draft);
   select(section);
  }};
 })();

@@ -48,7 +48,7 @@ new Function('window', 'document', 'WebSocket', 'fetch', 'performance', 'setInte
   assert.equal(nodes['online-settings'].hidden,false);
   nodes['online-rule-difficulty'].value='hard';nodes['online-rule-wear'].value='reduced';
   nodes['online-save-rules'].onclick();
-  assert.deepEqual(socket.sent.at(-1),{type:'settings',weather:'dry',laps:3,difficulty:'hard',tyreWear:'reduced'});
+  assert.deepEqual(socket.sent.at(-1),{type:'settings',night:false,weather:'dry',laps:3,difficulty:'hard',tyreWear:'reduced'});
   assert.equal(nodes['online-start'].disabled, true);
   const normalRenderer = windowMock.createNeuroTrack3D;
   let failedDisposed = false;

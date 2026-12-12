@@ -21,11 +21,20 @@
   // Transmissão automática simplificada: faixas de velocidade e força por marcha.
   const MAX_RACE_SPEED = 205 / 54;
   const vehicles = Object.freeze({
-    balanced: Object.freeze({ name:'Equilibrado', speed:205, power:1, grip:1, brake:1, rear:1 }),
-    agile: Object.freeze({ name:'Ágil', speed:195, power:1.07, grip:1.10, brake:1.06, rear:1.08 }),
-    power: Object.freeze({ name:'Velocista', speed:215, power:.97, grip:.94, brake:.97, rear:1 }),
-    drift: Object.freeze({ name:'Drift', speed:200, power:1.03, grip:.96, brake:1, rear:.82 }),
+    balanced: Object.freeze({ name:'Equilibrado', mass:1400, speed:205, power:1, grip:1, brake:1, rear:1 }),
+    agile: Object.freeze({ name:'Ágil', mass:1220, speed:195, power:1.07, grip:1.10, brake:1.06, rear:1.08 }),
+    power: Object.freeze({ name:'Velocista', mass:1530, speed:215, power:.97, grip:.94, brake:.97, rear:1 }),
+    drift: Object.freeze({ name:'Drift', mass:1680, speed:200, power:1.03, grip:.96, brake:1, rear:.82 }),
   });
+  // Damage is cosmetic. Store only the strongest hit on each face.
+  function markDamage(car,nx,ny,force){
+    if(force<.18||!Number.isFinite(force))return;
+    const front=nx*Math.cos(car.angle)+ny*Math.sin(car.angle);
+    const side=ny*Math.cos(car.angle)-nx*Math.sin(car.angle);
+    const face=Math.abs(front)>.66?(front>0?'front':'rear'):(side>0?'right':'left');
+    const severity=force>.58?2:1;
+    if((car.damage?.[face]||0)<severity)car.damage={...car.damage,[face]:severity};
+  }
   const vehicleId = value => Object.hasOwn(vehicles, value) ? value : 'balanced';
   const vehicle = car => window.NeuroTuning?.spec(vehicles[vehicleId(car.vehicle)],car.tuning)||vehicles[vehicleId(car.vehicle)];
   window.NeuroVehicles = vehicles;
@@ -228,6 +237,7 @@
       else {
         const impact = Number.isFinite(normalHeading) ? Math.abs(normalHeading) : 1;
         car.impact = Math.min(1, Math.abs(car.speed) * impact / 3);
+        markDamage(car,-edge.ty*Math.sign(lateral),edge.tx*Math.sign(lateral),car.impact);
         car.speed *= 0.94 - 0.54 * impact * impact;
         car.wallCooldown = 45;
       }
@@ -505,6 +515,7 @@
         tuning:human ? window.NeuroTuning?.normalize(options.tuning) : undefined,
         vehicle: vehicleId(options.vehicles?.[id+1] ?? (human ? options.vehicle : ['agile','power','balanced','drift','balanced'][id%5])),
         slipstream:0, draftTarget:0,
+        night: options.night===true, lights:options.night===true?2:0,
         driftMode: drift, driftSetup: options.driftSetup, driftHeading: point.angle, id: id + 1, name: human ? 'Você' : driver.name, player: human,
         driver: human ? null : driver,
         // Explicit arcade difficulty bonus; human cars always retain the original drivetrain.
@@ -915,6 +926,7 @@
           const aNormal = Math.cos(a.angle) * nx + Math.sin(a.angle) * ny;
           const bNormal = Math.cos(b.angle) * nx + Math.sin(b.angle) * ny;
           const closingSpeed = Math.max(0, a.speed * aNormal - b.speed * bNormal);
+          markDamage(a,nx,ny,closingSpeed/2);markDamage(b,-nx,-ny,closingSpeed/2);
           a.impact = Math.max(a.impact || 0, Math.min(1, closingSpeed / 2));
           b.impact = Math.max(b.impact || 0, Math.min(1, closingSpeed / 2));
           for (const [car, sign] of [[a, -1], [b, 1]]) {
@@ -922,8 +934,9 @@
             if (track.contains(x, y, -30)) { car.x = x; car.y = y; }
           }
           // Impulso proporcional à aproximação, sem perder 20% a cada quadro.
-          a.speed = clamp(a.speed - closingSpeed * 0.5 * aNormal, a.gear === 0 ? -25 / 54 : 0, a.gear === 0 ? 0 : a.player ? MAX_RACE_SPEED : aiSpeed);
-          b.speed = clamp(b.speed + closingSpeed * 0.5 * bNormal, b.gear === 0 ? -25 / 54 : 0, b.gear === 0 ? 0 : b.player ? MAX_RACE_SPEED : aiSpeed);
+          const shareA=vehicle(b).mass/(vehicle(a).mass+vehicle(b).mass);
+          a.speed = clamp(a.speed - closingSpeed * shareA * aNormal, a.gear === 0 ? -25 / 54 : 0, a.gear === 0 ? 0 : a.player ? MAX_RACE_SPEED : aiSpeed);
+          b.speed = clamp(b.speed + closingSpeed * (1-shareA) * bNormal, b.gear === 0 ? -25 / 54 : 0, b.gear === 0 ? 0 : b.player ? MAX_RACE_SPEED : aiSpeed);
         }
       }
 
