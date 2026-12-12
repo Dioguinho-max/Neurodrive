@@ -26,7 +26,12 @@ const models = scene.children.filter((object) => object.isGroup && object.childr
 assert.equal(models[0].children[0].material.color.getHexString(), 'd83d52');
 assert.equal(models[0].children[3].visible, true);
 assert.equal(models[0].children[3].material.color.getHexString(), 'fff1dc');
-assert.equal(models[1].children[3].visible, Boolean(race.cars[1].skin));
+for(const model of models){
+  const [body,,,stripe]=model.children;
+  body.geometry.computeBoundingBox();
+  const top=body.position.y+body.geometry.boundingBox.max.y;
+  assert(stripe.visible && stripe.position.y>top && stripe.position.y-top<.05);
+}
 assert.equal(models[1].children[0].material.color.getHexString(), race.cars[1].skin.color.slice(1));
 player.skin.customization={number:42,rim:'#aa2244',decal:'apex'};
 renderer.update(race.cars,player,false);
@@ -51,7 +56,8 @@ assert.equal(models[0].children[0].material.clearcoat, 0.08, 'Pintura fosca perm
 player.skin = null;
 renderer.update(race.cars, player, false);
 assert.equal(models[0].children[0].material.color.getHexString(), '48e6a4');
-assert.equal(models[0].children[3].visible, false);
+assert.equal(models[0].children[3].visible, true);
+assert.equal(models[0].children[3].material.color.getHexString(), '163d33');
 const lowSpeedFov = camera.fov;
 player.speed = player.maxSpeed;
 for (let i = 0; i < 60; i++) { clock+=1000/60; renderer.update(race.cars, player, false); }

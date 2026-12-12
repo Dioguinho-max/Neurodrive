@@ -37,10 +37,10 @@
   box(root,[5.8,.2,6.5],[5,2,0],dark);
   box(root,[.3,2.3,6.6],[7.8,3,0],dark);
   for(let z=-2.8;z<=2.8;z+=.35)box(root,[.15,1.9,.09],[7.98,3,z],metal);
-  box(root,[9.8,.08,.75],[-2.9,4.64,0],accent);
+  box(root,[9.7,.04,1.2],[-2.85,4.72,0],accent);
   const hood=new THREE.Group();hood.position.set(2.15,4.65,0);root.add(hood);
   box(hood,[5.8,.18,6.65],[2.9,0,0],paint);
-  box(hood,[5.7,.04,.75],[2.9,.11,0],accent);
+  box(hood,[5.7,.04,1.2],[2.9,.11,0],accent);
   for(const z of [-2.6,2.6])box(hood,[5,.12,.13],[2.8,-.16,z],dark);
   box(root,[3.5,1.05,2.6],[4.9,2.9,0],metal);
   for(let x=3.5;x<6;x+=.65){

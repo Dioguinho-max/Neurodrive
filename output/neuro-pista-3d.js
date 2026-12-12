@@ -970,7 +970,7 @@
     const bumperGeometry = new THREE.BoxGeometry(0.5, 0.8, 7.6);
     const lampGeometry = new THREE.BoxGeometry(0.4, 1, 2);
     const spoilerGeometry = new THREE.BoxGeometry(1.5, 0.7, 10);
-    const stripeGeometry = new THREE.BoxGeometry(16.05, 0.08, 1.2);
+    const stripeGeometry = new THREE.BoxGeometry(15.4, 0.04, 1.2);
     const roofStripeGeometry = new THREE.BoxGeometry(5.55, 0.08, 1.2);
     const models = [];
     // Pools fixos: efeitos não criam objetos ou texturas a cada quadro.
@@ -1241,9 +1241,9 @@
       body.castShadow = true;
       addMesh(cabinGeometry, glass, group, [-1, 5.3, 0]);
       const roof = addMesh(roofGeometry, body.material, group, [-1.45, 6.9, 0]);
-      const stripes = [addMesh(stripeGeometry, playerStripe, group, [0, 4.65, 0]),
+      const stripes = [addMesh(stripeGeometry, playerStripe, group, [0, 4.72, 0]),
         addMesh(roofStripeGeometry, playerStripe, group, [-1.45, 7.2, 0])];
-      stripes.forEach((stripe) => { stripe.visible = false; });
+      stripes[1].visible = false;
       addMesh(spoilerGeometry, rubber, group, [-7, 5, 0]);
       addMesh(bumperGeometry, rubber, group, [8.2, 1.7, 0]);
       addMesh(bumperGeometry, rubber, group, [-8.2, 1.7, 0]);
@@ -2117,14 +2117,15 @@
           decorateCar(model.group,customized?.customization);
           if (customized) {
             model.playerPaint.color.set(car.skin.color);
-            model.playerStripe.color.set(car.skin.accent);
+            model.playerStripe.color.set(car.skin.accent || "#163d33");
             const matte = car.skin.finish === 'matte';
             const metallic = car.skin.finish === 'metallic';
             model.playerPaint.roughness = matte ? 0.82 : metallic ? 0.27 : 0.4;
             model.playerPaint.metalness = matte ? 0.08 : metallic ? 0.75 : 0.35;
             model.playerPaint.clearcoat = options.quality === 'performance' ? 0 : matte ? 0.08 : options.quality === 'ultra' ? 1 : 0.6;
           }
-          model.stripes.forEach((stripe) => { stripe.visible = Boolean(customized); });
+          if (!customized) model.playerStripe.color.set("#163d33");
+          model.stripes[1].visible = Boolean(customized);
           const surface = customized ? model.playerPaint : original === leader ? leaderMaterial
             : car.alive ? bodyMaterials[index % 3] : crashedMaterial;
           model.body.material = surface;
