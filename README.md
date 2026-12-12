@@ -14,7 +14,7 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laborat
 
 ## Assista ao trailer da versão 1.0
 
-[![NeuroDrive 1.0: novos circuitos, campeonato personalizado, Safety Car e pódio](docs/media/neurodrive-trailer-1.0-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+[![NeuroDrive 1.0: oficina 3D, instalação do turbo, circuitos, campeonato, Safety Car e pódio](docs/media/neurodrive-trailer-1.0-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
 <div align="center">
 
@@ -71,6 +71,8 @@ Os dados são da sessão atual, sem moedas adicionais ou gravação no perfil. N
 | **Desafios entre amigos** | Corrida de uma volta, melhor volta e duelo de drift, com placar da sessão. |
 | **Copa Neuro** | Disputa online por moedas virtuais do jogo. |
 | **Laboratório de IA** | Carros treinando por neuroevolução, sensores visíveis e rede neural que pode ser pausada e inspecionada. |
+
+[Modelo dos carros em Python](modelo-python/README.md) · Treine e teste a rede na Serra Verde pelo terminal.
 
 Os bots da corrida usam um controlador próprio para curvas, ultrapassagens e paradas. Eles são independentes das redes que aprendem no laboratório.
 

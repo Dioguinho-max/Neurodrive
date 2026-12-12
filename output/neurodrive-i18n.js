@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const dictionary = {
+"Ver categorias":"View categories","Ver pinturas":"Browse paints","Editar visual":"Edit style",
+"Como ganhar moedas":"How to earn coins","Peças do motor":"Engine parts",
 "Montagem":"Installation","Aproximar +":"Zoom in +","Afastar −":"Zoom out −",
 "Arrefecimento":"Cooling","Comando de válvulas":"Camshaft","Injeção":"Fuel injection",
 "Arrefecimento original":"Stock cooling","Intercooler de competição":"Race intercooler",

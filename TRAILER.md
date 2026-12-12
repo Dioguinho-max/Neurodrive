@@ -9,7 +9,8 @@ Arquivo: [NeuroDrive 1.0 — trailer em Full HD](docs/media/neurodrive-trailer-1
 | Tempo | Conteúdo |
 | --- | --- |
 | 0–3 s | Carro na garagem e abertura da versão 1.0. |
-| 3–11 s | Menu atual e configuração do campeonato personalizado. |
+| 3–7 s | Menu e configuração do campeonato personalizado. |
+| 7–11 s | Oficina 3D. O capô abre, a admissão original sai e o turbo é instalado. |
 | 11–32 s | Costa Aurora, Cânion Rubro e Pico Boreal, com panorâmicas e pilotagem. |
 | 32–43 s | Distrito Neon, Arena Drift e chuva no Vale Técnico. |
 | 43–54 s | Atendimento nos boxes da Serra Verde e Safety Car conduzindo o pelotão. |

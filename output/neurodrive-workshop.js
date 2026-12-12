@@ -1,9 +1,15 @@
 (() => {
  const get=id=>document.getElementById(id),t=s=>window.NeuroI18n?.t(s)||s;
- let section='paint',lastKey='',profile,buy,draft,equippedStamp='';
+ let category='induction',section='paint',lastKey='',profile,buy,draft,equippedStamp='';
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=t(text);if(cls)n.className=cls;return n;};
  function select(value){
+  if(section!==value){
+   if(section==='engine'){draft=window.NeuroTuning.normalize(profile?.workshop?.equipped);window.NeuroGarage?.previewEngine?.(draft);}
+   get('workshop-tab-'+value)?.closest('nav')?.scrollIntoView({block:'start'});
+  }
   section=value;
+  const jump=get('workshop-jump');
+  if(jump){jump.textContent=t(value==='engine'?'Ver categorias':value==='style'?'Editar visual':'Ver pinturas');jump.onclick=()=>get(value==='style'?'garage-customization':'workshop-'+value)?.scrollIntoView({block:'start'});}
   if(value==='engine')requestAnimationFrame(function fill(){
    if(section!=='engine')return;
    const image=document.querySelector('.workshop-image:not([src])');
@@ -24,7 +30,7 @@
   const root=get('workshop-engine');if(!root||!window.NeuroTuning)return;
   const key=JSON.stringify([player?.username,player?.coins,player?.workshop,busy,document.documentElement.lang]);
   if(key===lastKey)return;lastKey=key;root.replaceChildren();
-  root.append(node('h3','Prepare seu motor'),node('p','As peças valem no solo e online. Trocas entram na próxima largada. Mais potência exige cuidado nas curvas.','workshop-note'));
+  root.append(node('p','As peças valem no solo e online. Trocas entram na próxima largada. Mais potência exige cuidado nas curvas.','workshop-note'));
   const equipped=window.NeuroTuning.normalize(player?.workshop?.equipped),owned=player?.workshop?.owned||[];
   const stamp=JSON.stringify([player?.username,equipped]);
   if(stamp!==equippedStamp){equippedStamp=stamp;draft={...equipped};window.NeuroGarage?.previewEngine?.(draft);}
@@ -33,9 +39,21 @@
   const spec=window.NeuroTuning.spec(window.NeuroVehicles.balanced,equipped);
   const summary=node('div','', 'workshop-summary');
   summary.append(node('strong',t('Limite estimado')+': '+spec.speed+' km/h'),node('span','Referência: carro Equilibrado. A velocidade real depende da pista e da pilotagem.'));
-  root.append(summary);
+  const nav=node('div','','workshop-categories');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Peças do motor'));
+  const categories=[];
+  function choose(id){
+   category=id;
+   for(const entry of categories){
+    entry.panel.hidden=entry.slot!==id;
+    entry.button.setAttribute('aria-pressed',String(entry.slot===id));
+   }
+  }
+  root.prepend(nav);
   for(const [slot,label]of [['induction','Admissão'],['ecu','Eletrônica'],['exhaust','Escapamento'],['cooling','Arrefecimento'],['cam','Comando de válvulas'],['fuel','Injeção']]){
-   const group=node('section','', 'workshop-category');group.append(node('h4',label));
+   const group=node('section','', 'workshop-category');const tab=node('button',label);tab.type='button';tab.onclick=()=>choose(slot);
+   nav.append(tab);categories.push({slot,panel:group,button:tab});
+   const current=window.NeuroTuning.parts.find(p=>p.id===equipped[slot]);
+   group.append(node('h4',t('Instalado')+' · '+t(current.name)));
    const list=node('div','', 'workshop-parts');
    for(const part of window.NeuroTuning.parts.filter(p=>p.slot===slot)){
     const item=node('article','', 'workshop-part'),installed=equipped[slot]===part.id,has=part.price===0||owned.includes(part.id);
@@ -57,6 +75,7 @@
     item.append(button,preview);list.append(item);
    }group.append(list);root.append(group);
   }
+  choose(category);root.append(summary);
   select(section);
  }};
 })();

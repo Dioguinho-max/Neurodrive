@@ -328,19 +328,20 @@
               </section>
             </div>
             </div>
-            <div id="garage-store-screen" hidden><p class="workshop-heading">Seu carro, sua identidade</p><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button></nav>
-            <section class="garage-showroom" aria-label="Vitrine 3D de pinturas">
+            <div id="garage-store-screen" hidden><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button></nav>
+            <div class="workshop-balance"><button class="btn" type="button" id="workshop-jump">Ver pinturas</button><span id="garage-store-balance"></span><button class="btn" id="garage-store-login">Entrar para comprar</button></div>
+            <div class="workshop-layout"><section class="garage-showroom" aria-label="Vitrine 3D de pinturas">
               <div class="garage-showroom-heading"><strong id="garage-preview-name">Escolha uma pintura</strong><span>PRÉVIA 3D</span></div>
               <canvas id="garage-preview-canvas" tabindex="0" aria-label="Carro em 3D. Arraste ou use as setas para girar."></canvas>
               <p id="garage-preview-note">Escolha Ver em 3D em uma skin. Experimente antes de comprar.</p>
               <div class="garage-actions"><button class="btn" id="garage-preview-left" type="button" aria-label="Girar carro para a esquerda">↶ Girar</button><button class="btn" id="garage-preview-right" type="button" aria-label="Girar carro para a direita">Girar ↷</button><button class="btn" id="garage-preview-closer" type="button">Aproximar +</button><button class="btn" id="garage-preview-farther" type="button">Afastar −</button><button class="btn" id="garage-preview-reset" type="button">Restaurar câmera</button></div>
             </section>
 
-            <section id="workshop-paint"><div class="garage-actions"><button class="btn" id="garage-compare" aria-pressed="false">Comparar com equipada</button><button class="btn btn-primary" id="garage-preview-equip">Equipar seleção</button></div><p id="garage-equipped-notice" role="status" aria-live="polite"></p><p id="garage-store-balance"></p>
-            <button class="btn" id="garage-store-login">Entrar para comprar</button>
+            <section id="workshop-paint"><div class="garage-actions"><button class="btn" id="garage-compare" aria-pressed="false">Comparar com equipada</button><button class="btn btn-primary" id="garage-preview-equip">Equipar seleção</button></div><p id="garage-equipped-notice" role="status" aria-live="polite"></p>
+            
             <label class="form-label">Mostrar<select class="form-select" id="garage-filter"><option value="all">Todas as skins</option><option value="owned">Minha garagem</option><option value="available">Para comprar</option><option value="exclusive">Exclusivas</option></select></label>
-            <p class="text-small">Skins são apenas visuais. Nova conta: 500 moedas. Bônus de 100 a cada 24 horas. Sem dinheiro real.</p>
-            <p class="text-small" id="garage-rewards-info">Disputas validadas rendem moedas. A dificuldade aumenta a premiação. Consulte as regras ao conectar sua conta.</p>
+            <details class="workshop-help"><summary>Como ganhar moedas</summary><p class="text-small">Skins são apenas visuais. Nova conta: 500 moedas. Bônus de 100 a cada 24 horas. Sem dinheiro real.</p>
+            <p class="text-small" id="garage-rewards-info">Disputas validadas rendem moedas. A dificuldade aumenta a premiação. Consulte as regras ao conectar sua conta.</p></details>
             <div id="garage-skins" class="garage-skins" aria-label="Loja de pinturas"></div></section>            <form id="garage-customization" class="garage-customization" hidden>
               <h3>Seu estilo na pista</h3>
               <p class="text-small">Personalize número, rodas e patrocinador. Grátis, sem alterar o desempenho. Entre na conta para salvar.</p>
@@ -350,7 +351,7 @@
                 <label class="form-label">Patrocinador<select class="form-select" id="garage-decal"><option value="neurodrive">NeuroDrive</option><option value="apex">Apex Motors</option><option value="pulso">Pulso Racing</option><option value="vertex">Vertex Performance</option><option value="nova">Nova Energy</option><option value="none">Sem patrocinador</option></select></label>
               </div>
               <button type="submit" class="btn btn-primary" id="garage-custom-save">Salvar personalização</button>
-            </form><section id="workshop-engine" hidden></section>
+            </form><section id="workshop-engine" hidden></section></div>
             </div>
             <button class="btn" id="garage-retry" type="button" hidden>Tentar conectar novamente</button>
           </section>

@@ -3,3 +3,45 @@
 .workshop-nav{position:sticky;top:82px;z-index:3;background:#0c1822;padding:8px;border-radius:9px}#workshop-engine,#workshop-paint,#garage-customization{scroll-margin-top:152px}@media(max-width:600px){.workshop-nav{top:64px}#workshop-engine,#workshop-paint,#garage-customization{scroll-margin-top:124px}}
 
 .workshop-image{display:block;width:100%;aspect-ratio:2;object-fit:contain;background:#10212c;border-radius:8px}.workshop-image:not([src]){visibility:hidden}
+
+.workshop-balance{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 14px;color:#ffda87;font-size:15px;font-weight:700}
+.workshop-layout>*{min-width:0}
+.workshop-help{margin:12px 0;color:#bdd0db;font-size:14px}
+.workshop-help summary{cursor:pointer;padding:8px 0}
+.workshop-category[hidden]{display:none!important}
+.workshop-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
+.workshop-categories button{padding:9px 5px;min-height:44px;color:#cbdde8;background:#122532;border:1px solid #314858;border-radius:7px;font-size:14px;font-weight:650;cursor:pointer;overflow-wrap:anywhere}
+.workshop-categories button[aria-pressed=true]{color:#a2f6d0;background:#183c36;border-color:#68dbac}
+.workshop-categories button:hover,.workshop-nav button:hover{border-color:#9cf0c9}
+.workshop-category h4{font-size:15px;color:#a2f6d0;margin:16px 0}
+#workshop-engine>.workshop-note{margin:0 0 8px;font-size:14px}
+#workshop-engine>.workshop-note[aria-live]{color:#9ce8cb}
+#race-menu .workshop-layout .garage-actions{flex-wrap:wrap;gap:6px}
+#race-menu .workshop-layout .garage-showroom .btn{font-size:13px;padding:8px 10px;min-height:40px}
+#garage-preview-note{min-height:2.5em;line-height:1.4}
+.workshop-nav{scroll-margin-top:96px}
+.workshop-balance{flex-wrap:wrap}
+#workshop-jump{display:none}
+.workshop-categories{margin:0 0 12px}
+@media(max-width:1149px),(max-height:689px){
+ #workshop-jump{display:block}
+ #race-menu .workshop-layout #garage-preview-canvas{height:clamp(170px,32svh,290px)}
+ #workshop-engine,#workshop-paint,#garage-customization{scroll-margin-top:160px}
+}
+@media(max-width:700px){.workshop-nav{scroll-margin-top:70px}}
+@media(max-height:480px){.workshop-nav{position:static}#workshop-engine,#workshop-paint,#garage-customization{scroll-margin-top:92px}}
+@media(min-width:1150px) and (min-height:690px){
+ .workshop-layout{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);gap:20px;align-items:start}
+ #race-menu .workshop-layout .garage-showroom{position:sticky;top:172px;padding:12px}
+ #race-menu .workshop-layout #garage-preview-canvas{height:clamp(230px,34vh,390px)}
+ .workshop-layout .workshop-parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workshop-layout .workshop-part{padding:12px}
+ #race-menu .workshop-layout .garage-skins{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+}
+@media(max-width:700px){
+ #race-menu .workshop-layout #garage-preview-canvas{height:clamp(170px,28svh,270px)}
+ .workshop-nav{margin:6px 0 10px;padding:5px}
+ .workshop-nav button{min-height:44px;font-size:14px}
+ .workshop-categories{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workshop-balance{font-size:13px}
+}
