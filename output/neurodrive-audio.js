@@ -3,27 +3,88 @@
   'use strict';
   window.createNeuroAudio = function createNeuroAudio() {
     let context, master, engineGain, filter, low, high;
-    let inductionTone, inductionGain, lastBoost=0, releaseAt=-1;
-    function updateInduction(car,now){
-      const type=car.tuning?.induction, turbo=type==='turbo', blower=type==='supercharger';
-      if(!turbo&&!blower){muteInduction(now);return;}
-      if(!inductionTone){
-        inductionTone=context.createOscillator();inductionGain=context.createGain();
-        inductionGain.gain.value=0;inductionTone.connect(inductionGain);inductionGain.connect(master);inductionTone.start();
+    let induction, lastLoad = 0, lastPressure = 0, lastRelease = -1;
+    function createInduction() {
+      // Turbulent airflow through a moving resonance, without a fixed whistle.
+      const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const air = context.createBufferSource();
+      air.buffer = buffer;
+      air.loop = true;
+      function band(q) {
+        const filter = context.createBiquadFilter(), mix = context.createGain();
+        filter.type = 'bandpass';
+        filter.Q.value = q;
+        mix.gain.value = 0;
+        air.connect(filter);
+        filter.connect(mix);
+        mix.connect(master);
+        return { filter, mix };
       }
-      const load=Math.max(0,Math.min(1,car.throttle||0)),boost=Math.max(0,Math.min(1,car.boost||0));
-      const rpm=Math.min(1,car.rpm/8000);
-      if(turbo&&lastBoost>.35&&(load<.2||car.shiftTicks)&&now-releaseAt>.35)releaseAt=now;
-      lastBoost=turbo&&load>.2&&!car.shiftTicks?boost:0;
-      const age=now-releaseAt;
-      const flutter=turbo&&age<.3?Math.exp(-age*9)*(.55+.45*Math.cos(age*80)):0;
-      const wave=turbo?'sine':'triangle';
-      if(inductionTone.type!==wave)inductionTone.type=wave;
-      inductionTone.frequency.setTargetAtTime(turbo?620+930*boost+180*flutter:165+750*rpm,now,turbo?.075:.024);
-      inductionGain.gain.setTargetAtTime(turbo?.023*boost*load+.039*flutter:.041*rpm*(.15+.85*load),now,turbo?.018:.035);
+      const intake = band(3), compressor = band(26), valve = band(1.35);
+      // Belt-driven lobes: a low pulse with quieter gear harmonics.
+      const rotor = context.createOscillator(), drive = context.createGain();
+      rotor.setPeriodicWave(context.createPeriodicWave(new Float32Array(9),
+        new Float32Array([0, .85, .23, .42, .18, .08, .12, .045, .025])));
+      drive.gain.value = 0;
+      rotor.connect(drive);
+      drive.connect(master);
+      air.start();
+      rotor.start();
+      return { air, intake, compressor, valve, rotor, drive };
     }
-    function muteInduction(now){
-      inductionGain?.gain.setTargetAtTime(0,now,.015);lastBoost=0;releaseAt=-1;
+
+    function updateInduction(car, now) {
+      const type = car.tuning?.induction, turbo = type === 'turbo';
+      if (!turbo && type !== 'supercharger') {
+        if (induction) muteInduction(now);
+        return;
+      }
+      induction ||= createInduction();
+      const { intake, compressor, valve, rotor, drive } = induction;
+      const rpm = Math.min(8000, Math.max(900, car.rpm || 900));
+      const speed = (rpm - 900) / 7100;
+      const load = car.shiftTicks ? 0 : Math.min(1, Math.max(0, car.throttle || 0));
+      const pressure = turbo ? Math.min(1, Math.max(0, car.boost || 0)) : 0;
+      const flow = load * speed;
+      intake.filter.frequency.setTargetAtTime(180 + speed * (turbo ? 520 : 320), now, .045);
+      intake.mix.gain.setTargetAtTime(turbo ? .075 * pressure * load : .12 * flow, now, .045);
+
+      // Pressure already builds gradually in the powertrain. Keep the turbine
+      // spinning briefly through a shift while the intake valve vents.
+      const spool = Math.sqrt(pressure) * (.65 + .35 * speed);
+      compressor.filter.frequency.setTargetAtTime(430 + 1520 * spool, now, .105);
+      compressor.mix.gain.setTargetAtTime(.26 * spool * (.24 + .76 * load), now, .075);
+      if (turbo && lastLoad > .25 && load <= .25 && lastPressure > .28 && now - lastRelease > .32) {
+        lastRelease = now;
+        const level = .16 * lastPressure;
+        const gain = valve.mix.gain;
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(0, now);
+        valve.filter.frequency.setValueAtTime(1200 + 1500 * lastPressure, now);
+        valve.filter.frequency.exponentialRampToValueAtTime(580, now + .28);
+        // Decaying pulses are scheduled on the audio clock, independent of FPS.
+        for (const [delay, amplitude] of [[.012,1],[.07,.24],[.095,.5],[.145,.1],[.17,.18]]) {
+          gain.linearRampToValueAtTime(level * amplitude, now + delay);
+        }
+        gain.exponentialRampToValueAtTime(.0001, now + .31);
+      }
+      lastLoad = load;
+      lastPressure = pressure;
+      rotor.frequency.setTargetAtTime(rpm / 30, now, .03);
+      drive.gain.setTargetAtTime(turbo ? 0 : .034 * flow, now, .03);
+    }
+
+    function muteInduction(now) {
+      if (!induction) return;
+      const { intake, compressor, valve, drive } = induction;
+      for (const mix of [intake.mix, compressor.mix, valve.mix, drive]) {
+        mix.gain.cancelScheduledValues(now);
+        mix.gain.setTargetAtTime(0, now, .015);
+      }
+      lastLoad = lastPressure = 0;
+      lastRelease = -1;
     }
     let rainSource, rainGain;
     let enabled = true, volume = 0.3;
@@ -283,7 +344,11 @@
       dispose() {
         if (context) {
           silence(); rainSource?.stop(); rainSource?.disconnect();
-          inductionTone?.stop();inductionTone?.disconnect();inductionGain?.disconnect();inductionTone=inductionGain=null;
+          if (induction) {
+            induction.air.stop();
+            induction.rotor.stop();
+            induction = null;
+          }
           context.close(); context = null; rainSource = null; rainGain = null; introNoise = null;
         }
       },

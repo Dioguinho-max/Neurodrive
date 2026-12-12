@@ -36,7 +36,7 @@ for (let tick = 0; tick < 2000 && player.gear < 6; tick++) {
 }
 assert.equal(changes, 5);
 
-const oscillators = [], gains = [], buffers = [];
+const filters = [], oscillators = [], gains = [], buffers = [];
 let contexts = 0;
 function parameter() {
   return { value: 0, setTargetAtTime(value, time, smoothing) { this.value = value; this.smoothing = smoothing; },
@@ -50,7 +50,7 @@ class FakeAudioContext {
   close() { this.state = 'closed'; return Promise.resolve(); }
   createGain() { const result = { ...node(), gain: parameter() }; gains.push(result); return result; }
   createDynamicsCompressor() { return node(); }
-  createBiquadFilter() { return { ...node(), frequency: parameter(), Q: parameter() }; }
+  createBiquadFilter() { const f={ ...node(), frequency: parameter(), Q: parameter() };filters.push(f);return f; }
   get sampleRate() { return 44100; }
   createBuffer() { return { getChannelData: () => new Float32Array(44100) }; }
   createBufferSource() { const source = { ...node(), start(at) { this.started = true; this.startedAt = at; }, stop(at) { this.stopped = true; this.stoppedAt = at; } }; buffers.push(source); return source; }
@@ -140,13 +140,17 @@ new Function('window', read('neurodrive-audio.js'))(host);
   audio.setEnabled(true);
   Object.assign(car,{tuning:{induction:'turbo'},rpm:6000,boost:.8,throttle:1});
   audio.update(car,race,true);
-  const tone=oscillators.at(-1),mix=gains.at(-1).gain;
-  assert.equal(tone.type,'sine');assert(mix.value>0);
-  car.throttle=0;audio.update(car,race,true);assert(mix.value>0);
+  const rotor=oscillators.at(-1),drive=gains.at(-1).gain,whistle=gains.at(-3).gain;
+  const band=filters.at(-2),valve=filters.at(-1),peak=band.frequency.value;
+  assert(whistle.value>0 && drive.value===0);
+  car.boost=.4;audio.update(car,race,true);assert(band.frequency.value<peak);
+  car.throttle=0;audio.update(car,race,true);assert(valve.frequency.lastAttack>1200);
   car.tuning.induction='supercharger';car.throttle=1;audio.update(car,race,true);
-  assert.equal(tone.type,'triangle');const pitch=tone.frequency.value;
-  car.rpm=3000;audio.update(car,race,true);assert(tone.frequency.value<pitch);
-  audio.silence();assert.equal(mix.value,0);
+  assert.equal(whistle.value,0);assert(rotor.wave && drive.value>0);
+  const pitch=rotor.frequency.value;
+  car.rpm=3000;audio.update(car,race,true);assert.equal(rotor.frequency.value,pitch/2);
+  car.throttle=0;audio.update(car,race,true);assert.equal(drive.value,0);
+  audio.silence();assert(gains.slice(-4).every(g=>g.gain.value===0));
   audio.dispose();
   assert(buffers[0].stopped);
   console.log('OK: giro parado, alívio do acelerador, cinco trocas no corte, áudio por gesto, bipes, volume e silêncio na pausa.');
