@@ -3,6 +3,9 @@ const host={};
 for(const file of ['neuro-pista-track','neurodrive-tuning','neurodrive-maintenance','neurodrive-race-engine'])
  new Function('window',fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8'))(host);
 const m=host.NeuroMaintenance;
+assert.deepEqual(m.due(),[]);
+assert.deepEqual(m.due({air:20,oil:20.1,head:0,coolant:12}),['head','coolant','air']);
+assert.deepEqual(m.due(m.service({air:20},'air').state),[]);
 const run=host.createNeuroDynoRun({},true);
 for(let i=0;i<80;i++)run.step(1);
 const speed=run.car.speed;

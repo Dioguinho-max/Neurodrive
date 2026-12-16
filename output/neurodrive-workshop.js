@@ -24,13 +24,93 @@
    requestAnimationFrame(()=>{if(section==='dyno')get('workshop-dyno').closest('.workshop-layout')?.scrollIntoView({block:'start'});});
   }
   window.NeuroGarage?.setWorkshopView?.(value==='engine',value==='dyno');
-  for(const id of ['paint','style','engine','dyno']){
+  for(const id of ['paint','style','engine','dyno','service']){
    get('workshop-tab-'+id)?.setAttribute('aria-pressed',String(id===value));
    const panel=get(id==='style'?'garage-customization':'workshop-'+id);
    if(panel)panel.hidden=id!==value;
   }
  }
- for(const id of ['paint','style','engine','dyno'])if(get('workshop-tab-'+id))get('workshop-tab-'+id).onclick=()=>select(id);
+ for(const id of ['paint','style','engine','dyno','service'])if(get('workshop-tab-'+id))get('workshop-tab-'+id).onclick=()=>select(id);
+  function serviceMenu(root,player,act,busy){
+    const shop=window.NeuroMaintenance;
+    if(!shop)return;
+    const en=window.NeuroI18n?.language?.startsWith('en');
+    const state=shop.state(player?.workshop?.condition);
+    const create=(tag,text)=>{
+      const el=document.createElement(tag);el.textContent=text;
+      if(tag==='button')el.type='button';
+      return el;
+    };
+    const urgent=shop.due(state);
+    const alert=get('menu-service-alert');
+    alert.hidden=!urgent.length;
+    get('workshop-tab-service').classList.toggle('needs-service',!!urgent.length);
+    if(urgent.length){
+      const first=urgent[0];
+      const summary=shop.name(first)+' · '+Math.ceil(state[first])+'%'+(urgent.length>1?'  +'+(urgent.length-1):'');
+      alert.querySelector('strong').textContent=summary;
+      alert.onclick=()=>{
+        window.NeuroGarage.showPage('store');
+        select('service');
+        get('workshop-tab-service').focus({preventScroll:true});
+        root.scrollIntoView({block:'start'});
+      };
+    }
+    const box=create('div','');
+    box.className='service-menu';
+    box.append(create('h3',en?'Maintenance':'Manutenção'));
+    const info=create('p',!player?(en?'Sign in to keep wear and pay for repairs.':'Entre na conta para manter o desgaste e pagar pelos serviços.'):
+      (en?'Balance · ':'Saldo · ')+player.coins+(en?' coins':' moedas'));
+    box.append(info);
+    const failed=Object.keys(shop.parts).find(k=>shop.parts[k][4]&&state[k]<=0);
+    if(failed)box.append(create('strong',(en?'Repair required · ':'Reparo obrigatório · ')+shop.name(failed)));
+    function order(key,label){
+      const job=shop.service(state,key);
+      const button=create('button',label+' · '+job.price);
+      button.disabled=busy||!player||player.coins<job.price||
+        (key==='mix'||key==='water'?state.fluid===key&&state.coolant>=100:state[key]>=100);
+      button.onclick=()=>act('workshop',{service:key},en?'Service complete.':'Serviço concluído.');
+      return button;
+    }
+    function coolant(){
+    box.append(create('h4',shop.name('coolant')+' · '+Math.ceil(state.coolant)+'% · '+(state.fluid==='water'?(en?'Water':'Água'):(en?'Coolant mix':'Aditivo'))));
+    box.append(create('p',en?'Water heats up faster and needs more pit stops.':'Água comum esquenta mais rápido e exige mais paradas.'));
+    box.append(order('water',en?'Water':'Água'),order('mix',en?'Coolant mix':'Aditivo'));
+    }
+    if(urgent.length)box.append(create('h4',en?'Needs attention':'Prioridade de revisão'));
+
+    for(const internal of [null,false,true]){
+      if(internal===false&&!urgent.includes('coolant'))coolant();
+      if(internal!==null){
+      box.append(create('h4',internal?(en?'Engine teardown':'Motor · desmontagem'):(en?'Quick service':'Serviço rápido')));
+      box.append(create('p',internal?(en?'A broken part ends your race. Worn rings burn oil. A leaking gasket drains coolant.':'Quebra interna encerra a prova. Anéis ruins queimam óleo. Junta ruim causa vazamento e fervura.'):(en?'Pit stops include tires, fluid top-ups and quick repairs below 25%.':'Nos boxes, a equipe troca os pneus, completa os fluidos e substitui peças rápidas abaixo de 25%.')));
+      }
+      for(const key of internal===null?urgent:Object.keys(shop.parts)){
+        const part=shop.parts[key];
+        if(key==='coolant'&&internal===null)coolant();
+        if(key==='coolant'||(internal!==null&&(urgent.includes(key)||Boolean(part[4])!==internal)))continue;
+        const row=create('div',''),label=create('div',shop.name(key)+' · '+Math.ceil(state[key])+'%');
+        const bar=create('progress','');bar.max=100;bar.value=state[key];
+        label.append(bar);
+        if(state[key]<25){
+          const symptoms={
+            air:['Restrição de ar','Restricted intake'],oilFilter:['Consumo de óleo','Oil loss'],
+            fuelFilter:['Perda em alta','Power loss at high RPM'],plugs:['Falha de ignição','Misfire'],
+            wires:['Falha sob carga','Ignition loss under load'],belt:['Superaquecimento','Overheating'],
+            pump:['Superaquecimento','Overheating'],oil:['Risco de quebra','Engine damage risk'],
+            rings:['Fumaça e consumo de óleo','Smoke and oil loss'],gasket:['Vazamento de fluido','Coolant leak'],
+            head:['Temperatura elevada','High temperature'],piston:['Perda de potência','Power loss'],
+            crank:['Perda de potência','Power loss']
+          };
+          label.append(create('small',state[key]===0&&internal?'DNF':symptoms[key][en?1:0]));
+        }
+        row.dataset.low=String(state[key]<25);
+        row.append(label,order(key,en?'Replace':'Trocar'));box.append(row);
+      }
+    }
+
+    root.replaceChildren(box);
+  }
  window.NeuroWorkshop={render(player,act,busy){
   profile=player;buy=act;
   const root=get('workshop-engine');if(!root||!window.NeuroTuning)return;
@@ -86,7 +166,7 @@
   choose(category);root.append(summary);
   refreshDyno=window.NeuroDyno?.mount(get('workshop-dyno'));
   refreshDyno?.(equipped,draft);
-  window.NeuroDyno?.serviceMenu(get('workshop-dyno'),player,act,busy,refreshDyno.stop);
+  serviceMenu(get('workshop-service'),player,act,busy);
   select(section);
  }};
 })();

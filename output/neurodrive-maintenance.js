@@ -74,5 +74,9 @@
     const warning=car.engineFault?name(car.engineFault)+' · ':'';
     return warning+Math.round(car.temperature)+' °C · '+(en?'Oil ':'Óleo ')+Math.ceil(car.condition.oil)+'% · '+(en?'Coolant ':'Fluido ')+Math.ceil(car.condition.coolant)+'%';
   }
-  window.NeuroMaintenance={parts,state,service,attach,update,repair,name,status};
+  function due(data){
+    const s=state(data);
+    return keys.filter(k=>s[k]<=20).sort((a,b)=>s[a]-s[b]);
+  }
+  window.NeuroMaintenance={parts,due,state,service,attach,update,repair,name,status};
 })();

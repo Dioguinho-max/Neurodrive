@@ -146,3 +146,23 @@
  #workshop-dyno .dyno-live{gap:6px}
  #workshop-dyno .dyno-live strong{font-size:17px}
 }
+
+#menu-service-alert[hidden],#workshop-service[hidden],#race-menu:not([data-page="race"]):not([data-page="pause"]) #menu-service-alert,
+#garage-store-screen[data-section="service"] :is(.workshop-balance,.garage-showroom){display:none!important}
+#menu-service-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%;border:1px solid #b98640;border-left:4px solid #ffc36e;border-radius:9px;padding:12px 15px;background:linear-gradient(105deg,#372e22,#18232d);color:#fff5df;cursor:pointer;margin:12px 0}
+#menu-service-alert small{color:#ffd087;display:block;font-size:13px;margin-bottom:4px}
+#menu-service-alert strong{font-size:17px;font-variant-numeric:tabular-nums}
+#menu-service-alert b{color:#ffda95;font-size:14px}
+#menu-service-alert:hover,#menu-service-alert:focus-visible{border-color:#ffdc96}
+#workshop-tab-service.needs-service:not([aria-pressed=true]){color:#ffcf89;border-color:#d8a054}
+#workshop-service{grid-column:1/-1;scroll-margin-top:165px}
+#workshop-service h3{margin:0 0 6px}
+#workshop-service .service-menu>div{gap:20px}
+#workshop-service .service-menu small{display:block}
+@media(max-width:950px){
+ .workshop-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ .workshop-nav button{grid-column:span 2;padding:4px;font-size:13px}
+ .workshop-nav :is(#workshop-tab-dyno,#workshop-tab-service){grid-column:span 3}
+ #workshop-service,#garage-customization,#workshop-engine,#workshop-paint{scroll-margin-top:195px}
+}
+@media(max-height:480px){#workshop-service{scroll-margin-top:85px}}

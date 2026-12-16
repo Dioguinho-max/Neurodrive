@@ -148,6 +148,7 @@
             <button class="btn" id="menu-page-settings" aria-pressed="false">Ajustes</button>
             <button class="btn" id="menu-page-records" aria-pressed="false">Recordes</button>
           </nav>
+          <button id="menu-service-alert" type="button" hidden><span aria-live="polite"><small>Manutenção necessária</small><strong></strong></span><b>Revisar carro →</b></button>
           <p id="race-menu-status" role="status"></p>
           <button class="btn btn-primary" id="race-menu-resume" hidden>Continuar sessão</button>
 
@@ -332,7 +333,7 @@
               </section>
             </div>
             </div>
-            <div id="garage-store-screen" hidden><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button><button type="button" id="workshop-tab-dyno" aria-pressed="false">Dinamômetro</button></nav>
+            <div id="garage-store-screen" hidden><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button><button type="button" id="workshop-tab-dyno" aria-pressed="false">Dinamômetro</button><button type="button" id="workshop-tab-service" aria-pressed="false">Manutenção</button></nav>
             <div class="workshop-balance"><button class="btn" type="button" id="workshop-jump">Ver pinturas</button><span id="garage-store-balance"></span><button class="btn" id="garage-store-login">Entrar para comprar</button></div>
             <div class="workshop-layout"><section class="garage-showroom" aria-label="Vitrine 3D de pinturas">
               <div class="garage-showroom-heading"><strong id="garage-preview-name">Escolha uma pintura</strong><span>PRÉVIA 3D</span></div>
@@ -362,7 +363,7 @@
               </div>
               <button type="button" class="btn" id="garage-listen">Ouvir ronco</button>
               <button type="submit" class="btn btn-primary" id="garage-custom-save">Salvar personalização</button>
-            </form><section id="workshop-engine" hidden></section><section id="workshop-dyno" hidden></section></div>
+            </form><section id="workshop-engine" hidden></section><section id="workshop-dyno" hidden></section><section id="workshop-service" hidden></section></div>
             </div>
             <button class="btn" id="garage-retry" type="button" hidden>Tentar conectar novamente</button>
           </section>

@@ -219,6 +219,7 @@
     player=result.player;render();
   }, getCatalog: () => skins, getSkin: () => customizedSkin(skins.find((skin) => skin.id === player?.equipped)), beginRace, finishRace, setPreviewFactory, showPage };
 
+  window.addEventListener?.('neurodrive:language',()=>window.NeuroWorkshop?.render(player,act,busy));
   function showPage(value) {
     page = value;
     window.NeuroHome?.setPage(page);

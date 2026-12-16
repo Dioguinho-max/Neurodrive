@@ -285,7 +285,7 @@ Disputas solo e online concedem moedas por conclusão/participação válida, co
 
 ### Manutenção e testes de motor
 
-Em **Garagem → Dinamômetro → Manutenção**, confira a vida útil das peças e o nível dos fluidos. A conta guarda o desgaste das corridas regulares solo validadas e online. Classificação, desafios e testes na oficina preservam as peças. Visitantes começam cada prova com o motor revisado.
+Em **Garagem → Manutenção**, confira a vida útil das peças e o nível dos fluidos. Quando uma peça ou fluido chega a 20% ou menos, use **Revisar carro** no menu para abrir a lista em ordem de urgência. A conta guarda o desgaste das corridas regulares solo validadas e online. Classificação, desafios e testes na oficina preservam as peças. Visitantes começam cada prova com o motor revisado.
 
 - Na puxada, freie com **S** ou **Frear**. Com os rolos parados, segure freio e acelerador para ouvir o corte em 8.000 rpm.
 - Água comum custa 5 moedas e exige mais paradas. O aditivo custa 25. A junta desgastada acelera a perda de fluido e os anéis gastos produzem fumaça e aumentam o consumo de óleo.

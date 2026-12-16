@@ -331,7 +331,7 @@
     if(race.cars[0].engineFailure){
       get('race-results-stage').textContent=track.name+' · DNF';
       get('race-results-title').textContent=window.NeuroI18n?.t('Abandono por falha mecânica.')||'Abandono por falha mecânica.';
-      get('race-results-note').textContent=window.NeuroMaintenance.name(race.cars[0].engineFailure)+' · '+(window.NeuroI18n?.language?.startsWith('en')?'Return to Garage → Dyno → Maintenance':'Volte à Garagem → Dinamômetro → Manutenção');
+      get('race-results-note').textContent=window.NeuroMaintenance.name(race.cars[0].engineFailure)+' · '+(window.NeuroI18n?.language?.startsWith('en')?'Return to Garage → Maintenance':'Volte à Garagem → Manutenção');
       get('race-podium').hidden=true;get('race-results-table').hidden=false;
       get('race-results-continue').hidden=true;
     }
