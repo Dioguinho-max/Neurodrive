@@ -25,7 +25,7 @@
       <div class="dyno-mode"><button type="button" aria-pressed="true">${t('Automático')}</button><button type="button" aria-pressed="false">${t('Manual')}</button></div>
       <div class="dyno-live"><b>1ª</b><strong>900 rpm</strong><span>0 km/h</span></div>
       <div class="dyno-meter"><div></div></div>
-      <div class="dyno-controls"><button class="btn btn-primary" type="button"></button><button class="btn" type="button" aria-label="${t('Reduzir marcha')}">−</button><button class="btn" type="button" aria-label="${t('Subir marcha')}">+</button></div>
+      <div class="dyno-controls"><button class="btn btn-primary" type="button"></button><button class="btn dyno-pedal" hidden type="button" aria-pressed="false">${t('Acelerar')}</button><button class="btn" type="button" aria-label="${t('Reduzir marcha')}">−</button><button class="btn" type="button" aria-label="${t('Subir marcha')}">+</button></div>
       <div class="dyno-hint" role="status"></div>
       <div class="dyno-values"><div>${t('Potência')} <strong></strong></div><div>Torque <strong></strong></div></div>
       <svg viewBox="0 0 400 172" aria-hidden="true">
@@ -68,7 +68,7 @@
     let manual=false,run,audio,loadout;
     const get=id=>document.getElementById(id);
     const [auto,stick]=panel.querySelectorAll('.dyno-mode button');
-    const [,down,up]=panel.querySelectorAll('.dyno-controls button');
+    const [,,down,up]=panel.querySelectorAll('.dyno-controls button');
     const [gear,rpm,speed]=find('.dyno-live').children;
     const meter=find('.dyno-meter div'),hint=find('.dyno-hint');
     const race={phase:'racing'};
@@ -92,11 +92,13 @@
       }
       const last=run;
       run=null;
+      release();pedal.hidden=true;
+      button.parentElement.classList.remove('running');
       button.textContent=t('Iniciar puxada');
       auto.disabled=stick.disabled=false;
       range.disabled=false;
       hint.textContent=done?t('Puxada concluída')+' · '+last.seconds.toFixed(2)+' s':
-        t(manual?'Troque com − e + ou com as setas ↓ ↑.':'Aceleração total com trocas automáticas.');
+        t(manual?'Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.':'Segure W ou Acelerar. Solte para reduzir o giro.');
       show(done?last.car:idle);
     }
     function mode(value){
@@ -107,15 +109,46 @@
       stop();
     }
     auto.onclick=()=>mode(false);stick.onclick=()=>mode(true);
-    down.onclick=()=>run?.shift(-1);up.onclick=()=>run?.shift(1);
+    for(const [control,direction] of [[down,-1],[up,1]]){
+      control.onpointerdown=event=>{
+        if(event.button===0)run?.shift(direction);
+      };
+      // Teclado e tecnologias assistivas disparam click sem pointerdown.
+      control.onclick=event=>{if(event.detail===0)run?.shift(direction);};
+    }
+    const pedal=find('.dyno-pedal'),pressed=new Set();
+    function gas(id,active){
+      if(active)pressed.add(id);else pressed.delete(id);
+      pedal.setAttribute('aria-pressed',String(pressed.size>0));
+    }
+    function release(){
+      pressed.clear();
+      pedal.setAttribute('aria-pressed','false');
+    }
+    pedal.onpointerdown=event=>{
+      if(!run||event.button!==0)return;
+      pedal.setPointerCapture(event.pointerId);
+      gas(event.pointerId,true);
+    };
+    pedal.onpointerup=pedal.onpointercancel=pedal.onlostpointercapture=e=>gas(e.pointerId,false);
+    pedal.oncontextmenu=e=>e.preventDefault();
     function keyboard(event){
-      if(!run||!manual||!['ArrowUp','ArrowDown','+','-'].includes(event.key))return;
+      if(!run)return;
+      if(event.code==='KeyW'||(event.code==='Space'&&event.target===pedal)){
+        event.preventDefault();event.stopPropagation();
+        gas(event.code,event.type==='keydown');
+        return;
+      }
+      if(event.type==='keyup'){gas(event.code,false);return;}
+      if(!manual||!['ArrowUp','ArrowDown','+','-'].includes(event.key))return;
       event.preventDefault();event.stopPropagation();
       if(!event.repeat)run.shift(['ArrowUp','+'].includes(event.key)?1:-1);
     }
     function onHidden(){if(document.hidden)end(false);}
     function end(done){
       document.removeEventListener('keydown',keyboard,true);
+      document.removeEventListener('keyup',keyboard,true);
+      window.removeEventListener('blur',release);
       document.removeEventListener('visibilitychange',onHidden);
       stop(done);
     }
@@ -131,9 +164,14 @@
         audio.unlock();
       }
       document.addEventListener('keydown',keyboard,true);
+      document.addEventListener('keyup',keyboard,true);
+      window.addEventListener('blur',release);
+      pedal.hidden=false;
+      button.parentElement.classList.add('running');
+      hint.textContent=t(manual?'Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.':'Segure W ou Acelerar. Solte para reduzir o giro.');
       document.addEventListener('visibilitychange',onHidden);
       if(window.innerHeight<=480)root.closest('.workshop-layout')?.scrollIntoView({block:'start'});
-      button.textContent=t('Parar teste');
+      button.textContent=t('Parar');
       auto.disabled=stick.disabled=range.disabled=true;
       let previous=performance.now(),distance=0,remaining=0;
       function tick(now){
@@ -142,7 +180,7 @@
         previous=now;
         let done=false;
         while(remaining>=1/60&&!done){
-          done=run.step();
+          done=run.step(pressed.size?1:0);
           distance+=car.speed*54/3.6/60*4;
           remaining-=1/60;
         }

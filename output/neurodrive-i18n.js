@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const dictionary = {
-"Iniciar puxada":"Start pull","Puxada concluída":"Pull complete","Troque com − e + ou com as setas ↓ ↑.":"Shift with − and + or the ↓ ↑ keys.","Aceleração total com trocas automáticas.":"Full throttle with automatic shifts.","Reduzir marcha":"Shift down","Subir marcha":"Shift up","Automático":"Automatic",
+"Iniciar puxada":"Start pull","Puxada concluída":"Pull complete","Troque com − e + ou com as setas ↓ ↑.":"Shift with − and + or the ↓ ↑ keys.","Segure W ou Acelerar. Solte para reduzir o giro.":"Hold W or Accelerate. Release to lower RPM.","Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.":"Hold W or Accelerate. Shift with − and + or ↓ and ↑.","Parar":"Stop","Acelerar":"Accelerate","Reduzir marcha":"Shift down","Subir marcha":"Shift up","Automático":"Automatic",
 
 
   "Aerofólio": "Rear spoiler",

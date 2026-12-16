@@ -14,7 +14,7 @@ function pull(parts,manual=false){
  const run=api.createNeuroDynoRun(parts,manual);
  for(let i=0;i<3600;i++){
    if(manual&&run.car.limiter)run.shift(1);
-   if(run.step())break;
+   if(run.step(1))break;
  }
  assert.equal(run.car.gear,6);
  assert(run.car.limiter&&run.seconds<60);
@@ -23,11 +23,19 @@ function pull(parts,manual=false){
 assert(pull({induction:'turbo'})<pull({}));
 pull({},true);
 const manual=api.createNeuroDynoRun({},true);
-for(let i=0;i<200;i++)manual.step();
+for(let i=0;i<60;i++)manual.step();
+assert.equal(manual.seconds,0);
+assert.equal(manual.car.rpm,900);
+for(let i=0;i<200;i++)manual.step(1);
+const peak=manual.car.rpm;
+for(let i=0;i<30;i++)manual.step(0);
+assert(manual.car.rpm<peak && manual.car.throttle===0);
+for(let i=0;i<30;i++)manual.step(1);
+assert(manual.car.rpm>peak-100);
 assert.equal(manual.car.gear,1);
 assert(manual.shift(1));
 assert(!manual.shift(1));
-for(let i=0;i<120;i++)manual.step();
+for(let i=0;i<120;i++)manual.step(1);
 assert(!manual.shift(-1));
 assert(!api.createNeuroDynoRun({}).shift(1));
 const stock=sweep(),turbo=sweep({induction:'turbo'});

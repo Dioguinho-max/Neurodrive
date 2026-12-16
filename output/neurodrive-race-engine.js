@@ -131,10 +131,11 @@
         car.gear+=direction;car.shiftTicks=14;car.cutTicks=0;
         return true;
       },
-      step(){
+      step(throttle=0){
         if(finished)return true;
-        updatePowertrain(car,1,MAX_RACE_SPEED,false);
-        ticks++;
+        const pedal=clamp(throttle,0,1);
+        updatePowertrain(car,pedal,MAX_RACE_SPEED,false);
+        if(pedal>0||ticks>0)ticks++;
         finished=car.gear===gearLimits.length&&car.limiter;
         return finished;
       },
