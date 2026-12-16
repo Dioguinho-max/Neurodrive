@@ -18,11 +18,15 @@
 
   function mount(root) {
     const t=s=>window.NeuroI18n?.t(s)||s;
-    const panel=document.createElement('details');
+    const panel=document.createElement('div');
     panel.className='dyno';
     panel.innerHTML=`
-      <summary>${t('Dinamômetro')}</summary>
-      <div class="dyno-info"></div>
+      <div class="dyno-info"><span></span><span></span></div>
+      <div class="dyno-mode"><button type="button" aria-pressed="true">${t('Automático')}</button><button type="button" aria-pressed="false">${t('Manual')}</button></div>
+      <div class="dyno-live"><b>1ª</b><strong>900 rpm</strong><span>0 km/h</span></div>
+      <div class="dyno-meter"><div></div></div>
+      <div class="dyno-controls"><button class="btn btn-primary" type="button"></button><button class="btn" type="button" aria-label="${t('Reduzir marcha')}">−</button><button class="btn" type="button" aria-label="${t('Subir marcha')}">+</button></div>
+      <div class="dyno-hint" role="status"></div>
       <div class="dyno-values"><div>${t('Potência')} <strong></strong></div><div>Torque <strong></strong></div></div>
       <svg viewBox="0 0 400 172" aria-hidden="true">
         <g stroke="#385263" stroke-width=".8"></g>
@@ -35,13 +39,13 @@
         <line y1="7" y2="145" stroke="#fff"/>
       </svg>
       <input type="range" min="0" max="280" value="200" aria-label="RPM">
-      <div class="dyno-controls"><output></output><button class="btn" type="button"></button></div>
+      <output></output>
       <p class="workshop-note">${t('Estimativa para o carro Equilibrado. Linha tracejada indica a referência.')}</p>`;
-    root.prepend(panel);
+    root.replaceChildren(panel);
     const find=s=>panel.querySelector(s);
-    const svg=find('svg'),range=find('input'),button=find('button');
+    const svg=find('svg'),range=find('input'),button=find('.dyno-controls button');
     const [grid,labels]=svg.querySelectorAll('g');
-    const paths=svg.querySelectorAll('path'),values=panel.querySelectorAll('strong');
+    const paths=svg.querySelectorAll('path'),values=panel.querySelectorAll('.dyno-values strong');
     let before,after,frame;
     const x=i=>34+i*1.25;
     const y=v=>145-v*.34;
@@ -61,35 +65,119 @@
         values[n].textContent=Math.round(before[i][key])+' → '+Math.round(after[i][key])+unit;
       });
     }
-    function stop(){
-      if(frame)cancelAnimationFrame(frame);
-      frame=0;button.textContent=t('Testar motor');
+    let manual=false,run,audio,loadout;
+    const get=id=>document.getElementById(id);
+    const [auto,stick]=panel.querySelectorAll('.dyno-mode button');
+    const [,down,up]=panel.querySelectorAll('.dyno-controls button');
+    const [gear,rpm,speed]=find('.dyno-live').children;
+    const meter=find('.dyno-meter div'),hint=find('.dyno-hint');
+    const race={phase:'racing'};
+    function show(car){
+      gear.textContent=car.gear+(document.documentElement.lang.startsWith('en')?'':'ª');
+      rpm.textContent=Math.round(car.rpm)+' rpm';
+      speed.textContent=Math.round(car.speed*54)+' km/h';
+      meter.style.transform='scaleX('+car.rpm/8000+')';
+      meter.style.background=car.rpm>7400?'#ff735c':'#8ef1ca';
+      down.disabled=!run?.canShift(-1);
+      up.disabled=!run?.canShift(1);
+      up.classList.toggle('shift-now',!up.disabled&&car.rpm>6900);
     }
-    range.oninput=()=>{stop();read();};
-    button.onclick=()=>{
-      if(frame)return stop();
-      const start=performance.now();
-      button.textContent=t('Parar teste');
-      function tick(now){
-        if(!panel.open||!panel.getClientRects().length)return stop();
-        const i=Math.max(0,Math.min(280,Math.floor((now-start)*.06)));
-        if(i!==Number(range.value)){range.value=i;read();}
-        if(i<280)frame=requestAnimationFrame(tick);else stop();
+    const idle={gear:1,rpm:900,speed:0};
+    function stop(done=false){
+      if(frame)cancelAnimationFrame(frame);
+      frame=0;
+      if(audio){
+        const old=audio;audio=null;
+        old.silence();setTimeout(()=>old.dispose(),120);
       }
-      range.value=0;read();
+      const last=run;
+      run=null;
+      button.textContent=t('Iniciar puxada');
+      auto.disabled=stick.disabled=false;
+      range.disabled=false;
+      hint.textContent=done?t('Puxada concluída')+' · '+last.seconds.toFixed(2)+' s':
+        t(manual?'Troque com − e + ou com as setas ↓ ↑.':'Aceleração total com trocas automáticas.');
+      show(done?last.car:idle);
+    }
+    function mode(value){
+      manual=value;
+      stick.setAttribute('aria-pressed',String(manual));
+      auto.setAttribute('aria-pressed',String(!manual));
+      down.hidden=up.hidden=!manual;
+      stop();
+    }
+    auto.onclick=()=>mode(false);stick.onclick=()=>mode(true);
+    down.onclick=()=>run?.shift(-1);up.onclick=()=>run?.shift(1);
+    function keyboard(event){
+      if(!run||!manual||!['ArrowUp','ArrowDown','+','-'].includes(event.key))return;
+      event.preventDefault();event.stopPropagation();
+      if(!event.repeat)run.shift(['ArrowUp','+'].includes(event.key)?1:-1);
+    }
+    function onHidden(){if(document.hidden)end(false);}
+    function end(done){
+      document.removeEventListener('keydown',keyboard,true);
+      document.removeEventListener('visibilitychange',onHidden);
+      stop(done);
+    }
+    range.oninput=read;
+    button.onclick=()=>{
+      if(run)return end(false);
+      run=window.createNeuroDynoRun(loadout,manual);
+      const car=run.car;
+      car.skin=window.NeuroGarage?.getSkin?.();
+      if(get('race-sound')?.checked&&window.createNeuroAudio){
+        audio=window.createNeuroAudio();
+        audio.setVolume(Number(get('race-volume').value)/100);
+        audio.unlock();
+      }
+      document.addEventListener('keydown',keyboard,true);
+      document.addEventListener('visibilitychange',onHidden);
+      if(window.innerHeight<=480)root.closest('.workshop-layout')?.scrollIntoView({block:'start'});
+      button.textContent=t('Parar teste');
+      auto.disabled=stick.disabled=range.disabled=true;
+      let previous=performance.now(),distance=0,remaining=0;
+      function tick(now){
+        if(!panel.getClientRects().length||document.hidden||!run)return end(false);
+        remaining+=Math.min(.15,Math.max(0,(now-previous)/1000));
+        previous=now;
+        let done=false;
+        while(remaining>=1/60&&!done){
+          done=run.step();
+          distance+=car.speed*54/3.6/60*4;
+          remaining-=1/60;
+        }
+        audio?.update(car,race,true);
+        window.NeuroGarage?.spinDyno(distance);
+        show(car);
+        range.value=Math.max(0,Math.round((car.rpm-1000)/25));
+        read();
+        if(done||run.seconds>=60)return end(done);
+        frame=requestAnimationFrame(tick);
+      }
       frame=requestAnimationFrame(tick);
     };
-    return (installed,draft)=>{
-      stop();
+    mode(false);
+    function refresh(installed,draft){
+      end(false);
+      loadout={...draft};
       const different=Object.keys(installed).some(k=>installed[k]!==draft[k]);
       const parts=window.NeuroTuning.parts.filter(p=>p.id===draft[p.slot]&&p.id!==installed[p.slot]);
-      find('.dyno-info').textContent=different?t('Instalado → Prévia')+' · '+parts.map(p=>t(p.name)).join(', '):t('Fábrica → Instalado');
+      find('.dyno-info span').textContent=t(different?'Instalado → Prévia':'Fábrica → Instalado');
+      const list=find('.dyno-info span:last-child');
+      list.replaceChildren();
+      for(const part of parts){
+        const name=document.createElement('span');
+        name.textContent=t(part.name);
+        list.append(' · ',name);
+      }
       before=sweep(different?installed:null);after=sweep(draft);
       [before,after].forEach((points,j)=>['power','torque'].forEach((key,k)=>{
         paths[j*2+k].setAttribute('d',points.map((p,i)=>(i?'L':'M')+x(i)+' '+y(p[key]).toFixed(2)).join(''));
       }));
       read();
-    };
+    }
+    refresh.stop=()=>end(false);
+    return refresh;
   }
   window.NeuroDyno={sweep,mount};
 })();

@@ -10,6 +10,26 @@ const swapped=workshop.select(bought.workshop,{part:'supercharger'},1000);
 assert.equal(swapped.workshop.equipped.induction,'supercharger');assert(swapped.workshop.owned.includes('turbo'));
 new Function('window',fs.readFileSync(path.join(__dirname,'..','neurodrive-dyno.js'),'utf8'))(api);
 const sweep=api.NeuroDyno.sweep;
+function pull(parts,manual=false){
+ const run=api.createNeuroDynoRun(parts,manual);
+ for(let i=0;i<3600;i++){
+   if(manual&&run.car.limiter)run.shift(1);
+   if(run.step())break;
+ }
+ assert.equal(run.car.gear,6);
+ assert(run.car.limiter&&run.seconds<60);
+ return run.seconds;
+}
+assert(pull({induction:'turbo'})<pull({}));
+pull({},true);
+const manual=api.createNeuroDynoRun({},true);
+for(let i=0;i<200;i++)manual.step();
+assert.equal(manual.car.gear,1);
+assert(manual.shift(1));
+assert(!manual.shift(1));
+for(let i=0;i<120;i++)manual.step();
+assert(!manual.shift(-1));
+assert(!api.createNeuroDynoRun({}).shift(1));
 const stock=sweep(),turbo=sweep({induction:'turbo'});
 assert.deepEqual(stock,sweep({cooling:'intercooler'}));
 assert.equal(stock[0].rpm,1000);

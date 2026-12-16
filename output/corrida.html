@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="neurodrive-race.css">
     <script src="vendor/three.min.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css">
     <script src="neuro-pista-track.js" defer></script>
+    <script src="neurodrive-bay.js" defer></script>
     <script src="neurodrive-engine-preview.js" defer></script>
     <script src="neurodrive-night.js" defer></script><script src="neuro-pista-3d.js" defer></script>
     <script src="neurodrive-tuning.js" defer></script><script src="neurodrive-race-engine.js" defer></script><script src="neurodrive-vehicles.js" defer></script>
@@ -331,7 +332,7 @@
               </section>
             </div>
             </div>
-            <div id="garage-store-screen" hidden><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button></nav>
+            <div id="garage-store-screen" hidden><nav class="workshop-nav" aria-label="Oficina"><button type="button" id="workshop-tab-paint" aria-pressed="true">Pinturas</button><button type="button" id="workshop-tab-style" aria-pressed="false">Visual</button><button type="button" id="workshop-tab-engine" aria-pressed="false">Motor</button><button type="button" id="workshop-tab-dyno" aria-pressed="false">Dinamômetro</button></nav>
             <div class="workshop-balance"><button class="btn" type="button" id="workshop-jump">Ver pinturas</button><span id="garage-store-balance"></span><button class="btn" id="garage-store-login">Entrar para comprar</button></div>
             <div class="workshop-layout"><section class="garage-showroom" aria-label="Vitrine 3D de pinturas">
               <div class="garage-showroom-heading"><strong id="garage-preview-name">Escolha uma pintura</strong><span>PRÉVIA 3D</span></div>
@@ -361,7 +362,7 @@
               </div>
               <button type="button" class="btn" id="garage-listen">Ouvir ronco</button>
               <button type="submit" class="btn btn-primary" id="garage-custom-save">Salvar personalização</button>
-            </form><section id="workshop-engine" hidden></section></div>
+            </form><section id="workshop-engine" hidden></section><section id="workshop-dyno" hidden></section></div>
             </div>
             <button class="btn" id="garage-retry" type="button" hidden>Tentar conectar novamente</button>
           </section>

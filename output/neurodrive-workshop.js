@@ -5,10 +5,12 @@
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=t(text);if(cls)n.className=cls;return n;};
  function select(value){
   if(section!==value){
-   if(section==='engine'){draft=window.NeuroTuning.normalize(profile?.workshop?.equipped);refreshDyno?.(draft,draft);window.NeuroGarage?.previewEngine?.(draft);}
+   if(section==='dyno')refreshDyno?.stop();
+   if(['engine','dyno'].includes(section)&&!['engine','dyno'].includes(value)){draft=window.NeuroTuning.normalize(profile?.workshop?.equipped);refreshDyno?.(draft,draft);window.NeuroGarage?.previewEngine?.(draft);}
    get('workshop-tab-'+value)?.closest('nav')?.scrollIntoView({block:'start'});
   }
   section=value;
+  get('garage-store-screen').dataset.section=value;
   const jump=get('workshop-jump');
   if(jump){jump.textContent=t(value==='engine'?'Ver categorias':value==='style'?'Editar visual':'Ver pinturas');jump.onclick=()=>get(value==='style'?'garage-customization':'workshop-'+value)?.scrollIntoView({block:'start'});}
   if(value==='engine')requestAnimationFrame(function fill(){
@@ -18,20 +20,23 @@
    const url=window.NeuroGarage?.partImage?.(image.dataset.part);
    if(url){image.src=url;requestAnimationFrame(fill);}
   });
-  window.NeuroGarage?.setWorkshopView?.(value==='engine');
-  for(const id of ['paint','style','engine']){
+  if(value==='dyno'&&window.innerHeight<=480){
+   requestAnimationFrame(()=>{if(section==='dyno')get('workshop-dyno').closest('.workshop-layout')?.scrollIntoView({block:'start'});});
+  }
+  window.NeuroGarage?.setWorkshopView?.(value==='engine',value==='dyno');
+  for(const id of ['paint','style','engine','dyno']){
    get('workshop-tab-'+id)?.setAttribute('aria-pressed',String(id===value));
    const panel=get(id==='style'?'garage-customization':'workshop-'+id);
    if(panel)panel.hidden=id!==value;
   }
  }
- for(const id of ['paint','style','engine'])if(get('workshop-tab-'+id))get('workshop-tab-'+id).onclick=()=>select(id);
+ for(const id of ['paint','style','engine','dyno'])if(get('workshop-tab-'+id))get('workshop-tab-'+id).onclick=()=>select(id);
  window.NeuroWorkshop={render(player,act,busy){
   profile=player;buy=act;
   const root=get('workshop-engine');if(!root||!window.NeuroTuning)return;
   const key=JSON.stringify([player?.username,player?.coins,player?.workshop,busy,document.documentElement.lang]);
   if(key===lastKey)return;lastKey=key;
-  const dynoOpen=root.querySelector?.('.dyno')?.open;
+  refreshDyno?.stop();
   root.replaceChildren();
   root.append(node('p','As peças valem no solo e online. Trocas entram na próxima largada. Mais potência exige cuidado nas curvas.','workshop-note'));
   const equipped=window.NeuroTuning.normalize(player?.workshop?.equipped),owned=player?.workshop?.owned||[];
@@ -74,15 +79,12 @@
      }
     };
     const preview=node('button','Ver montagem','btn secondary');preview.type='button';
-    preview.onclick=()=>{draft={...draft,[slot]:part.id};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(part.name);get('garage-preview-note').textContent=previewNote.textContent;const showGraph=root.querySelector?.('.dyno[open]');
-      const target=showGraph?root:get('garage-preview-canvas');
-      target?.scrollIntoView?.({block:showGraph?'start':'center',behavior:'smooth'});};
+    preview.onclick=()=>{draft={...draft,[slot]:part.id};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(part.name);get('garage-preview-note').textContent=previewNote.textContent;get('garage-preview-canvas')?.scrollIntoView?.({block:'center',behavior:'smooth'});};
     item.append(button,preview);list.append(item);
    }group.append(list);root.append(group);
   }
   choose(category);root.append(summary);
-  refreshDyno=window.NeuroDyno?.mount(root);
-  if(dynoOpen)root.querySelector('.dyno').open=true;
+  refreshDyno=window.NeuroDyno?.mount(get('workshop-dyno'));
   refreshDyno?.(equipped,draft);
   select(section);
  }};

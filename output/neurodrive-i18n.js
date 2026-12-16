@@ -2,6 +2,8 @@
 (() => {
   'use strict';
   const dictionary = {
+"Iniciar puxada":"Start pull","Puxada concluída":"Pull complete","Troque com − e + ou com as setas ↓ ↑.":"Shift with − and + or the ↓ ↑ keys.","Aceleração total com trocas automáticas.":"Full throttle with automatic shifts.","Reduzir marcha":"Shift down","Subir marcha":"Shift up","Automático":"Automatic",
+
 
   "Aerofólio": "Rear spoiler",
   "Original": "Stock",

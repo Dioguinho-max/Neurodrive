@@ -1863,7 +1863,12 @@
         let azimuth = 0.7, elevation = 0.4, disposed = false, lastWidth = 0, lastHeight = 0;
         let workshopView=false,previewZoom=1,focusSlot='';
         const partImages=new Map();
-        let enginePreview;
+        let enginePreview,bay,dynoView=false;
+        function resetView(){
+          previewZoom=1;focusSlot='';
+          azimuth=dynoView?1.12:.7;
+          elevation=dynoView?.21:workshopView?.51:.4;
+        }
         function draw() {
           if (disposed) return;
           const width = Math.max(1, previewCanvas.clientWidth || 600), height = Math.max(1, previewCanvas.clientHeight || 300);
@@ -1872,17 +1877,25 @@
             lastWidth = width; lastHeight = height;
           }
           const rear=workshopView&&focusSlot==='exhaust';
-          const x=workshopView?(rear?-6:4.8):0,y=workshopView?(rear?1.8:4.7):3;
-          const radius=previewZoom*(workshopView?Math.max(15,15/view.aspect):view.aspect<1.4?44:35);
+          const closeup=workshopView&&focusSlot;
+          const x=closeup?(rear?-6:4.8):0,y=closeup?(rear?1.8:4.7):workshopView?4:3;
+          const radius=previewZoom*(closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):view.aspect<1.4?44:35);
           view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,Math.sin(azimuth)*radius*Math.cos(elevation));
-          view.lookAt(x,y,0); previewRenderer.render(previewScene, view);
+          bay?.frame(view.position);view.lookAt(x,y,0); previewRenderer.render(previewScene, view);
         }
         return {
           draw,
-          setWorkshop(open,loadout) {
+          spinDyno(distance){if(dynoView&&bay){bay.spin(distance);draw();}},
+          setWorkshop(open,loadout,dyno=false) {
+            if((open||dyno)&&!bay)bay=window.createNeuroBay?.(THREE,previewScene,previewWheels);
+            platform.visible=!(bay&&(open||dyno));
+            bay?.show(open||dyno,dyno);
+            if(dyno!==dynoView)bay?.spin(0);
             if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw(),roundedBox);
-            if(open!==workshopView){previewZoom=1;focusSlot='';azimuth=.45;elevation=open?.93:.4;}
-            workshopView=open;enginePreview?.set(loadout||{});enginePreview?.open(open);
+            const changed=open!==workshopView||dynoView!==dyno;
+            dynoView=dyno;workshopView=open;
+            if(changed)resetView();
+            enginePreview?.set(loadout||{});enginePreview?.open(open);
             for(const part of previewScene.children)if(part.userData.ceilingFixture)part.visible=!open;
             draw();
           },
@@ -1910,7 +1923,7 @@
             enginePreview?.set(loadout);draw();
           },
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },
-          reset() { previewZoom=1;focusSlot='';azimuth=workshopView?.45:.7;elevation=workshopView?.93:.4; draw(); },
+          reset() { resetView(); draw(); },
           setSkin(skin) {
             const matte = skin.finish === 'matte', metallic = skin.finish === 'metallic';
             for (const part of model.children.filter((part, index) => index === 0 || index === 2 || part.userData.paint)) {
@@ -1930,7 +1943,7 @@
             decorateCar(model,skin.customization,true);
             draw();
           },
-          dispose() { disposed = true; enginePreview?.dispose(); const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
+          dispose() { disposed = true; bay?.dispose(); enginePreview?.dispose(); const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
         };
       },
       dispose() {

@@ -13,7 +13,7 @@
   let attempt = null;
   let identity = 0;
   let capabilities = { localRewards: true, online: false };
-  let previewFactory, showroom, previewSkin, previewDrag, workshopOpen=false, engineDraft;
+  let previewFactory, showroom, previewSkin, previewDrag, workshopOpen=false, dynoOpen=false, engineDraft;
   let comparing = false, customizationStamp='', assemblyToken=0;
   function customizedSkin(skin, draft=false) {
     if(!skin)return null;
@@ -102,7 +102,7 @@
       try {
         showroom ||= previewFactory(get('garage-preview-canvas'));
         showroom.setSkin(customizedSkin(skin,true));
-        showroom.setWorkshop?.(workshopOpen,engineDraft||player?.workshop?.equipped);
+        showroom.setWorkshop?.(workshopOpen,engineDraft||player?.workshop?.equipped,dynoOpen);
         get('garage-preview-note').textContent = 'Arraste para girar • Setas do teclado também funcionam • Prévia sem compra';
       } catch {
         showroom?.dispose(); showroom = null;
@@ -206,7 +206,12 @@
       get('garage-preview-note').textContent=(window.NeuroI18n?.t('Montagem')||'Montagem')+' · '+(window.NeuroI18n?.t(name)||name);
       setTimeout(()=>{if(token===assemblyToken&&page==='store'&&workshopOpen){engineDraft=after;showroom?.playInstallation?.(before,after,slot);}},120);
     },
-    setWorkshopView(open) { if(!open)assemblyToken++;workshopOpen=open; showroom?.setWorkshop?.(open,engineDraft||player?.workshop?.equipped); }, previewEngine(loadout,slot) { assemblyToken++;engineDraft=loadout; showroom?.previewEngine?.(loadout,slot); }, getPlayer: () => player, refresh:connect, completeTutorial: async () => {
+    spinDyno(distance){showroom?.spinDyno?.(distance);},
+    setWorkshopView(open,dyno=false) {
+      if(!open)assemblyToken++;
+      workshopOpen=open;dynoOpen=dyno;
+      showroom?.setWorkshop?.(open,engineDraft||player?.workshop?.equipped,dyno);
+    }, previewEngine(loadout,slot) { assemblyToken++;engineDraft=loadout; showroom?.previewEngine?.(loadout,slot); }, getPlayer: () => player, refresh:connect, completeTutorial: async () => {
     const username=player?.username;
     if(!username)throw new Error('Entre na conta para salvar as instruções.');
     const result=await request('tutorial/complete',{});

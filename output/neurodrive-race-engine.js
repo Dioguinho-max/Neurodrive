@@ -114,6 +114,34 @@
     else car.rpm = targetRpm;
   }
 
+  // Bancada isolada da corrida. O rolo usa a velocidade das rodas a 60 Hz.
+  window.createNeuroDynoRun = (tuning,manual=false) => {
+    const car={player:true,vehicle:'balanced',manual,gear:1,speed:0,rpm:900,brake:0,throttle:0,
+      cutTicks:0,shiftTicks:0,tuning:window.NeuroTuning.normalize(tuning)};
+    let ticks=0,finished=false;
+    function canShift(direction){
+      const gear=car.gear+direction;
+      return manual&&!finished&&!car.shiftTicks&&gear>=1&&gear<=gearLimits.length&&
+        (direction===1||direction===-1&&car.speed*54<=gearLimits[gear-1]*vehicle(car).speed/205);
+    }
+    return {
+      car,canShift,
+      shift(direction){
+        if(!canShift(direction))return false;
+        car.gear+=direction;car.shiftTicks=14;car.cutTicks=0;
+        return true;
+      },
+      step(){
+        if(finished)return true;
+        updatePowertrain(car,1,MAX_RACE_SPEED,false);
+        ticks++;
+        finished=car.gear===gearLimits.length&&car.limiter;
+        return finished;
+      },
+      get seconds(){return ticks/60;}
+    };
+  };
+
   function advanceCar(track, car, steering, pedal, maximumSpeed, allowReverse = true, handbrake = false) {
     car.impact = (car.impact || 0) * 0.86;
     if (car.driftMode) {
