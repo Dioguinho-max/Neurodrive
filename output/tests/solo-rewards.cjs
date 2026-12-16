@@ -2,8 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'..',file),'utf8'))(api);
 (async()=>{
+ let saved;
  let now=100000,awards=0,last,submitted,refresh=0;
- const service=require('../../server/solo.cjs')({award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
+ const service=require('../../server/solo.cjs')({saveCondition:async(id,value)=>{saved=value;},award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
  const player={username:'tester',workshop:{equipped:{induction:'turbo',ecu:'ecu-stock',exhaust:'exhaust-stock'}}};
  const host={NeuroGarage:{getPlayer:()=>player,refresh:async()=>refresh++}};
  const fetch=async(url,options)=>{
@@ -28,6 +29,11 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
   await assert.rejects(service.finish(2,submitted),/expirada/);
  }
  assert.equal(awards,3);assert.equal(refresh,3);
+ assert(saved.oil<100&&saved.piston<100);
+ const broken={...player,workshop:{...player.workshop,condition:{piston:0}}};
+ const failure=service.start(1,{mode:'race',track:'veloz',difficulty:'normal',laps:1,vehicle:'balanced',weather:'dry',tuning:player.workshop.equipped},broken);
+ const retired=await service.finish(1,{ticket:failure.ticket,frames:Buffer.alloc(181*5).toString('base64')});
+ assert.equal(retired.reward,0);assert.equal(saved.piston,0);
  const config={track:'veloz',difficulty:'normal',mode:'survival',laps:1,weather:'dry',vehicle:'balanced',tuning:player.workshop.equipped};
  const session=service.start(1,config,player);
  await assert.rejects(service.finish(1,{ticket:session.ticket,frames:Buffer.alloc(905).toString('base64')}),/Duração|concluída/);

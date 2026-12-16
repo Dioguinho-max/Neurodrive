@@ -283,6 +283,15 @@ A garagem tem abas **Pinturas**, **Visual** e **Motor**, com filtros para pintur
 
 Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Conquistas concedem bônus adicionais uma única vez. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
 
+### Manutenção e testes de motor
+
+Em **Garagem → Dinamômetro → Manutenção**, confira a vida útil das peças e o nível dos fluidos. A conta guarda o desgaste das corridas regulares solo validadas e online. Classificação, desafios e testes na oficina preservam as peças. Visitantes começam cada prova com o motor revisado.
+
+- Na puxada, freie com **S** ou **Frear**. Com os rolos parados, segure freio e acelerador para ouvir o corte em 8.000 rpm.
+- Água comum custa 5 moedas e exige mais paradas. O aditivo custa 25. A junta desgastada acelera a perda de fluido e os anéis gastos produzem fumaça e aumentam o consumo de óleo.
+- Chame os boxes com **B** ou pelo celular. A equipe troca os pneus, completa os fluidos e substitui filtros, velas, cabos, bomba e correia abaixo de 25%. O atendimento leva de 8 a 12 segundos.
+- Quebras de pistão, anéis, virabrequim, cabeçote ou junta levam o carro de volta à garagem e encerram a prova sem prêmio. Troque a peça na oficina antes de correr de novo.
+
 Em **Garagem → Dinamômetro**, escolha o câmbio e pressione **Iniciar puxada**. Segure **W** ou o botão **Acelerar** para girar os rolos. Solte para reduzir o giro. O tempo começa na primeira acelerada. No manual, troque com os botões − e + ou as setas ↓ e ↑. Fora da puxada, arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro Equilibrado com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.
 
 A oficina tem prévia 3D com capô aberto, motor e tubulações visíveis. Use **Ver montagem** para experimentar visualmente turbo, supercharger, ECU e escapamento, com animação de retirada e instalação, sem gastar moedas. A compra é feita separadamente. A vitrine respeita a preferência de movimento reduzido e não adiciona esses detalhes aos carros durante a corrida.

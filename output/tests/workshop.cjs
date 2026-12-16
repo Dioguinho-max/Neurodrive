@@ -89,6 +89,11 @@ for(const mode of ['race','survival','overtake','drift','lap-challenge','drift-c
   assert(pair.every(r=>r.status===200&&r.player.coins===50),'Concurrent purchases charge once');
   assert.equal((await request('workshop',{part:'ecu-stock'})).player.coins,50);
   assert.equal((await request('workshop',{part:'ecu-sport'})).player.workshop.equipped.ecu,'ecu-sport');
+  const water=await request('workshop',{service:'water'});
+  assert.equal(water.player.coins,45);assert.equal(water.player.workshop.condition.fluid,'water');
+  assert.equal((await request('workshop',{part:'ecu-stock'})).player.workshop.condition.fluid,'water');
+  assert.equal((await request('workshop',{service:'mix'})).player.coins,20);
+  assert.equal((await request('workshop',{service:'crank'})).status,409);
   now+=1800001;const old=(await request('me')).player;assert(old.serverNow-old.createdAt>1800000);
   console.log('OK: authenticated workshop, atomic purchases, equipment switching, account timestamps, engine performance and difficulty rewards.');
  }finally{await new Promise(r=>server.close(r));}

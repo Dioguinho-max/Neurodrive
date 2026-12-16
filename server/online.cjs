@@ -6,7 +6,7 @@ const catalog = require('./catalog.cjs');
 const {modes:challengeModes,createChallenge,scoreSession}=require('./challenges.cjs');
 const { createOnlineClock } = require('./online-clock.cjs');
 const engine = {};
-for (const file of ['neuro-pista-track.js', 'neurodrive-tuning.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
+for (const file of ['neuro-pista-track.js', 'neurodrive-tuning.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
 
 function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
@@ -122,7 +122,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (!room.peers.size) { clearInterval(room.timer); rooms.delete(room.code); }
   }
   function eligibleReward(room,car){
-    if(room.stage!=='race'||!car.player||car.disconnected||!car.done)return false;
+    if(room.stage!=='race'||!car.player||car.disconnected||car.engineFailure||!car.done)return false;
     if(!challengeModes.includes(room.mode)||room.mode==='sprint')return car.finishTime!==null;
     return room.race.phase==='finished'&&Number.isInteger(car.place)&&(room.mode==='survival'?car.progress>100&&car.driveTicks>120:room.mode==='drift-challenge'?car.challengeScore>0:car.challengeBest>0);
   }
@@ -208,6 +208,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           for (const car of room.race.cars) {
             const prior = qualifiers.find(item => item.id === car.id);
             Object.assign(car, { tuning:prior.tuning, accountId: prior.accountId, name: prior.name, manual: prior.manual, vehicle:prior.vehicle, skin: prior.skin });
+            if(car.player)engine.NeuroMaintenance.attach(car,peers.find(p=>p.id===car.accountId)?.profile.workshop?.condition);
             if (prior.disconnected) Object.assign(car, { disconnected: true, done: true, speed: 0 });
           }
           room.stage = 'race';
@@ -229,6 +230,10 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         room.stage = 'waiting'; room.waitTicks = 600;
       }
       for (const car of room.race.cars) {
+        if(car.condition&&!car.disconnected&&(car.done||room.race.phase==='finished')&&!car.serviceSaved&&store.saveCondition){
+          car.serviceSaved=true;
+          store.saveCondition(car.accountId,car.condition).catch(()=>{car.serviceSaved=false;});
+        }
         if (!eligibleReward(room,car)) continue;
         const status = room.rewards.get(car.id) || {};
         if (status.saved || status.pending || Date.now() < (status.retry || 0)) continue;

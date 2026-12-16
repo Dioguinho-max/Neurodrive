@@ -123,3 +123,26 @@
  #race-menu[open][data-page="store"]{display:block!important}
  #race-menu[data-page="store"] .menu-hero{height:auto;min-height:max-content;margin-bottom:14px}
 }
+
+#workshop-dyno [hidden]{display:none!important}
+#workshop-dyno .dyno-controls.running .dyno-brake{background:#57252e;color:#ffdbd9;border-color:#d56872;font-size:15px;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#workshop-dyno .dyno-controls.running .dyno-brake[aria-pressed=true]{background:#b22c42}
+#workshop-dyno .dyno-controls.running{gap:5px}
+.dyno small{display:block;margin-top:9px;color:#ccdee6;line-height:1.45}
+.service-menu{padding:16px;border-radius:12px;border:1px solid #395766;background:#0c1924}
+.service-menu h4{margin:20px 0 6px;color:#99f0c8;font-size:17px}
+.service-menu p{font-size:14px;color:#c4d5dd;line-height:1.45;margin:4px 0 10px}
+.service-menu>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #263744;font-size:14px;font-weight:650}
+.service-menu>div>div{flex:1}
+.service-menu progress{display:block;accent-color:#82ebc4;width:100%;height:10px;margin-top:5px}
+.service-menu [data-low=true] progress{accent-color:#ff846f}
+.service-menu [data-low=true]{color:#ffab92}
+.service-menu button{background:#17423e;color:#a9ffdf;border:1px solid #529d88;border-radius:7px;padding:9px;min-height:44px;font-weight:700;cursor:pointer}
+.service-menu button+button{margin-left:6px}
+.service-menu button:disabled{opacity:.5;cursor:default}
+@media(max-width:480px){
+ #workshop-dyno .dyno-controls.running .btn{min-width:39px;padding:4px 6px}
+ #workshop-dyno .dyno-controls.running .dyno-pedal{min-width:68px}
+ #workshop-dyno .dyno-live{gap:6px}
+ #workshop-dyno .dyno-live strong{font-size:17px}
+}

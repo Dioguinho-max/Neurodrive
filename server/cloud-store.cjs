@@ -69,6 +69,13 @@ class CloudStore {
     return { createdAt:Number(player.created_at),serverNow:Date.now(),workshop:player.workshop||{}, customization: player.customization || {}, tutorialComplete: player.tutorial_complete === true, username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, coins: player.coins, equipped: player.equipped, owned, stats, bestLaps,
       achievements, progression: progression.list((await this.pool.query('SELECT code,progress,achieved FROM neurodrive.progression WHERE player_id=$1', [id])).rows), nextBonusAt: Number(player.last_bonus) ? Number(player.last_bonus) + 86400000 : 0 };
   }
+  async saveCondition(id,condition){
+    await this.transaction(async db=>{
+      const row=(await db.query('SELECT workshop FROM neurodrive.players WHERE id=$1 FOR UPDATE',[id])).rows[0];
+      const next=require('./workshop.cjs').record(row.workshop||{},condition);
+      await db.query('UPDATE neurodrive.players SET workshop=$1::jsonb WHERE id=$2',[JSON.stringify(next),id]);
+    });
+  }
   async workshop(id,data){
     await this.transaction(async db=>{
       const row=(await db.query('SELECT coins,workshop FROM neurodrive.players WHERE id=$1 FOR UPDATE',[id])).rows[0];

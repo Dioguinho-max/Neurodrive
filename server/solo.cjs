@@ -14,7 +14,7 @@ module.exports=function createSolo(store,clock=Date.now){
   const tuning=require('./workshop.cjs').normalize(profile?.workshop?.equipped);
   const supplied=require('./workshop.cjs').normalize(data.tuning);
   if(JSON.stringify(tuning)!==JSON.stringify(supplied))throw fail(409,'A oficina mudou. Atualize sua conta antes de iniciar.');
-  const config={mode:data.mode,track:data.track,difficulty:data.difficulty,laps:data.laps,vehicle:data.vehicle,
+  const config={maintenance:data.mode==='race'?(profile?.workshop?.condition||{}):null,mode:data.mode,track:data.track,difficulty:data.difficulty,laps:data.laps,vehicle:data.vehicle,
    weather:data.mode==='survival'?'dry':data.weather,tuning,transmission:data.transmission==='manual'?'manual':'automatic',
    grid:Array.isArray(data.grid)?[...new Set(data.grid.filter(n=>Number.isInteger(n)&&n>=1&&n<=6))]:[]};
   const attempt={token:crypto.randomBytes(24).toString('hex'),at:clock(),config};
@@ -50,6 +50,8 @@ module.exports=function createSolo(store,clock=Date.now){
     w.once('exit',code=>{clearTimeout(timeout);if(code!==0)reject(fail(400,'Validação interrompida.'));});
    });
    if(result.error)throw fail(400,'A disputa não foi concluída com comandos válidos.');
+   if(result.condition)await store.saveCondition?.(id,result.condition);
+   if(result.engineFailure)return s.result={reward:0,reason:'Abandono por falha mecânica.'};
    if(!result.participated)return s.result={reward:0,reason:'Participe ativamente para ganhar moedas.'};
    const reward=await store.award(id,'solo:'+s.token,s.config.mode==='race'?s.config.laps:1,result.place,s.config.mode,
     {...result,difficulty:s.config.difficulty,track:s.config.track,progression:s.config.mode==='race'});

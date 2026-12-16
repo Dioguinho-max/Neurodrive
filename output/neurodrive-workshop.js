@@ -86,6 +86,7 @@
   choose(category);root.append(summary);
   refreshDyno=window.NeuroDyno?.mount(get('workshop-dyno'));
   refreshDyno?.(equipped,draft);
+  window.NeuroDyno?.serviceMenu(get('workshop-dyno'),player,act,busy,refreshDyno.stop);
   select(section);
  }};
 })();

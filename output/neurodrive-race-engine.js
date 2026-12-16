@@ -105,7 +105,7 @@
     const traction = weatherGripFactor(car);
     const boostForce=window.NeuroTuning?.force(car,pedal)||1;
     const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake
-      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * boostForce
+      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * boostForce * (car.enginePower??1)
         * (car.player ? 1 : 1 + ((car.aiPower || 1) - 1) * (1 - .8 * clamp(car.wetness || 0, 0, 1)));
     car.speed = clamp(car.speed + force - drag, 0, maximumSpeed);
     const targetRpm = clamp(900 + car.speed * 54 / (gearLimits[car.gear - 1]*ratio) * (REV_LIMIT - 900), 900, REV_LIMIT);
@@ -115,9 +115,13 @@
   }
 
   // Bancada isolada da corrida. O rolo usa a velocidade das rodas a 60 Hz.
-  window.createNeuroDynoRun = (tuning,manual=false) => {
+  window.createNeuroDynoRun = (tuning,manual=false,condition) => {
     const car={player:true,vehicle:'balanced',manual,gear:1,speed:0,rpm:900,brake:0,throttle:0,
       cutTicks:0,shiftTicks:0,tuning:window.NeuroTuning.normalize(tuning)};
+    if(condition){
+      window.NeuroMaintenance.attach(car,condition);
+      window.NeuroMaintenance.update(car,0);
+    }
     let ticks=0,finished=false;
     function canShift(direction){
       const gear=car.gear+direction;
@@ -131,12 +135,22 @@
         car.gear+=direction;car.shiftTicks=14;car.cutTicks=0;
         return true;
       },
-      step(throttle=0){
+      step(throttle=0,braking=0){
         if(finished)return true;
-        const pedal=clamp(throttle,0,1);
-        updatePowertrain(car,pedal,MAX_RACE_SPEED,false);
+        const pedal=clamp(throttle,0,1),brake=clamp(braking,0,1);
+        if(car.engineFailure){car.rpm=0;return false;}
+        const rev=brake>0&&car.speed===0;
+        const previous=car.rpm;
+        updatePowertrain(car,brake>0?-brake:pedal,MAX_RACE_SPEED,false);
+        if(rev){
+          car.throttle=pedal;
+          car.rpm=clamp(previous+(pedal?155:-110),900,REV_LIMIT);
+          car.limiter=car.rpm>=REV_LIMIT&&pedal>0;
+          if(car.limiter&&ticks%6<3)car.rpm-=120;
+        }
+        if(car.condition)window.NeuroMaintenance.update(car,0);
         if(pedal>0||ticks>0)ticks++;
-        finished=car.gear===gearLimits.length&&car.limiter;
+        finished=!brake&&car.gear===gearLimits.length&&car.limiter;
         return finished;
       },
       get seconds(){return ticks/60;}
@@ -565,6 +579,9 @@
       };
     });
 
+    if(options.maintenance&&!qualifying&&!overtake&&!survival&&!drift&&!options.online)
+      window.NeuroMaintenance?.attach(cars[0],options.maintenance);
+
     const drivingReview = drift ? null : window.createNeuroDrivingReview(cars, qualifying);
 
     function sensors(car) {
@@ -732,7 +749,7 @@
     function requestPit(id, compound) {
       if (drift) return false;
       const car = cars.find((candidate) => candidate.id === id);
-      if (!car || !car.tyreWearEnabled || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
+      if (!car || (!car.tyreWearEnabled&&!car.condition) || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
       if (compound !== undefined && !['dry', 'wet'].includes(compound)) return false;
       car.pitCompound = compound || car.tyreCompound || 'dry';
       car.pitRequested = !car.pitRequested;
@@ -770,6 +787,7 @@
         if (--car.pitTimer <= 0) {
           car.tyreLife = 1; car.tyreBurst = false; car.burstWheel = -1; car.tyreDistance = 0;
           car.tyreCompound = car.pitCompound || 'dry';
+          if(car.condition)window.NeuroMaintenance.repair(car);
           car.pitStops++; car.pitState = 'exit'; journey.node++;
         }
         return;
@@ -802,7 +820,9 @@
         if (distance > step + 0.0001) break;
         car.pitTrackProgress = p.s;
         if (car.pitState === 'entry' && journey.node === journey.stop) {
-          car.pitState = 'service'; car.pitTimer = 480; car.speed = 0;
+          car.pitState = 'service';
+          car.pitDuration=480+(car.engineFault?240:car.temperature>=100?120:0);
+          car.pitTimer=car.pitDuration; car.speed = 0;
           car.angle = pointAt(p.s).angle;
           break;
         }
@@ -834,6 +854,7 @@
       if (qualifying) return [...cars].sort((a, b) =>
         (a.bestLap ?? Infinity) - (b.bestLap ?? Infinity) || a.id - b.id);
       return [...cars].sort((a, b) => {
+        if(Boolean(a.engineFailure)!==Boolean(b.engineFailure))return a.engineFailure?1:-1;
         if (Boolean(a.disconnected) !== Boolean(b.disconnected)) return a.disconnected ? 1 : -1;
         if (a.done && b.done) return a.place - b.place;
         if (a.done) return -1;
@@ -918,6 +939,16 @@
         if(car.safetyControlled){car.manual=false;car.aiPower=1;if(car.gear===0)car.gear=1;}
         advanceCar(track, car, steering, pedal, car.safetyControlled ? 120/54 : car.player ? MAX_RACE_SPEED : aiSpeed, !command.noReverse, command.handbrake);
         car.manual=manual;car.aiPower=power;
+        if(car.condition){
+          window.NeuroMaintenance.update(car,Math.abs(car.speed)/track.length);
+          if(car.engineFailure){
+            const garage=track.pit.garage(car.id-1);
+            Object.assign(car,pointAt(garage.distance,garage.lane),{
+              speed:0,rpm:0,throttle:0,done:true,alive:false,place:cars.length,
+              recordLapInvalid:true,pitRequested:false,finishTime:null,progressionIncident:true
+            });
+          }
+        }
       }
 
       if (drift) {

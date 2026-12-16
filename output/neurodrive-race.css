@@ -289,3 +289,5 @@ body { overflow: hidden; }
 @media(max-width:900px),(pointer:coarse){#race-results[data-survival=true] #race-podium{gap:3px;margin:8px 0}.survival-result-row{padding:5px 9px;font-size:12px}.survival-result-row strong{font-size:15px}}
 
 #race-session { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; pointer-events:none; }
+
+.race-pit-panel[data-engine-warning=true] #race-pit-status,.race-pit-panel[data-engine-warning=true] #mobile-pit-toggle span{color:#ffac80;font-weight:700}

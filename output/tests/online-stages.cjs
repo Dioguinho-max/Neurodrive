@@ -24,9 +24,11 @@ function inbox(ws) {
 }
 (async () => {
   const server = http.createServer(), awards = [], records = [];
+  const conditions=[];
   let releaseAward;
   const online = attachOnline(server, { origin: 'http://test', store: {
-    profile: async id => ({ username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
+    saveCondition:async(id,s)=>conditions.push([id,s]),
+    profile: async id => ({ workshop:{condition:{oil:81}},username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
     award: async (...args) => { awards.push(args); return new Promise(resolve => { releaseAward = resolve; }); },
     saveRecord: async (...args) => { records.push(args); return {previous:47000,milliseconds:45000,improvement:2000,circuit:true,track:'serra',season:'beta-1'}; },
   } });
@@ -77,6 +79,7 @@ function inbox(ws) {
     assert.equal(race.cars.find(car => car.id === 6).progress, 0, 'Pole usa melhor volta');
     assert.equal(race.cars[0].progress, -150, 'Jogador conserva identidade no novo grid');
     assert(race.cars[1].disconnected && race.cars[1].done, 'DesconexÃ£o nÃ£o reaparece na largada');
+    assert.equal(race.cars[0].condition.oil,81);
     assert.equal(race.cars[0].completedLaps, 0); assert.equal(race.cars[0].tyreLife, 1);
     assert.equal(race.safetyCar.signal,'off');assert.equal(race.safetyCar.car.id,0);
     const live=races[1],track=engine.createNeuroTrack('serra');
@@ -94,6 +97,7 @@ function inbox(ws) {
     a.send({ type: 'rematch' }); assert.match((await a.next(m => m.type === 'error')).message, /recompensas/);
     releaseAward(70);
     await new Promise(resolve => setImmediate(resolve)); tick();
+    assert.equal(conditions.length,1);assert.equal(conditions[0][0],'a');
     assert.equal(awards.length, 1); assert.equal(awards[0][0], 'a'); assert.equal(awards[0][2], 5);
     a.send({ type: 'rematch', track: 'invalid' }); assert.match((await a.next(m => m.type === 'error')).message, /inválido/);
     a.send({ type: 'rematch', track: 'veloz' });

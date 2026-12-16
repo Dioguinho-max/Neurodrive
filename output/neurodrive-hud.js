@@ -62,8 +62,8 @@
             scored.add(this.stage);
             ranking.forEach((car, index) => {
               const entry = totals.get(car.id) || { id: car.id, name: car.name, points: 0, wins: 0 };
-              entry.points += [25, 18, 15, 12, 10, 8][index] || 0;
-              if (index === 0) entry.wins++;
+              if(!car.engineFailure)entry.points += [25, 18, 15, 12, 10, 8][index] || 0;
+              if (!car.engineFailure&&index === 0) entry.wins++;
               totals.set(car.id, entry);
             });
           },
@@ -116,7 +116,7 @@
     return (car, position, total, laps, elapsed, phase = 'racing') => {
     const panel = get('race-pit-panel');
     if (panel) {
-      panel.hidden = !car.tyreWearEnabled || car.done || phase === 'finished';
+      panel.hidden = (!car.tyreWearEnabled&&!car.condition) || car.done || phase === 'finished';
       panel.setAttribute('data-pit-active', String(Boolean(car.pitState || car.pitRequested)));
       const life = Math.ceil((car.tyreLife ?? 1) * 100);
       panel.setAttribute('data-condition', car.tyreBurst ? 'burst' : life <= 10 ? 'critical' : life <= 30 ? 'worn' : 'normal');
@@ -136,6 +136,12 @@
         : life <= 10 ? 'Pneus no limite! Troque antes de chegar a 0%.'
         : life <= 30 ? 'Aderência reduzida · planeje sua parada'
         : `${car.pitStops || 0} parada(s) · desgaste ativo`;
+      if(car.condition){
+        const en=window.NeuroI18n?.language?.startsWith('en');
+        get('race-pit-status').textContent=car.pitState==='service'?
+          (en?'Service + tires · ':'Revisão + pneus · ')+Math.ceil(car.pitTimer/60)+' s':window.NeuroMaintenance.status(car);
+        panel.dataset.engineWarning=String(!!car.engineFault);
+      }else delete panel.dataset.engineWarning;
       const button = get('race-pit-request');
       button.disabled = phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done);
       button.textContent = car.pitState ? 'Equipe trabalhando' : car.pitRequested ? 'Cancelar parada (B)' : 'Chamar boxes (B)';

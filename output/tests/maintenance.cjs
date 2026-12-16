@@ -1,0 +1,45 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const host={};
+for(const file of ['neuro-pista-track','neurodrive-tuning','neurodrive-maintenance','neurodrive-race-engine'])
+ new Function('window',fs.readFileSync(path.join(__dirname,'..',file+'.js'),'utf8'))(host);
+const m=host.NeuroMaintenance;
+const run=host.createNeuroDynoRun({},true);
+for(let i=0;i<80;i++)run.step(1);
+const speed=run.car.speed;
+for(let i=0;i<80;i++)run.step(0,1);
+assert(speed>0&&run.car.speed===0);
+for(let i=0;i<100;i++)run.step(1,1);
+assert(run.car.limiter&&run.car.rpm<=8000&&run.car.speed===0);
+const car=data=>{const c={rpm:5500,throttle:1};m.attach(c,data);return c;};
+const normal=car(),rings=car({rings:15}),gasket=car({gasket:15}),water=car({fluid:'water'});
+for(let i=0;i<3200;i++)for(const c of [normal,rings,gasket,water])m.update(c,.001);
+assert(rings.smoking&&rings.condition.oil<normal.condition.oil-30);
+assert(water.temperature>normal.temperature+10);
+assert(gasket.condition.coolant<normal.condition.coolant-50&&gasket.temperature>=115);
+m.repair(gasket);assert.equal(gasket.condition.coolant,100);assert(gasket.condition.gasket<20);
+const track=host.createNeuroTrack('serra');
+const race=host.createNeuroRace(track,'normal',{maintenance:{air:5,oil:28},laps:3});
+for(let i=0;i<180;i++)race.step({});
+const c=race.cars[0];
+Object.assign(c,track.pointAt(21),{speed:1,tyreLife:.3});
+assert(race.requestPit(1,'wet'));
+for(let i=0;i<3000&&!c.pitStops;i++)race.step({accelerate:true});
+assert.equal(c.pitStops,1);assert.equal(c.tyreCompound,'wet');assert.equal(c.condition.air,100);assert.equal(c.condition.oil,100);
+for(const key of ['piston','head','crank','rings','gasket']){
+ const bad=host.createNeuroRace(track,'normal',{maintenance:{[key]:0}});
+ for(let i=0;i<220;i++)bad.step({accelerate:true});
+ const player=bad.cars[0];
+ assert.equal(player.engineFailure,key);assert.equal(bad.phase,'finished');assert.equal(player.finishTime,null);
+ assert.equal(bad.standings().at(-1),player);
+ const g=track.pit.garage(0),p=bad.pointAt(g.distance,g.lane);
+ assert(Math.hypot(player.x-p.x,player.y-p.y)<.01);
+}
+const workshop=require('../../server/workshop.cjs');
+const saved=workshop.record({},rings.condition);
+const change=workshop.select(saved,{service:'rings'},200);
+assert.equal(change.workshop.condition.rings,100);
+assert.equal(workshop.record(change.workshop,rings.condition).condition.rings,100);
+assert.throws(()=>workshop.select(saved,{service:'invalid'},1000));
+assert.throws(()=>workshop.select(saved,{service:'piston'},0));
+assert.equal(workshop.select(saved,{service:'water'},5).price,5);
+console.log('OK: braking, rev cut, heat, smoke, pit repairs, retirement and maintenance validation.');

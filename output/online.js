@@ -342,14 +342,14 @@
           prediction ||= window.createOnlinePrediction(window.createNeuroTrack(trackId));
           prediction.receive(player, latest.phase, performance.now(), rtt);
           const qualifying = latest.stage === 'qualifying' || latest.stage === 'waiting';
-          const ranking = window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.rank(latest.cars,latest.mode) : [...latest.cars].sort((a, b) => Number(Boolean(a.disconnected)) - Number(Boolean(b.disconnected)) || (qualifying
+          const ranking = window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.rank(latest.cars,latest.mode) : [...latest.cars].sort((a, b) => Number(Boolean(a.disconnected||a.engineFailure)) - Number(Boolean(b.disconnected||b.engineFailure)) || (qualifying
             ? (a.bestLap ?? Infinity) - (b.bestLap ?? Infinity) || a.id - b.id
             : (a.place || 99) - (b.place || 99) || b.progress - a.progress));
           const nextRankingKey = JSON.stringify(ranking.map((car) => [car.id, car.name, car.disconnected, car.done, car.completedLaps, car.bestLap,car.challengeScore,car.challengeBest]));
           if (rankingKey !== nextRankingKey) {
           rankingKey = nextRankingKey;
           get('online-ranking').replaceChildren();
-          for (const car of ranking) { const li = document.createElement('li'); li.dataset.self = String(car.id === latest.self); li.textContent = `${car.name} · ${window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.value(car,latest.mode) : car.disconnected ? 'desconectado' : qualifying ? lapTime(car.bestLap) : car.done ? 'chegou' : `volta ${Math.min(latest.laps, car.completedLaps + 1)}/${latest.laps}`}`; get('online-ranking').append(li); }
+          for (const car of ranking) { const li = document.createElement('li'); li.dataset.self = String(car.id === latest.self); li.textContent = `${car.name} · ${window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.value(car,latest.mode) : car.disconnected ? 'desconectado' : qualifying ? lapTime(car.bestLap) : car.engineFailure?'DNF':car.done ? 'chegou' : `volta ${Math.min(latest.laps, car.completedLaps + 1)}/${latest.laps}`}`; get('online-ranking').append(li); }
           }
           get('online-hud').hidden = false;
           playerPosition = ranking.indexOf(player) + 1;
@@ -363,7 +363,8 @@
             : player.pitExit ? 'Saída automática dos boxes · classificação'
             : latest.phase === 'countdown' ? latest.countdown : latest.phase === 'finished' ? 'Prova encerrada'
             : qualifying ? player.completedLaps === 0 ? 'Classificação · aquecimento' : `Classificação · tentativa ${Math.min(2, player.completedLaps)}/2` : '';
-          if (!qualifying && !player.eliminated) updateSignals(player, latest);
+          if (player.engineFailure)get('race-banner').textContent='DNF · '+window.NeuroMaintenance.name(player.engineFailure);
+          else if (!qualifying && !player.eliminated) updateSignals(player, latest);
           if (latest.stage === 'waiting') {
             get('online-grid').hidden = false;
             get('online-grid-title').textContent = `Grid de largada · corrida em ${latest.waiting} s`;
@@ -375,18 +376,19 @@
             if (stageChanged) menu();
           }
           if (!qualifying && latest.phase === 'finished' && !displayedFinish) {
-            finalRanking = ranking; displayedFinish = true; get('online-lobby').close(); get('online-back').hidden = true;
+            finalRanking = ranking.filter(c=>!c.engineFailure); displayedFinish = true; get('online-lobby').close(); get('online-back').hidden = true;
             ceremonyElapsed = 0; ceremonyPrevious = null;
             get('neuro-race').setAttribute('data-ceremony', 'true');
             get('online-grid').hidden = false; get('online-grid-title').textContent = 'Classificação final';
             get('online-grid-rows').replaceChildren();
             for (const car of ranking) {
-              const li = document.createElement('li'); li.textContent = `${car.name} · ${car.disconnected ? 'Desconectado' : car.eliminated ? translated('Eliminado')+' · '+lapTime(car.eliminatedAt) : car.finishTime !== null ? lapTime(car.finishTime) : 'Em pista ao encerrar'}`;
+              const li = document.createElement('li'); li.textContent = `${car.name} · ${car.disconnected ? 'Desconectado' : car.engineFailure?'DNF · '+window.NeuroMaintenance.name(car.engineFailure):car.eliminated ? translated('Eliminado')+' · '+lapTime(car.eliminatedAt) : car.finishTime !== null ? lapTime(car.finishTime) : 'Em pista ao encerrar'}`;
               get('online-grid-rows').append(li);
             }
           }
           get('online-reward').textContent = player.rewardPending ? 'Salvando recompensa…' : player.reward !== undefined ? `Recompensa: ${player.reward} moedas. Seu saldo foi salvo na conta.` : latest.phase === 'finished' && !player.done ? 'Prova encerrada pelo limite de tempo. Sem recompensa.' : '';
           if (qualifying) get('online-reward').textContent = 'A classificação define o grid e não concede moedas.';
+          else if(player.engineFailure)get('online-reward').textContent=translated('Abandono por falha mecânica.')+' '+window.NeuroMaintenance.name(player.engineFailure);
           else if (player.done && player.place && !player.disconnected) get('online-reward').textContent = `🏁 Bandeirada · ${player.place}º lugar. ${get('online-reward').textContent}`;
           if(window.NeuroChallenges?.names[latest.mode] && latest.phase==='finished' && ceremonyElapsed!==null && !latest.cars.some(c=>c.place>0&&!c.disconnected)){ceremonyElapsed=null;renderer?.setCeremony?.(null);get('neuro-race').setAttribute('data-ceremony','false');menu();}
           challengeUI?.room(room);

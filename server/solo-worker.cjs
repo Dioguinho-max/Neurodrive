@@ -1,6 +1,6 @@
 'use strict';
 const {parentPort,workerData}=require('node:worker_threads'),fs=require('node:fs'),path=require('node:path'),engine={};
-for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'../output',file),'utf8'))(engine);
+for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-maintenance.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'../output',file),'utf8'))(engine);
 try{
  const {config,bytes}=workerData,race=engine.createNeuroRace(engine.createNeuroTrack(config.track),config.difficulty,config);
  for(let i=0;i<bytes.length;i+=5){
@@ -15,6 +15,6 @@ try{
  }
  const c=race.cars[0];
  if(race.phase!=='finished'||!c.done||!Number.isInteger(c.place))throw Error('unfinished');
- parentPort.postMessage({participated:c.progress>100&&c.driveTicks>120,place:c.place,elapsed:race.elapsed,clean:c.progressionTicks>0&&!c.progressionIncident,
+ parentPort.postMessage({condition:c.condition,engineFailure:c.engineFailure,participated:c.progress>100&&c.driveTicks>120,place:c.place,elapsed:race.elapsed,clean:c.progressionTicks>0&&!c.progressionIncident,
   rain:c.progressionTicks>0&&(c.progressionRainTicks||0)/c.progressionTicks>=.25});
 }catch{parentPort.postMessage({error:true});}

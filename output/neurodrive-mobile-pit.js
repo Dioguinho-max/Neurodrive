@@ -67,6 +67,7 @@
       toggle.disabled = disabled;
       title.textContent = car.pitState ? 'Nos boxes' : requested ? 'Cancelar boxes' : 'Boxes';
       status.textContent = car.tyreBurst ? 'PNEU ESTOURADO' : `${car.tyreCompound === 'wet' ? 'Chuva' : 'Seco'} · ${Math.ceil((car.tyreLife ?? 1) * 100)}%`;
+      if(car.condition&&car.engineFault)status.textContent=window.NeuroMaintenance.name(car.engineFault)+' · '+Math.round(car.temperature)+'°';
       for (const button of buttons) button.disabled = disabled || requested;
       if (disabled || requested || panel.hidden) close();
     },

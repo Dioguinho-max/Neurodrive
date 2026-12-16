@@ -42,7 +42,14 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
   db.exec(`CREATE TABLE IF NOT EXISTS drift_records (
     player_id INTEGER REFERENCES players(id), track TEXT NOT NULL, score INTEGER NOT NULL,
     combo INTEGER NOT NULL, setup TEXT NOT NULL, achieved INTEGER NOT NULL, PRIMARY KEY(player_id,track));`);
-  const solo=require('./solo.cjs')({award:awardLocal},clock);
+  async function saveCondition(id,condition){
+    transaction(()=>{
+      const current=JSON.parse(statement('SELECT workshop FROM players WHERE id=?',id).workshop);
+      const next=require('./workshop.cjs').record(current,condition);
+      run('UPDATE players SET workshop=? WHERE id=?',JSON.stringify(next),id);
+    });
+  }
+  const solo=require('./solo.cjs')({award:awardLocal,saveCondition},clock);
   const drift = require('./drift.cjs').createDriftService({
     award:awardLocal,
     saveDrift(id, result) {
@@ -264,7 +271,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     origin: req => req.headers.origin === requestOrigin(req) && req.headers.host === new URL(requestOrigin(req)).host,
     store: {
       ...championships,
-      profile: async id => profile(id),
+      saveCondition,profile: async id => profile(id),
       saveRecord: async () => null, // LAN results stay separate from the public competitive ranking.
       award: awardLocal,
     },

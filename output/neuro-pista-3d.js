@@ -2055,7 +2055,7 @@
           }
           model.group.visible = true;
           const service = car.pitState === 'service';
-          const serviceTime = service ? (480 - car.pitTimer) / 60 : 0;
+          const serviceTime = service ? (1-car.pitTimer/(car.pitDuration||480))*8 : 0;
           const lift = service ? Math.min(1, Math.max(0, serviceTime - 0.7), Math.max(0, 7.7 - serviceTime)) * 0.9 : 0;
           model.group.position.set(car.x, track.heightAt(car.x, car.y) + 0.15 + lift, car.y);
           updatePitCrew(model, service, serviceTime, lift, car);
@@ -2096,12 +2096,12 @@
             && !car.cooldown && car.rpm > 0 && !service && !ceremony
             && (!lightweight || original === target)
             && (original === target || camera.position.distanceToSquared(model.group.position) < 160 * 160)
-            && suspensionTime - (model.lastExhaustAt ?? -Infinity) >= (lightweight ? 340 : 190)) {
+            && suspensionTime - (model.lastExhaustAt ?? -Infinity) >= (car.smoking ? 58 : lightweight ? 340 : 190)) {
             model.lastExhaustAt = suspensionTime;
             for (const side of [-1, 1]) {
               const outlet = contactPoint.set(-8.9, 1.9, side * 2.5).applyMatrix4(model.group.matrixWorld);
               exhaustPool[exhaustIndex++ % 48] = { at: suspensionTime, x: outlet.x, y: outlet.y, z: outlet.z,
-                angle: car.angle, bank: 0, pitch: 0, size: 1.1 + Math.min(1, Math.max(0, car.throttle || 0)) * .3,
+                angle: car.angle, bank: 0, pitch: 0, size: car.smoking ? 4.8 : 1.1 + Math.min(1, Math.max(0, car.throttle || 0)) * .3,
                 drift: (car.speed || 0) * 6 - 1.8 };
             }
           }
