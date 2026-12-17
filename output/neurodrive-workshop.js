@@ -64,6 +64,13 @@
     box.append(info);
     const failed=Object.keys(shop.parts).find(k=>shop.parts[k][4]&&state[k]<=0);
     if(failed)box.append(create('strong',(en?'Repair required · ':'Reparo obrigatório · ')+shop.name(failed)));
+    function product(key){
+      const img=document.createElement('img');
+      img.className='service-art';
+      img.alt='';
+      img.src='assets/maintenance/'+key+'.svg';
+      return img;
+    }
     function order(key,label){
       const job=shop.service(state,key);
       const button=create('button',label+' · '+job.price);
@@ -75,7 +82,14 @@
     function coolant(){
     box.append(create('h4',shop.name('coolant')+' · '+Math.ceil(state.coolant)+'% · '+(state.fluid==='water'?(en?'Water':'Água'):(en?'Coolant mix':'Aditivo'))));
     box.append(create('p',en?'Water heats up faster and needs more pit stops.':'Água comum esquenta mais rápido e exige mais paradas.'));
-    box.append(order('water',en?'Water':'Água'),order('mix',en?'Coolant mix':'Aditivo'));
+    const fluids=create('section','');
+    fluids.className='service-fluids';
+    for(const [id,title] of [['water',en?'Water':'Água'],['mix',en?'Coolant mix':'Aditivo']]){
+      const button=order(id,title);
+      button.prepend(product(id));
+      fluids.append(button);
+    }
+    box.append(fluids);
     }
     if(urgent.length)box.append(create('h4',en?'Needs attention':'Prioridade de revisão'));
 
@@ -105,7 +119,7 @@
           label.append(create('small',state[key]===0&&internal?'DNF':symptoms[key][en?1:0]));
         }
         row.dataset.low=String(state[key]<25);
-        row.append(label,order(key,en?'Replace':'Trocar'));box.append(row);
+        row.append(product(key),label,order(key,en?'Replace':'Trocar'));box.append(row);
       }
     }
 
