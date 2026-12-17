@@ -5,7 +5,7 @@
 "Manutenção":"Maintenance","Manutenção necessária":"Maintenance due","Revisar carro →":"Service car →",
 "Frear":"Brake","Corte":"Limit","Repare o motor":"Repair engine","Abandono por falha mecânica.":"Retired with mechanical failure.",
 "S para frear. Parado, segure freio e acelerador para cortar giro.":"S to brake. Hold brake and throttle at rest to hit the rev limiter.",
-"Iniciar puxada":"Start pull","Puxada concluída":"Pull complete","Troque com − e + ou com as setas ↓ ↑.":"Shift with − and + or the ↓ ↑ keys.","Segure W ou Acelerar. Solte para reduzir o giro.":"Hold W or Accelerate. Release to lower RPM.","Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.":"Hold W or Accelerate. Shift with − and + or ↓ and ↑.","Parar":"Stop","Acelerar":"Accelerate","Reduzir marcha":"Shift down","Subir marcha":"Shift up","Automático":"Automatic",
+"Primeiro corte em 6ª":"First limiter hit in 6th","Iniciar puxada":"Start pull","Puxada concluída":"Pull complete","Troque com − e + ou com as setas ↓ ↑.":"Shift with − and + or the ↓ ↑ keys.","Segure W ou Acelerar. Solte para reduzir o giro.":"Hold W or Accelerate. Release to lower RPM.","Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.":"Hold W or Accelerate. Shift with − and + or ↓ and ↑.","Parar":"Stop","Acelerar":"Accelerate","Reduzir marcha":"Shift down","Subir marcha":"Shift up","Automático":"Automatic",
 
 
   "Aerofólio": "Rear spoiler",

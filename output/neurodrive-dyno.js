@@ -98,7 +98,7 @@
       button.textContent=t('Iniciar puxada');
       auto.disabled=stick.disabled=false;
       range.disabled=false;
-      hint.textContent=done?t('Puxada concluída')+' · '+last.seconds.toFixed(2)+' s':
+      hint.textContent=done?t('Puxada concluída')+' · '+last.firstCutSeconds.toFixed(2)+' s':
         t(manual?'Segure W ou Acelerar. Troque com − e + ou ↓ e ↑.':'Segure W ou Acelerar. Solte para reduzir o giro.');
       show(done?last.car:idle);
     }
@@ -165,7 +165,7 @@
     }
     range.oninput=read;
     button.onclick=()=>{
-      if(run)return end(false);
+      if(run)return end(run.firstCutSeconds!==null);
       run=window.createNeuroDynoRun(loadout,manual,window.NeuroGarage?.getPlayer?.()?.workshop?.condition);
       if(run.car.engineFailure){
         hint.textContent=t('Repare o motor')+' · '+window.NeuroMaintenance.name(run.car.engineFailure);
@@ -193,9 +193,9 @@
         if(!panel.getClientRects().length||document.hidden||!run)return end(false);
         remaining+=Math.min(.15,Math.max(0,(now-previous)/1000));
         previous=now;
-        let done=false;
-        while(remaining>=1/60&&!done){
-          done=run.step(pressed.size?1:0,brakes.size?1:0);
+        const previousCut=run.firstCutSeconds;
+        while(remaining>=1/60){
+          run.step(pressed.size?1:0,brakes.size?1:0);
           distance+=car.speed*54/3.6/60*4;
           remaining-=1/60;
         }
@@ -204,7 +204,8 @@
         show(car);
         range.value=Math.max(0,Math.round((car.rpm-1000)/25));
         read();
-        if(done||run.seconds>=60)return end(done);
+        if(previousCut===null&&run.firstCutSeconds!==null)
+          hint.textContent=t('Primeiro corte em 6ª')+' · '+run.firstCutSeconds.toFixed(2)+' s';
         frame=requestAnimationFrame(tick);
       }
       frame=requestAnimationFrame(tick);

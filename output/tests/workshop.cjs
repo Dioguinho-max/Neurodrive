@@ -14,11 +14,22 @@ function pull(parts,manual=false){
  const run=api.createNeuroDynoRun(parts,manual);
  for(let i=0;i<3600;i++){
    if(manual&&run.car.limiter)run.shift(1);
-   if(run.step(1))break;
+   run.step(1);if(run.firstCutSeconds!==null)break;
  }
  assert.equal(run.car.gear,6);
  assert(run.car.limiter&&run.seconds<60);
- return run.seconds;
+ const first=run.firstCutSeconds;
+ assert.equal(first,run.seconds);
+ const peaks=new Set();
+ for(let i=0;i<3700;i++){run.step(1);peaks.add(run.car.rpm);}
+ assert(peaks.has(8000)&&peaks.has(7880));
+ run.step(0);assert(!run.car.limiter);
+ for(let i=0;i<60;i++)run.step(0);
+ assert(run.car.rpm<7800);
+ for(let i=0;i<200;i++)run.step(1);
+ assert(run.car.limiter&&run.firstCutSeconds===first);
+ run.step(0,1);assert(!run.car.limiter);
+ return first;
 }
 assert(pull({induction:'turbo'})<pull({}));
 pull({},true);

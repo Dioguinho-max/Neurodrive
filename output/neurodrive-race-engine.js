@@ -122,10 +122,10 @@
       window.NeuroMaintenance.attach(car,condition);
       window.NeuroMaintenance.update(car,0);
     }
-    let ticks=0,finished=false;
+    let ticks=0,firstCut=null;
     function canShift(direction){
       const gear=car.gear+direction;
-      return manual&&!finished&&!car.shiftTicks&&gear>=1&&gear<=gearLimits.length&&
+      return manual&&!car.shiftTicks&&gear>=1&&gear<=gearLimits.length&&
         (direction===1||direction===-1&&car.speed*54<=gearLimits[gear-1]*vehicle(car).speed/205);
     }
     return {
@@ -136,9 +136,9 @@
         return true;
       },
       step(throttle=0,braking=0){
-        if(finished)return true;
+
         const pedal=clamp(throttle,0,1),brake=clamp(braking,0,1);
-        if(car.engineFailure){car.rpm=0;return false;}
+        if(car.engineFailure){car.rpm=0;return;}
         const rev=brake>0&&car.speed===0;
         const previous=car.rpm;
         updatePowertrain(car,brake>0?-brake:pedal,MAX_RACE_SPEED,false);
@@ -150,10 +150,16 @@
         }
         if(car.condition)window.NeuroMaintenance.update(car,0);
         if(pedal>0||ticks>0)ticks++;
-        finished=!brake&&car.gear===gearLimits.length&&car.limiter;
-        return finished;
+        // O primeiro corte registra o tempo sem desligar os rolos.
+        if(!brake&&pedal>0&&car.gear===gearLimits.length&&!car.shiftTicks&&
+           (car.limiter||firstCut!==null&&car.rpm>=REV_LIMIT-40)){
+          firstCut??=ticks;
+          car.limiter=true;
+          car.rpm=REV_LIMIT-120*(ticks%7<3?1:0);
+        }
       },
-      get seconds(){return ticks/60;}
+      get seconds(){return ticks/60;},
+      get firstCutSeconds(){return firstCut===null?null:firstCut/60;}
     };
   };
 
