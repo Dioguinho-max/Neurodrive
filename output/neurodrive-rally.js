@@ -1,5 +1,5 @@
 (() => {
-  const config = { id:'rally', theme:'rally', name:'Trilha da Mata Alta', width:30, controls:[
+  const config = { id:'rally', theme:'rally', name:'Trilha da Mata Alta', width:41, controls:[
     [-3100,-3600],[-2200,-3600],[-1450,-3250],[-750,-3530],[120,-3650],[650,-3250],
     [1450,-3400],[2400,-3700],[3150,-3500],[3650,-2900],[3600,-2380],[3200,-2160],
     [2660,-2500],[2220,-2460],[1800,-2020],[900,-2200],[420,-2640],[-150,-2460],
@@ -91,7 +91,7 @@
       Math.abs(p.x-car.x)<13 &&
       Math.abs((p.x-car.x)*Math.cos(car.angle)+(p.y-car.y)*Math.sin(car.angle))<9.4 &&
       Math.abs((p.y-car.y)*Math.cos(car.angle)-(p.x-car.x)*Math.sin(car.angle))<5.8))) return;
-    r.ground=undefined; r.slip=0; r.pull=0;
+    r.ground=undefined; r.slip=0; r.slipRate=0; r.pull=0;
     r.vy=0;
     r.penalty+=15;
     // Em disputa, cumpre a punição no relógio para preservar a ordem de chegada.

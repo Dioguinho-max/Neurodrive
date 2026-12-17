@@ -50,7 +50,7 @@ for(const s of api.NeuroRally.crests){
 console.log('Rali OK:',race.elapsed.toFixed(2),'s, 7 saltos, barro, acerto e penalidade.');
 
 const widths=track.segments.map(p=>track.widthAt(p.start));
-assert.ok(Math.min(...widths)<25 && Math.max(...widths)>40);
+assert.ok(Math.min(...widths)>=36 && Math.max(...widths)>49);
 for(const s of [2200,4200,6000]){
   for(const d of [-2,2]){
     const p=track.pointAt(s,track.widthAt(s)+d);
@@ -98,3 +98,15 @@ assert(prepared.to100<stock.to100);
 assert(!stock.setup.short&&!stock.setup.tyres&&!stock.setup.suspension);
 assert(prepared.setup.short&&prepared.setup.tyres&&prepared.setup.suspension);
 console.log('195 km/h, 0-100 ticks:',stock.to100,prepared.to100);
+
+const driftCar=api.createNeuroRace(track,'normal',{mode:'rally'}).cars[0];
+driftCar.speed=2;
+for(let frame=0;frame<128;frame++){
+  const previous=driftCar.rally.slip||0;
+  Object.assign(driftCar,track.start);
+  api.predictNeuroCar(track,driftCar,{steering:frame<28?1:-1,handbrake:frame<28});
+  assert(Math.abs(driftCar.rally.slip-previous)<=.02101);
+  if(frame===27)assert(driftCar.rally.slip>.15);
+}
+assert(Math.abs(driftCar.rally.slip)<.002);
+console.log('OK: amortecimento na entrada, contravolante e saída do drift.');

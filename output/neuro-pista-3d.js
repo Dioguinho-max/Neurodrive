@@ -67,7 +67,7 @@
     const random = () => { textureSeed = (Math.imul(textureSeed, 1664525) + 1013904223) >>> 0; return textureSeed / 4294967296; };
     const grain = new Uint8Array(256 * 256 * 4);
     for (let i = 0; i < 256 * 256; i++) {
-      const shade = 155 + random() * 30;
+      const shade = track.theme==='rally' ? 113+random()*98+10*Math.sin(i*.016) : 155 + random() * 30;
       grain.set([shade, shade, shade, 255], i * 4);
     }
     const asphaltMap = new THREE.DataTexture(grain, 256, 256);
@@ -174,7 +174,8 @@
         const c = track.offset(next, lo*endScale), d = track.offset(next, hi*endScale);
         for (const point of [a, c, b, b, c, d]) {
           vertices.push(point.x, track.heightAt(point.x, point.y) + 0.15, point.y);
-          uv.push(point.x / 12, point.y / 12);
+          const grainSize=rallyRoad?58:12;
+          uv.push(point.x / grainSize, point.y / grainSize);
         }
         }
       }
@@ -1001,7 +1002,8 @@
     const spray = options.racePresentation ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4),
       new THREE.MeshBasicMaterial({ color: '#bdd5dd', transparent: true, opacity: 0.24, depthWrite: false }), 192) : null;
     // Uma textura pequena e um único lote para todos os escapamentos próximos.
-    let exhaust = null;
+    let exhaust = null, dust = null, dustIndex = 0;
+    const dustPool = [];
     if (options.racePresentation) {
       const pixels = new Uint8Array(32 * 32 * 4);
       for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
@@ -1014,11 +1016,16 @@
       exhaust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
         new THREE.MeshBasicMaterial({ color: '#c5cbd0', map, transparent: true, opacity: .20, depthWrite: false }), 48);
       exhaust.name = 'engine-exhaust-smoke';
+      if (rallyRoad && !options.menuPreview && options.speedEffects !== false) {
+        dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
+          new THREE.MeshBasicMaterial({color:'#e5bd88',map,transparent:true,opacity:.14,depthWrite:false}),64);
+        dust.name = 'rally-dirt-dust';
+      }
     }
     if (spray) spray.name = 'tire-water-spray';
     if (smoke) smoke.name = 'tire-dry-smoke';
     if (skids) skids.name = 'tire-dry-marks';
-    for (const pool of [skids, smoke, spray, exhaust]) {
+    for (const pool of [skids, smoke, spray, exhaust, dust]) {
       if (!pool) continue;
       fxTransform.scale.setScalar(0); fxTransform.updateMatrix();
       for (let i = 0; i < pool.count; i++) pool.setMatrixAt(i, fxTransform.matrix);
@@ -1027,7 +1034,7 @@
     }
     function updateTireEffects() {
       const now = Date.now();
-      for (const [mesh, pool, lifetime] of [[skids, skidPool, 12000], [smoke, smokePool, 1300], [spray, sprayPool, 450], [exhaust, exhaustPool, 650]]) {
+      for (const [mesh, pool, lifetime] of [[skids, skidPool, 12000], [smoke, smokePool, 1300], [spray, sprayPool, 450], [exhaust, exhaustPool, 650], [dust, dustPool, 520]]) {
         if (!mesh) continue;
         const expired = mesh.userData.expiredEffects ||= new WeakSet();
         let changed = false, active = false;
@@ -1039,7 +1046,15 @@
           changed = true;
           fxTransform.position.set(effect.x, effect.y + (mesh === smoke ? age * 4 : 0), effect.z);
           fxTransform.rotation.set(effect.bank, -effect.angle, effect.pitch, 'YZX');
-          if (mesh === exhaust) {
+          if (mesh === dust) {
+            const spread=effect.side*age*1.6;
+            fxTransform.position.x+=age*effect.dx-Math.sin(effect.angle)*spread;
+            fxTransform.position.z+=age*effect.dz+Math.cos(effect.angle)*spread;
+            fxTransform.position.y+=age*1.65;
+            fxTransform.quaternion.copy(camera.quaternion);
+            const size=effect.size*(.65+age*2.8)*(1-age);
+            fxTransform.scale.set(size*1.35,size,1);
+          } else if (mesh === exhaust) {
             const travel = age * effect.drift;
             fxTransform.position.x += Math.cos(effect.angle) * travel;
             fxTransform.position.z += Math.sin(effect.angle) * travel;
@@ -1464,6 +1479,8 @@
     let zoom = 1;
     let snapshot = null, cockpit = false;
     const previousCameraPosition=new THREE.Vector3(),previousCameraAnchor=new THREE.Vector3(),cameraAnchor=new THREE.Vector3();
+    const rallyPose=options.menuPreview && rallyRoad ? track.pointAt(1365,4) : null;
+    let rallyLook=0, previewStart=null;
     let cameraReady=false,cameraCar=null,cameraWasCockpit=false,pitCameraUntil=0;
     let dragging = null;
     let lastCameraTap = null;
@@ -1539,7 +1556,16 @@
         // Primeiro mostra o traçado inteiro; o carro só entra no segundo plano.
         const close = clamp((introProgress - .75) / .25, 0, 1);
         const t = close * close * (3 - 2 * close);
-        if (introProgress < .3) {
+        if(rallyRoad && options.menuPreview){
+          // Órbita suave com a curva ao fundo.
+          previewStart??=motionNow;
+          const phase=reduceCameraMotion ? 0 : (motionNow-previewStart)*.00024;
+          const focus=rallyPose;
+          const angle=focus.angle+.60+.32*Math.sin(phase);
+          const height=track.heightAt(focus.x,focus.y);
+          camera.position.set(focus.x+Math.cos(angle)*64,height+23+6*Math.cos(phase),focus.y+Math.sin(angle)*64);
+          camera.lookAt(focus.x,height+5,focus.y);
+        } else if (introProgress < .3) {
           const bounds = track.bounds;
           const cx = (bounds.minX + bounds.maxX) / 2, cz = (bounds.minY + bounds.maxY) / 2;
           const radius = Math.hypot(bounds.maxX - bounds.minX, bounds.maxY - bounds.minY) / 2 + track.halfWidth + 40;
@@ -1616,7 +1642,11 @@
         // Terceira pessoa: camera atras do carro, olhando adiante na pista.
         const impactMotion = raceCamera && motionEnabled ? (car.impact || 0) : 0;
         const behind = (raceCamera ? 30 + speedRatio * 4 : 42) * zoom;
-        const angle = car.angle + chaseOrbit;
+        // A câmera acompanha a trajetória e apenas uma fração do ângulo da carroceria.
+        const slip=car.rally?.slip||0;
+        if(!cameraReady || cameraCar!==car.id || !car.rally || car.cooldown) rallyLook=0;
+        rallyLook+=(slip*.18-rallyLook)*(1-Math.exp(-motionDelta/.22));
+        const angle = car.angle - slip + rallyLook + chaseOrbit;
         camera.position.set(
           car.x - Math.cos(angle) * behind,
           Math.max(
@@ -2023,6 +2053,7 @@
         snapshot = { leader, target, targetIndex: population.indexOf(target) };
         models.forEach((model, index) => { model.group.visible = index < population.length; });
         population.forEach((car, index) => {
+          if(rallyPose) car={...car,...rallyPose,player:true};
           const model = models[index] || (models[index] = createCarModel(index));
           const lightweight = options.quality === 'performance';
           if (model.lightweight !== lightweight) {
@@ -2128,6 +2159,21 @@
           // Water fans outward under braking/sliding; ordinary driving leaves a low trail.
           const water = clamp(car.wetness || 0, 0, 1);
           const brakingHard = (car.activations?.[2]?.[1] ?? 0) < -0.85 || car.brake > .8;
+          // Poeira baixa nas duas rodas traseiras, só em terra seca.
+          if (dust && car.rally?.surface==='dirt' && !car.rally.air && !car.offRoad
+            && water<.04 && rain<.01 && car.speed>.46 && !car.pitExit && !car.pitState
+            && !car.cooldown && !car.done && !model.coast && !ceremony && introProgress===null
+            && (original===target || (!lightweight && camera.position.distanceToSquared(model.group.position)<150**2))
+            && suspensionTime-(model.lastDustAt??-Infinity)>=(lightweight?118:82)) {
+            model.lastDustAt=suspensionTime;
+            const intensity=clamp((car.speed-.46)/2.4,0,1);
+            for (const side of [-1,1]) {
+              const wheel=contactPoint.set(-6,.3,side*4).applyMatrix4(model.group.matrixWorld);
+              dustPool[dustIndex++ % dust.count]={at:suspensionTime,x:wheel.x,z:wheel.z,
+                y:track.heightAt(wheel.x,wheel.z)+.55,angle:car.angle,bank:0,pitch:0,side,
+                dx:forwardX*car.speed*2,dz:forwardY*car.speed*2,size:(2.2+intensity*3.8)*(.9+random()*.2)};
+            }
+          }
           const waterBurst = water > .25 && car.speed * 54 > 65 && (brakingHard || car.sliding);
           if (spray && options.speedEffects !== false && !model.coast && !car.offRoad && !car.cooldown
             && !car.pitState && water > .12 && car.speed * 54 > 35 && distance > 0 && distance < 20

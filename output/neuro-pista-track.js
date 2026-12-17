@@ -109,7 +109,7 @@
   function widthAt(s) {
     if(config.theme!=='rally') return halfWidth;
     const blend=Math.max(0,Math.min(1,(s-900)/400,(length-s)/400));
-    return halfWidth+blend*(3+7*Math.sin(s/340)+3*Math.sin(s/115));
+    return halfWidth+blend*blend*(3-2*blend)*(2+5*Math.sin(s/390)+2*Math.sin(s/170));
   }
   function contains(x, y, margin = 0) {
     if(config.theme==='rally'){

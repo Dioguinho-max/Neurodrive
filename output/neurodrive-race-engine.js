@@ -212,13 +212,17 @@
     if(car.rally && !car.rally.air){
       const r=car.rally;
       const lever=handbrake && car.speed>0 ? 1 : 0;
-      car.handbrake=(car.handbrake||0)+clamp(lever-(car.handbrake||0),-.12,.18);
-      car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-.021*car.handbrake);
+      car.handbrake=(car.handbrake||0)+clamp(lever-(car.handbrake||0),-.075,.095);
+      car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-.015*car.handbrake);
 
       const speed=clamp((car.speed-.55)/.85,0,1);
-      const target=speed*(car.steering*car.handbrake*.68+(r.pull||0)*10);
+      const target=speed*(car.steering*car.handbrake*.58+(r.pull||0)*10);
       const previous=r.slip||0;
-      r.slip=previous+(target-previous)*(previous*target<0 ? .19 : .1);
+      // Amortece a entrada e a recuperação sem inverter a traseira de uma vez.
+      const response=previous*target<0 ? .18 : .145;
+      r.slipRate=clamp((r.slipRate||0)*(1-2*response)+(target-previous)*response*response,-.021,.021);
+      r.slip=previous+r.slipRate;
+      if(!target && Math.abs(r.slip)<.0005){r.slip=0;r.slipRate=0;}
       yaw+=r.slip-previous+(r.pull||0);
       car.sliding = Math.abs(r.slip)>.11 || (r.surface==='bog' && car.sliding);
     }
@@ -865,7 +869,7 @@
 
     function recover(car) {
       if(car.rally?.competitive && car.cooldown>0) return;
-      if(car.rally) Object.assign(car.rally,{air:0,vy:0,slip:0,pull:0,ground:undefined,compression:0});
+      if(car.rally) Object.assign(car.rally,{air:0,vy:0,slip:0,slipRate:0,pull:0,ground:undefined,compression:0});
       car.progressionIncident = true;
       if (drift) { driftScore.combo = 0; driftScore.chain = 0; driftScore.multiplier = 1; car.driftYaw = 0; car.handbrake = 0; car.driftRearGrip = .05; }
       if (car.done || car.pitExit || car.pitState || phase !== 'racing') return;
