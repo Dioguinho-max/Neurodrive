@@ -5,7 +5,7 @@
  const header=document.createElement('div');header.className='setup-step-tabs';header.setAttribute('role','group');
  const stages=[document.createElement('section'),document.createElement('section')];stages.forEach(s=>s.className='setup-stage');
  const original=[...root.children];
- const firstIds=new Set(['mode-shortcut-championship','menu-mode','circuit-preview']);
+ const firstIds=new Set(['mode-shortcut-championship','mode-shortcut-rally','rally-route','menu-mode','circuit-preview']);
  for(const node of original){const first=firstIds.has(node.id)||node.classList.contains('mode-shortcuts')||node.classList.contains('mode-icon-defs')||node.tagName==='H3'||node.classList.contains('menu-eyebrow');stages[first?0:1].append(node);}
  let step=0;
  const tabs=stages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>show(i,true);header.append(b);return b;});

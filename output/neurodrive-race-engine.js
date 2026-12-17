@@ -68,8 +68,10 @@
     const spec=vehicle(car);
     if(pedal>.2&&car.speed>.1)car.driveTicks=(car.driveTicks||0)+1;
     car.slipstream=clamp((car.slipstream||0)+clamp((car.draftTarget||0)-(car.slipstream||0),-.06,.025),0,1);
-    const ratio=spec.speed/205;
+    // A sexta tem folga acima do limite da especial. O kit encurta só as cinco primeiras.
+    const ratio=car.rally ? (car.rally.short && car.gear<6 ? .93 : 1) : spec.speed/205;
     maximumSpeed=maximumSpeed*ratio + (car.driftMode ? 0 : car.slipstream*6/54);
+    if(car.rally) maximumSpeed=Math.min(maximumSpeed,195/54);
     if (car.player && !car.manual && car.gear !== 0) {
       car.reverseHold = allowReverse && pedal < -.5 && car.speed < .02 ? (car.reverseHold || 0) + 1 : 0;
       if (car.reverseHold >= 30) { car.gear = 0; car.brake = 0; }
@@ -91,7 +93,7 @@
     car.limiter = pedal > 0 && coupledRpm >= REV_LIMIT - 20;
     car.cutTicks = car.limiter ? car.cutTicks + 1 : 0;
     if (car.shiftTicks > 0) car.shiftTicks--;
-    else if (!car.manual && car.gear < gearLimits.length && coupledRpm >= REV_LIMIT && car.cutTicks >= 6) {
+    else if (!car.manual && car.gear < gearLimits.length && (car.rally ? coupledRpm >= 7600 : coupledRpm >= REV_LIMIT && car.cutTicks >= 6)) {
       car.gear++;
       car.shiftTicks = 14;
       car.limiter = false;
@@ -105,7 +107,7 @@
     const traction = weatherGripFactor(car);
     const boostForce=window.NeuroTuning?.force(car,pedal)||1;
     const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake
-      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * boostForce * (car.enginePower??1)
+      : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * (car.rally ? (car.rally.short && car.gear<6 ? 1.48 : 1.24) : 1) * (car.rally ? 1+(spec.speed-vehicles[vehicleId(car.vehicle)].speed)/205 : 1) * boostForce * (car.enginePower??1)
         * (car.player ? 1 : 1 + ((car.aiPower || 1) - 1) * (1 - .8 * clamp(car.wetness || 0, 0, 1)));
     car.speed = clamp(car.speed + force - drag, 0, maximumSpeed);
     const targetRpm = clamp(900 + car.speed * 54 / (gearLimits[car.gear - 1]*ratio) * (REV_LIMIT - 900), 900, REV_LIMIT);
@@ -176,7 +178,8 @@
     const steeringRate = (car.player || car.safetyControlled) ? (steering === 0 ? 0.055 : car.driftMode ? 0.04 :
       counterSteering ? 0.045 : 0.034 - 0.01 * clamp(Math.abs(car.speed) / MAX_RACE_SPEED, 0, 1)) : 0.06;
     car.steering += clamp(requestedSteering - car.steering, -steeringRate, steeringRate);
-    updatePowertrain(car, pedal, maximumSpeed, allowReverse);
+    if (!car.rally?.air) updatePowertrain(car, pedal, maximumSpeed, allowReverse);
+    if (car.rally) window.NeuroRally.drive(track,car);
     if (car.driftMode && car.handbrake > 0) car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed) - .024 * car.handbrake);
     car.offRoad = !track.contains(car.x, car.y);
     // Em alta, pequenos comandos fazem ajustes suaves; o giro cresce
@@ -189,13 +192,13 @@
     const lateralDemand = Math.abs(requestedYaw * car.speed) * 900;
     // Margem arcade no asfalto: curvas suaves e médias são mais tolerantes.
     const tyreGrip = tyreGripFactor(car);
-    const grip = (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip;
+    const grip = (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
     const brakeLoad = Math.min(0.6, car.brake * 0.6);
     const lateralGrip = grip * Math.sqrt(1 - brakeLoad * brakeLoad);
     car.gripUsage = lateralDemand / lateralGrip;
-    car.sliding = car.gripUsage > 1.15 && car.speed > 0.4;
+    car.sliding = !car.rally?.air && car.gripUsage > (car.rally ? 1.6 : 1.15) && car.speed > 0.4;
     const maximumYaw = lateralGrip / Math.max(1, Math.abs(car.speed) * 900);
-    let yaw = clamp(requestedYaw, -maximumYaw, maximumYaw);
+    let yaw = car.rally?.air ? 0 : clamp(requestedYaw, -maximumYaw, maximumYaw);
     if (car.driftMode) {
       // Finite lateral grip: a fast car needs a wider arc, not extra rotation.
       const highSpeed = clamp((Math.abs(car.speed) * 54 - 115) / 65, 0, 1);
@@ -205,6 +208,19 @@
       car.driftYaw = (car.driftYaw || 0) + (targetYaw - (car.driftYaw || 0)) * .18;
       if (Math.abs(car.speed) < .2) car.driftYaw = 0;
       yaw = car.driftYaw;
+    }
+    if(car.rally && !car.rally.air){
+      const r=car.rally;
+      const lever=handbrake && car.speed>0 ? 1 : 0;
+      car.handbrake=(car.handbrake||0)+clamp(lever-(car.handbrake||0),-.12,.18);
+      car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-.021*car.handbrake);
+
+      const speed=clamp((car.speed-.55)/.85,0,1);
+      const target=speed*(car.steering*car.handbrake*.68+(r.pull||0)*10);
+      const previous=r.slip||0;
+      r.slip=previous+(target-previous)*(previous*target<0 ? .19 : .1);
+      yaw+=r.slip-previous+(r.pull||0);
+      car.sliding = Math.abs(r.slip)>.11 || (r.surface==='bog' && car.sliding);
     }
     car.angle = wrap(car.angle + yaw);
     if (car.tyreBurst) {
@@ -218,7 +234,7 @@
     // Arrasto dos pneus e do gramado; não há correção automática para o traçado.
     // Na grama usa só a resistência do terreno, sem somar outra frenagem por derrapagem.
     if (car.sliding && !car.offRoad) car.speed = Math.max(0, car.speed - Math.min(0.008, (car.gripUsage - 1.15) * 0.001));
-    if (car.offRoad) car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed) - .0009 - Math.abs(car.speed) * .00034);
+    if (car.offRoad && !car.rally?.air) car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed) - .0009 - Math.abs(car.speed) * .00034);
     if (car.tyreWearEnabled) {
       car.tyreDistance = (car.tyreDistance || 0) + Math.abs(car.speed);
       car.tyreLife = Math.max(0, (car.tyreLife ?? 1) - Math.abs(car.speed) / track.length * (car.tyreWearRate ?? .28)
@@ -229,7 +245,7 @@
         car.burstWheel = car.steering >= 0 ? 2 : 3;
       }
     }
-    let movementAngle = car.angle;
+    let movementAngle = car.angle-(car.rally?.slip||0);
     if (car.driftMode) {
       if (Math.abs(car.speed) < .35 || car.cooldown) {
         car.driftHeading = car.angle;
@@ -261,7 +277,7 @@
     // Barreira visual a 40 unidades da pista, com 1 de espessura para dentro.
     // Considera o comprimento e a largura do carro, inclusive numa batida de frente.
     const clearance = 8.2 * Math.abs(normalHeading) + 4.7 * Math.abs(tangentHeading);
-    const wallLimit = track.halfWidth + 39 - clearance - 0.3;
+    const wallLimit = (car.rally ? track.widthAt(edge.progress) : track.halfWidth) + 39 - clearance - 0.3;
     if (Number.isFinite(edge.distance) && Math.abs(lateral) <= wallLimit) {
       car.x = x;
       car.y = y;
@@ -297,7 +313,7 @@
   // Visual prediction uses the same drivetrain, grip and wall response as the server.
   // Lap progress, collisions between cars and rewards remain server-authoritative.
   window.predictNeuroCar = (track, car, command) => {
-    if (car.done || car.pitState) return;
+    if (car.done || car.pitState || car.pitExit) return;
     const shift = command.shiftUp ? 1 : command.shiftDown ? -1 : 0;
     if (car.manual && shift && shift !== (car.lastShift || 0) && !car.shiftTicks && !car.cooldown) {
       const gear = clamp(car.gear + shift, 0, 6);
@@ -309,6 +325,7 @@
     if (car.wallCooldown > 0) car.wallCooldown--;
     if (car.cooldown > 0) { car.cooldown--; return; }
     advanceCar(track, car, ...playerCommand(command), MAX_RACE_SPEED, !command.noReverse, command.handbrake);
+    if(car.rally) window.NeuroRally.vertical(track,car);
   };
 
   // Session-only driving review. Updated by the authoritative physics on LAN/cloud too.
@@ -509,6 +526,9 @@
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
     const survival=options.mode==='survival'?{next:45,interval:30,grace:15,remaining:6,last:null}:null;
     const overtake = options.mode === 'overtake' && !options.online ? {limit:90,target:3,success:false,invalid:false} : null;
+    const rallyStage = track.theme === 'rally';
+    const rallySetup=rallyStage ? window.NeuroRally.installed(options.tuning) : null;
+    const rally = rallyStage && options.mode === 'rally' && !options.online ? window.NeuroRally.setup(rallySetup) : null;
     const drift = options.mode === 'drift' && !options.online;
     const driftScore = { total: 0, combo: 0, multiplier: 1, chain: 0, idle: 0, best: 0, angle: 0, active: false };
     const qualifying = !survival && !overtake && !drift && options.session === 'qualifying';
@@ -521,7 +541,7 @@
     const grid = [...new Set(requestedGrid.filter((id) => Number.isInteger(id) && id >= 1 && id <= 6))];
     for (let id = 1; id <= 6; id++) if (!grid.includes(id)) grid.push(id);
     const requestedLaps = Number(options.laps);
-    const laps = survival || overtake ? 50 : qualifying ? 3 : Number.isInteger(requestedLaps) && requestedLaps >= 1 && requestedLaps <= 50 ? requestedLaps : 3;
+    const laps = rally || (rallyStage && qualifying) ? 1 : survival || overtake ? 50 : qualifying ? 3 : Number.isInteger(requestedLaps) && requestedLaps >= 1 && requestedLaps <= 50 ? requestedLaps : 3;
     // Reference strategy: 5 laps / 1 stop, 10 / 2, 20 / 3; one extra stop per 10 laps.
     // A normal stint consumes about 70%, preserving a margin for reaching pit entry.
     const plannedStops = laps < 5 ? 0 : laps < 10 ? 1 : 2 + Math.floor((laps - 10) / 10);
@@ -551,12 +571,12 @@
       };
     }
 
-    const cars = Array.from({ length: drift || options.challengeSolo ? 1 : 6 }, (_, id) => {
+    const cars = Array.from({ length: rally || drift || options.challengeSolo ? 1 : 6 }, (_, id) => {
       // Grid escalonado: nenhum adversário larga lado a lado com o jogador.
       const slot = grid.indexOf(id + 1);
       const distance = qualifying ? 0 : startDistance - slot * 30;
       const garage = pitStart ? track.pit.garage(id) : null;
-      const point = garage ? pointAt(garage.distance, garage.lane) : pointAt(distance, qualifying ? 0 : slot % 2 ? 11 : -11);
+      const point = garage ? pointAt(garage.distance, garage.lane) : pointAt(distance, rally || qualifying ? 0 : slot % 2 ? 11 : -11);
       if (garage) point.angle = wrap(point.angle - Math.PI / 2);
       const human = options.online ? options.humans.includes(id + 1) : id === 0;
       const driver = drivers[(id + drivers.length - 1) % drivers.length];
@@ -565,6 +585,7 @@
         vehicle: vehicleId(options.vehicles?.[id+1] ?? (human ? options.vehicle : ['agile','power','balanced','drift','balanced'][id%5])),
         slipstream:0, draftTarget:0,
         night: options.night===true, lights:options.night===true?2:0,
+        rally: rally || (rallyStage ? {...window.NeuroRally.setup(human ? rallySetup : {suspension:true,tyres:true,short:true}), competitive:true} : undefined),
         driftMode: drift, driftSetup: options.driftSetup, driftHeading: point.angle, id: id + 1, name: human ? 'Você' : driver.name, player: human,
         driver: human ? null : driver,
         // Explicit arcade difficulty bonus; human cars always retain the original drivetrain.
@@ -576,7 +597,7 @@
         gripUsage: 0, sliding: false, offRoad: false, bodyRoll: 0,
         progress: distance - startDistance, checkpoint: 0,
         finishTime: null, place: null, cooldown: 0, stalled: 0, wallContact: false, wallCooldown: 0,
-        tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !survival && !overtake && !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
+        tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !rally && (rallyStage || !survival && !overtake && !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5)), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
         bestLap: null, lastLap: null, lastLapKind: '', checkpointTimes: [],
         sectorTiming: { current: [null,null,null], best: [null,null,null], reference: null, checkpoints: [], delta: null, invalid: false },
         lapStart: 0, completedLaps: 0, invalidLap: false,
@@ -602,9 +623,10 @@
     }
 
     function aiDecision(car) {
+      if(rallyStage) return window.NeuroRally.steer(track,car,cars,difficulty,qualifying);
       const personality = car.driver;
       // Push on timed qualifying laps, keeping the out-lap and pit limiter unchanged.
-      const timedAttempt = qualifying && car.completedLaps >= 1;
+      const timedAttempt = qualifying && (rallyStage || car.completedLaps >= 1);
       const qualifyingPace = timedAttempt ? ({ easy: 1.025, normal: 1.045, hard: 1.07 }[difficulty] || 1.045) : 1;
 
       const attack = aggression * (personality.attack ?? 1);
@@ -755,7 +777,7 @@
     function requestPit(id, compound) {
       if (drift) return false;
       const car = cars.find((candidate) => candidate.id === id);
-      if (!car || (!car.tyreWearEnabled&&!car.condition) || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
+      if ((rallyStage && qualifying) || !car || (!car.tyreWearEnabled&&!car.condition) || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
       if (compound !== undefined && !['dry', 'wet'].includes(compound)) return false;
       car.pitCompound = compound || car.tyreCompound || 'dry';
       car.pitRequested = !car.pitRequested;
@@ -842,6 +864,8 @@
     }
 
     function recover(car) {
+      if(car.rally?.competitive && car.cooldown>0) return;
+      if(car.rally) Object.assign(car.rally,{air:0,vy:0,slip:0,pull:0,ground:undefined,compression:0});
       car.progressionIncident = true;
       if (drift) { driftScore.combo = 0; driftScore.chain = 0; driftScore.multiplier = 1; car.driftYaw = 0; car.handbrake = 0; car.driftRearGrip = .05; }
       if (car.done || car.pitExit || car.pitState || phase !== 'racing') return;
@@ -869,7 +893,7 @@
       });
     }
 
-    const safety = createSafetyControl(track,cars,{standings,get phase(){return phase;},get elapsed(){return elapsed;},laps}, !survival&&!overtake&&!qualifying&&!drift&&!options.challengeSolo&&laps>=3&&options.safetyCar!==false);
+    const safety = createSafetyControl(track,cars,{standings,get phase(){return phase;},get elapsed(){return elapsed;},laps}, !survival&&!overtake&&!qualifying&&!drift&&!options.challengeSolo&&!rallyStage&&laps>=3&&options.safetyCar!==false);
 
     function step(input = {}) {
       if (phase === 'finished') return;
@@ -944,6 +968,7 @@
         const manual=car.manual,power=car.aiPower;
         if(car.safetyControlled){car.manual=false;car.aiPower=1;if(car.gear===0)car.gear=1;}
         advanceCar(track, car, steering, pedal, car.safetyControlled ? 120/54 : car.player ? MAX_RACE_SPEED : aiSpeed, !command.noReverse, command.handbrake);
+        if(car.rally) window.NeuroRally.vertical(track,car);
         car.manual=manual;car.aiPower=power;
         if(car.condition){
           window.NeuroMaintenance.update(car,Math.abs(car.speed)/track.length);
@@ -1034,8 +1059,8 @@
           }
         }
         const timing = car.sectorTiming;
-        timing.warmup = qualifying && car.completedLaps === 0;
-        timing.invalid = !!(car.recordLapInvalid || car.invalidLap || qualifying && car.completedLaps === 0);
+        timing.warmup = qualifying && !rallyStage && car.completedLaps === 0;
+        timing.invalid = !!(car.recordLapInvalid || car.invalidLap || timing.warmup);
         const portion = Math.max(0, car.progress / checkpointLength - car.completedLaps * 12);
         const part = Math.min(11, Math.floor(portion)), fraction = Math.min(1, portion - part);
         timing.delta = !timing.invalid && timing.reference ? elapsed - car.lapStart -
@@ -1067,8 +1092,8 @@
           car.recordLapInvalid = false;
           // Só a classificação tem volta de aquecimento; na corrida todas contam.
           car.lastLap = lapTime;
-          car.lastLapKind = car.invalidLap ? 'inválida' : qualifying && car.completedLaps === 0 ? 'aquecimento' : 'válida';
-          if ((!qualifying || car.completedLaps >= 1) && !car.invalidLap) {
+          car.lastLapKind = car.invalidLap ? 'inválida' : timing.warmup ? 'aquecimento' : 'válida';
+          if ((!qualifying || rallyStage || car.completedLaps >= 1) && !car.invalidLap) {
             car.bestLap = car.bestLap === null ? lapTime : Math.min(car.bestLap, lapTime);
           }
           car.completedLaps = completed;
@@ -1099,13 +1124,13 @@
       }
       safety.after();
       drivingReview?.update(elapsed);
-      if (!survival && (qualifying ? cars.every((car) => car.done) || elapsed >= 300
-        : options.online ? cars.filter((car) => car.player).every((car) => car.done) || elapsed >= 900 : cars[0].done)) phase = 'finished';
+      if (!survival && (qualifying ? cars.every((car) => car.done) || elapsed >= (rallyStage ? 720 : 300)
+        : options.online ? cars.filter((car) => car.player).every((car) => car.done) || elapsed >= (rallyStage ? 720*laps : 900) : cars[0].done)) phase = 'finished';
       if(phase==='finished')safety.before();
     }
 
     return {
-      cars, laps, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake, survival,
+      cars, laps, rally, rallyStage, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake, survival,
       safety, get safetyCar(){return safety.state;},
       setTransmission: (mode) => { cars[0].manual = mode === 'manual'; previousShifts.clear(); },
       recoverCar: (id) => { const car = cars.find((item) => item.id === id); if (car) recover(car); },

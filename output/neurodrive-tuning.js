@@ -1,6 +1,12 @@
 /* Shared workshop definitions. No client-provided numeric performance values. */
 (() => {
  const parts=[
+ {id:'road-suspension',slot:'rallySuspension',name:'Suspensão original',price:0},
+ {id:'road-tyres',slot:'rallyTyres',name:'Pneus originais',price:0},
+ {id:'road-gears',slot:'rallyGears',name:'Relação original',price:0},
+ {id:'rally-suspension',slot:'rallySuspension',name:'Suspensão elevada',price:450,detail:'Menos resistência no barro e pousos mais suaves.'},
+ {id:'rally-tyres',slot:'rallyTyres',name:'Pneus de terra',price:350,detail:'Mais aderência em curvas e atoleiros'},
+ {id:'rally-short',slot:'rallyGears',name:'Câmbio de rali',price:550,detail:'Retomadas mais rápidas sem encurtar a sexta marcha.'},
  {id:'stock',slot:'induction',name:'Aspirado original',price:0,detail:'Resposta linear e previsível.'},
  {id:'turbo',slot:'induction',name:'Turbo de rua',price:900,detail:'Até +24% de força em alta; pressão sobe gradualmente. +15 km/h de limite.'},
  {id:'supercharger',slot:'induction',name:'Supercharger',price:900,detail:'+15% de força com resposta imediata; +8 km/h de limite.'},
@@ -15,7 +21,7 @@
  {id:'fuel-stock',slot:'fuel',name:'Injeção original',price:0,detail:'Conjunto de fábrica.'},
  {id:'fuel-sport',slot:'fuel',name:'Injeção esportiva',price:400,detail:'+4% de força e +2 km/h de limite.'}
  ];
- const defaults={induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
+ const defaults={rallySuspension:'road-suspension',rallyTyres:'road-tyres',rallyGears:'road-gears',induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
  const normalize=value=>Object.fromEntries(Object.entries(defaults).map(([slot,id])=>[slot,parts.some(p=>p.slot===slot&&p.id===value?.[slot])?value[slot]:id]));
  const cache=new WeakMap();
  window.NeuroTuning={parts,defaults,normalize,

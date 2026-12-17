@@ -42,7 +42,7 @@
     ] },
   ];
   window.createNeuroTrack = function createNeuroTrack(id = 'serra') {
-  const config = window.NeuroTracks.find((item) => item.id === id) || window.NeuroTracks.find(item => item.id === 'serra');
+  const config = (id === "rally" && window.NeuroRally?.config) || window.NeuroTracks.find((item) => item.id === id) || window.NeuroTracks.find(item => item.id === 'serra');
   const controls = config.controls;
   const points = [];
   const halfWidth = config.width;
@@ -59,8 +59,9 @@
 
   for (let i = 0; i < controls.length; i++) {
     const at = (offset) => controls[(i + offset + controls.length) % controls.length];
-    for (let step = 0; step < 20; step++) {
-      const t = step / 20;
+    const samples = config.theme === "rally" ? 48 : 20;
+    for (let step = 0; step < samples; step++) {
+      const t = step / samples;
       points.push({
         x: interpolate(at(-1)[0], at(0)[0], at(1)[0], at(2)[0], t),
         y: interpolate(at(-1)[1], at(0)[1], at(1)[1], at(2)[1], t),
@@ -105,7 +106,16 @@
   }
 
   // Sensors only need inside/outside, not a nearest-point object for every segment.
+  function widthAt(s) {
+    if(config.theme!=='rally') return halfWidth;
+    const blend=Math.max(0,Math.min(1,(s-900)/400,(length-s)/400));
+    return halfWidth+blend*(3+7*Math.sin(s/340)+3*Math.sin(s/115));
+  }
   function contains(x, y, margin = 0) {
+    if(config.theme==='rally'){
+      const n=nearest(x,y);
+      return n.distance<widthAt(n.progress)-margin;
+    }
     const radius = halfWidth - margin;
     if (!(radius > 0)) return false;
     const candidates = grid.get(key(Math.floor(x / cellSize), Math.floor(y / cellSize)));
@@ -129,7 +139,13 @@
   const xs = points.map((p) => p.x);
   function pointAt(distance, lane = 0) {
     const s = ((distance % length) + length) % length;
-    const segment = segments.find((part) => s < part.start + part.size) || segments[0];
+    let low=0,high=segments.length-1;
+    while(low<high){
+      const mid=(low+high)>>>1;
+      if(s<segments[mid].start+segments[mid].size) high=mid;
+      else low=mid+1;
+    }
+    const segment=segments[low];
     const t = (s - segment.start) / segment.size;
     const angle = Math.atan2(segment.dy, segment.dx);
     return { x: segment.a.x + segment.dx * t - Math.sin(angle) * lane,
@@ -158,14 +174,16 @@
   const bounds = { minX: Math.min(...xs) - 50, maxX: Math.max(...xs) + 50, minY: Math.min(...ys) - 50, maxY: Math.max(...ys) + 50 };
   // Terreno contínuo: mesma superfície para asfalto, gramado, carros e câmera.
   const reliefScale = config.theme === 'alpine' ? .8 : config.theme === 'urban' ? .08 : config.theme === 'coast' ? .35 : config.theme === 'desert' ? .65 : config.id === 'arena' ? .15 : config.id === 'veloz' ? 0.4 : config.id === 'tecnico' ? 1.2 : 1;
+  const hill = config.theme === 'rally' ? window.NeuroRally.relief(pointAt) : null;
   function heightAt(x, y) {
-    return 30 - (config.theme === 'coast' ? Math.max(0, Math.min(1, (x - bounds.maxX - 110) / 300)) * 65 : 0) + reliefScale * (18 * Math.sin(x / 300) + 12 * Math.cos(y / 220)
+    return 30 + (hill ? hill(x,y) : 0) - (config.theme === 'coast' ? Math.max(0, Math.min(1, (x - bounds.maxX - 110) / 300)) * 65 : 0) + reliefScale * (18 * Math.sin(x / 300) + 12 * Math.cos(y / 220)
       + 8 * Math.sin((x + y) / 400));
   }
   // Trace the actual distance boundary. Simple offset curves fold over themselves
   // in tight hairpins, producing decorative rails inside the driveable area.
   let cachedBarriers;
   function barrierSegments() {
+    if (config.theme === "rally") return [];
     if (cachedBarriers) return cachedBarriers;
     const radius = halfWidth + 40, step = 12, padding = radius + step;
     const x0 = bounds.minX - padding, y0 = bounds.minY - padding;
@@ -200,7 +218,7 @@
   }
   return {
     id: config.id, name: config.name, theme: config.theme, experimental: !!config.experimental,
-    points, segments, length, halfWidth, bounds, nearest, offset, heightAt, pointAt, pit, barrierSegments,
+    points, segments, length, halfWidth, widthAt, bounds, nearest, offset, heightAt, pointAt, pit, barrierSegments,
     start: offset(0, 0),
     contains,
   };

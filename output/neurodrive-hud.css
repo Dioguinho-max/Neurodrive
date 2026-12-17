@@ -88,8 +88,8 @@
 #drift-hud { text-shadow:0 1px 3px #0008; }
 @media (max-height:600px) { #drift-points { font-size:11px; } }
 .touch-handbrake { display:none !important; }
-.drift-mode .touch-handbrake { display:flex !important; align-items:center; justify-content:center; gap:8px; min-height:44px; width:100%; border:1px solid #f5d88c; color:#f5d88c; touch-action:none; }
-.drift-mode .touch-handbrake[aria-pressed="true"] { color:#14232c; background:#f5d88c; }
+:is(.drift-mode,.rally-mode) .touch-handbrake { display:flex !important; align-items:center; justify-content:center; gap:8px; min-height:44px; width:100%; border:1px solid #f5d88c; color:#f5d88c; touch-action:none; }
+:is(.drift-mode,.rally-mode) .touch-handbrake[aria-pressed="true"] { color:#14232c; background:#f5d88c; }
 .drift-medal-goal { display:grid; gap:5px; padding-top:7px; border-top:1px solid #ffffff20; font-size:10px; color:#dce8ee; }
 .drift-medal-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .drift-medal-step { --medal:#e2aa80; opacity:.65; }

@@ -77,7 +77,8 @@
     asphaltMap.generateMipmaps = true;
     asphaltMap.needsUpdate = true;
     textures.push(asphaltMap);
-    const asphalt = material('#555c65', { map: asphaltMap, roughness: 0.96 });
+    const rallyRoad = track.theme === 'rally';
+    const asphalt = material(rallyRoad ? '#ffffff' : '#555c65', { vertexColors:rallyRoad, map: asphaltMap, roughness: 0.96 });
     const dryAsphaltColor = asphalt.color.clone(), wetAsphaltColor = asphalt.color.clone().multiplyScalar(.6);
     const updateLighting=window.createNeuroLighting?.(THREE,scene,track,skyLight,sun,textures);
     const drySkyColor = scene.background.clone(), rainySkyColor = new THREE.Color('#627789');
@@ -111,7 +112,7 @@
     grassMap.repeat.set(100, 90);
     grassMap.magFilter = THREE.LinearFilter; grassMap.minFilter = THREE.LinearMipmapLinearFilter;
     grassMap.generateMipmaps = true; grassMap.needsUpdate = true; textures.push(grassMap);
-    const grass = material('#b5c29a', { map: grassMap, roughness: 1 });
+    const grass = material(rallyRoad ? '#718848' : '#b5c29a', { map: grassMap, roughness: 1 });
     if(track.theme === 'urban'){grass.color.set('#68737d');grass.map=asphaltMap;sun.color.set('#ffdbb2');}
     if(track.theme === 'coast'){grass.color.set('#dccb92');sun.color.set('#fff2ce');}
     if(track.theme === 'alpine'){grass.color.set('#7d978d');sun.color.set('#e4efff');}
@@ -150,17 +151,27 @@
 
     // Faixas da pista geradas a partir da mesma linha central da fisica.
     function ribbon(inner, outer, surface, from = 0, count = track.points.length) {
-      const vertices = [], uv = [];
+      const vertices = [], uv = [], colors = [];
       for (let step = 0; step < count; step++) {
         const i = (from + step) % track.points.length;
         const next = (i + 1) % track.points.length;
+        const s = track.segments[i].start;
+        const mud = rallyRoad && window.NeuroRally.course(track).mud.find(z=>s>=z.start && s<=z.end);
         // A malha deve acompanhar o relevo também na largura do asfalto.
         const bands = Math.max(1, Math.ceil(Math.abs(outer - inner) / 8));
         for (let band = 0; band < bands; band++) {
         const lo = inner + (outer - inner) * band / bands;
         const hi = inner + (outer - inner) * (band + 1) / bands;
-        const a = track.offset(i, lo), b = track.offset(i, hi);
-        const c = track.offset(next, lo), d = track.offset(next, hi);
+        if (rallyRoad) {
+          const lane = (hi + lo) / 2;
+          const deep = mud && s>mud.start+45 && s<mud.end-45 && lane*mud.side>-4;
+          const tone = new THREE.Color(deep ? '#593a28' : mud ? '#855034' :
+            Math.abs(lane)>22 ? '#a36a42' : Math.abs(lane)<8 ? '#bf8956' : '#c99466');
+          for(let k=0;k<6;k++) colors.push(tone.r,tone.g,tone.b);
+        }
+        const scale=rallyRoad?track.widthAt(s)/track.halfWidth:1, endScale=rallyRoad?track.widthAt(track.segments[next].start)/track.halfWidth:1;
+        const a = track.offset(i, lo*scale), b = track.offset(i, hi*scale);
+        const c = track.offset(next, lo*endScale), d = track.offset(next, hi*endScale);
         for (const point of [a, c, b, b, c, d]) {
           vertices.push(point.x, track.heightAt(point.x, point.y) + 0.15, point.y);
           uv.push(point.x / 12, point.y / 12);
@@ -170,6 +181,7 @@
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      if (colors.length) geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
       geometry.computeVertexNormals();
       surface.side = THREE.DoubleSide;
       const mesh = addMesh(geometry, surface, scene);
@@ -177,11 +189,11 @@
       return mesh;
     }
 
-    const terrain = new THREE.PlaneGeometry(['coast','desert'].includes(track.theme) ? 6500 : 4000, ['coast','desert'].includes(track.theme) ? 6000 : 3500, 140, 120);
+    const terrain = rallyRoad ? new THREE.PlaneGeometry(10500,10500,290,290) : new THREE.PlaneGeometry(['coast','desert'].includes(track.theme) ? 6500 : 4000, ['coast','desert'].includes(track.theme) ? 6000 : 3500, 140, 120);
     terrain.rotateX(-Math.PI / 2);
     const terrainPoints = terrain.attributes.position;
     for (let i = 0; i < terrainPoints.count; i++) {
-      terrainPoints.setY(i, track.heightAt(terrainPoints.getX(i), terrainPoints.getZ(i)) - 0.8);
+      terrainPoints.setY(i, track.heightAt(terrainPoints.getX(i), terrainPoints.getZ(i)) - (rallyRoad ? 1.75 : .8));
     }
     terrain.computeVertexNormals();
     const ground = addMesh(terrain, grass, scene);
@@ -197,17 +209,20 @@
     }
 
     ribbon(-track.halfWidth, track.halfWidth, asphalt);
-    for (let i = 0; i < track.points.length; i += 2) {
-      const surface = i % 4 ? red : white;
-      ribbon(-track.halfWidth - 4, -track.halfWidth, surface, i, 2);
-      ribbon(track.halfWidth, track.halfWidth + 4, surface, i, 2);
+    if (rallyRoad) window.NeuroRally.scenery(THREE,scene,track);
+    else {
+      for (let i = 0; i < track.points.length; i += 2) {  
+        const surface = i % 4 ? red : white;  
+        ribbon(-track.halfWidth - 4, -track.halfWidth, surface, i, 2);  
+        ribbon(track.halfWidth, track.halfWidth + 4, surface, i, 2);  
+      }  
+      const roadMarking = white.clone();  
+      roadMarking.polygonOffset = true;  
+      roadMarking.polygonOffsetFactor = -1;  
+      roadMarking.polygonOffsetUnits = -1;  
+      ribbon(-track.halfWidth + 1, -track.halfWidth + 1.8, roadMarking);  
+      ribbon(track.halfWidth - 1.8, track.halfWidth - 1, roadMarking);
     }
-    const roadMarking = white.clone();
-    roadMarking.polygonOffset = true;
-    roadMarking.polygonOffsetFactor = -1;
-    roadMarking.polygonOffsetUnits = -1;
-    ribbon(-track.halfWidth + 1, -track.halfWidth + 1.8, roadMarking);
-    ribbon(track.halfWidth - 1.8, track.halfWidth - 1, roadMarking);
 
     function circuitPoint(distance, lane = 0) {
       const wrapped = ((distance % track.length) + track.length) % track.length;
@@ -219,7 +234,7 @@
     }
 
     // Mesmas seis posições escalonadas usadas pela simulação: 30 unidades entre vagas.
-    if (options.racePresentation) {
+    if (options.racePresentation && !rallyRoad) {
       for (let slot = 0; slot < 6; slot++) {
         const lane = slot % 2 ? 11 : -11;
         const vertices = [];
@@ -241,6 +256,7 @@
     }
 
     if (options.racePresentation && track.pit) {
+      const apronMaterial=rallyRoad ? material("#766b59",{map:asphaltMap,side:THREE.DoubleSide}) : asphalt;
       function pitSurface(from, to, left, right, surface) {
         const vertices = [], uv = [];
         for (let d = from; d < to; d += 1) {
@@ -265,7 +281,7 @@
         geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
         geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
         geometry.computeVertexNormals();
-        const mesh = addMesh(geometry, surface, scene); mesh.receiveShadow = true;
+        const mesh = addMesh(geometry, surface===asphalt ? apronMaterial : surface, scene); mesh.receiveShadow = true;
         mesh.userData.pitPavement = surface === asphalt;
       }
       const pitBegin = track.pit.garage(0).distance - 20;
@@ -313,7 +329,7 @@
 
     // Vegetação instanciada: centenas de árvores com apenas duas chamadas de desenho.
     const treeSites = [];
-    for (let i = 0; i < (['coast','desert'].includes(track.theme) ? 0 : track.points.length); i += track.theme === 'urban' ? 24 : 4) {
+    for (let i = 0; i < (['coast','desert'].includes(track.theme) || rallyRoad ? 0 : track.points.length); i += track.theme === 'urban' ? 24 : 4) {
       for (const side of [-1, 1]) {
         const point = track.offset(i, side * (track.halfWidth + 90 + (i * 17 % 100)));
         if (options.racePresentation && Math.hypot(point.x - track.start.x, point.y - track.start.y) < 500) continue;
@@ -618,7 +634,7 @@
       texture.colorSpace = THREE.SRGBColorSpace; textures.push(texture);
       const face = new THREE.MeshBasicMaterial({ map: texture });
       const sponsorGeometry = signGeometry(48, 12);
-      for (let i = index * 15 + 8; i < track.points.length; i += 60) {
+      for (let i = index * 15 + 8; !rallyRoad && i < track.points.length; i += 60) {
         if (options.racePresentation && track.segments[i].start >= track.pit.garage(0).distance - 50
           && track.segments[i].start <= track.pit.exit + 30) continue;
         const point = track.offset(i, track.halfWidth + 48);
@@ -1604,7 +1620,7 @@
         camera.position.set(
           car.x - Math.cos(angle) * behind,
           Math.max(
-            track.heightAt(car.x, car.y) + clamp((car.pitExit ? 30 : raceCamera ? 11 - speedRatio * 2.5 : 20) + (elevation-.85)*28, 5, 45) * zoom,
+            track.heightAt(car.x, car.y) + (car.rally?.air || 0) + clamp((car.pitExit ? 30 : raceCamera ? 11 - speedRatio * 2.5 : 20) + (elevation-.85)*28, 5, 45) * zoom,
             track.heightAt(car.x - Math.cos(angle) * behind, car.y - Math.sin(angle) * behind) + 8,
           ),
           car.y - Math.sin(angle) * behind,
@@ -1613,7 +1629,9 @@
         // even when viewing it from the front or either side.
         const lookX = car.x + Math.cos(angle) * 32;
         const lookY = car.y + Math.sin(angle) * 32;
-        camera.lookAt(lookX, track.heightAt(lookX, lookY) + 4, lookY);
+        const aimHeight = car.rally ? track.heightAt(car.x,car.y) + car.rally.air
+          + clamp(track.heightAt(lookX,lookY)-track.heightAt(car.x,car.y),-2,3) : track.heightAt(lookX,lookY);
+        camera.lookAt(lookX, aimHeight + 4, lookY);
         camera.position.y += Math.sin(Date.now() * 0.025) * impactMotion * 0.12;
       } else {
         const follow = mode === 'follow' && car;
@@ -2076,10 +2094,11 @@
           model.rollSpring ||= { value: 0, velocity: 0 };
           model.suspensionRoll = smoothSuspension(model, 'rollSpring', desiredRoll, suspensionDt, 7, resetSuspension);
           const visualBank = smoothSuspension(model, 'bankSpring', bank, suspensionDt, 12, resetSuspension);
-          const visualPitch = smoothSuspension(model, 'pitchSpring', pitch, suspensionDt, 12, resetSuspension);
+          const visualPitch = smoothSuspension(model, 'pitchSpring', car.rally?.air ? car.rally.pitch : pitch, suspensionDt, 12, resetSuspension);
           const visualHeight = smoothSuspension(model, 'heightSpring', track.heightAt(car.x, car.y) + .15, suspensionDt, 14, resetSuspension);
           const roadHeight = track.heightAt(car.x, car.y) + .15;
-          model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift + rideOffset(car.skin?.customization);
+          model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift
+            + (car.rally ? car.rally.air-car.rally.compression : 0) + (car.rally?.suspension ? .32 : rideOffset(car.skin?.customization));
           model.lastHeading = car.angle; model.suspensionTime = suspensionTime;
           model.group.rotation.set(visualBank + model.suspensionRoll, -car.angle, visualPitch, 'YZX');
           model.group.updateMatrixWorld(true);
@@ -2129,7 +2148,7 @@
           model.fxTravel = (model.fxTravel || 0) + distance;
           // O pedal responde imediatamente; a força física do freio sobe gradualmente.
           const strongTireStress = car.driftMode ? car.sliding && car.speed * 54 >= 30 : car.speed * 54 >= 130 && brakingHard;
-          if (skids && water <= .12 && !model.coast && !car.offRoad && !car.cooldown && strongTireStress
+          if (skids && !car.rally?.air && water <= .12 && !model.coast && !car.offRoad && !car.cooldown && strongTireStress
             && distance > 0 && distance < 20 && model.fxTravel >= 4) {
             const trailAngle = car.driftMode ? Math.atan2(car.y - model.lastY, car.x - model.lastX) : car.angle;
             const emitSmoke = options.speedEffects !== false
@@ -2159,7 +2178,8 @@
             pivot.rotation.x = -model.suspensionRoll;
             const contact = contactPoint.set(x, wheelRadius, z).applyMatrix4(model.group.matrixWorld);
             const height = track.heightAt(contact.x, contact.z) + 0.15 + wheelRadius + lift;
-            pivot.position.y = wheelRadius + (height - contact.y) / up.y;
+            pivot.position.y = car.rally?.air ? wheelRadius - (car.rally.suspension ? .43 : .15)
+              : wheelRadius + (height - contact.y) / up.y;
             pivot.position.z = z;
             if (service) {
               const serviceZ = serviceTime < 3.2
@@ -2185,7 +2205,7 @@
                 const point = contactPoint.set(sample[0], sample[1], side).applyMatrix4(wheel.matrixWorld);
                 correction = Math.max(correction, track.heightAt(point.x, point.z) + .19 + lift - point.y);
               }
-              pivot.position.y += correction / up.y;
+              pivot.position.y += (car.rally?.air ? Math.max(0,correction) : correction) / up.y;
             }
             const detailVisible = options.quality === 'performance'
               ? service && original === target

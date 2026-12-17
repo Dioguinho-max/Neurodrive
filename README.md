@@ -271,6 +271,14 @@ Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/pri
 
 Antes de publicar alterações no tratamento de dados, revise estes textos e a data da versão. Regiões e retenção dos provedores, atendimento aos titulares e requisitos para menores precisam ser mantidos de acordo com a operação real. Esta documentação inicial não substitui revisão jurídica; sua inclusão não implementa verificação de idade, autorização parental ou exclusão automática de contas.
 
+### Rali — Trilha da Mata Alta
+
+Em **Jogar → Rali → Configurar disputa**, escolha dia ou noite e corra na Trilha da Mata Alta (10,67 km). No contrarrelógio, uma volta moderada leva cerca de seis minutos. Com bots ou em **Online → Corrida com amigos → Trilha da Mata Alta · Rali**, cada piloto tem uma tentativa cronometrada a partir da saída dos boxes, com limite de 12 minutos. O grid segue os tempos e a corrida tem uma ou três voltas.
+
+A suspensão elevada suaviza os pousos, os pneus de terra aumentam a aderência e o câmbio curto favorece a aceleração. Compre e instale os itens em **Garagem → Motor → Rali**. A suspensão custa 450 moedas, os pneus custam 350 e o câmbio custa 550. O equipamento da conta acompanha o piloto no solo e no online. A sexta marcha permite atingir 195 km/h. As placas amarelas sinalizam sete saltos. O barro escuro do lado da placa laranja desestabiliza o carro. Nas curvas fechadas, toque no freio de mão (Espaço, A / ✕ ou botão acima das setas), solte e use o contravolante.
+
+Contato com o público reposiciona o carro e custa 15 segundos. No contrarrelógio, o tempo é somado ao resultado. Nas disputas, o carro fica parado durante a penalidade. O Rali solo não concede moedas e a trilha não participa do mural de voltas.
+
 ### Sobrevivência — solo e online
 
 Escolha **Sobrevivência** no menu Jogar ou ao criar uma sala online. São seis carros; bots completam as vagas. Depois da largada há 15 segundos de preparação e um ciclo de 30 segundos: o primeiro corte acontece aos 45 segundos, seguido de eliminações a cada 30 segundos. O último colocado sai da disputa; o último sobrevivente vence.

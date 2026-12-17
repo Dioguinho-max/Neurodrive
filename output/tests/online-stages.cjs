@@ -28,7 +28,7 @@ function inbox(ws) {
   let releaseAward;
   const online = attachOnline(server, { origin: 'http://test', store: {
     saveCondition:async(id,s)=>conditions.push([id,s]),
-    profile: async id => ({ workshop:{condition:{oil:81}},username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
+    profile: async id => ({ workshop:{condition:{oil:81},equipped:id==='a'?{rallyTyres:'rally-tyres',induction:'turbo'}:{}},username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
     award: async (...args) => { awards.push(args); return new Promise(resolve => { releaseAward = resolve; }); },
     saveRecord: async (...args) => { records.push(args); return {previous:47000,milliseconds:45000,improvement:2000,circuit:true,track:'serra',season:'beta-1'}; },
   } });
@@ -41,7 +41,8 @@ function inbox(ws) {
       await next(m => m.type === 'auth'); return { ws, next, send: data => ws.send(JSON.stringify(data)) };
     }
     a = await connect('a'); b = await connect('b');
-    a.send({ type: 'create', track: 'serra', laps: 5, weather: 'changing' }); const room = await a.next(m => m.type === 'lobby');
+    const rally=process.argv.includes('--rally');
+    a.send({ type: 'create', track: rally?'rally':'serra', laps: rally?3:5, night:rally, weather: 'changing' }); const room = await a.next(m => m.type === 'lobby');
     assert.equal(room.weather, 'changing');
     b.send({ type: 'join', code: room.code }); await b.next(m => m.type === 'lobby');
     b.send({ type: 'preparing', loading: true });
@@ -55,6 +56,24 @@ function inbox(ws) {
     assert(first.cars.filter(car=>car.player).every(car=>car.skin.customization.number===27),'Saved cosmetic configuration reaches every online car');
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
     assert(first.cars.every(car => car.weatherMode === 'changing' && car.wetness === 0));
+    if(rally){
+      assert.equal(first.laps,1);assert.equal(first.cars.filter(c=>c.player&&c.rally.tyres).length,1);
+      assert(first.cars.every(c=>c.rally.competitive && c.night));
+      races[0].cars.forEach((car,i)=>{car.bestLap=350-i;car.done=true;});
+      races[0].endQualifying();
+      for(let i=0;i<603;i++){tick();if(i%15===0)await new Promise(resolve=>setImmediate(resolve));}
+      const grid=await a.next(m=>m.stage==='waiting');
+      assert.equal(grid.grid[0].id,6);
+      for(const peer of [a,b]){
+        const start=await peer.next(m=>m.stage==='race');
+        assert.equal(start.track,'rally');assert.equal(start.cars.filter(c=>c.player&&c.rally.tyres&&c.tuning.induction==='turbo').length,1);
+        assert.equal(start.laps,3);
+        assert(start.cars.every(c=>c.night && c.rally && !c.pitExit));
+        assert.equal(start.cars[5].progress,0);
+      }
+      console.log('OK: Rali online, dois pilotos, noite, classificação, grid e corrida.');
+      return;
+    }
     assert.equal(first.laps, 3); assert(first.cars.every(car => !car.rewardPending));
     b.send({ type: 'rematch' }); assert.match((await b.next(m => m.type === 'error')).message, /dono/);
     a.send({ type: 'rematch' }); assert.match((await a.next(m => m.type === 'error')).message, /terminarem/);

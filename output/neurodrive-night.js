@@ -48,11 +48,11 @@
       const obj = new T.Object3D();
       for(let i=0;i<count;i++){
         const d = i * track.length / count, side = i%2 ? 1 : -1;
-        const p = track.pointAt(d,side*(track.halfWidth+12));
+        const p = track.pointAt(d,side*((track.widthAt?.(d)??track.halfWidth)+12));
         const h = track.heightAt(p.x,p.y);
         obj.rotation.set(0,-p.angle,0);obj.position.set(p.x,h+16,p.y);obj.updateMatrix();posts.setMatrixAt(i,obj.matrix);
         obj.position.y=h+32;obj.updateMatrix();lamps.setMatrixAt(i,obj.matrix);
-        const road=track.pointAt(d,side*track.halfWidth*.48);
+        const road=track.pointAt(d,side*(track.widthAt?.(d)??track.halfWidth)*.48);
         obj.position.set(road.x,track.heightAt(road.x,road.y)+.36,road.y);
         obj.rotation.set(-Math.PI/2,-road.angle,0,'YXZ');obj.updateMatrix();pools.setMatrixAt(i,obj.matrix);
       }

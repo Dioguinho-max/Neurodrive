@@ -1,0 +1,100 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const api={};
+for(const file of ['neuro-pista-track.js','neurodrive-rally.js','neurodrive-tuning.js','neurodrive-race-engine.js'])
+  new Function('window',fs.readFileSync(path.join(__dirname,'..',file),'utf8'))(api);
+const track=api.createNeuroTrack('rally'),race=api.createNeuroRace(track,'normal',{mode:'rally'});
+const c=race.cars[0];
+assert.equal(race.cars.length,1);
+assert.equal(race.laps,1);
+const heights=api.NeuroRally.crests.map(()=>0);
+let ticks=0,off=0;
+while(race.phase!=='finished' && ticks++<36000){
+  const n=track.nearest(c.x,c.y),p=track.pointAt(n.progress+70);
+  const angle=Math.atan2(p.y-c.y,p.x-c.x)-c.angle;
+  api.NeuroRally.crests.forEach((s,i)=>{if(Math.abs(c.progress-s)<300)heights[i]=Math.max(heights[i],c.rally.air)});
+  if(n.distance>track.widthAt(n.progress))off++;
+  race.step({steering:Math.max(-1,Math.min(1,Math.atan2(Math.sin(angle),Math.cos(angle))*1.9)),accelerate:c.speed<2.1});
+}
+assert.equal(race.phase,'finished');
+assert.equal(c.rally.penalty,0);
+assert.ok(Math.abs(race.elapsed-360)<25);
+assert.equal(heights.length,7);
+assert.ok(heights.every(height=>height>1 && height<25));
+const {mud,crowds}=api.NeuroRally.course(track);
+function probe(point,options={}){
+  const car={...point,rally:api.NeuroRally.setup({tyres:true,suspension:true,...options}),speed:2};
+  api.NeuroRally.drive(track,car);
+  return car;
+}
+const deep=track.pointAt(mud[0].start+90,15*mud[0].side);
+const drySide=probe(track.pointAt(mud[0].start+90,-15*mud[0].side));
+assert.equal(drySide.rally.surface,'mud');
+assert.equal(probe(deep).rally.surface,'bog');
+assert.ok(probe(deep).speed<drySide.speed);
+assert.ok(probe(deep,{suspension:false}).speed<probe(deep).speed);
+assert.ok(probe(deep,{tyres:false}).rally.grip<probe(deep).rally.grip);
+const stopped=probe(crowds[0][2]);
+assert.equal(stopped.rally.penalty,15);
+assert.equal(stopped.speed,0);
+api.NeuroRally.drive(track,stopped);
+assert.equal(stopped.rally.penalty,15);
+for(const s of api.NeuroRally.crests){
+  const slow={speed:.85,rally:api.NeuroRally.setup()};
+  for(let progress=s-140;progress<s+140;progress+=slow.speed){
+    Object.assign(slow,track.pointAt(progress),{progress});
+    api.NeuroRally.vertical(track,slow);
+    assert.equal(slow.rally.air,0);
+  }
+}
+console.log('Rali OK:',race.elapsed.toFixed(2),'s, 7 saltos, barro, acerto e penalidade.');
+
+const widths=track.segments.map(p=>track.widthAt(p.start));
+assert.ok(Math.min(...widths)<25 && Math.max(...widths)>40);
+for(const s of [2200,4200,6000]){
+  for(const d of [-2,2]){
+    const p=track.pointAt(s,track.widthAt(s)+d);
+    assert.equal(track.contains(p.x,p.y),d<0);
+  }
+}
+function corner(lever){
+  const event=api.createNeuroRace(track,'normal',{mode:'rally'});
+  const car=event.cars[0];
+  while(event.phase==='countdown')event.step({});
+  car.speed=1.8;
+  for(let i=0;i<22;i++) event.step({steering:1,handbrake:lever});
+  return car;
+}
+const regular=corner(false),slide=corner(true);
+assert(regular.rally.slip===0 && slide.rally.slip>.15 && slide.speed<regular.speed);
+assert(probe(deep).speed>1.99);
+console.log('OK: largura variável e drift com e sem freio de mão.');
+
+const workshop=require('../../server/workshop.cjs');
+let account={};
+for(const part of ['rally-tyres','rally-suspension','rally-short','turbo']){
+  const purchase=workshop.select(account,{part},2000);
+  assert(purchase.price>0);
+  account=purchase.workshop;
+  assert.equal(workshop.select(account,{part},0).price,0);
+}
+function straight(tuning){
+  const race=api.createNeuroRace(track,'normal',{mode:'rally',tuning});
+  const car=race.cars[0];
+  let to100=0;
+  // Standardize the road under the test car to isolate the transmission.
+  for(let tick=0;tick<2400;tick++){
+    Object.assign(car,track.start);
+    api.predictNeuroCar(track,car,{accelerate:true});
+    if(!to100 && car.speed*54>=100)to100=tick;
+    assert(!car.limiter);
+  }
+  assert.equal(car.gear,6);
+  assert.equal(Math.round(car.speed*54),195);
+  return {to100,setup:car.rally};
+}
+const stock=straight(),prepared=straight(account.equipped);
+assert(prepared.to100<stock.to100);
+assert(!stock.setup.short&&!stock.setup.tyres&&!stock.setup.suspension);
+assert(prepared.setup.short&&prepared.setup.tyres&&prepared.setup.suspension);
+console.log('195 km/h, 0-100 ticks:',stock.to100,prepared.to100);

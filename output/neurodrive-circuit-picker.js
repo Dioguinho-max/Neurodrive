@@ -67,15 +67,19 @@
   function sync(){
     if(solo){selected=get('menu-mode').value==='championship'?(get('championship-stage-0')||source):source;}
     const options=[...selected.options].filter(o=>!o.disabled&&!o.hidden);
-    const track=window.NeuroTracks.find(t=>t.id===selected.value);if(!track)return;
+    const rally=solo ? get('menu-mode').value==='rally' : selected.value==='rally';
+    const track=rally ? window.NeuroRally.config : window.NeuroTracks.find(t=>t.id===selected.value);if(!track)return;
     if(last!==track.id){const copy=capturePrevious();photo.src='assets/circuits/'+track.id+'.jpg';last=track.id;startPreview();slide(copy);}
     photo.alt=(en()?'In-game view: ':'Vista no jogo: ')+(window.NeuroI18n?.t(track.name)||track.name);
     caption.textContent=`${String(options.findIndex(o=>o.value===track.id)+1).padStart(2,'0')} / ${String(options.length).padStart(2,'0')}`;
+    if(rally) caption.textContent='Trilha da Mata Alta';
     caption.setAttribute('aria-label',photo.alt);if(!solo)host.querySelector('.online-circuit-title').textContent=window.NeuroI18n?.t(track.name)||track.name;
     prev.setAttribute('aria-label',en()?'Previous circuit':'Circuito anterior');next.setAttribute('aria-label',en()?'Next circuit':'Pr\u00f3ximo circuito');
-    prev.disabled=next.disabled=options.length<2;
+    prev.hidden=next.hidden=solo&&rally;
+    prev.disabled=next.disabled=(solo&&rally)||options.length<2;
   }
   function move(direction){
+    if(solo && get("menu-mode").value==="rally")return;
     slideDirection=direction;sync();const options=[...selected.options].filter(o=>!o.disabled&&!o.hidden),index=options.findIndex(o=>o.value===selected.value);
     if(!options.length)return;
     selected.value=options[(index+direction+options.length)%options.length].value;
@@ -87,14 +91,14 @@
   source.addEventListener('change',sync);
   document.addEventListener('change',e=>{if(e.target.id?.startsWith('championship-stage-'))sync();});
   if(solo){
-    for(const id of ['mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship'])get(id)?.addEventListener('click',sync);
+    for(const id of ['mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship','mode-shortcut-rally','mode-shortcut-survival','mode-shortcut-overtake'])get(id)?.addEventListener('click',sync);
     new MutationObserver(sync).observe(get('championship-setup'),{childList:true});
   }
   // Quick lap presets remain synchronized with the native accessible selector.
   const laps=get(solo?'menu-laps':'online-laps');
   if(laps){const group=document.createElement('div');group.className='race-length-presets';group.setAttribute('role','group');laps.after(group);
     const buttons=[1,3,5].map(n=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>{laps.value=String(n);laps.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);return [n,b];});
-    const update=()=>{group.setAttribute('aria-label',en()?'Race length':'Dura\u00e7\u00e3o da corrida');for(const [n,b]of buttons){b.textContent=n+' '+(en()?(n===1?'lap':'laps'):(n===1?'volta':'voltas'));b.setAttribute('aria-pressed',String(laps.value===String(n)));b.disabled=![...laps.options].some(o=>o.value===String(n));}};
+    const update=()=>{group.setAttribute('aria-label',en()?'Race length':'Dura\u00e7\u00e3o da corrida');for(const [n,b]of buttons){b.textContent=n+' '+(en()?(n===1?'lap':'laps'):(n===1?'volta':'voltas'));b.setAttribute('aria-pressed',String(laps.value===String(n)));b.disabled=![...laps.options].some(o=>!o.disabled&&o.value===String(n));}};
     laps.addEventListener('change',update);window.addEventListener('neurodrive:language',update);update();
   }
   window.addEventListener('neurodrive:language',sync);sync();

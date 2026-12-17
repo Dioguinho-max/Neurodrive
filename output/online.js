@@ -59,13 +59,13 @@
   let preparation = 0, preparing = false;
   let eventKey = '';
   let statsKey = '', rulesKey = '';
-  const circuitNames = { urbano:'Distrito Neon', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico',costa:'Costa Aurora',boreal:'Pico Boreal',canion:'Cânion Rubro' };
+  const circuitNames = { rally:'Trilha da Mata Alta · Rali', urbano:'Distrito Neon', serra:'Serra Verde', veloz:'Autódromo Veloz', tecnico:'Vale Técnico',costa:'Costa Aurora',boreal:'Pico Boreal',canion:'Cânion Rubro' };
   for (const id of Object.keys(circuitNames)) {
     const points = window.createNeuroTrack(id).points;
     const xs = points.map(p=>p.x), ys = points.map(p=>p.y);
     const minX=Math.min(...xs), minY=Math.min(...ys);
     const scale=Math.min(150/(Math.max(...xs)-minX),48/(Math.max(...ys)-minY));
-    const shape=points.map(p=>`${15+(p.x-minX)*scale},${8+(p.y-minY)*scale}`).join(' ');
+    const shape=points.filter((_,i)=>id!=='rally'||i%10===0).map(p=>`${15+(p.x-minX)*scale},${8+(p.y-minY)*scale}`).join(' ');
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 65"><polyline points="${shape} ${shape.split(' ')[0]}" fill="none" stroke="#4b6c74" stroke-width="7" stroke-linejoin="round"/><polyline points="${shape} ${shape.split(' ')[0]}" fill="none" stroke="#98f1be" stroke-width="2"/></svg>`;
     get('online-vote-'+id).style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
   }
@@ -75,11 +75,12 @@
     get('online-settings').hidden = !room || room.owner !== self || Boolean(latest) || Boolean(window.NeuroChallenges?.names[room?.mode]);
     if(!r) return;
     if(window.NeuroChallenges?.names[room.mode]){get('online-rules-summary').textContent=translated('Desafios com regras fixas: pista seca, sem desgaste e moedas por participação ativa.');return;}
-    const key=JSON.stringify([r,room.owner,room.mode]);
+    const key=JSON.stringify([r,room.owner,room.mode,room.track]);
     if(key===rulesKey) return;
     rulesKey=key;
     if(get('online-rule-period'))get('online-rule-period').value=r.night?'night':'day';
     get('online-rule-weather').value=r.weather;
+    for(const option of get('online-rule-laps').options||[]) option.disabled=room.track==='rally' && Number(option.value)>3;
     get('online-rule-laps').value=String(r.laps);
     get('online-rule-laps').disabled=room.mode==='tournament';
     if(window.NeuroChallenges?.names[room.mode])get('online-settings').hidden=true;
@@ -105,7 +106,7 @@
   }
   if(get('online-saves-refresh'))get('online-saves-refresh').onclick=()=>send({type:'championships'});
   for(const [id,value]of [['online-calendar-2','veloz'],['online-calendar-3','tecnico']]){
-    if(get(id)){get(id).innerHTML=get('online-track').innerHTML;get(id).value=value;}
+    if(get(id)){get(id).innerHTML=get('online-track').innerHTML;get(id).value=value;get(id).querySelector?.('option[value=rally]')?.remove();}
   }
   function showSavedChampionships(items){
     const target=get('online-saves-list');if(!target)return;
@@ -144,6 +145,11 @@
     }
     for (const id of Object.keys(circuitNames)) {
       const button = get('online-vote-' + id);
+      if(id==='rally'){
+        button.hidden=room.mode!=='race'||room.laps>3;
+        const option=get('online-rematch-track').querySelector?.('option[value=rally]');
+        if(option) option.disabled=option.hidden=button.hidden;
+      }
       button.textContent = `${circuitNames[id]} · ${Object.values(votes).filter(v => v === id).length} ${translated('votos')}`;
       button.setAttribute('aria-pressed',String(votes[self] === id));
     }
@@ -362,9 +368,11 @@
             : qualifying && player.done ? 'Aguardando os tempos dos adversários…'
             : player.pitExit ? 'Saída automática dos boxes · classificação'
             : latest.phase === 'countdown' ? latest.countdown : latest.phase === 'finished' ? 'Prova encerrada'
-            : qualifying ? player.completedLaps === 0 ? 'Classificação · aquecimento' : `Classificação · tentativa ${Math.min(2, player.completedLaps)}/2` : '';
+            : qualifying && player.rally ? '' : qualifying ? player.completedLaps === 0 ? 'Classificação · aquecimento' : `Classificação · tentativa ${Math.min(2, player.completedLaps)}/2` : '';
           if (player.engineFailure)get('race-banner').textContent='DNF · '+window.NeuroMaintenance.name(player.engineFailure);
           else if (!qualifying && !player.eliminated) updateSignals(player, latest);
+          if(player.rally?.notice && player.cooldown && latest.phase==='racing')
+            get('race-banner').textContent=(window.NeuroI18n?.language==='en-US'?'Penalty ':'Penalidade ')+Math.ceil(player.cooldown/60)+' s';
           if (latest.stage === 'waiting') {
             get('online-grid').hidden = false;
             get('online-grid-title').textContent = `Grid de largada · corrida em ${latest.waiting} s`;
@@ -402,7 +410,27 @@
     } catch (error) { say(error.message || 'Servidor indisponível.'); get('online-connect').disabled = false; }
   };
   get('online-mode').value = new URLSearchParams(window.location?.search || '').get('mode') === 'tournament' ? 'tournament' : 'race';
+  const trackSelect=get('online-track');
+  if(new URLSearchParams(window.location?.search||'').get('track')==='rally' && get('online-mode').value==='race'){
+    trackSelect.value='rally';
+    get('online-laps').value='1';
+  }
+  function syncRally(){
+    const rally=trackSelect.value==='rally';
+    get('online-rally-help').hidden=!rally;
+    const laps=get('online-laps');
+    for(const option of laps.options||[]) option.disabled=rally && Number(option.value)>3;
+    if(rally && Number(laps.value)>3) laps.value='1';
+    laps.dispatchEvent?.(new Event('change'));
+  }
+  trackSelect.addEventListener('change',syncRally);
   get('online-mode').onchange = () => {
+    const allowed=get('online-mode').value==='race';
+    const option=trackSelect.querySelector?.('option[value=rally]');
+    if(option) option.disabled=option.hidden=!allowed;
+    if(!allowed && trackSelect.value==='rally')trackSelect.value='serra';
+    syncRally();
+    trackSelect.dispatchEvent?.(new Event('change'));
     const tournament = get('online-mode').value === 'tournament';
     get('online-cup-help').hidden = !tournament;
     get('online-championship-help').hidden = get('online-mode').value !== 'championship';

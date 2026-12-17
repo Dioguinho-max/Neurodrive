@@ -6,7 +6,7 @@ const catalog = require('./catalog.cjs');
 const {modes:challengeModes,createChallenge,scoreSession}=require('./challenges.cjs');
 const { createOnlineClock } = require('./online-clock.cjs');
 const engine = {};
-for (const file of ['neuro-pista-track.js', 'neurodrive-tuning.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
+for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-tuning.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js']) new Function('window', fs.readFileSync(path.join(__dirname, '../output', file), 'utf8'))(engine);
 
 function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
@@ -39,7 +39,8 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   };
   const players = room => [...room.peers].map(p => ({ id: p.id, name: p.profile.nickname || p.profile.username,
     ready: p.ready, loading: Boolean(p.loading), ping: p.rtt == null ? null : Math.round(p.rtt) }));
-  const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'];
+  const circuits = ['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal','rally'];
+  const validCircuit=(track,mode,laps)=>circuits.includes(track) && (track!=='rally' || (mode==='race' && [1,3].includes(laps)));
   function rules(room) { return { ...(room.night?{night:true}:{}),difficulty:room.difficulty || 'normal', tyreWear:room.tyreWear || 'normal', weather:room.weather, laps:room.laps }; }
   function raceStats(room) {
     if (challengeModes.includes(room.mode) || room.stage !== 'race' || room.race?.phase !== 'finished') return null;
@@ -134,7 +135,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       throw new Error('Aguarde o salvamento das recompensas.');
     if(room.championship?.pending||room.championship?.error)throw new Error('Aguarde o salvamento do campeonato.');
     const track = room.championship?.calendar?.[room.championship.round] || msg.track || room.track;
-    if (!['serra','veloz','tecnico','urbano','costa','canion','boreal'].includes(track)) throw new Error('Circuito inválido.');
+    if (!validCircuit(track,room.mode,room.laps)) throw new Error('Circuito inválido.');
     const counts = circuits.map(id => [...(room.votes?.values() || [])].filter(v => v === id).length);
     if (!room.championship && Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
     if (room.championship) {
@@ -192,6 +193,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       const car = room.race.cars[index];
       Object.assign(car, { tuning:engine.NeuroTuning.normalize(peer.profile.workshop?.equipped), accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
         skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
+      if(car.rally) Object.assign(car.rally,engine.NeuroRally.installed(car.tuning));
     });
     persist(room);
     let ticks = 0, snapshotDue = false;
@@ -208,6 +210,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           for (const car of room.race.cars) {
             const prior = qualifiers.find(item => item.id === car.id);
             Object.assign(car, { tuning:prior.tuning, accountId: prior.accountId, name: prior.name, manual: prior.manual, vehicle:prior.vehicle, skin: prior.skin });
+            if(car.player && car.rally) Object.assign(car.rally,engine.NeuroRally.installed(car.tuning));
             if(car.player)engine.NeuroMaintenance.attach(car,peers.find(p=>p.id===car.accountId)?.profile.workshop?.condition);
             if (prior.disconnected) Object.assign(car, { disconnected: true, done: true, speed: 0 });
           }
@@ -216,7 +219,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         }
       } else room.race.step(inputs);
       for (const car of room.race.cars) {
-        if (challenge || !store.saveRecord || !car.player || car.disconnected || !car.recordLap || room.recordSeen.get(car.id) === car.recordLap) continue;
+        if (challenge || room.track==='rally' || !store.saveRecord || !car.player || car.disconnected || !car.recordLap || room.recordSeen.get(car.id) === car.recordLap) continue;
         room.recordSeen.set(car.id, car.recordLap);
         const record = { track: room.track, milliseconds: car.recordLap.milliseconds, achieved: Date.now(), skin: car.skin?.id || 'original', raceId:room.raceId,stage:room.stage,eventId:`${room.raceId}:${room.stage}:${car.id}:${car.recordLap.lap}` };
         const key = `${car.accountId}:${room.track}`, queued = recordQueue.get(key);
@@ -327,7 +330,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           if (!room || room.owner !== peer.id) throw new Error('Somente o dono pode alterar as regras.');
           if (room.race) throw new Error('As regras só podem mudar antes da classificação.');
           if (!['easy','normal','hard'].includes(msg.difficulty) || !['reduced','normal','intense'].includes(msg.tyreWear)
-            || !['dry','rain','changing'].includes(msg.weather) || ![1,3,5,10].includes(msg.laps)) throw new Error('Regras inválidas.');
+            || !['dry','rain','changing'].includes(msg.weather) || ![1,3,5,10].includes(msg.laps) || !validCircuit(room.track,room.mode,msg.laps)) throw new Error('Regras inválidas.');
           if(challengeModes.includes(room.mode)) throw new Error('As regras dos desafios são fixas.');
           Object.assign(room,{night:msg.night===true,difficulty:msg.difficulty,tyreWear:msg.tyreWear,weather:msg.weather,laps:room.mode==='tournament'?3:msg.laps});
           room.peers.forEach(p=>{p.ready=false;p.loading=false;});
@@ -343,13 +346,13 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           const room = peer.room;
           if (!room?.race || room.stage !== 'race' || room.race.phase !== 'finished' || eventData(room).championship?.complete)
             throw new Error('A votação abre ao terminar a corrida.');
-          if (!circuits.includes(msg.track)) throw new Error('Circuito inválido.');
+          if (!validCircuit(msg.track,room.mode,room.laps)) throw new Error('Circuito inválido.');
           room.votes ||= new Map(); room.votes.set(peer.id, msg.track); presence(room); return;
         }
         if (msg.type === 'create') {
           if (peer.room||peer.resuming) throw new Error('Saia da sala atual primeiro.');
           if (rooms.size >= 20) throw new Error('Servidor cheio. Tente mais tarde.');
-          if (!['serra', 'veloz', 'tecnico', 'urbano', 'costa', 'canion', 'boreal'].includes(msg.track) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
+          if (!validCircuit(msg.track,msg.mode||'race',msg.laps) || ![1, 3, 5, 10].includes(msg.laps)) throw new Error('Circuito ou voltas inválidos.');
           let code;
           do { code = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
           const mode = ['tournament','championship',...challengeModes].includes(msg.mode) ? msg.mode : 'race';
@@ -360,7 +363,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           room.votes = new Map();
           if (mode === 'championship') {
             const calendar=Array.isArray(msg.calendar)?msg.calendar:[msg.track,'veloz','tecnico'];
-            if(calendar.length!==3||calendar.some(t=>!circuits.includes(t)))throw new Error('Calendário inválido.');
+            if(calendar.length!==3||calendar.some(t=>!validCircuit(t,mode,msg.laps)))throw new Error('Calendário inválido.');
             room.track=calendar[0];room.championship = {id:crypto.randomUUID(),owner:peer.id,calendar,round:1,scores:new Map(),scored:null};
           }
           peer.room = room; peer.ready = false; peer.loading = false; rooms.set(code, room); await persist(room); lobby(room);

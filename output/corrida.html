@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="neurodrive-race.css">
     <script src="vendor/three.min.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css">
     <script src="neuro-pista-track.js" defer></script>
+    <script src="neurodrive-rally.js" defer></script>
     <script src="neurodrive-bay.js" defer></script>
     <script src="neurodrive-engine-preview.js" defer></script>
     <script src="neurodrive-night.js" defer></script><script src="neuro-pista-3d.js" defer></script>
@@ -189,6 +190,24 @@
           </div>
           <button id="mode-shortcut-championship" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🏆</span><strong>Campeonato</strong><small>Seu calendário · sua disputa pelo título</small><span aria-hidden="true">→</span></button>
           <a class="menu-cup-link" href="online.html?mode=tournament">Copa Neuro · disputar moedas →</a>
+          <button id="mode-shortcut-rally" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⛰</span><strong>Rali</strong><small>Trilha da Mata Alta · 10,67 km</small></button>
+          <section id="rally-route" hidden>
+            <svg viewBox="-3250 -3000 6400 5900" aria-hidden="true"><polyline fill="none" stroke="#ffc779" stroke-linejoin="round" stroke-width="84"/><circle cx="-2325" cy="-2700" r="160" fill="#9cf0c9"/></svg>
+            <div><strong>Trilha da Mata Alta</strong><p>10,67 km · Cerca de 6 min por volta</p><small>Fuja do barro escuro no lado da placa laranja. Contato com o público soma 15 s e reposiciona o carro.</small></div>
+          </section>
+          <fieldset id="rally-setup" hidden><legend>Preparação de rali</legend>
+            <div class="rally-options">
+              <label>Disputa<select class="form-select" id="rally-format"><option value="trial">Contrarrelógio</option><option value="bots">Classificação e corrida contra a IA</option></select></label>
+              <label>Horário<select class="form-select" id="rally-period"><option value="day">Dia</option><option value="night">Noite</option></select></label>
+              <label id="rally-level" hidden>Dificuldade<select class="form-select" id="rally-difficulty"><option value="easy">Fácil</option><option value="normal" selected>Normal</option><option value="hard">Difícil</option></select></label>
+              <label id="rally-distance" hidden>Voltas da corrida<select class="form-select" id="rally-laps"><option value="1">1 volta</option><option value="3">3 voltas</option></select></label>
+            </div>
+            <p>Para derrapar, vire e dê um toque no freio de mão (Espaço, A / ✕ ou botão acima das setas). Solte e use o contravolante.</p>
+            <p id="rally-rules" hidden>Uma tentativa cronometrada a partir da saída dos boxes. Limite de 12 minutos.</p>
+            <a class="menu-cup-link" href="online.html?track=rally">Disputar rali online →</a>
+            <p id="rally-installed"></p>
+            <button type="button" class="btn" id="rally-garage">Abrir oficina de rali →</button>
+          </fieldset>
           <button id="mode-shortcut-overtake" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">↗</span><strong>Desafio de ultrapassagem</strong><small>Do último ao terceiro em 90 segundos</small></button>
           <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button><p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>

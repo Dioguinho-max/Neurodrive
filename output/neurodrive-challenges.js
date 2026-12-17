@@ -19,7 +19,8 @@
         get('neuro-race').setAttribute('data-timed-challenge',String(active&&mode!=='sprint'));
         get('neuro-race').classList?.toggle('drift-mode',mode==='drift-challenge');
         get('online-challenge-hud').hidden=!active||!visible||state.phase!=='racing';
-        get('online-handbrake').hidden=mode!=='drift-challenge';
+        get('neuro-race').classList?.toggle('rally-mode',state?.track==='rally');
+        get('online-handbrake').hidden=mode!=='drift-challenge' && state?.track!=='rally';
         if(!active)return;
         if(mode==='survival'){get('online-challenge-hud').hidden=true;get('race-pit-panel').hidden=true;return;}
         get('race-pit-panel').hidden=true;

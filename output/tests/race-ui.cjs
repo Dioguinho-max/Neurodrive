@@ -3,7 +3,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const read = (file) => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const nodes = Object.fromEntries([...read('corrida.html').matchAll(/id="([^"]+)"/g)].map((match) =>
-  [match[1], { textContent: '', value: 'normal', disabled: false, style: {}, setAttribute() {},
+  [match[1], { textContent: '', value: 'normal', disabled: false, style: {}, dataset: {}, setAttribute() {},
     open: false, showModal() { this.open = true; this.scrollTop = 600; }, close() { this.open = false; }, focus(options) { this.focusOptions = options; } }]));
 const events = {};
 let frame;
@@ -18,7 +18,7 @@ const documentMock = {
   querySelectorAll: () => [],
   addEventListener(type, handler) { events[type] = handler; },
 };
-for (const file of ['neuro-pista-track.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
+for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
 new Function('window', 'document', 'requestAnimationFrame', 'Date', read('neurodrive-race.js'))(
   host, documentMock, (callback) => { frame = callback; }, { now: () => clock },
 );
@@ -304,3 +304,17 @@ nodes['overtake-retry'].onclick();
 assert(lastCars.every(c=>!c.eliminated));
 assert.equal(nodes['race-results'].open,false);
 console.log('OK: solo Survival, eliminated spectator cycling, final ranking and fresh rematch.');
+
+nodes['rally-route'].querySelector=()=>({hasAttribute:()=>false,setAttribute(){}});
+nodes['rally-route'].scrollIntoView=()=>{};
+nodes['mode-shortcut-rally'].onclick();
+assert.equal(nodes['rally-setup'].hidden,false);
+host.NeuroGarage={...host.NeuroGarage,getPlayer:()=>({workshop:{equipped:{rallyTyres:'rally-tyres'}}})};
+nodes['race-menu-play'].onclick();
+frame(championshipTime+=100);
+assert.equal(lastCars.length,1);
+assert.equal(lastCars[0].rally.tyres,true);
+assert.equal(lastCars[0].rally.suspension,false);
+nodes['mode-shortcut-race'].onclick();
+assert.equal(nodes['rally-setup'].hidden,true);
+console.log('OK: Rali solo e ajustes exclusivos.');

@@ -145,15 +145,34 @@
   const categories=[];
   function choose(id){
    category=id;
+   summary.hidden=previewNote.hidden=restore.hidden=id==='rally';
    for(const entry of categories){
     entry.panel.hidden=entry.slot!==id;
     entry.button.setAttribute('aria-pressed',String(entry.slot===id));
    }
   }
   root.prepend(nav);
-  for(const [slot,label]of [['induction','Admissão'],['ecu','Eletrônica'],['exhaust','Escapamento'],['cooling','Arrefecimento'],['cam','Comando de válvulas'],['fuel','Injeção']]){
+  for(const [slot,label]of [['induction','Admissão'],['ecu','Eletrônica'],['exhaust','Escapamento'],['cooling','Arrefecimento'],['cam','Comando de válvulas'],['fuel','Injeção'],['rally','Rali']]){
    const group=node('section','', 'workshop-category');const tab=node('button',label);tab.type='button';tab.onclick=()=>choose(slot);
    nav.append(tab);categories.push({slot,panel:group,button:tab});
+   if(slot==='rally'){
+    tab.id='workshop-rally-tab';
+    const list=node('div','','workshop-parts');
+    group.append(node('h4','Rali · Trilha da Mata Alta'),list);
+    for(const part of window.NeuroTuning.parts.filter(p=>p.slot.startsWith('rally')&&p.price)){
+     const installed=equipped[part.slot]===part.id,has=owned.includes(part.id);
+     const item=node('article','','workshop-part');
+     item.dataset.installed=String(installed);
+     item.append(node('span',installed?'INSTALADO':has?'NA OFICINA':'MELHORIA','workshop-kicker'),node('h5',part.name),node('p',part.detail));
+     const label=!player?'Entre para usar':installed?'Voltar ao original':has?'Instalar':player.coins<part.price?t('Faltam')+' '+(part.price-player.coins)+' '+t('moedas'):t('Comprar e instalar')+' · '+part.price+' '+t('moedas');
+     const button=node('button',t(label),'btn');
+     button.type='button';button.disabled=!player||busy||(!installed&&!has&&player.coins<part.price);
+     button.onclick=()=>buy('workshop',{part:installed?window.NeuroTuning.defaults[part.slot]:part.id},'Acerto atualizado para o próximo rali.');
+     item.append(button);list.append(item);
+    }
+    root.append(group);
+    continue;
+   }
    const current=window.NeuroTuning.parts.find(p=>p.id===equipped[slot]);
    group.append(node('h4',t('Instalado')+' · '+t(current.name)));
    const list=node('div','', 'workshop-parts');

@@ -30,7 +30,7 @@
         const reset = !state || car.safetyControlled !== state.safetyControlled || nextPhase !== phase || car.done || car.cooldown || car.pitState !== state.pitState || Math.hypot(car.x - state.x, car.y - state.y) > 40;
         state = { ...car }; phase = nextPhase; received = now;
         baseTime = now - Math.min(120, Math.max(0, rtt / 2));
-        simulated = { ...state }; simulatedTime = baseTime;
+        simulated = { ...state, rally:state.rally ? {...state.rally} : undefined }; simulatedTime = baseTime;
         const corrected = simulate(now);
         if (!reset && visual && Math.hypot(visual.x - corrected.x, visual.y - corrected.y) < 20) {
           offsetX = visual.x - corrected.x; offsetY = visual.y - corrected.y; offsetAngle = wrap(visual.angle - corrected.angle);
