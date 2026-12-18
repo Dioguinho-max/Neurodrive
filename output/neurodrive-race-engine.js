@@ -169,7 +169,9 @@
     car.impact = (car.impact || 0) * 0.86;
     if (car.driftMode) {
       const demand = handbrake ? 1 : 0;
-      car.handbrake = (car.handbrake || 0) + clamp(demand - (car.handbrake || 0), -.12, .2);
+      const pressure = car.handbrake || 0;
+      car.handbrake = pressure + (demand - pressure) * (demand ? .24 : .26);
+      if (!demand && car.handbrake < .01) car.handbrake = 0;
     }
     if ((car.player || car.safetyControlled)) car.activations = [car.inputs, [], [steering, pedal]];
     // Menos curso em alta velocidade, entrada gradual e retorno mais rápido.
@@ -177,7 +179,19 @@
     const counterSteering = steering * car.steering < 0;
     const steeringRate = (car.player || car.safetyControlled) ? (steering === 0 ? 0.055 : car.driftMode ? 0.04 :
       counterSteering ? 0.045 : 0.034 - 0.01 * clamp(Math.abs(car.speed) / MAX_RACE_SPEED, 0, 1)) : 0.06;
-    car.steering += clamp(requestedSteering - car.steering, -steeringRate, steeringRate);
+    const steeringError = requestedSteering - car.steering;
+    if (car.player && !car.rally && !car.safetyControlled) {
+      // Suaviza o início e o fim do giro sem continuar virando contra o comando.
+      const targetStep = clamp(steeringError * .36, -steeringRate, steeringRate);
+      const previous = (car.steeringStep || 0) * steeringError > 0 ? car.steeringStep : 0;
+      const step = previous + (targetStep - previous) * (counterSteering ? .68 : .52);
+      car.steeringStep = Math.abs(steeringError) < .001 || Math.abs(step) >= Math.abs(steeringError)
+        ? steeringError : step;
+      car.steering += car.steeringStep;
+    } else {
+      if (car.steeringStep) car.steeringStep = 0;
+      car.steering += clamp(steeringError, -steeringRate, steeringRate);
+    }
     if (!car.rally?.air) updatePowertrain(car, pedal, maximumSpeed, allowReverse);
     if (car.rally) window.NeuroRally.drive(track,car);
     if (car.driftMode && car.handbrake > 0) car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed) - .024 * car.handbrake);
@@ -212,17 +226,22 @@
     if(car.rally && !car.rally.air){
       const r=car.rally;
       const lever=handbrake && car.speed>0 ? 1 : 0;
-      car.handbrake=(car.handbrake||0)+clamp(lever-(car.handbrake||0),-.075,.095);
-      car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-.015*car.handbrake);
+      const pressure=car.handbrake||0;
+      car.handbrake=pressure+(lever-pressure)*(lever ? .24 : .15);
+      if(!lever && car.handbrake<.001) car.handbrake=0;
+      car.speed=Math.sign(car.speed)*Math.max(0,Math.abs(car.speed)-.014*car.handbrake);
 
+      // Ao soltar o freio, o contravolante alinha a traseira sem iniciar outro drift.
       const speed=clamp((car.speed-.55)/.85,0,1);
-      const target=speed*(car.steering*car.handbrake*.58+(r.pull||0)*10);
       const previous=r.slip||0;
-      // Amortece a entrada e a recuperação sem inverter a traseira de uma vez.
-      const response=previous*target<0 ? .18 : .145;
-      r.slipRate=clamp((r.slipRate||0)*(1-2*response)+(target-previous)*response*response,-.021,.021);
+      const counter=previous*car.steering<0;
+      const demand=!lever && counter ? 0 : car.steering*car.handbrake*.52;
+      const target=speed*(demand+(r.pull||0)*10);
+      const response=lever ? .145 : counter ? .11 : .096;
+      const rate=(r.slipRate||0)*(1-2*response)+(target-previous)*response*response;
+      r.slipRate=clamp(rate,-.012,.012);
       r.slip=previous+r.slipRate;
-      if(!target && Math.abs(r.slip)<.0005){r.slip=0;r.slipRate=0;}
+      if(!target && Math.abs(r.slip)<.0003 && Math.abs(r.slipRate)<.0001){r.slip=0;r.slipRate=0;}
       yaw+=r.slip-previous+(r.pull||0);
       car.sliding = Math.abs(r.slip)>.11 || (r.surface==='bog' && car.sliding);
     }
@@ -808,7 +827,7 @@
       points.push({ ...pointAt(track.pit.exit), s: track.pit.exit });
       pitJourneys.set(car.id, { points, node: 1, stop });
       car.pitState = 'entry'; car.pitRequested = false; car.pitTrackProgress = nearest.progress;
-      car.steering = 0; car.bodyRoll = 0; car.sliding = false; car.offRoad = false; car.impact = 0;
+      car.steering = 0; car.steeringStep = 0; car.bodyRoll = 0; car.sliding = false; car.offRoad = false; car.impact = 0;
     }
     function updatePitStop(car) {
       const journey = pitJourneys.get(car.id);
@@ -877,7 +896,7 @@
       car.invalidLap = true;
       car.recordLapInvalid = true;
       const point = pointAt(startDistance + car.progress, car.id % 2 ? -10 : 10);
-      Object.assign(car, point, { speed: 0, steering: 0, gear: 1, rpm: 900, shiftTicks: 0, reverseHold: 0,
+      Object.assign(car, point, { speed: 0, steering: 0, steeringStep: 0, gear: 1, rpm: 900, shiftTicks: 0, reverseHold: 0,
         throttle: 0, brake: 0, limiter: false, cutTicks: 0, launchTicks: 0, cooldown: 120, stalled: 0,
         gripUsage: 0, sliding: false, offRoad: false, bodyRoll: 0, impact: 0,
         tacticTicks: 0, targetLane: 0, racingLane: 0 });

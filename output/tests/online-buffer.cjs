@@ -27,3 +27,11 @@ assert(Math.abs(buffer.sample(100)[0].angle - Math.PI) < 1e-8, 'Interpolate acro
 buffer.push(state(500), 100);
 assert.equal(buffer.sample(175)[0].x, 500, 'Recovery must snap instead of crossing the track');
 console.log('OK: jitter, burst arrivals, stalled connection, angle wrap, recovery and reset.');
+
+buffer.clear();
+for(const sign of [1,-1]){
+  const frame=state(0);
+  Object.assign(frame.cars[0],{driftMode:true,driftHeading:sign*(Math.PI-.05)});
+  buffer.push(frame,sign===1?0:100);
+}
+assert(Math.abs(buffer.sample(125)[0].driftHeading-Math.PI)<1e-6);

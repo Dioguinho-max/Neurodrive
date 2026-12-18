@@ -67,3 +67,21 @@ assert.equal(cachedSteps, capped, 'No continuing work during a stalled connectio
 assert(capped - before <= 1);
 api.predictNeuroCar = originalPredict;
 console.log(`OK: cached prediction ${cachedSteps} physics steps vs ${replaySteps} full replay steps in the same 200ms scenario.`);
+
+for(const circuit of api.NeuroTracks){
+  const track=api.createNeuroTrack(circuit.id);
+  const race=api.createNeuroRace(track,'normal',{mode:circuit.driftOnly?'drift':'race'});
+  const car=race.cars[0];
+  car.speed=1.5;
+  const steer=steering=>api.predictNeuroCar(track,car,{steering});
+  steer(1);
+  const initial=car.steering;
+  steer(1);
+  assert(initial>0 && car.steering-initial>initial);
+  const previous=car.steering;
+  steer(-1);
+  assert(car.steering<previous);
+  for(let i=0;i<24;i++)steer(0);
+  assert.equal(car.steering,0);
+}
+console.log('OK: progressive steering, countersteer and centering on all standard tracks.');

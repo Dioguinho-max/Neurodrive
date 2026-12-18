@@ -24,6 +24,14 @@
           for (const key of ['x', 'y', 'speed', 'rpm', 'steering', 'bodyRoll']) {
             result[key] = old[key] + (car[key] - old[key]) * alpha;
           }
+          if(old.rally && car.rally){
+            const from=old.rally.slip||0;
+            result.rally={...car.rally,slip:from+((car.rally.slip||0)-from)*alpha};
+          }
+          if(car.driftMode && Number.isFinite(old.driftHeading) && Number.isFinite(car.driftHeading)){
+            const delta=car.driftHeading-old.driftHeading;
+            result.driftHeading=old.driftHeading+Math.atan2(Math.sin(delta),Math.cos(delta))*alpha;
+          }
           result.angle = old.angle + Math.atan2(Math.sin(car.angle - old.angle), Math.cos(car.angle - old.angle)) * alpha;
           return result;
         });

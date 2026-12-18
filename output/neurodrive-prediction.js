@@ -42,6 +42,7 @@
         const decay = Math.exp(-Math.max(0, now - frameTime) / 65); frameTime = now;
         offsetX *= decay; offsetY *= decay; offsetAngle *= decay;
         visual = { ...car, x: car.x + offsetX, y: car.y + offsetY, angle: wrap(car.angle + offsetAngle) };
+        if(car.driftMode && Number.isFinite(car.driftHeading)) visual.driftHeading=wrap(car.driftHeading+offsetAngle);
         return visual;
       },
     };

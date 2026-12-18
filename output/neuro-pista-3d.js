@@ -1480,7 +1480,7 @@
     let snapshot = null, cockpit = false;
     const previousCameraPosition=new THREE.Vector3(),previousCameraAnchor=new THREE.Vector3(),cameraAnchor=new THREE.Vector3();
     const rallyPose=options.menuPreview && rallyRoad ? track.pointAt(1365,4) : null;
-    let rallyLook=0, previewStart=null;
+    let chaseHeading=null, previewStart=null;
     let cameraReady=false,cameraCar=null,cameraWasCockpit=false,pitCameraUntil=0;
     let dragging = null;
     let lastCameraTap = null;
@@ -1513,6 +1513,7 @@
 
       previousCameraPosition.copy(camera.position);
       const mode = finishCameraAt !== null ? 'finish' : element('camera').value;
+      if(mode!=='chase' || introProgress!==null || ceremony) chaseHeading=null;
       const car = snapshot?.target;
       const cockpitView = cockpit && car && !car.done && car.pitState !== 'service' && introProgress === null && !ceremony && finishCameraAt === null;
       if (cockpitView) camera.setViewOffset(width, height, -width * .10, height * .17, width, height);
@@ -1643,10 +1644,16 @@
         const impactMotion = raceCamera && motionEnabled ? (car.impact || 0) : 0;
         const behind = (raceCamera ? 30 + speedRatio * 4 : 42) * zoom;
         // A câmera acompanha a trajetória e apenas uma fração do ângulo da carroceria.
-        const slip=car.rally?.slip||0;
-        if(!cameraReady || cameraCar!==car.id || !car.rally || car.cooldown) rallyLook=0;
-        rallyLook+=(slip*.18-rallyLook)*(1-Math.exp(-motionDelta/.22));
-        const angle = car.angle - slip + rallyLook + chaseOrbit;
+        const driftAngle=car.driftMode && Number.isFinite(car.driftHeading) ? car.angle-car.driftHeading : 0;
+        const slip=car.rally?.slip ?? clamp(Math.atan2(Math.sin(driftAngle),Math.cos(driftAngle)),-.72,.72);
+        const heading=car.angle-slip*.88;
+        if(!cameraReady || cameraCar!==car.id || cameraWasCockpit || car.cooldown || car.pitExit || car.pitState) chaseHeading=null;
+        if(chaseHeading!==null){
+          const delta=Math.atan2(Math.sin(heading-chaseHeading),Math.cos(heading-chaseHeading));
+          const lag=(car.rally ? .035 : .055)+.065*clamp(Math.abs(slip)*5+(car.handbrake||0)*.5,0,1);
+          chaseHeading=heading-delta*Math.exp(-motionDelta/lag);
+        }else chaseHeading=heading;
+        const angle=chaseHeading+chaseOrbit;
         camera.position.set(
           car.x - Math.cos(angle) * behind,
           Math.max(

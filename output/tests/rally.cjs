@@ -105,7 +105,8 @@ for(let frame=0;frame<128;frame++){
   const previous=driftCar.rally.slip||0;
   Object.assign(driftCar,track.start);
   api.predictNeuroCar(track,driftCar,{steering:frame<28?1:-1,handbrake:frame<28});
-  assert(Math.abs(driftCar.rally.slip-previous)<=.02101);
+  assert(Math.abs(driftCar.rally.slip-previous)<=.01201);
+  if(frame>=28)assert(driftCar.rally.slip>=0);
   if(frame===27)assert(driftCar.rally.slip>.15);
 }
 assert(Math.abs(driftCar.rally.slip)<.002);
