@@ -187,10 +187,46 @@
             <button id="mode-shortcut-race" class="mode-shortcut" type="button" aria-pressed="true"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-20 100 Q90 80 110 35 T260 0"/><path class="mode-line" d="M-20 100 Q90 80 110 35 T260 0"/><use class="mode-car" href="#mode-car-icon" transform="translate(108 48) rotate(30) scale(.85)"/></svg><strong>Corrida</strong><small>Conquiste seu lugar no grid</small></button>
             <button id="mode-shortcut-drift" class="mode-shortcut" type="button" aria-pressed="false"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-10 60 Q70 0 130 40 T255 20"/><path class="mode-line" d="M-10 60 Q70 0 130 40 T255 20"/><use class="mode-car" href="#mode-car-icon" transform="translate(123 44) rotate(-45) scale(.85)"/></svg><strong>Drift</strong><small>Conecte curvas e multiplique pontos</small></button>
             <a class="mode-shortcut" href="online.html"><svg viewBox="0 0 240 90" aria-hidden="true"><path class="mode-road" d="M-10 110 250 -20"/><path class="mode-line" d="M-10 110 250 -20"/><use class="mode-car" href="#mode-car-icon" transform="translate(85 59) rotate(62) scale(.7)"/><use class="mode-car" href="#mode-car-icon" transform="translate(150 26) rotate(62) scale(.7)"/></svg><strong>Online</strong><small>Dispute com seus amigos</small></a>
+            <button id="mode-shortcut-championship" class="mode-shortcut" type="button" aria-pressed="false">
+              <svg viewBox="0 0 360 90" aria-hidden="true">
+                <defs><pattern id="cup-grid" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#0a1320"/><path fill="#f6f4de" d="M0 0h6v6H0zM6 6h6v6H6z"/></pattern></defs>
+                <g transform="rotate(-10 180 45)">
+                  <path class="mode-road" d="M-250 45H610" style="stroke-width:54px"/>
+                  <path class="mode-line" d="M-250 45H610"/>
+                  <path fill="url(#cup-grid)" d="M198 18h18v54h-18z"/>
+                  <use class="mode-car" href="#mode-car-icon" transform="translate(164 33) rotate(90) scale(.74)"/>
+                  <use href="#mode-car-icon" color="#e2eaf2" transform="translate(112 58) rotate(90) scale(.7)"/>
+                </g>
+              </svg>
+              <strong>Copa</strong><small>Monte seu calendário e dispute o título</small>
+            </button>
+            <button id="mode-shortcut-rally" class="mode-shortcut" type="button" aria-pressed="false">
+              <svg viewBox="0 0 360 90" aria-hidden="true">
+                <g color="#78462e" stroke-width="52"><path id="rally-bend" d="M-100 98 Q55 108 127 65 T270 35 T500 -18" fill="none" stroke="currentColor"/>
+                </g><use href="#rally-bend" color="#bd8050" stroke-width="44"/>
+                <path fill="none" stroke="#66381f" stroke-opacity=".35" stroke-width="3" d="M-100 89 Q55 99 127 56 T270 26 T500 -27 M-100 107 Q55 117 127 74 T270 44 T500 -9"/>
+                <g fill="#ffdfa5" opacity=".55"><circle cx="124" cy="61" r="9"/><circle cx="133" cy="72" r="7"/><circle cx="104" cy="77" r="6"/><circle cx="147" cy="54" r="5"/></g>
+                <use class="mode-car" href="#mode-car-icon" transform="translate(176 43) rotate(63) scale(.85)"/>
+              </svg>
+              <strong>Rali</strong><small>Trilha da Mata Alta · 10,67 km</small>
+            </button>
+            <button id="mode-shortcut-challenges" class="mode-shortcut" type="button" aria-pressed="false" aria-controls="challenge-options" aria-expanded="false">
+              <svg viewBox="0 0 240 90" aria-hidden="true">
+                <path class="mode-road" d="M-40 16 280 75"/>
+                <path class="mode-line" d="M-40 16 280 75"/>
+                <use class="mode-car" href="#mode-car-icon" transform="translate(90 40) rotate(100) scale(.82)"/>
+                <g fill="none" stroke="#9aeaff" stroke-width="5" transform="translate(135 48) rotate(10)">
+                  <path d="M0 -10 10 0 0 10" opacity=".4"/><path d="M15 -10 25 0 15 10" opacity=".7"/><path d="M30 -10 40 0 30 10"/>
+                </g>
+              </svg>
+              <strong>Desafios</strong><small>Três provas rápidas contra a IA</small>
+            </button>
           </div>
-          <button id="mode-shortcut-championship" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">🏆</span><strong>Campeonato</strong><small>Seu calendário · sua disputa pelo título</small><span aria-hidden="true">→</span></button>
-          <a class="menu-cup-link" href="online.html?mode=tournament">Copa Neuro · disputar moedas →</a>
-          <button id="mode-shortcut-rally" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⛰</span><strong>Rali</strong><small>Trilha da Mata Alta · 10,67 km</small></button>
+          <div id="challenge-options" role="group" aria-label="Desafios" hidden>
+            <button id="mode-shortcut-overtake" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">↗</span><strong>Ultrapassagem</strong><small>Do último ao terceiro em 90 segundos</small></button>
+            <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button>
+            <button id="mode-shortcut-defense" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">♛</span><strong>Defesa da ponta</strong><small>Lidere por 45 segundos em uma prova de 60</small></button>
+          </div>
           <section id="rally-route" hidden>
             <svg viewBox="-3250 -3000 6400 5900" aria-hidden="true"><polyline fill="none" stroke="#ffc779" stroke-linejoin="round" stroke-width="84"/><circle cx="-2325" cy="-2700" r="160" fill="#9cf0c9"/></svg>
             <div><strong>Trilha da Mata Alta</strong><p>10,67 km · Cerca de 6 min por volta</p><small>Na chuva, evite o barro escuro no lado da placa laranja. Contato com o público soma 15 s e reposiciona o carro.</small></div>
@@ -209,8 +245,8 @@
             <p id="rally-installed"></p>
             <button type="button" class="btn" id="rally-garage">Abrir oficina de rali →</button>
           </fieldset>
-          <button id="mode-shortcut-overtake" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">↗</span><strong>Desafio de ultrapassagem</strong><small>Do último ao terceiro em 90 segundos</small></button>
-          <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button><p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
+          <p id="defense-help" hidden>Você larga na frente. Some 45 segundos na liderança em 60 segundos. Se perder a ponta ou sair da pista, o contador pausa até você voltar a liderar na pista.</p>
+          <p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>
           <section id="drift-menu-goals" hidden aria-label="Metas e recorde de Drift"><strong>Medalhas do circuito</strong><p id="drift-menu-targets"></p><p id="drift-menu-record"></p><small>Recorde local deste navegador, separado das moedas e das medalhas da conta.</small></section>
 

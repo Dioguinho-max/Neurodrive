@@ -91,7 +91,7 @@
   source.addEventListener('change',sync);
   document.addEventListener('change',e=>{if(e.target.id?.startsWith('championship-stage-'))sync();});
   if(solo){
-    for(const id of ['mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship','mode-shortcut-rally','mode-shortcut-survival','mode-shortcut-overtake'])get(id)?.addEventListener('click',sync);
+    for(const id of ['mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship','mode-shortcut-rally','mode-shortcut-survival','mode-shortcut-overtake','mode-shortcut-defense','mode-shortcut-challenges'])get(id)?.addEventListener('click',sync);
     new MutationObserver(sync).observe(get('championship-setup'),{childList:true});
   }
   // Quick lap presets remain synchronized with the native accessible selector.

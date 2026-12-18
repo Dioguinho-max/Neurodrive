@@ -268,6 +268,19 @@ console.log('OK: drift menu, timer, dedicated results and return to normal racin
   console.log('OK: presentation starts a dry one-lap easy automatic race directly, without reward ticket.');
 })().catch(error=>{console.error(error);process.exitCode=1});
 
+nodes['mode-shortcut-challenges'].onclick();
+assert.equal(nodes['challenge-options'].hidden,false);
+nodes['mode-shortcut-defense'].onclick();
+assert.equal(nodes['menu-mode'].value,'defense');
+assert.equal(nodes['defense-help'].hidden,false);
+nodes['race-menu-play'].onclick();
+assert(lastCars.every(c=>!c.pitExit));
+for(let i=0;i<680;i++)frame(championshipTime+=100);
+assert.equal(nodes['race-results'].open,true);
+assert.match(nodes['race-results-note'].textContent,/45 s/);
+nodes['mode-shortcut-race'].onclick();
+assert.equal(nodes['challenge-options'].hidden,true);
+nodes['mode-shortcut-challenges'].onclick();
 nodes['mode-shortcut-overtake'].onclick();
 assert.equal(nodes['menu-mode'].value,'overtake');
 assert.equal(nodes['race-menu-play'].textContent,'Iniciar desafio');

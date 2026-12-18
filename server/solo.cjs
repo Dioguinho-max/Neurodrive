@@ -5,7 +5,7 @@ module.exports=function createSolo(store,clock=Date.now){
  const sessions=new Map();let busy=0;
  return {
  start(id,data,profile){
-  if(!data||!['race','survival','overtake'].includes(data.mode)||!['easy','normal','hard'].includes(data.difficulty)
+  if(!data||!['race','survival','overtake','defense'].includes(data.mode)||!['easy','normal','hard'].includes(data.difficulty)
    ||!['serra','veloz','tecnico','urbano','costa','canion','boreal'].includes(data.track)
    ||data.vehicle!=='balanced'||!['dry','rain','changing'].includes(data.weather)
    ||![1,3,5,10,20,50].includes(data.laps))throw fail(400,'Configuração inválida.');

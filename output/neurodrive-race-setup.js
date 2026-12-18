@@ -5,7 +5,7 @@
  const header=document.createElement('div');header.className='setup-step-tabs';header.setAttribute('role','group');
  const stages=[document.createElement('section'),document.createElement('section')];stages.forEach(s=>s.className='setup-stage');
  const original=[...root.children];
- const firstIds=new Set(['mode-shortcut-championship','mode-shortcut-rally','rally-route','menu-mode','circuit-preview']);
+ const firstIds=new Set(['challenge-options','rally-route','menu-mode','circuit-preview']);
  for(const node of original){const first=firstIds.has(node.id)||node.classList.contains('mode-shortcuts')||node.classList.contains('mode-icon-defs')||node.tagName==='H3'||node.classList.contains('menu-eyebrow');stages[first?0:1].append(node);}
  let step=0;
  const tabs=stages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>show(i,true);header.append(b);return b;});
@@ -17,8 +17,10 @@
  // Direct choice cards for weather and difficulty; native values remain the source of truth.
  for(const id of ['menu-weather','menu-difficulty']){
   const select=get(id),group=document.createElement('div');group.className='setup-choice-cards';select.after(group);select.classList.add('setup-native-select');
-  const buttons=[...select.options].map(option=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);return [option,b];});
+  const buttons=[...select.options].map(option=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>{if(select.disabled)return;select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);return [option,b];});
   const update=()=>{for(const [option,b]of buttons){b.textContent=window.NeuroI18n?.t(option.textContent)||option.textContent;b.setAttribute('aria-pressed',String(select.value===option.value));}};
+  const syncDisabled=()=>{for(const [,button] of buttons)button.disabled=select.disabled;};
+  new MutationObserver(syncDisabled).observe(select,{attributes:true,attributeFilter:['disabled']});syncDisabled();
   select.addEventListener('change',update);window.addEventListener('neurodrive:language',update);update();
  }
  get('menu-page-race').addEventListener('click',()=>show(0));get('menu-new-event').addEventListener('click',()=>show(0));

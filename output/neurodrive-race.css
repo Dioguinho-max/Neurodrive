@@ -299,3 +299,5 @@ body { overflow: hidden; }
 #race-session { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; pointer-events:none; }
 
 .race-pit-panel[data-engine-warning=true] #race-pit-status,.race-pit-panel[data-engine-warning=true] #mobile-pit-toggle span{color:#ffac80;font-weight:700}
+
+@media(max-width:900px),(max-height:540px){#overtake-hud:not([data-rally=true]){font-size:12px;top:12%;padding:6px 10px;max-width:50%;text-align:center}}

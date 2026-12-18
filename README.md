@@ -288,7 +288,7 @@ As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR c
 ### Desafios e campeonatos com amigos
 
 - **Espectador online:** terminou antes dos amigos? Use as setas de acompanhamento para trocar de carro. Câmera, instrumentos, som do motor e destaque no minimapa acompanham o piloto observado até a última chegada.
-- **Desafio de ultrapassagem:** no menu Jogar, largue em sexto e alcance o terceiro lugar (ou melhor) em até 90 segundos. Escolha pista e dificuldade, sem classificação, desgaste de pneus ou moedas. O resultado oferece **Tentar novamente**.
+- **Desafios** reúne Ultrapassagem, Sobrevivência e Defesa da ponta. Escolha uma prova em **Jogar → Desafios**.
 - **Pinturas exclusivas:** **Ouro de Lado** é liberada por uma nova medalha de ouro no Drift solo validado pelo servidor; entre na conta antes de iniciar. **Coroa do Asfalto** é liberada para o campeão de um campeonato online, incluindo títulos compartilhados por empate em pontos e vitórias. As pinturas são gratuitas e ficam na garagem da conta; não podem ser compradas.
 - **Campeonato online salvo:** o criador escolhe um calendário de três etapas. Pontos, posições e tempos das etapas concluídas ficam no banco. Aguarde o aviso **Campeonato salvo na conta do criador** antes de fechar. Para continuar, o criador entra com a mesma conta, usa **Seus campeonatos salvos** e compartilha o novo código com os participantes originais.
 - Se a sala ou o servidor fechar durante uma etapa, essa etapa recomeça pela classificação; as etapas concluídas permanecem. O criador retoma o campeonato no mesmo backend/banco. No pendrive, preserve a pasta de dados. Campeonatos encerrados não são reabertos.
@@ -301,9 +301,19 @@ Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/pri
 
 Antes de publicar alterações no tratamento de dados, revise estes textos e a data da versão. Regiões e retenção dos provedores, atendimento aos titulares e requisitos para menores precisam ser mantidos de acordo com a operação real. Esta documentação inicial não substitui revisão jurídica; sua inclusão não implementa verificação de idade, autorização parental ou exclusão automática de contas.
 
+### Desafios contra a IA
+
+Em **Jogar → Desafios**, escolha a prova e o circuito. Use **Configurar corrida** para ajustar a dificuldade.
+
+| Desafio | Objetivo |
+| --- | --- |
+| Ultrapassagem | Largue em último e alcance o terceiro lugar ou melhor em até 90 segundos. |
+| Sobrevivência | Evite a última posição a cada eliminação até restar apenas um carro. |
+| Defesa da ponta | Largue em primeiro e acumule 45 segundos de liderança em até 60 segundos. Só conta o tempo em movimento na pista. Se perder a ponta, o contador pausa e você pode recuperar a liderança. |
+
 ### Sobrevivência — solo e online
 
-Escolha **Sobrevivência** no menu Jogar ou ao criar uma sala online. São seis carros; bots completam as vagas. Depois da largada há 15 segundos de preparação e um ciclo de 30 segundos: o primeiro corte acontece aos 45 segundos, seguido de eliminações a cada 30 segundos. O último colocado sai da disputa; o último sobrevivente vence.
+Escolha **Jogar → Desafios → Sobrevivência** ou ao criar uma sala online. São seis carros; bots completam as vagas. Depois da largada há 15 segundos de preparação e um ciclo de 30 segundos: o primeiro corte acontece aos 45 segundos, seguido de eliminações a cada 30 segundos. O último colocado sai da disputa; o último sobrevivente vence.
 
 O contador avisa quando faltam dez segundos e destaca quem está em risco. Eliminados deixam de colidir e podem acompanhar os sobreviventes. No solo, use as setas de espectador; no online, use o seletor de pilotos. A revanche online mantém o placar da sessão. Esta primeira versão usa pista seca, sem desgaste ou Safety Car, com moedas por participação ativa. Recordes competitivos não são enviados neste modo.
 

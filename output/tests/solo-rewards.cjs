@@ -13,7 +13,7 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
   catch(e){return {ok:false,json:async()=>({error:e.message})};}
  };
  new Function('window','fetch','btoa',fs.readFileSync(path.join(__dirname,'../neurodrive-solo-rewards.js'),'utf8'))(host,fetch,btoa);
- for(const mode of ['survival','overtake','race']){
+ for(const mode of ['survival','overtake','defense','race']){
   const config={track:'veloz',difficulty:'hard',mode,laps:1,weather:'dry',vehicle:'balanced',tuning:player.workshop.equipped};
   const track=api.createNeuroTrack('veloz'),race=api.createNeuroRace(track,'hard',config);
   const recorder=host.createNeuroSoloReward(race,config);
@@ -28,7 +28,7 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
   assert.deepEqual(await recorder.finish(),result);assert.deepEqual(await service.finish(1,submitted),result);
   await assert.rejects(service.finish(2,submitted),/expirada/);
  }
- assert.equal(awards,3);assert.equal(refresh,3);
+ assert.equal(awards,4);assert.equal(refresh,4);
  assert(saved.oil<100&&saved.piston<100);
  const broken={...player,workshop:{...player.workshop,condition:{piston:0}}};
  const failure=service.start(1,{mode:'race',track:'veloz',difficulty:'normal',laps:1,vehicle:'balanced',weather:'dry',tuning:player.workshop.equipped},broken);
@@ -38,6 +38,6 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
  const session=service.start(1,config,player);
  await assert.rejects(service.finish(1,{ticket:session.ticket,frames:Buffer.alloc(905).toString('base64')}),/Duração|concluída/);
  assert.throws(()=>service.start(1,{...config,tuning:{}},player),/oficina/);
- assert.equal(awards,3,'Invalid input never awards currency');
+ assert.equal(awards,4,'Invalid input never awards currency');
  console.log('OK: solo client controls replay identically with tuning; difficulty and placements come from server; retries and identities are protected.');
 })().catch(e=>{console.error(e);process.exitCode=1});
