@@ -1,5 +1,18 @@
 # NeuroDrive — trailer de apresentação
 
+## Trailer 5 — Rali na Trilha da Mata Alta
+
+[Assistir ao vídeo](docs/media/neurodrive-rali.mp4) · [Capa](docs/media/neurodrive-rali-preview.jpg) · 33 segundos · 1920 × 1080 · 30 FPS · Áudio estéreo
+
+As cenas foram renderizadas no motor 3D do jogo com trajetórias e câmeras programadas para a filmagem. A cena com seis carros ilustra o multiplayer. O áudio aproveita os 33 segundos finais do trailer 1.0.
+
+| Tempo | Cena |
+| --- | --- |
+| 0–7 s | Vista aérea da trilha e preparação do carro |
+| 7–15 s | Contravolante na terra e escolha de trajetória no barro |
+| 15–23 s | Salto e disputa noturna com faróis |
+| 23–33 s | Seis pilotos, endereço do jogo e QR code |
+
 ## Trailer 4 — NeuroDrive 1.0
 
 Nova montagem de 74 segundos em 1920 × 1080, 60 FPS, com áudio estéreo. O vídeo apresenta a versão 1.0 oficial e amplia o conteúdo mostrado no terceiro trailer.

@@ -4,13 +4,50 @@
 
 **Seu carro. Sua disputa. Seus amigos.**
 
-Corrida 3D no navegador · Multiplayer para até 6 jogadores · Drift · Laboratório de IA
+Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
 **[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente)
 
 **VERSÃO 1.0 OFICIAL — um projeto independente para correr com os amigos.**
 
 </div>
+
+## Rali na Trilha da Mata Alta
+
+[![Assistir ao trailer de Rali do NeuroDrive. Três carros disputam uma reta de terra na Trilha da Mata Alta.](docs/media/neurodrive-rali-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)
+
+**[▶ Ver o trailer de Rali](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)** · 33 segundos · Full HD · 30 FPS · Estéreo
+[Assistir também ao trailer da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+
+São **10,67 km de terra e sete saltos**. Escolha o dia para aprender o traçado ou acenda os faróis e encare a trilha à noite. Uma volta em ritmo moderado leva cerca de seis minutos.
+
+| Como jogar | Onde começar | Formato |
+| --- | --- | --- |
+| Contra o relógio | Jogar → Rali → Configurar disputa | Uma volta para buscar seu melhor tempo |
+| Contra os bots | Jogar → Rali → Configurar disputa | Classificação e corrida de uma ou três voltas |
+| Com amigos | Online → Corrida com amigos → Trilha da Mata Alta · Rali | Até seis pilotos, pela internet ou na rede local |
+
+Na classificação, cada piloto tem uma tentativa cronometrada a partir da saída dos boxes, com limite de 12 minutos. Os tempos definem o grid.
+
+### Leia a estrada
+
+- **Placas amarelas** indicam saltos. Alinhe o carro antes da subida.
+- **Placas laranja** indicam o lado do atoleiro. O barro escuro desestabiliza o carro mesmo quando a velocidade cai pouco.
+- **Curvas fechadas** pedem um toque curto no freio de mão. Use **Espaço**, **A / ✕** ou o botão acima das setas no celular. Solte e vire na direção contrária à derrapagem para recuperar a trajetória.
+
+O painel fixo de tempo e terreno saiu da tela. Se atingir um espectador, você verá um aviso temporário e o carro será reposicionado. A penalidade soma 15 segundos ao resultado no contrarrelógio ou mantém o carro parado por 15 segundos nas disputas.
+
+### Prepare o carro
+
+Em **Garagem → Motor → Rali**, compre e instale as peças para usar no solo e no online. A sexta marcha permite atingir 195 km/h.
+
+| Peça | Efeito | Moedas |
+| --- | --- | ---: |
+| Pneus de terra | Mais aderência nas curvas | 350 |
+| Suspensão elevada | Pousos mais suaves | 450 |
+| Câmbio curto | Melhor aceleração na saída das curvas | 550 |
+
+O Rali solo não concede moedas e a trilha fica fora do mural de voltas.
 
 ## Carros, iluminação e danos
 
@@ -26,22 +63,6 @@ Todos os pilotos usam a carroceria tradicional do NeuroDrive. Os perfis alteram 
 | Drift | 1.680 kg | 200 km/h |
 
 Batidas deixam marcas no lado atingido. Impactos maiores podem amassar o para-choque e apagar uma lanterna. Os danos são visuais e zeram na próxima sessão.
-
-## Assista ao trailer da versão 1.0
-
-[![NeuroDrive 1.0: oficina 3D, instalação do turbo, circuitos, campeonato, Safety Car e pódio](docs/media/neurodrive-trailer-1.0-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
-
-<div align="center">
-
-**[▶ ABRIR O TRAILER EM FULL HD](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)**
-
-1080p · 60 FPS · 1min14s · Áudio estéreo · MP4, aproximadamente 41 MB
-
-Conheça o menu atual, o campeonato personalizado, Costa Aurora, Cânion Rubro, Pico Boreal, o Safety Car e a celebração no pódio — além de drift, chuva e pit stops. O encerramento traz o site e um QR code para jogar.
-
-Clique na imagem ou no link para abrir ou baixar o vídeo.
-
-</div>
 
 ## O que é o NeuroDrive?
 
@@ -227,7 +248,7 @@ dist/                  Frontend gerado, ignorado pelo Git
 NeuroDrive-Pendrive/    Pacote portátil gerado, ignorado pelo Git
 ```
 
-Edite os arquivos em `output/` e gere o build; `dist/` é a saída da publicação. O trailer fica em `docs/media/` e não é copiado para o jogo pelo build atual.
+Edite os arquivos em `output/` e gere o build; `dist/` é a saída da publicação. Os trailers ficam em `docs/media/` e não são copiados para o jogo pelo build atual.
 
 ## Documentação e qualidade
 
@@ -270,14 +291,6 @@ O salvamento e as novas pinturas exigem atualizar frontend e backend juntos. A t
 Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/privacidade.html) ficam disponíveis no menu, no cadastro, no online e no laboratório. Responsável: Diogo; contato público: cooldeamis@gmail.com. Os documentos distinguem o serviço publicado da instalação local e acompanham os builds web e pendrive.
 
 Antes de publicar alterações no tratamento de dados, revise estes textos e a data da versão. Regiões e retenção dos provedores, atendimento aos titulares e requisitos para menores precisam ser mantidos de acordo com a operação real. Esta documentação inicial não substitui revisão jurídica; sua inclusão não implementa verificação de idade, autorização parental ou exclusão automática de contas.
-
-### Rali — Trilha da Mata Alta
-
-Em **Jogar → Rali → Configurar disputa**, escolha dia ou noite e corra na Trilha da Mata Alta (10,67 km). No contrarrelógio, uma volta moderada leva cerca de seis minutos. Com bots ou em **Online → Corrida com amigos → Trilha da Mata Alta · Rali**, cada piloto tem uma tentativa cronometrada a partir da saída dos boxes, com limite de 12 minutos. O grid segue os tempos e a corrida tem uma ou três voltas.
-
-A suspensão elevada suaviza os pousos, os pneus de terra aumentam a aderência e o câmbio curto favorece a aceleração. Compre e instale os itens em **Garagem → Motor → Rali**. A suspensão custa 450 moedas, os pneus custam 350 e o câmbio custa 550. O equipamento da conta acompanha o piloto no solo e no online. A sexta marcha permite atingir 195 km/h. As placas amarelas sinalizam sete saltos. O barro escuro do lado da placa laranja desestabiliza o carro. Nas curvas fechadas, toque no freio de mão (Espaço, A / ✕ ou botão acima das setas), solte e use o contravolante.
-
-Contato com o público reposiciona o carro e custa 15 segundos. No contrarrelógio, o tempo é somado ao resultado. Nas disputas, o carro fica parado durante a penalidade. O Rali solo não concede moedas e a trilha não participa do mural de voltas.
 
 ### Sobrevivência — solo e online
 

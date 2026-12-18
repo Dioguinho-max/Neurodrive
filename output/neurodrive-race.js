@@ -539,16 +539,16 @@
     get('neuro-race').setAttribute('data-rally',String(!!race.rally));
     if(get('overtake-hud')){
       const hud=get('overtake-hud');
-      hud.setAttribute('data-rally',String(!!race.rallyStage));
-      if(race.rallyStage){
-        const r=race.cars[0].rally,en=window.NeuroI18n?.language==='en-US';
-        const ground=en?{grass:'Grass',dirt:'Dirt',mud:'Mud',bog:'Bog'}:{grass:'Grama',dirt:'Terra',mud:'Barro',bog:'Atoleiro'};
-        const message=r.competitive && r.notice && race.cars[0].cooldown ?
-          (en?'Penalty ':'Penalidade ')+Math.ceil(race.cars[0].cooldown/60)+' s' : r.notice ? (en?'Spectator contact +15 s':'Contato com o público +15 s') :
-          Math.min(100,Math.max(0,Math.floor(100*race.cars[0].progress/(track.length*race.laps))))+'% · '+ground[r.surface]+' · '+timeLabel(Math.floor(race.elapsed+(r.competitive?0:r.penalty))).split('.')[0]+(r.penalty?' (+'+r.penalty+' s)':'');
+      const penalty=race.rallyStage && race.cars[0].rally?.notice>0;
+      hud.setAttribute('data-rally',String(!!penalty));
+      hud.hidden=(!penalty&&!race.overtake)||!started||paused||intro?.active||race.phase==='finished';
+      if(penalty){
+        const car=race.cars[0],en=window.NeuroI18n?.language==='en-US';
+        const message=car.rally.competitive && car.cooldown ?
+          (en?'Penalty ':'Penalidade ')+Math.ceil(car.cooldown/60)+' s' :
+          (en?'Spectator contact +15 s':'Contato com o público +15 s');
         if(hud.textContent!==message) hud.textContent=message;
       }
-      get('overtake-hud').hidden=(!race.rallyStage&&!race.overtake)||!started||paused||intro?.active||race.phase==='finished';
       if(race.overtake)get('overtake-hud').textContent=Math.max(0,Math.ceil(90-race.elapsed))+' s · '+(race.standings().findIndex(c=>c.id===race.cars[0].id)+1)+'º → 3º';
     }
     const player = race.cars[0];
