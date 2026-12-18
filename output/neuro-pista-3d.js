@@ -1643,16 +1643,20 @@
         // Terceira pessoa: camera atras do carro, olhando adiante na pista.
         const impactMotion = raceCamera && motionEnabled ? (car.impact || 0) : 0;
         const behind = (raceCamera ? 30 + speedRatio * 4 : 42) * zoom;
-        // A câmera acompanha a trajetória e apenas uma fração do ângulo da carroceria.
-        const driftAngle=car.driftMode && Number.isFinite(car.driftHeading) ? car.angle-car.driftHeading : 0;
-        const slip=car.rally?.slip ?? clamp(Math.atan2(Math.sin(driftAngle),Math.cos(driftAngle)),-.72,.72);
-        const heading=car.angle-slip*.88;
-        if(!cameraReady || cameraCar!==car.id || cameraWasCockpit || car.cooldown || car.pitExit || car.pitState) chaseHeading=null;
-        if(chaseHeading!==null){
-          const delta=Math.atan2(Math.sin(heading-chaseHeading),Math.cos(heading-chaseHeading));
-          const lag=(car.rally ? .035 : .055)+.065*clamp(Math.abs(slip)*5+(car.handbrake||0)*.5,0,1);
-          chaseHeading=heading-delta*Math.exp(-motionDelta/lag);
-        }else chaseHeading=heading;
+        // Nos circuitos a câmera segue o ângulo do carro sem atraso adicional.
+        if(!car.rally && !car.driftMode){
+          chaseHeading=car.angle;
+        }else{
+          const driftAngle=car.driftMode && Number.isFinite(car.driftHeading) ? car.angle-car.driftHeading : 0;
+          const slip=car.rally?.slip ?? clamp(Math.atan2(Math.sin(driftAngle),Math.cos(driftAngle)),-.72,.72);
+          const heading=car.angle-slip*.88;
+          if(!cameraReady || cameraCar!==car.id || cameraWasCockpit || car.cooldown || car.pitExit || car.pitState) chaseHeading=null;
+          if(chaseHeading!==null){
+            const delta=Math.atan2(Math.sin(heading-chaseHeading),Math.cos(heading-chaseHeading));
+            const lag=(car.rally ? .035 : .055)+.065*clamp(Math.abs(slip)*5+(car.handbrake||0)*.5,0,1);
+            chaseHeading=heading-delta*Math.exp(-motionDelta/lag);
+          }else chaseHeading=heading;
+        }
         const angle=chaseHeading+chaseOrbit;
         camera.position.set(
           car.x - Math.cos(angle) * behind,

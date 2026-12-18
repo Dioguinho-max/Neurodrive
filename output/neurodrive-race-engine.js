@@ -178,7 +178,7 @@
     const steeringRate = (car.player || car.safetyControlled) ? (steering === 0 ? 0.055 : car.driftMode ? 0.04 :
       counterSteering ? 0.045 : 0.034 - 0.01 * clamp(Math.abs(car.speed) / MAX_RACE_SPEED, 0, 1)) : 0.06;
     const steeringError = requestedSteering - car.steering;
-    if (car.player && !car.rally && !car.safetyControlled) {
+    if (car.player && car.driftMode && !car.rally && !car.safetyControlled) {
       // Suaviza o início e o fim do giro sem continuar virando contra o comando.
       const targetStep = clamp(steeringError * .36, -steeringRate, steeringRate);
       const previous = (car.steeringStep || 0) * steeringError > 0 ? car.steeringStep : 0;

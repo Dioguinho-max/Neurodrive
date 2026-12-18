@@ -68,20 +68,25 @@ assert(capped - before <= 1);
 api.predictNeuroCar = originalPredict;
 console.log(`OK: cached prediction ${cachedSteps} physics steps vs ${replaySteps} full replay steps in the same 200ms scenario.`);
 
-for(const circuit of api.NeuroTracks){
+for(const circuit of api.NeuroTracks)for(const mode of circuit.driftOnly?['drift']:['race','drift']){
   const track=api.createNeuroTrack(circuit.id);
-  const race=api.createNeuroRace(track,'normal',{mode:circuit.driftOnly?'drift':'race'});
+  const race=api.createNeuroRace(track,'normal',{mode});
   const car=race.cars[0];
   car.speed=1.5;
   const steer=steering=>api.predictNeuroCar(track,car,{steering});
   steer(1);
   const initial=car.steering;
   steer(1);
-  assert(initial>0 && car.steering-initial>initial);
+  if(mode==='drift'){
+    assert(initial>0 && car.steering-initial>initial);
+  }else{
+    assert.equal(initial,.034-.01*1.5/(205/54),'Classic steering on '+circuit.id);
+    assert(Math.abs(car.steering-2*initial)<.0001);
+  }
   const previous=car.steering;
   steer(-1);
   assert(car.steering<previous);
   for(let i=0;i<24;i++)steer(0);
   assert.equal(car.steering,0);
 }
-console.log('OK: progressive steering, countersteer and centering on all standard tracks.');
+console.log('OK: classic circuit steering, progressive drift steering, countersteer and centering on all standard tracks.');

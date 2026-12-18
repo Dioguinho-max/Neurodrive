@@ -80,15 +80,8 @@ const firstSteer=steeringTest.cars[0].steering;
 assert(firstSteer>0 && firstSteer<.04,'High-speed steering must build gradually');
 steeringTest.step({right:true,accelerate:true});
 assert(steeringTest.cars[0].steering>firstSteer && steeringTest.cars[0].steering-firstSteer<.04);
-let previousSteering=steeringTest.cars[0].steering;
-for(let tick=0;tick<12&&previousSteering>0;tick++){
-  steeringTest.step({accelerate:true});
-  const value=steeringTest.cars[0].steering;
-  assert(value>=0&&value<previousSteering,'Released steering must return without overshoot');
-  if(!tick)assert(value>0,'Steering must not snap to center');
-  previousSteering=value;
-}
-assert.equal(previousSteering,0,'Steering must return to center within 200 ms');
+steeringTest.step({accelerate:true});
+assert.equal(steeringTest.cars[0].steering,0,'A short steering tap must release immediately on asphalt');
 
 const contact = host.createNeuroRace(track);
 for (let tick = 0; tick < 180; tick++) contact.step();

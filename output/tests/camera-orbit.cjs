@@ -26,6 +26,9 @@ for(const spec of host.NeuroTracks){
  handlers.pointerdown(pointer(3,0));handlers.pointermove(pointer(3,200,140));handlers.pointercancel(pointer(3,200));
  for(const time of [100,250]){now=time;handlers.pointerdown(pointer(4,100,100,'touch'));handlers.pointerup(pointer(4,100,100,'touch'));}
  assert(camera.position.distanceTo(initial)<.001,'Double tap recenters yaw, pitch and zoom');
+ car.angle+=.45;now+=16;view.update(race.cars,car,false);
+ const heading=Math.atan2(car.y-camera.position.z,car.x-camera.position.x);
+ assert(Math.cos(heading-car.angle)>.99999,'Classic chase camera follows turn immediately');
  get('camera-reset').onclick();assert.equal(get('camera').value,'chase');
 }
 console.log('OK: full 720-degree orbit, car framing on all circuits, mouse/touch recentering and pointer isolation.');
