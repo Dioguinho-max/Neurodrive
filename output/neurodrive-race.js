@@ -712,7 +712,7 @@
       transmission: get('race-transmission').value, pitStart: qualifying, weather: survival?'dry':get('menu-weather').value,
     };
     if(rallyBots) sessionDifficulty=get('rally-difficulty').value;
-    if(rally) Object.assign(raceOptions,{mode:rallyBots?'race':'rally',weather:'dry',
+    if(rally) Object.assign(raceOptions,{mode:rallyBots?'race':'rally',weather:get('rally-weather').value==='rain'?'rain':'dry',
       night:get('rally-period').value==='night',maintenance:null,laps:rallyBots?Number(get('rally-laps').value):1});
     race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
     window.NeuroLights?.start(race.cars[0]);

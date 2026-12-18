@@ -309,11 +309,14 @@ nodes['rally-route'].querySelector=()=>({hasAttribute:()=>false,setAttribute(){}
 nodes['rally-route'].scrollIntoView=()=>{};
 nodes['mode-shortcut-rally'].onclick();
 assert.equal(nodes['rally-setup'].hidden,false);
+nodes['rally-weather'].value='rain';
 host.NeuroGarage={...host.NeuroGarage,getPlayer:()=>({workshop:{equipped:{rallyTyres:'rally-tyres'}}})};
 nodes['race-menu-play'].onclick();
 frame(championshipTime+=100);
 assert.equal(lastCars.length,1);
 assert.equal(lastCars[0].rally.tyres,true);
+assert.equal(lastCars[0].wetness,1);
+assert.equal(lastCars[0].tyreCompound,'wet');
 assert.equal(lastCars[0].rally.suspension,false);
 const rallyHud=nodes['overtake-hud'];
 assert.equal(rallyHud.hidden,true);

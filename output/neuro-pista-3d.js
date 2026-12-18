@@ -150,6 +150,21 @@
     }
 
     // Faixas da pista geradas a partir da mesma linha central da fisica.
+    const mudBands=[];
+    let mudColors,mudSigns,lastMudStep=0;
+    function updateMud(wet){
+      const step=Math.ceil(window.NeuroRally.mudLevel(wet)*32);
+      if(step===lastMudStep)return;
+      lastMudStep=step;
+      mudSigns.visible=step>0;
+      const tone=new THREE.Color();
+      for(const {start,dry,soaked} of mudBands){
+        tone.lerpColors(dry,soaked,step/32);
+        for(let k=start;k<start+6;k++)mudColors.setXYZ(k,tone.r,tone.g,tone.b);
+      }
+      mudColors.needsUpdate=true;
+    }
+
     function ribbon(inner, outer, surface, from = 0, count = track.points.length) {
       const vertices = [], uv = [], colors = [];
       for (let step = 0; step < count; step++) {
@@ -165,8 +180,8 @@
         if (rallyRoad) {
           const lane = (hi + lo) / 2;
           const deep = mud && s>mud.start+45 && s<mud.end-45 && lane*mud.side>-4;
-          const tone = new THREE.Color(deep ? '#593a28' : mud ? '#855034' :
-            Math.abs(lane)>22 ? '#a36a42' : Math.abs(lane)<8 ? '#bf8956' : '#c99466');
+          const tone = new THREE.Color(Math.abs(lane)>22 ? '#a36a42' : Math.abs(lane)<8 ? '#bf8956' : '#c99466');
+          if(mud) mudBands.push({start:colors.length/3,dry:tone,soaked:new THREE.Color(deep?'#593a28':'#855034')});
           for(let k=0;k<6;k++) colors.push(tone.r,tone.g,tone.b);
         }
         const scale=rallyRoad?track.widthAt(s)/track.halfWidth:1, endScale=rallyRoad?track.widthAt(track.segments[next].start)/track.halfWidth:1;
@@ -182,7 +197,10 @@
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      if (colors.length) geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+      if (colors.length) {
+        mudColors=new THREE.Float32BufferAttribute(colors,3);
+        geometry.setAttribute('color',mudColors);
+      }
       geometry.computeVertexNormals();
       surface.side = THREE.DoubleSide;
       const mesh = addMesh(geometry, surface, scene);
@@ -210,7 +228,10 @@
     }
 
     ribbon(-track.halfWidth, track.halfWidth, asphalt);
-    if (rallyRoad) window.NeuroRally.scenery(THREE,scene,track);
+    if (rallyRoad) {
+      window.NeuroRally.scenery(THREE,scene,track);
+      mudSigns=scene.getObjectByName('rally-mud-signs');
+    }
     else {
       for (let i = 0; i < track.points.length; i += 2) {  
         const surface = i % 4 ? red : white;  
@@ -1018,7 +1039,7 @@
       exhaust.name = 'engine-exhaust-smoke';
       if (rallyRoad && !options.menuPreview && options.speedEffects !== false) {
         dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-          new THREE.MeshBasicMaterial({color:'#e5bd88',map,transparent:true,opacity:.14,depthWrite:false}),64);
+          new THREE.MeshBasicMaterial({color:'#edc796',map,transparent:true,opacity:.16,depthWrite:false}),64);
         dust.name = 'rally-dirt-dust';
       }
     }
@@ -1047,13 +1068,13 @@
           fxTransform.position.set(effect.x, effect.y + (mesh === smoke ? age * 4 : 0), effect.z);
           fxTransform.rotation.set(effect.bank, -effect.angle, effect.pitch, 'YZX');
           if (mesh === dust) {
-            const spread=effect.side*age*1.6;
+            const spread=effect.side*age*3.2;
             fxTransform.position.x+=age*effect.dx-Math.sin(effect.angle)*spread;
             fxTransform.position.z+=age*effect.dz+Math.cos(effect.angle)*spread;
-            fxTransform.position.y+=age*1.65;
+            fxTransform.position.y+=age*.85;
             fxTransform.quaternion.copy(camera.quaternion);
             const size=effect.size*(.65+age*2.8)*(1-age);
-            fxTransform.scale.set(size*1.35,size,1);
+            fxTransform.scale.set(size*1.48,size*.72,1);
           } else if (mesh === exhaust) {
             const travel = age * effect.drift;
             fxTransform.position.x += Math.cos(effect.angle) * travel;
@@ -2036,6 +2057,7 @@
         }
         const wet = clamp(leader?.wetness || 0, 0, 1);
         const rain = clamp(leader?.rainIntensity || 0, 0, 1);
+        if(rallyRoad)updateMud(wet);
         asphalt.roughness = .96 - wet * .63;
         asphalt.color.lerpColors(dryAsphaltColor, wetAsphaltColor, leader.night ? wet * .68 : wet);
         scene.background.lerpColors(drySkyColor, rainySkyColor, rain);
@@ -2178,14 +2200,14 @@
             && water<.04 && rain<.01 && car.speed>.46 && !car.pitExit && !car.pitState
             && !car.cooldown && !car.done && !model.coast && !ceremony && introProgress===null
             && (original===target || (!lightweight && camera.position.distanceToSquared(model.group.position)<150**2))
-            && suspensionTime-(model.lastDustAt??-Infinity)>=(lightweight?118:82)) {
+            && suspensionTime-(model.lastDustAt??-Infinity)>=(lightweight?96:68)) {
             model.lastDustAt=suspensionTime;
             const intensity=clamp((car.speed-.46)/2.4,0,1);
             for (const side of [-1,1]) {
-              const wheel=contactPoint.set(-6,.3,side*4).applyMatrix4(model.group.matrixWorld);
+              const wheel=contactPoint.set(-6.6,.3,side*4).applyMatrix4(model.group.matrixWorld);
               dustPool[dustIndex++ % dust.count]={at:suspensionTime,x:wheel.x,z:wheel.z,
                 y:track.heightAt(wheel.x,wheel.z)+.55,angle:car.angle,bank:0,pitch:0,side,
-                dx:forwardX*car.speed*2,dz:forwardY*car.speed*2,size:(2.2+intensity*3.8)*(.9+random()*.2)};
+                dx:forwardX*car.speed*1.3,dz:forwardY*car.speed*1.3,size:(2.4+intensity*3.7)*(.9+random()*.2)};
             }
           }
           const waterBurst = water > .25 && car.speed * 54 > 65 && (brakingHard || car.sliding);
@@ -2208,7 +2230,7 @@
           model.fxTravel = (model.fxTravel || 0) + distance;
           // O pedal responde imediatamente; a força física do freio sobe gradualmente.
           const strongTireStress = car.driftMode ? car.sliding && car.speed * 54 >= 30 : car.speed * 54 >= 130 && brakingHard;
-          if (skids && !car.rally?.air && water <= .12 && !model.coast && !car.offRoad && !car.cooldown && strongTireStress
+          if (skids && !car.rally && water <= .12 && !model.coast && !car.offRoad && !car.cooldown && strongTireStress
             && distance > 0 && distance < 20 && model.fxTravel >= 4) {
             const trailAngle = car.driftMode ? Math.atan2(car.y - model.lastY, car.x - model.lastX) : car.angle;
             const emitSmoke = options.speedEffects !== false

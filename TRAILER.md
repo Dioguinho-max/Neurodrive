@@ -1,17 +1,25 @@
 # NeuroDrive — trailer de apresentação
 
-## Trailer 5 — Rali na Trilha da Mata Alta
+## Trailer 6 — Rali entre poeira e chuva
 
 [Assistir ao vídeo](docs/media/neurodrive-rali.mp4) · [Capa](docs/media/neurodrive-rali-preview.jpg) · 33 segundos · 1920 × 1080 · 30 FPS · Áudio estéreo
 
-As cenas foram renderizadas no motor 3D do jogo com trajetórias e câmeras programadas para a filmagem. A cena com seis carros ilustra o multiplayer. O áudio aproveita os 33 segundos finais do trailer 1.0.
+A câmera acompanha os carros na Trilha da Mata Alta, primeiro sob chuva e depois em uma curva de terra seca. A volta ao trecho molhado mostra a faixa escura do atoleiro e a trajetória que permite desviar dele.
 
 | Tempo | Cena |
 | --- | --- |
-| 0–7 s | Vista aérea da trilha e preparação do carro |
-| 7–15 s | Contravolante na terra e escolha de trajetória no barro |
-| 15–23 s | Salto e disputa noturna com faróis |
-| 23–33 s | Seis pilotos, endereço do jogo e QR code |
+| 0–3 s | Três carros na chuva e apresentação da trilha |
+| 3–7 s | Carro em destaque e opções de preparação para o Rali |
+| 7–11 s | Freio de mão, contravolante e poeira na saída da curva |
+| 11–15 s | Disputa lado a lado na entrada do atoleiro |
+| 15–19 s | Salto visto de perfil |
+| 19–23 s | Corrida noturna com chuva e faróis |
+| 23–27 s | Seis carros disputando posição |
+| 27–33 s | Endereço do jogo e QR code |
+
+As cenas usam o motor 3D do NeuroDrive com trajetórias e câmeras programadas. A chuva usa o efeito do jogo em camadas para ficar visível na gravação. A disputa com seis carros ilustra o multiplayer. A trilha sonora vem dos 33 segundos finais do trailer 1.0.
+
+[Ver o trailer 5 na versão anterior do repositório](https://github.com/Dioguinho-max/neurodrive/blob/91c196a2efcabd7d48f2c223cedbb941175b4407/docs/media/neurodrive-rali.mp4)
 
 ## Trailer 4 — NeuroDrive 1.0
 

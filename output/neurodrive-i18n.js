@@ -127,7 +127,7 @@
     "Você está no controle · tentativa cronometrada":"You have control · timed run",
     "Disputar rali online →":"Race rally online →","Contrarrelógio":"Time trial",
     "Trilha da Mata Alta · Rali":"Trilha da Mata Alta · Rally",
-    "Fuja do barro escuro no lado da placa laranja. Contato com o público soma 15 s e reposiciona o carro.":"Avoid dark mud on the orange sign side. Contact with spectators adds 15 s and resets the car.",
+    "Na chuva, evite o barro escuro no lado da placa laranja. Contato com o público soma 15 s e reposiciona o carro.":"In the rain, avoid dark mud on the orange sign side. Contact with spectators adds 15 s and resets the car.",
     "Suspensão elevada":"Raised suspension","Menos resistência no barro":"Less drag in mud",
     "Pneus de terra":"Gravel tires","Mais aderência em curvas e atoleiros":"More grip in bends and bogs",
     "Câmbio curto":"Short gearing","Mais aceleração, menor velocidade final":"Faster acceleration, lower top speed",

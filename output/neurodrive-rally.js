@@ -72,19 +72,22 @@
     return {suspension,tyres,short,air:0,vy:0,compression:0,penalty:0,notice:0,surface:'dirt',grip:1};
   }
 
+  // The terrain follows the same water level in physics, AI and rendering.
+  const mudLevel=wetness=>Math.max(0,Math.min(1,((wetness||0)-.12)/.65));
   function drive(track,car){
     const r=car.rally, n=track.nearest(car.x,car.y);
     const {mud,crowds}=course(track);
     if(r.air>0) return;
-    const zone=mud.find(z=>n.progress>=z.start && n.progress<=z.end);
+    const wet=car.wetness||0, depth=mudLevel(wet);
+    const zone=depth>0 && mud.find(z=>n.progress>=z.start && n.progress<=z.end);
     const lane=(car.y-n.y)*n.tx-(car.x-n.x)*n.ty;
     const bog=zone && n.progress>zone.start+45 && n.progress<zone.end-45 && lane*zone.side>-4;
     r.surface=n.distance>track.widthAt(n.progress)?'grass':bog?'bog':zone?'mud':'dirt';
-    r.grip=(r.tyres ? .96 : .84)*(bog ? .47 : zone ? .72 : 1);
-    const resistance=bog ? .00225 : zone ? .00125 : .00032;
+    r.grip=(r.tyres ? .96 : .84)*(1-.08*wet)*(1-depth*(bog ? .53 : zone ? .28 : 0));
+    const resistance=.00032+depth*(bog ? .00193 : zone ? .00093 : 0);
     car.speed*=1-resistance*(r.suspension ? .82 : 1.22)*(r.tyres?1:1.2);
     // Sulcos fixos no terreno: servidor e cliente sentem os mesmos puxões.
-    const pull=bog ? Math.sin(n.progress/20)*.005 + Math.sin(n.progress/9)*.002 : 0;
+    const pull=bog ? depth*(Math.sin(n.progress/20)*.005 + Math.sin(n.progress/9)*.002) : 0;
     r.pull=((r.pull||0)*.82+pull*.18)*Math.min(1,Math.abs(car.speed));
     if(r.notice>0) r.notice--;
     if(n.distance<track.widthAt(n.progress)-2 || !crowds.some(group=>group.some(p=>
@@ -101,7 +104,7 @@
   }
   function steer(track,car,cars,difficulty,qualifying){
     const n=track.nearest(car.x,car.y), s=n.progress;
-    const zone=course(track).mud.find(z=>s>=z.start-105 && s<=z.end-20);
+    const zone=mudLevel(car.wetness)>0 && course(track).mud.find(z=>s>=z.start-105 && s<=z.end-20);
     let lane=zone ? -zone.side*13 : (car.id%2 ? -6 : 6);
     // Deixe passagem mesmo se outro piloto parar no meio da especial.
     if(!qualifying) for(const other of cars){
@@ -127,7 +130,7 @@
     let seed=714;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
     const batches=new Map(), dummy=new T.Object3D();
-    const box=new T.BoxGeometry(), pine=new T.ConeGeometry(.5,1,6), leaf=new T.IcosahedronGeometry(.5,0);
+    const signs=new T.BoxGeometry(), box=new T.BoxGeometry(), pine=new T.ConeGeometry(.5,1,6), leaf=new T.IcosahedronGeometry(.5,0);
     function part(shape,p,h,w,height,d,color,angle=0,tilt=0){
       dummy.position.set(p.x,track.heightAt(p.x,p.y)+h,p.y);
       dummy.rotation.set(0,-angle,tilt,'YXZ');
@@ -163,8 +166,8 @@
     for(const z of mud){
       for(const side of [-1,1]){
         const p=track.pointAt(z.start-80,side*(track.widthAt(z.start-80)+3));
-        part(box,p,3,.7,8,.7,0xf7f1df,p.angle);
-        part(box,p,7,1,4,5,side===z.side?0xff6229:0xffd946,p.angle);
+        part(signs,p,3,.7,8,.7,0xf7f1df,p.angle);
+        part(signs,p,7,1,4,5,side===z.side?0xff6229:0xffd946,p.angle);
       }
     }
     for(let i=0;i<track.points.length;i+=2){
@@ -190,8 +193,9 @@
         mesh.setMatrixAt(i,matrix);
         mesh.setColorAt(i,new T.Color(color));
       });
+      if(shape===signs){mesh.name="rally-mud-signs";mesh.visible=false;}
       scene.add(mesh);
     }
   }
-  window.NeuroRally={installed,steer,crests,relief,vertical,scenery,config,course,setup,drive};
+  window.NeuroRally={mudLevel,installed,steer,crests,relief,vertical,scenery,config,course,setup,drive};
 })();

@@ -12,14 +12,19 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 </div>
 
-## Rali na Trilha da Mata Alta
+## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
-[![Assistir ao trailer de Rali do NeuroDrive. Três carros disputam uma reta de terra na Trilha da Mata Alta.](docs/media/neurodrive-rali-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)
+[![Assistir ao trailer de Rali do NeuroDrive. Três carros disputam posição na chuva na Trilha da Mata Alta.](docs/media/neurodrive-rali-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)
 
-**[▶ Ver o trailer de Rali](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)** · 33 segundos · Full HD · 30 FPS · Estéreo
+**[▶ Assistir ao novo trailer de Rali](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)** · 33 segundos · Full HD · 30 FPS · Estéreo
+
 [Assistir também ao trailer da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
-São **10,67 km de terra e sete saltos**. Escolha o dia para aprender o traçado ou acenda os faróis e encare a trilha à noite. Uma volta em ritmo moderado leva cerca de seis minutos.
+São **10,67 km de terra, sete saltos e 24 trechos que viram atoleiros na chuva**. Uma volta em ritmo moderado leva cerca de seis minutos.
+
+Em **Jogar → Rali → Configurar disputa**, escolha **Seco** ou **Chuva** e combine com **Dia** ou **Noite**. Para treinar, faça uma volta no seco e repita o percurso na chuva. Observe quanto antes você precisa frear para fazer a mesma curva.
+
+No **online**, o dono da sala escolhe o clima para todos. Com o tempo variável, a estrada acumula água aos poucos e pode continuar escorregadia depois que a chuva para.
 
 | Como jogar | Onde começar | Formato |
 | --- | --- | --- |
@@ -32,7 +37,8 @@ Na classificação, cada piloto tem uma tentativa cronometrada a partir da saíd
 ### Leia a estrada
 
 - **Placas amarelas** indicam saltos. Alinhe o carro antes da subida.
-- **Placas laranja** indicam o lado do atoleiro. O barro escuro desestabiliza o carro mesmo quando a velocidade cai pouco.
+- **Tempo seco** deixa a estrada livre de atoleiros. As rodas traseiras levantam uma poeira baixa que se dispersa para os lados.
+- **Chuva** reduz a aderência e forma atoleiros. As placas laranja indicam o lado com barro mais fundo. Freie antes da curva e prefira o lado oposto. O barro desaparece à medida que a estrada seca.
 - **Curvas fechadas** pedem um toque curto no freio de mão. Use **Espaço**, **A / ✕** ou o botão acima das setas no celular. Solte e vire na direção contrária à derrapagem para recuperar a trajetória.
 
 O painel fixo de tempo e terreno saiu da tela. Se atingir um espectador, você verá um aviso temporário e o carro será reposicionado. A penalidade soma 15 segundos ao resultado no contrarrelógio ou mantém o carro parado por 15 segundos nas disputas.

@@ -42,8 +42,8 @@ function inbox(ws) {
     }
     a = await connect('a'); b = await connect('b');
     const rally=process.argv.includes('--rally');
-    a.send({ type: 'create', track: rally?'rally':'serra', laps: rally?3:5, night:rally, weather: 'changing' }); const room = await a.next(m => m.type === 'lobby');
-    assert.equal(room.weather, 'changing');
+    a.send({ type: 'create', track: rally?'rally':'serra', laps: rally?3:5, night:rally, weather: rally?'rain':'changing' }); const room = await a.next(m => m.type === 'lobby');
+    assert.equal(room.weather,rally?'rain':'changing');
     b.send({ type: 'join', code: room.code }); await b.next(m => m.type === 'lobby');
     b.send({ type: 'preparing', loading: true });
     await a.next(m => m.type === 'lobby' && m.players.some(p => p.loading));
@@ -56,7 +56,7 @@ function inbox(ws) {
     assert(first.cars.filter(car=>car.player).every(car=>car.skin.customization.number===27),'Saved cosmetic configuration reaches every online car');
     assert.equal(first.cars.filter(c=>c.player&&c.tuning.sportSuspension==='coilover').length,1);
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
-    assert(first.cars.every(car => car.weatherMode === 'changing' && car.wetness === 0));
+    assert(first.cars.every(car => car.weatherMode === room.weather && car.wetness === (rally?1:0)));
     if(rally){
       assert.equal(first.laps,1);assert.equal(first.cars.filter(c=>c.player&&c.rally.tyres).length,1);
       assert(first.cars.every(c=>c.rally.competitive && c.night));
@@ -67,12 +67,13 @@ function inbox(ws) {
       assert.equal(grid.grid[0].id,6);
       for(const peer of [a,b]){
         const start=await peer.next(m=>m.stage==='race');
+        assert(start.cars.every(c=>c.weatherMode==='rain'&&c.wetness===1&&c.tyreCompound==='wet'));
         assert.equal(start.track,'rally');assert.equal(start.cars.filter(c=>c.player&&c.rally.tyres&&c.tuning.induction==='turbo').length,1);
         assert.equal(start.laps,3);
         assert(start.cars.every(c=>c.night && c.rally && !c.pitExit));
         assert.equal(start.cars[5].progress,0);
       }
-      console.log('OK: Rali online, dois pilotos, noite, classificação, grid e corrida.');
+      console.log('OK: Rali online, dois pilotos, chuva, noite, classificação, grid e corrida.');
       return;
     }
     assert.equal(first.laps, 3); assert(first.cars.every(car => !car.rewardPending));

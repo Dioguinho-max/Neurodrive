@@ -22,18 +22,30 @@ assert.ok(Math.abs(race.elapsed-360)<25);
 assert.equal(heights.length,7);
 assert.ok(heights.every(height=>height>1 && height<25));
 const {mud,crowds}=api.NeuroRally.course(track);
-function probe(point,options={}){
-  const car={...point,rally:api.NeuroRally.setup({tyres:true,suspension:true,...options}),speed:2};
+function probe(point,options={},wetness=1){
+  const car={...point,wetness,rally:api.NeuroRally.setup({tyres:true,suspension:true,...options}),speed:2};
   api.NeuroRally.drive(track,car);
   return car;
 }
 const deep=track.pointAt(mud[0].start+90,15*mud[0].side);
+const dry=probe(deep,{},0),damp=probe(deep,{},.4);
+assert.equal(dry.rally.surface,'dirt');
+assert.equal(dry.rally.pull,0);
+assert(dry.rally.grip>damp.rally.grip&&damp.rally.grip>probe(deep).rally.grip);
+assert(dry.speed>damp.speed&&damp.speed>probe(deep).speed);
+for(const z of mud){
+ const point=track.pointAt(z.start+90,15*z.side);
+ assert.equal(probe(point,{},0).rally.surface,'dirt');
+ assert.equal(probe(point).rally.surface,'bog');
+}
 const drySide=probe(track.pointAt(mud[0].start+90,-15*mud[0].side));
 assert.equal(drySide.rally.surface,'mud');
 assert.equal(probe(deep).rally.surface,'bog');
 assert.ok(probe(deep).speed<drySide.speed);
 assert.ok(probe(deep,{suspension:false}).speed<probe(deep).speed);
 assert.ok(probe(deep,{tyres:false}).rally.grip<probe(deep).rally.grip);
+assert.equal(mud.length,24);
+console.log('OK: dry road, gradual wet grip loss and rain-only bogs.');
 const stopped=probe(crowds[0][2]);
 assert.equal(stopped.rally.penalty,15);
 assert.equal(stopped.speed,0);
@@ -111,3 +123,38 @@ for(let frame=0;frame<128;frame++){
 }
 assert(Math.abs(driftCar.rally.slip)<.002);
 console.log('OK: amortecimento na entrada, contravolante e saída do drift.');
+
+// Exercise both weather transitions with the actual track geometry and a headless renderer.
+const THREE=require('../vendor/three.min.js');
+let now=0,scene;
+class Renderer{
+ constructor(){this.shadowMap={};}
+ setPixelRatio(){} setSize(){}
+ render(s){scene=s;}
+}
+const document={createElement:()=>({getContext:()=>null})};
+api.THREE={...THREE,WebGLRenderer:Renderer};
+api.devicePixelRatio=1;
+new Function('window','document','performance','Date',fs.readFileSync(path.join(__dirname,'../neuro-pista-3d.js'),'utf8'))(api,document,{now:()=>now},{now:()=>now});
+const nodes={};
+const view=api.createNeuroTrack3D(id=>nodes[id]??={value:'chase',clientWidth:800,clientHeight:450,addEventListener(){}},{track,racePresentation:true,quality:'performance'});
+const session=api.createNeuroRace(track,'normal',{mode:'rally'}),driver=session.cars[0];
+Object.assign(driver,deep,{speed:2});
+function render(wetness){
+ now+=800;
+ driver.wetness=driver.rainIntensity=wetness;
+ api.NeuroRally.drive(track,driver);
+ view.update(session.cars,driver,false);
+}
+render(0);
+const signs=scene.getObjectByName('rally-mud-signs'),dust=scene.getObjectByName('rally-dirt-dust');
+const road=scene.children.find(m=>m.geometry?.attributes.color && m.geometry.attributes.position.count>track.points.length*6);
+const dryColors=road.geometry.attributes.color.array.slice();
+assert(!signs.visible&&dust.visible);
+render(1);
+assert(signs.visible&&!dust.visible);
+assert(dryColors.some((v,i)=>v!==road.geometry.attributes.color.array[i]));
+render(0);
+assert(!signs.visible&&dust.visible);
+assert.deepEqual(road.geometry.attributes.color.array,dryColors);
+console.log('OK: mud colors, road signs and tire dust follow weather changes.');
