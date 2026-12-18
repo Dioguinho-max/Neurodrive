@@ -162,6 +162,11 @@ new Function('window', read('neurodrive-audio.js'))(host);
   car.rpm=3000;audio.update(car,race,true);assert.equal(rotor.frequency.value,pitch/2);
   car.throttle=0;audio.update(car,race,true);assert.equal(drive.value,0);
   audio.silence();assert(gains.slice(-4).every(g=>g.gain.value===0));
+  const beforeLanding=buffers.length;
+  car.rally={landingTicks:1,landingForce:.72};
+  audio.update(car,race,false);assert.equal(buffers.length,beforeLanding);
+  for(let i=1;i<=8;i++){car.rally.landingTicks=i;audio.update(car,race,true);}
+  assert.equal(buffers.length,beforeLanding+1,'Only one sound per landing');
   audio.dispose();
   assert(buffers[0].stopped);
   console.log('OK: giro parado, alívio do acelerador, cinco trocas no corte, áudio por gesto, bipes, volume e silêncio na pausa.');

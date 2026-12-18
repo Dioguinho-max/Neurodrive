@@ -27,6 +27,10 @@
           if(old.rally && car.rally){
             const from=old.rally.slip||0;
             result.rally={...car.rally,slip:from+((car.rally.slip||0)-from)*alpha};
+            for(const key of ['air','compression']){
+              const start=old.rally[key]||0;
+              result.rally[key]=start+((car.rally[key]||0)-start)*alpha;
+            }
           }
           if(car.driftMode && Number.isFinite(old.driftHeading) && Number.isFinite(car.driftHeading)){
             const delta=car.driftHeading-old.driftHeading;

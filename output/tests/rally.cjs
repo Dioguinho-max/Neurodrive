@@ -21,6 +21,23 @@ assert.equal(c.rally.penalty,0);
 assert.ok(Math.abs(race.elapsed-360)<25);
 assert.equal(heights.length,7);
 assert.ok(heights.every(height=>height>1 && height<25));
+// Synthetic touchdown on flat ground, without changing the jump speed penalty.
+function touchdown(suspension,vy){
+ const model={x:0,y:0,speed:2,progress:0,rally:{...api.NeuroRally.setup({suspension}),air:.01,vy}};
+ const samples=[];
+ for(let i=0;i<27;i++){
+   api.NeuroRally.vertical({heightAt:()=>0,length:100},model);
+   assert.equal(model.rally.air,0);
+   samples.push(model.rally.compression);
+ }
+ assert(samples[0]>0 && samples[1]>samples[0] && samples[2]>samples[1]);
+ assert(samples.slice(3).every((v,i)=>v>=0 && v<=samples[i+2]));
+ assert.equal(samples.at(-1),0);
+ return {peak:samples[2],speed:model.speed};
+}
+const stockLanding=touchdown(false,-.6),raisedLanding=touchdown(true,-.6);
+assert(stockLanding.peak>.6 && raisedLanding.peak>stockLanding.peak);
+assert(raisedLanding.speed>stockLanding.speed && touchdown(false,-.13).peak<stockLanding.peak);
 const {mud,crowds}=api.NeuroRally.course(track);
 function probe(point,options={},wetness=1){
   const car={...point,wetness,rally:api.NeuroRally.setup({tyres:true,suspension:true,...options}),speed:2};

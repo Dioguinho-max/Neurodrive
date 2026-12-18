@@ -32,18 +32,28 @@
     const r=car.rally, ground=track.heightAt(car.x,car.y);
     const rise=ground-(r.ground??ground);
     r.ground=ground;
-    r.compression*=.8;
+    // Três passos até o fim do curso, depois retorno amortecido sem rebote.
+    if(r.landingTicks>0){
+      const tick=++r.landingTicks;
+      r.compression=r.landingForce*(tick/3)*Math.exp(1-tick/3);
+      if(tick>=26) r.compression=r.landingTicks=r.landingForce=0;
+    }
     const gravity=9.81*4/3600;
     const velocity=r.vy-gravity;
     const gap=r.air+velocity-rise;
     if(gap>0 && (r.air>0 || (car.speed>1 && crests.some(s=>Math.abs((car.progress%track.length)-s)<75)))){
+      r.compression=r.landingTicks=r.landingForce=0;
       r.vy=velocity;
       r.air=gap;
       r.pitch=Math.atan2(velocity,Math.max(1,car.speed));
     }else{
       if(r.air>0){
-        r.compression=Math.min(.45,(rise-velocity)*.85);
-        car.speed*=1-r.compression*(r.suspension ? .04 : .18);
+        const impact=Math.max(0,rise-velocity);
+        r.landingForce=Math.min(r.suspension ? .82 : .72,impact*1.65);
+        r.landingTicks=1;
+        r.compression=r.landingForce*Math.exp(2/3)/3;
+        // O curso visual da suspensão não altera a perda de velocidade.
+        car.speed*=1-Math.min(.45,impact*.85)*(r.suspension ? .04 : .18);
       }
       r.air=0;
       r.vy=rise;
@@ -69,7 +79,7 @@
       tyres:tuning?.rallyTyres==='rally-tyres',short:tuning?.rallyGears==='rally-short'};
   }
   function setup({suspension=false, tyres=false, short=false}={}) {
-    return {suspension,tyres,short,air:0,vy:0,compression:0,penalty:0,notice:0,surface:'dirt',grip:1};
+    return {suspension,tyres,short,air:0,vy:0,compression:0,landingTicks:0,landingForce:0,penalty:0,notice:0,surface:'dirt',grip:1};
   }
 
   // The terrain follows the same water level in physics, AI and rendering.
@@ -95,7 +105,7 @@
       Math.abs((p.x-car.x)*Math.cos(car.angle)+(p.y-car.y)*Math.sin(car.angle))<9.4 &&
       Math.abs((p.y-car.y)*Math.cos(car.angle)-(p.x-car.x)*Math.sin(car.angle))<5.8))) return;
     r.ground=undefined; r.slip=0; r.slipRate=0; r.pull=0;
-    r.vy=0;
+    r.vy=r.compression=r.landingTicks=r.landingForce=0;
     r.penalty+=15;
     // Em disputa, cumpre a punição no relógio para preservar a ordem de chegada.
     if(r.competitive) car.cooldown=15*60;

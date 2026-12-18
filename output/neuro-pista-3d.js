@@ -1039,7 +1039,7 @@
       exhaust.name = 'engine-exhaust-smoke';
       if (rallyRoad && !options.menuPreview && options.speedEffects !== false) {
         dust = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1),
-          new THREE.MeshBasicMaterial({color:'#edc796',map,transparent:true,opacity:.16,depthWrite:false}),64);
+          new THREE.MeshBasicMaterial({color:'#ffdc9e',map,transparent:true,opacity:.65,depthWrite:false,side:THREE.DoubleSide}),64);
         dust.name = 'rally-dirt-dust';
       }
     }
@@ -1055,7 +1055,7 @@
     }
     function updateTireEffects() {
       const now = Date.now();
-      for (const [mesh, pool, lifetime] of [[skids, skidPool, 12000], [smoke, smokePool, 1300], [spray, sprayPool, 450], [exhaust, exhaustPool, 650], [dust, dustPool, 520]]) {
+      for (const [mesh, pool, lifetime] of [[skids, skidPool, 12000], [smoke, smokePool, 1300], [spray, sprayPool, 450], [exhaust, exhaustPool, 650], [dust, dustPool, 390]]) {
         if (!mesh) continue;
         const expired = mesh.userData.expiredEffects ||= new WeakSet();
         let changed = false, active = false;
@@ -1068,13 +1068,13 @@
           fxTransform.position.set(effect.x, effect.y + (mesh === smoke ? age * 4 : 0), effect.z);
           fxTransform.rotation.set(effect.bank, -effect.angle, effect.pitch, 'YZX');
           if (mesh === dust) {
-            const spread=effect.side*age*3.2;
+            const spread=effect.side*(.5+age*5);
             fxTransform.position.x+=age*effect.dx-Math.sin(effect.angle)*spread;
             fxTransform.position.z+=age*effect.dz+Math.cos(effect.angle)*spread;
-            fxTransform.position.y+=age*.85;
+            fxTransform.position.y+=age*1.4;
             fxTransform.quaternion.copy(camera.quaternion);
-            const size=effect.size*(.65+age*2.8)*(1-age);
-            fxTransform.scale.set(size*1.48,size*.72,1);
+            const size=effect.size*(.88+age*2.1)*(1-age);
+            fxTransform.scale.set(size*1.3,size*.70,1);
           } else if (mesh === exhaust) {
             const travel = age * effect.drift;
             fxTransform.position.x += Math.cos(effect.angle) * travel;
@@ -2161,8 +2161,8 @@
           model.rollSpring ||= { value: 0, velocity: 0 };
           model.suspensionRoll = smoothSuspension(model, 'rollSpring', desiredRoll, suspensionDt, 7, resetSuspension);
           const visualBank = smoothSuspension(model, 'bankSpring', bank, suspensionDt, 12, resetSuspension);
-          const visualPitch = smoothSuspension(model, 'pitchSpring', car.rally?.air ? car.rally.pitch : pitch, suspensionDt, 12, resetSuspension);
-          const visualHeight = smoothSuspension(model, 'heightSpring', track.heightAt(car.x, car.y) + .15, suspensionDt, 14, resetSuspension);
+          const visualPitch = smoothSuspension(model, 'pitchSpring', car.rally?.air ? car.rally.pitch : pitch, suspensionDt, car.rally?.landingTicks ? 55 : 12, resetSuspension);
+          const visualHeight = smoothSuspension(model, 'heightSpring', track.heightAt(car.x, car.y) + .15, suspensionDt, 14, resetSuspension || !!car.rally?.landingTicks);
           const roadHeight = track.heightAt(car.x, car.y) + .15;
           model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift
             + (car.rally ? car.rally.air-car.rally.compression : 0) + (car.rally?.suspension ? .32 : rideOffset(car.skin?.customization));
@@ -2196,18 +2196,20 @@
           const water = clamp(car.wetness || 0, 0, 1);
           const brakingHard = (car.activations?.[2]?.[1] ?? 0) < -0.85 || car.brake > .8;
           // Poeira baixa nas duas rodas traseiras, só em terra seca.
+          const followsCar=original===target || original.id===target?.id;
           if (dust && car.rally?.surface==='dirt' && !car.rally.air && !car.offRoad
-            && water<.04 && rain<.01 && car.speed>.46 && !car.pitExit && !car.pitState
+            && water<.04 && rain<.01 && car.speed>.35 && !car.pitExit && !car.pitState
             && !car.cooldown && !car.done && !model.coast && !ceremony && introProgress===null
-            && (original===target || (!lightweight && camera.position.distanceToSquared(model.group.position)<150**2))
-            && suspensionTime-(model.lastDustAt??-Infinity)>=(lightweight?96:68)) {
+            && (followsCar || (!lightweight && camera.position.distanceToSquared(model.group.position)<150**2))
+            && suspensionTime-(model.lastDustAt??-Infinity)>=(followsCar?clamp(60/car.speed,16,75):95)) {
             model.lastDustAt=suspensionTime;
-            const intensity=clamp((car.speed-.46)/2.4,0,1);
+            const intensity=clamp((car.speed-.35)/2.1,0,1);
+            const burst=car.rally.landingTicks<=5 ? car.rally.landingForce||0 : 0;
             for (const side of [-1,1]) {
-              const wheel=contactPoint.set(-6.6,.3,side*4).applyMatrix4(model.group.matrixWorld);
+              const wheel=contactPoint.set(-7.3,.3,side*4).applyMatrix4(model.group.matrixWorld);
               dustPool[dustIndex++ % dust.count]={at:suspensionTime,x:wheel.x,z:wheel.z,
-                y:track.heightAt(wheel.x,wheel.z)+.55,angle:car.angle,bank:0,pitch:0,side,
-                dx:forwardX*car.speed*1.3,dz:forwardY*car.speed*1.3,size:(2.4+intensity*3.7)*(.9+random()*.2)};
+                y:track.heightAt(wheel.x,wheel.z)+1.1,angle:car.angle,bank:0,pitch:0,side,
+                dx:forwardX*car.speed*1.3,dz:forwardY*car.speed*1.3,size:(3.8+intensity*3.8+burst*3)*(.9+random()*.2)*(followsCar?1:.75)};
             }
           }
           const waterBurst = water > .25 && car.speed * 54 > 65 && (brakingHard || car.sliding);

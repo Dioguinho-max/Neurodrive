@@ -886,7 +886,7 @@
 
     function recover(car) {
       if(car.rally?.competitive && car.cooldown>0) return;
-      if(car.rally) Object.assign(car.rally,{air:0,vy:0,slip:0,slipRate:0,pull:0,ground:undefined,compression:0});
+      if(car.rally) Object.assign(car.rally,{air:0,vy:0,slip:0,slipRate:0,pull:0,ground:undefined,compression:0,landingTicks:0,landingForce:0});
       car.progressionIncident = true;
       if (drift) { driftScore.combo = 0; driftScore.chain = 0; driftScore.multiplier = 1; car.driftYaw = 0; car.handbrake = 0; car.driftRearGrip = .05; }
       if (car.done || car.pitExit || car.pitState || phase !== 'racing') return;

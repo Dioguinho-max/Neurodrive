@@ -315,6 +315,31 @@
       oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
     }
 
+    let landingSample, lastLanding = -Infinity;
+    function playLanding(rally, now) {
+      if (!rally || !(rally.landingTicks > 0 && rally.landingTicks <= 6) ||
+          rally.landingForce < .12 || now-lastLanding < .35) return;
+      lastLanding=now;
+      // Pancada grave curta com o estalo inicial do contato com a terra.
+      if (!landingSample) {
+        const rate=context.sampleRate;
+        landingSample=context.createBuffer(1,Math.ceil(rate*.16),rate);
+        const samples=landingSample.getChannelData(0);
+        let grit=0;
+        for(let i=0;i<samples.length;i++){
+          const t=i/rate;
+          grit=.63*grit+.37*(Math.random()*2-1);
+          const thud=Math.sin(2*Math.PI*(60*t+1.1*(1-Math.exp(-60*t))));
+          samples[i]=Math.min(1,t*900)*(.68*thud*Math.exp(-33*t)+grit*Math.exp(-62*t));
+        }
+      }
+      const hit=context.createBufferSource(), level=context.createGain();
+      hit.buffer=landingSample;
+      level.gain.value=.3*rally.landingForce;
+      hit.connect(level);level.connect(master);
+      hit.onended=()=>{hit.disconnect();level.disconnect();};
+      hit.start(now);
+    }
     function update(car, race, active) {
       if (!context || context.state !== 'running') return;
       if (introActive && enabled) {
@@ -327,6 +352,7 @@
       }
       const now = context.currentTime;
       master.gain.setTargetAtTime(volume * (window.NeuroRadioSpeaking ? .72 : 1), now, 0.08);
+      playLanding(car.rally, now);
       updateRain(car, now);
       updateInduction(car,now);
       const combustionFrequency = car.rpm / 60 * 2;
@@ -367,7 +393,7 @@
             induction.rotor.stop();
             induction = null;
           }
-          context.close(); context = null; rainSource = null; rainGain = null; introNoise = null;
+          context.close(); context = null; landingSample=null; lastLanding=-Infinity; rainSource = null; rainGain = null; introNoise = null;
         }
       },
     };

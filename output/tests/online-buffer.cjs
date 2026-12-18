@@ -35,3 +35,12 @@ for(const sign of [1,-1]){
   buffer.push(frame,sign===1?0:100);
 }
 assert(Math.abs(buffer.sample(125)[0].driftHeading-Math.PI)<1e-6);
+
+buffer.clear();
+for(const time of [0,100]){
+  const frame=state(0);
+  frame.cars[0].rally={air:time?0:1,compression:time ? .7 : 0};
+  buffer.push(frame,time);
+}
+const landing=buffer.sample(125)[0].rally;
+assert.equal(landing.air,.5);assert.equal(landing.compression,.35);
