@@ -1916,11 +1916,11 @@
         const garageGlow = new THREE.PointLight('#76edb2', 4, 70, 1.4);
         garageGlow.position.set(-12, 8, -15); previewScene.add(garageGlow);
         let azimuth = 0.7, elevation = 0.4, disposed = false, lastWidth = 0, lastHeight = 0;
-        let workshopView=false,previewZoom=1,focusSlot='';
+        let workshopView=false,previewZoom=1,focusSlot='',serviceX;
         const partImages=new Map();
         let enginePreview,bay,dynoView=false;
         function resetView(){
-          previewZoom=1;focusSlot='';
+          previewZoom=1;focusSlot='';serviceX=undefined;enginePreview?.focus?.();
           azimuth=dynoView?1.12:.7;
           elevation=dynoView?.21:workshopView?.51:.4;
         }
@@ -1933,10 +1933,11 @@
           }
           const rear=workshopView&&focusSlot==='exhaust';
           const closeup=workshopView&&focusSlot;
-          const x=closeup?(rear?-6:4.8):0,y=closeup?(rear?1.8:4.7):workshopView?4:3;
-          const radius=previewZoom*(closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):view.aspect<1.4?44:35);
-          view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,Math.sin(azimuth)*radius*Math.cos(elevation));
-          bay?.frame(view.position);view.lookAt(x,y,0); previewRenderer.render(previewScene, view);
+          const service=workshopView&&serviceX!==undefined,z=service?5.4:0;
+          const x=service?serviceX:closeup?(rear?-6:4.8):0,y=service?2.25:closeup?(rear?1.8:4.7):workshopView?4:3;
+          const radius=previewZoom*(service?Math.max(12,13/view.aspect):closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):view.aspect<1.4?44:35);
+          view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,z+Math.sin(azimuth)*radius*Math.cos(elevation));
+          bay?.frame(view.position);view.lookAt(x,y,z); previewRenderer.render(previewScene, view);
         }
         return {
           draw,
@@ -1946,7 +1947,7 @@
             platform.visible=!(bay&&(open||dyno));
             bay?.show(open||dyno,dyno);
             if(dyno!==dynoView)bay?.spin(0);
-            if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw(),roundedBox);
+            if(open&&!enginePreview)enginePreview=window.createNeuroEnginePreview?.(THREE,model,bodyOutline,()=>draw(),roundedBox,previewWheels);
             const changed=open!==workshopView||dynoView!==dyno;
             dynoView=dyno;workshopView=open;
             if(changed)resetView();
@@ -1974,7 +1975,9 @@
           zoom(amount){previewZoom=Math.max(.55,Math.min(2,previewZoom+amount));draw();},
           playInstallation(before,after,slot){enginePreview?.set(before,true);this.previewEngine(after,slot);},
           previewEngine(loadout,slot){
-            if(workshopView&&slot){focusSlot=slot;previewZoom=1;azimuth=slot==='exhaust'?2.7:slot==='fuel'?-.45:.45;elevation=slot==='exhaust'?.22:.93;}
+            if(workshopView&&!slot&&focusSlot)resetView();
+            if(workshopView&&slot){serviceX=enginePreview?.focus(slot);focusSlot=slot;previewZoom=1;azimuth=slot==='exhaust'?2.7:slot==='fuel'?-.45:.45;elevation=slot==='exhaust'?.22:.93;}
+            if(serviceX!==undefined){azimuth=1.14;elevation=.28;}
             enginePreview?.set(loadout);draw();
           },
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },

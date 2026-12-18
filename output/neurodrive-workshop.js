@@ -3,6 +3,15 @@
  let refreshDyno;
  let category='induction',section='paint',lastKey='',profile,buy,draft,equippedStamp='';
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=t(text);if(cls)n.className=cls;return n;};
+ function fillImages(){
+  requestAnimationFrame(function fill(){
+   if(section!=='engine')return;
+   const image=document.querySelector('.workshop-category:not([hidden]) .workshop-image:not([src])');
+   if(!image)return;
+   const url=window.NeuroGarage?.partImage?.(image.dataset.part);
+   if(url){image.src=url;requestAnimationFrame(fill);}
+  });
+ }
  function select(value){
   if(section!==value){
    if(section==='dyno')refreshDyno?.stop();
@@ -13,13 +22,7 @@
   get('garage-store-screen').dataset.section=value;
   const jump=get('workshop-jump');
   if(jump){jump.textContent=t(value==='engine'?'Ver categorias':value==='style'?'Editar visual':'Ver pinturas');jump.onclick=()=>get(value==='style'?'garage-customization':'workshop-'+value)?.scrollIntoView({block:'start'});}
-  if(value==='engine')requestAnimationFrame(function fill(){
-   if(section!=='engine')return;
-   const image=document.querySelector('.workshop-image:not([src])');
-   if(!image)return;
-   const url=window.NeuroGarage?.partImage?.(image.dataset.part);
-   if(url){image.src=url;requestAnimationFrame(fill);}
-  });
+  if(value==='engine')fillImages();
   if(value==='dyno'&&window.innerHeight<=480){
    requestAnimationFrame(()=>{if(section==='dyno')get('workshop-dyno').closest('.workshop-layout')?.scrollIntoView({block:'start'});});
   }
@@ -140,59 +143,49 @@
   const restore=node('button','Mostrar peças instaladas','btn');restore.type='button';restore.onclick=()=>{draft={...equipped};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft);previewNote.textContent=t('Peças instaladas');get('garage-preview-note').textContent=previewNote.textContent;};root.append(restore);
   const spec=window.NeuroTuning.spec(window.NeuroVehicles.balanced,equipped);
   const summary=node('div','', 'workshop-summary');
-  summary.append(node('strong',t('Limite estimado')+': '+spec.speed+' km/h'),node('span','Referência: carro Equilibrado. A velocidade real depende da pista e da pilotagem.'));
+  summary.append(node('strong',t('Limite estimado')+': '+spec.speed+' km/h'),node('span','Estimativa para o asfalto. A velocidade real depende da pista e da pilotagem.'));
   const nav=node('div','','workshop-categories');nav.setAttribute('role','group');nav.setAttribute('aria-label',t('Peças do motor'));
   const categories=[];
   function choose(id){
    category=id;
-   summary.hidden=previewNote.hidden=restore.hidden=id==='rally';
+   summary.hidden=id==='rally';
+   fillImages();
    for(const entry of categories){
     entry.panel.hidden=entry.slot!==id;
     entry.button.setAttribute('aria-pressed',String(entry.slot===id));
    }
   }
   root.prepend(nav);
-  for(const [slot,label]of [['induction','Admissão'],['ecu','Eletrônica'],['exhaust','Escapamento'],['cooling','Arrefecimento'],['cam','Comando de válvulas'],['fuel','Injeção'],['rally','Rali']]){
+  for(const [slot,label]of [['induction','Admissão'],['ecu','Eletrônica'],['exhaust','Escapamento'],['cooling','Arrefecimento'],['cam','Comando de válvulas'],['fuel','Injeção'],['handling','Pilotagem'],['rally','Rali']]){
    const group=node('section','', 'workshop-category');const tab=node('button',label);tab.type='button';tab.onclick=()=>choose(slot);
    nav.append(tab);categories.push({slot,panel:group,button:tab});
-   if(slot==='rally'){
-    tab.id='workshop-rally-tab';
-    const list=node('div','','workshop-parts');
-    group.append(node('h4','Rali · Trilha da Mata Alta'),list);
-    for(const part of window.NeuroTuning.parts.filter(p=>p.slot.startsWith('rally')&&p.price)){
-     const installed=equipped[part.slot]===part.id,has=owned.includes(part.id);
-     const item=node('article','','workshop-part');
-     item.dataset.installed=String(installed);
-     item.append(node('span',installed?'INSTALADO':has?'NA OFICINA':'MELHORIA','workshop-kicker'),node('h5',part.name),node('p',part.detail));
-     const label=!player?'Entre para usar':installed?'Voltar ao original':has?'Instalar':player.coins<part.price?t('Faltam')+' '+(part.price-player.coins)+' '+t('moedas'):t('Comprar e instalar')+' · '+part.price+' '+t('moedas');
-     const button=node('button',t(label),'btn');
-     button.type='button';button.disabled=!player||busy||(!installed&&!has&&player.coins<part.price);
-     button.onclick=()=>buy('workshop',{part:installed?window.NeuroTuning.defaults[part.slot]:part.id},'Acerto atualizado para o próximo rali.');
-     item.append(button);list.append(item);
-    }
-    root.append(group);
-    continue;
-   }
-   const current=window.NeuroTuning.parts.find(p=>p.id===equipped[slot]);
-   group.append(node('h4',t('Instalado')+' · '+t(current.name)));
+   const multi=slot==='rally'||slot==='handling';
+   if(slot==='rally')tab.id='workshop-rally-tab';
+   const catalog=window.NeuroTuning.parts.filter(p=>multi
+    ? p.price && (slot==='rally'?p.slot.startsWith('rally'):p.category==='handling')
+    : p.slot===slot);
+   const current=catalog.find(p=>p.id===equipped[slot]);
+   group.append(node('h4',multi?(slot==='rally'?'Rali · Trilha da Mata Alta':'Ajustes de pilotagem'):t('Instalado')+' · '+t(current.name)));
    const list=node('div','', 'workshop-parts');
-   for(const part of window.NeuroTuning.parts.filter(p=>p.slot===slot)){
+   for(const part of catalog){
+    const {slot}=part;
     const item=node('article','', 'workshop-part'),installed=equipped[slot]===part.id,has=part.price===0||owned.includes(part.id);
     const image=node('img','','workshop-image');image.alt=t(part.name);image.dataset.part=part.id;item.append(image);
     item.dataset.installed=String(installed);
     item.append(node('span',installed?'INSTALADO':has?'NA OFICINA':'MELHORIA','workshop-kicker'),node('h5',part.name),node('p',part.detail));
-    const button=node('button',installed?'Instalado':has?'Instalar':t('Comprar e instalar')+' · '+part.price+' '+t('moedas'),'btn');
-    button.type='button';button.disabled=!player||busy||installed||(!has&&player.coins<part.price);
+    const target=multi&&installed?window.NeuroTuning.defaults[slot]:part.id;
+    const button=node('button',installed?(multi?'Voltar ao original':'Instalado'):has?'Instalar':t('Comprar e instalar')+' · '+part.price+' '+t('moedas'),'btn');
+    button.type='button';button.disabled=!player||busy||(installed&&!multi)||(!has&&player.coins<part.price);
     if(!player)button.textContent=t('Entre para usar');
     else if(!has&&player.coins<part.price)button.textContent=t('Faltam')+' '+(part.price-player.coins)+' '+t('moedas');
     button.onclick=async()=>{
-     if(await buy('workshop',{part:part.id},'Motor atualizado! Vale na próxima largada.')){
+     if(await buy('workshop',{part:target},multi?'Acerto atualizado para a próxima disputa.':'Motor atualizado! Vale na próxima largada.')){
       const after=window.NeuroTuning.normalize(window.NeuroGarage.getPlayer()?.workshop?.equipped);
-      if(after[slot]===part.id)window.NeuroGarage.showEngineAssembly(equipped,after,slot);
+      if(after[slot]===target)window.NeuroGarage.showEngineAssembly(equipped,after,slot);
      }
     };
     const preview=node('button','Ver montagem','btn secondary');preview.type='button';
-    preview.onclick=()=>{draft={...draft,[slot]:part.id};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(part.name);get('garage-preview-note').textContent=previewNote.textContent;get('garage-preview-canvas')?.scrollIntoView?.({block:'center',behavior:'smooth'});};
+    preview.onclick=()=>{if(multi&&draft[slot]===target)window.NeuroGarage?.previewEngine?.(equipped);draft={...draft,[slot]:target};refreshDyno?.(equipped,draft);window.NeuroGarage?.previewEngine?.(draft,slot);previewNote.textContent=t('Prévia sem compra')+' · '+t(target===part.id?part.name:'Original');get('garage-preview-note').textContent=previewNote.textContent;get('garage-preview-canvas')?.scrollIntoView?.({block:'center',behavior:'smooth'});};
     item.append(button,preview);list.append(item);
    }group.append(list);root.append(group);
   }

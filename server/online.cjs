@@ -191,7 +191,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     peers.forEach((peer, index) => {
       peer.carId = index + 1;
       const car = room.race.cars[index];
-      Object.assign(car, { tuning:engine.NeuroTuning.normalize(peer.profile.workshop?.equipped), accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:engine.neuroVehicleId(peer.vehicle),
+      Object.assign(car, { tuning:engine.NeuroTuning.normalize(peer.profile.workshop?.equipped), accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:'balanced',
         skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
       if(car.rally) Object.assign(car.rally,engine.NeuroRally.installed(car.tuning));
     });
@@ -378,7 +378,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         } else if (msg.type === 'ready' && peer.room && !peer.room.race) {
           const currentRoom=peer.room;peer.ready=false;peer.profile=await store.profile(peer.id);
           if(peer.room!==currentRoom||currentRoom.race)return;
-          peer.ready = msg.ready === true; peer.loading = false; peer.manual = msg.manual === true; peer.vehicle = engine.neuroVehicleId(msg.vehicle ?? peer.vehicle); lobby(peer.room);
+          peer.ready = msg.ready === true; peer.loading = false; peer.manual = msg.manual === true; lobby(peer.room);
         } else if (msg.type === 'start' && peer.room?.owner === peer.id) start(peer.room);
         else if (msg.type === 'input' && peer.room?.race) {
           const driver=peer.room.race.cars.find(c=>c.id===peer.carId);

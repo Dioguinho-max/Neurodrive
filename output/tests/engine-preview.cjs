@@ -18,6 +18,18 @@ for(const [slot,id] of [['cam','cam-sport'],['fuel','fuel-sport'],['cooling','in
 reduced=false;
 preview.set(load,true);preview.set({...load,induction:'turbo'});tick(450);
 preview.set({...load,induction:'turbo'});assert(part('stock').position.y>0);tick(2300);assert(part('turbo').visible);
+new Function('window',fs.readFileSync(path.join(__dirname,'../neurodrive-tuning.js'),'utf8'))(host);
+for(const {slot,id,price,category} of host.NeuroTuning.parts){
+ if(!price||!(category==='handling'||slot.startsWith('rally')))continue;
+ const stock=host.NeuroTuning.defaults[slot];
+ assert(preview.clonePart(id).children.length);
+ preview.focus(slot);preview.set({[slot]:id});tick(850);
+ assert(part(stock).visible&&part(stock).position.z>0);
+ tick(900);assert(part(id).visible&&part(id).position.z>0);
+ tick(1000);assert.equal(part(id).position.z,0);
+ preview.set({[slot]:stock});tick(2700);assert(part(stock).visible);
+ preview.focus();assert(!part(stock).visible);
+}
 let disposed=0;bay.traverse(p=>{p.geometry?.addEventListener('dispose',()=>disposed++);});
 preview.dispose();assert(disposed>20);assert.equal(callbacks.size,0);assert(!model.getObjectByName('workshop-engine-bay'));
 console.log('OK: workshop animation ordering, rapid changes, reduced motion, source isolation and disposal.');

@@ -5,7 +5,7 @@ function createChallenge(engine, track, mode, peers) {
   const timed = mode !== 'sprint', drift = mode === 'drift-challenge';
   let ended=false, ticks=0;
   const runs=timed ? peers.map((peer,index)=>{
-    const race=engine.createNeuroRace(track,'normal',{mode:drift?'drift':'race',laps:20,challengeSolo:true,vehicle:peer.vehicle,transmission:peer.manual?'manual':'automatic',driftSetup:'stable',weather:'dry'});
+    const race=engine.createNeuroRace(track,'normal',{mode:drift?'drift':'race',laps:20,challengeSolo:true,transmission:peer.manual?'manual':'automatic',driftSetup:'stable',weather:'dry'});
     const car=race.cars[0];car.id=index+1;car.ghostChallenge=true;
     // Separate starting spots; each driver has an isolated simulation.
     Object.assign(car,race.pointAt(120+index*24),{tyreWearEnabled:false});

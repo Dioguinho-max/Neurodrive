@@ -1,6 +1,6 @@
 /* Oficina exclusiva da vitrine: nenhum destes recursos entra na corrida. */
 (() => {
- window.createNeuroEnginePreview = function(THREE, model, outline, redraw, roundedBox) {
+ window.createNeuroEnginePreview = function(THREE, model, outline, redraw, roundedBox, wheels=[]) {
   const body=model.children[0], stripe=model.children[3], root=new THREE.Group(), resources=[];
   const originalExhaust=model.children.filter(p=>p.position.x===-8.3&&p.position.y===1.9);
   root.name='workshop-engine-bay';root.visible=false;model.add(root);
@@ -104,15 +104,107 @@
     pipe(g,[[x,3.8,-1.28],[x,3.86,-1.62],[3.1,3.56,-1.8]],.035,dark);
    }
   }
+  // Isolate the serviced assembly from the rest of the showroom car.
+  const service={},wheel=model.children.find(p=>p.userData.wheelPivot&&p.position.x>0&&p.position.z>0);
+  const strut=wheels.find(w=>w.pivot===wheel)?.strut;
+  const gold=new THREE.MeshStandardMaterial({color:'#ffb138',metalness:.52,roughness:.32});
+  const red=new THREE.MeshStandardMaterial({color:'#ef4141',metalness:.3,roughness:.38});
+  resources.push(gold,red);
+  function disc(parent,r,h,z,mat,x=0,y=0){
+   const d=mesh(parent,new THREE.CylinderGeometry(r,r,h,36),mat,[x,y,z]);
+   d.rotation.x=Math.PI/2;return d;
+  }
+  function radial(n,fn){
+   for(let i=0;i<n;i++){const a=i*Math.PI*2/n;fn(Math.cos(a),Math.sin(a),a,i);}
+  }
+  function gear(parent,x,y,z,r,mat){
+   disc(parent,r,.27,z,mat,x,y);
+   radial(16,(c,s,a)=>box(parent,[.2,.14,.26],[x+r*c,y+r*s,z],mat).rotation.z=a);
+   disc(parent,r*.42,.34,z,dark,x,y);disc(parent,r*.23,.42,z,metal,x,y);
+  }
+  for(const [slot,stock,upgrade,axle] of [
+   ['sportSuspension','sportSuspension-stock','coilover',5],['brakes','brakes-stock','vented',5],
+   ['flywheel','flywheel-stock','light',1.8],['gears','gears-stock','long',0],['diff','diff-stock','lsd',-5],
+   ['rallySuspension','road-suspension','rally-suspension',5],['rallyTyres','road-tyres','rally-tyres',5],['rallyGears','road-gears','rally-short',0]
+  ]){
+   states[slot]=stock;service[slot]=axle;
+   for(const id of [stock,upgrade]){
+    const group=part(id,slot),p=new THREE.Group(),sport=id===upgrade;
+    group.add(p);
+    p.position.set(axle,axle===5?1.65:1,axle===5?4:0);
+    const color=sport?(slot.startsWith('rally')?gold:red):dark;
+    if(slot.endsWith('Suspension')){
+     const length=slot==='rallySuspension'&&sport?1.22:1;
+     for(const [radius,h,y,mat] of [[.2,1.15,-.55,color],[.1,1.23,.48,metal],[.52,.14,.99,dark],[.48,.13,-.52,metal],[.3,.15,1.12,metal]]){
+      mesh(p,new THREE.CylinderGeometry(radius,radius,h*length,24),mat,[0,y*length,0]);
+     }
+     const coil=[];
+     for(let i=0;i<=144;i++)coil.push(new THREE.Vector3(.39*Math.cos(i*Math.PI/12),length*(-.42+1.31*i/144),.39*Math.sin(i*Math.PI/12)));
+     mesh(p,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coil),144,.075,8),sport?color:metal,[0,0,0]);
+     disc(p,.24,.42,.02,metal,0,-1.1*length);disc(p,.12,.45,.02,dark,0,-1.1*length);
+    }else if(slot==='rallyTyres'){
+     disc(p,1.53,1,0,dark);disc(p,1.08,1.02,0,metal);disc(p,.95,1.05,0,dark);
+     radial(7,(c,s,a)=>box(p,[.85,.16,.13],[.59*c,.59*s,.55],metal).rotation.z=a);
+     disc(p,.32,.24,.55,metal);disc(p,.18,.26,.55,color);
+     if(sport)radial(28,(c,s,a,i)=>box(p,[.21,.24,1.07],[1.52*c,1.52*s,0],dark).rotation.set(i%2?.18:-.18,0,a,'ZXY'));
+     mesh(p,new THREE.TorusGeometry(1.22,.035,8,48),color,[0,0,.51]);
+    }else if(slot==='brakes'||slot==='flywheel'){
+     const brake=slot==='brakes';
+     disc(p,1.05,.23,0,metal);disc(p,.5,.32,0,dark);disc(p,.27,.36,0,metal);
+     radial(6,(c,s)=>disc(p,.06,.37,0,metal,.39*c,.39*s));
+     if(sport)radial(brake?22:9,(c,s)=>disc(p,brake?.047:.16,.24,0,dark,.8*c,.8*s));
+     if(brake)box(p,[.47,1.04,.5],[.9,0,0],color);
+     else radial(36,(c,s,a)=>box(p,[.18,.11,.2],[1.06*c,1.06*s,0],sport?gold:dark).rotation.z=a);
+    }else if(slot==='diff'){
+     disc(p,.9,1,0,dark);disc(p,.78,1.1,0,metal);
+     box(p,[3,.45,.48],[0,0,0],metal);gear(p,0,0,.65,.55,sport?gold:dark);
+     for(const x of [-1.28,1.28])box(p,[.26,.83,.83],[x,0,0],color);
+    }else{
+     box(p,[2.9,1.45,.68],[0,0,0],color);
+     const r=sport?(slot==='gears'?.77:.48):.63;
+     gear(p,-.66,0,.49,r,metal);gear(p,.71,0,.49,1.25-r,sport?gold:metal);
+     for(const y of [-.76,.76])box(p,[3,.12,.91],[0,y,0],metal);
+    }
+   }
+  }
+  let focus='';
+  function servicePose(g,progress){
+   const axle=service[g.userData.slot];
+   g.position.z=(axle===5?3.6:7.6)*Math.min(1,progress*1.5);
+   g.position.y=(axle===5?.8:1.6)*Math.max(0,progress*1.5-.5);
+   g.rotation.y=-progress*.36;
+   // Rotate around the part, not the origin of the car.
+   const center=g.children[0].position;
+   g.position.x=center.x*(1-Math.cos(g.rotation.y))-center.z*Math.sin(g.rotation.y);
+   g.position.z+=center.z*(1-Math.cos(g.rotation.y))+center.x*Math.sin(g.rotation.y);
+  }
   let opened=false,frame=0,start=0,opening=0,changes=[],dead=false;
   const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const ease=t=>t*t*(3-2*t);
-  function settle(){for(const [id,g]of Object.entries(groups)){g.position.set(0,0,0);g.visible=states[g.userData.slot]===id;}changes=[];}
+  function settle(){
+   for(const [id,g]of Object.entries(groups)){
+    g.position.set(0,0,0);g.rotation.y=0;
+    const slot=g.userData.slot;
+    g.visible=states[slot]===id && (!(slot in service)||slot===focus);
+   }
+   if(wheel)wheel.visible=!(opened&&service[focus]===5);
+   if(strut)strut.visible=!(opened&&focus.endsWith('Suspension'));
+   changes=[];
+  }
   function tick(now){
    frame=0;if(dead)return;
    const t=Math.min(1,Math.max(0,now-start)/(changes.length?2600:1100)),q=ease(Math.min(1,t*2));
    hood.rotation.z=opening+(1.57-opening)*q;
    for(const {old,next,slot}of changes){
+    if(slot in service){
+     old.visible=next.visible=false;
+     if(slot!==focus)continue;
+     const active=t<.5?old:next;
+     active.visible=true;
+     servicePose(active,ease(Math.min(1,Math.min(t,1-t)*2.7)));
+     active.position.y+=3*ease(Math.max(0,1-Math.abs(t-.5)*10));
+     continue;
+    }
     const out=ease(Math.min(1,t*2)),enter=ease(Math.max(0,t*2-1)),axis=slot==='exhaust'?'x':'y',distance=slot==='exhaust'?-11:6;
     old.position[axis]=distance*out;old.visible=t<.5;
     next.visible=t>=.5;next.position[axis]=distance*(1-enter);
@@ -122,9 +214,13 @@
   function animate(){cancelAnimationFrame(frame);start=performance.now();opening=hood.rotation.z;if(reduced()){hood.rotation.z=1.57;settle();redraw();}else frame=requestAnimationFrame(tick);}
   settle();
   return {
+   focus(slot){
+    cancelAnimationFrame(frame);frame=0;focus=slot||'';settle();hood.rotation.z=1.57;
+    return service[focus];
+   },
    open(value){if(opened===value)return;opened=value;root.visible=value;body.visible=!value;stripe.visible=!value;for(const p of originalExhaust)p.visible=!value;
-    if(value){hood.rotation.z=0;animate();}else{cancelAnimationFrame(frame);frame=0;settle();}redraw();},
-   clonePart(id){const p=groups[id]?.clone(true);if(p){p.visible=true;p.position.set(0,0,0);}return p;},
+    if(!value)focus='';if(value){hood.rotation.z=0;animate();}else{cancelAnimationFrame(frame);frame=0;settle();}redraw();},
+   clonePart(id){const p=groups[id]?.clone(true);if(p){p.visible=true;p.rotation.y=0;p.position.set(0,0,0);}return p;},
    set(loadout,instant=false){
     if(!instant&&!Object.keys(states).some(k=>loadout[k]&&states[k]!==loadout[k]))return;
     cancelAnimationFrame(frame);frame=0;settle();hood.rotation.z=1.57;for(const slot of Object.keys(states)){const id=loadout[slot];if(groups[id]&&groups[id].userData.slot===slot&&states[slot]!==id){changes.push({old:groups[states[slot]],next:groups[id],slot});states[slot]=id;}}

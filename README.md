@@ -53,14 +53,17 @@ O Rali solo não concede moedas e a trilha fica fora do mural de voltas.
 
 Em **Configurar disputa → Horário**, escolha Dia ou Noite. No online, o dono da sala define o horário. À noite a largada usa farol baixo. Pressione **L** ou toque no símbolo no velocímetro para alternar as luzes. No teclado, **0** apaga, **1** liga as luzes de posição, **2** ativa o farol baixo e **3** o alto.
 
-Todos os pilotos usam a carroceria tradicional do NeuroDrive. Os perfis alteram a pilotagem e a massa influencia a troca de impulso entre carros.
+Todos começam com o mesmo carro de série, de **1.400 kg e 205 km/h**. Em **Garagem → Motor → Pilotagem**, combine as peças abaixo com as melhorias de motor. As pinturas continuam cosméticas.
 
-| Perfil | Massa | Limite original |
-| --- | ---: | ---: |
-| Equilibrado | 1.400 kg | 205 km/h |
-| Ágil | 1.220 kg | 195 km/h |
-| Velocista | 1.530 kg | 215 km/h |
-| Drift | 1.680 kg | 200 km/h |
+| Peça | Efeito | Moedas |
+| --- | --- | ---: |
+| Suspensão de pista | +10% de aderência nas curvas de asfalto. | 600 |
+| Freios ventilados | +6% de força de frenagem. | 350 |
+| Volante de motor aliviado | +7% de força na aceleração. | 500 |
+| Câmbio longo | +10 km/h de limite no asfalto. Marchas mais longas. | 650 |
+| Diferencial de drift | Traseira 18% mais solta no modo Drift. | 450 |
+
+Use **Ver montagem** para experimentar a troca em 3D antes de comprar. A compra instala a peça na conta para a próxima disputa solo ou online. Você pode voltar ao original e reinstalar a peça comprada gratuitamente. Na terra, a suspensão e o câmbio da categoria **Rali** substituem os ajustes de asfalto automaticamente.
 
 Batidas deixam marcas no lado atingido. Impactos maiores podem amassar o para-choque e apagar uma lanterna. Os danos são visuais e zeram na próxima sessão.
 
@@ -313,6 +316,6 @@ Em **Garagem → Manutenção**, confira a vida útil das peças e o nível dos 
 - Chame os boxes com **B** ou pelo celular. A equipe troca os pneus, completa os fluidos e substitui filtros, velas, cabos, bomba e correia abaixo de 25%. O atendimento leva de 8 a 12 segundos.
 - Quebras de pistão, anéis, virabrequim, cabeçote ou junta levam o carro de volta à garagem e encerram a prova sem prêmio. Troque a peça na oficina antes de correr de novo.
 
-Em **Garagem → Dinamômetro**, escolha o câmbio e pressione **Iniciar puxada**. Segure **W** ou o botão **Acelerar** para girar os rolos. Solte para reduzir o giro. O tempo começa na primeira acelerada e registra o primeiro corte em sexta. Segure o acelerador para continuar no limitador e use **Parar** para encerrar. No manual, troque com os botões − e + ou as setas ↓ e ↑. Fora da puxada, arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro Equilibrado com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.
+Em **Garagem → Dinamômetro**, escolha o câmbio e pressione **Iniciar puxada**. Segure **W** ou o botão **Acelerar** para girar os rolos. Solte para reduzir o giro. O tempo começa na primeira acelerada e registra o primeiro corte em sexta. Segure o acelerador para continuar no limitador e use **Parar** para encerrar. No manual, troque com os botões − e + ou as setas ↓ e ↑. Fora da puxada, arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro de série com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.
 
 A oficina tem prévia 3D com capô aberto, motor e tubulações visíveis. Use **Ver montagem** para experimentar visualmente turbo, supercharger, ECU e escapamento, com animação de retirada e instalação, sem gastar moedas. A compra é feita separadamente. A vitrine respeita a preferência de movimento reduzido e não adiciona esses detalhes aos carros durante a corrida.

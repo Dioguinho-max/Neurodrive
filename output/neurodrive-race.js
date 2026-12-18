@@ -24,8 +24,6 @@
   };
   get('race-volume').oninput = () => audio?.setVolume(Number(get('race-volume').value) / 100);
   let track = window.NeuroTrack;
-  window.createNeuroVehiclePicker?.('race');
-  let sessionVehicle='balanced';
   let race = window.createNeuroRace(track, 'normal', { session: 'qualifying' });
   let qualifyingGrid = null;
   let sessionDifficulty = 'normal';
@@ -527,7 +525,7 @@
         get(`menu-${name}`).value=value;get(`race-${name}`).value=value;
       }
       get('menu-weather').value='dry';get('race-transmission').value='automatic';
-      championship=null;qualifyingGrid=null;sessionDifficulty='easy';sessionVehicle='balanced';
+      championship=null;qualifyingGrid=null;sessionDifficulty='easy';
       get('race-track').onchange();
       if(renderer){startSession(false,true);get('race-transmission').onchange();}
     }finally{button.disabled=!renderer;}
@@ -705,10 +703,9 @@
       sessionDifficulty = get('race-difficulty').value;
       qualifyingGrid = null;
     }
-    if(qualifying || drift || overtake || survival || rally) sessionVehicle=window.neuroVehicleId(get('race-vehicle').value);
     const raceOptions = {
       maintenance:!presentation&&!qualifying&&!drift&&!overtake&&!survival?(window.NeuroGarage?.getPlayer?.()?.workshop?.condition||{}):null,
-      night:get('menu-period')?.value==='night',vehicle:sessionVehicle, tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
+      night:get('menu-period')?.value==='night',vehicle:'balanced', tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
       mode: survival ? 'survival' : overtake ? 'overtake' : drift ? 'drift' : 'race',
       driftSetup: get('drift-setup').value === 'loose' ? 'loose' : 'stable',
       session: qualifying ? 'qualifying' : 'race', grid: qualifyingGrid, laps: Number(get('race-laps').value),

@@ -4,6 +4,14 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
 const workshop=require('../../server/workshop.cjs'),economy=require('../../server/economy.cjs');
 assert.throws(()=>workshop.select({}, {part:'turbo',price:0},500),e=>e.status===409);
 assert.throws(()=>workshop.select({}, {part:'__proto__'},5000),e=>e.status===400);
+for(const part of workshop.parts.filter(p=>p.price&&(p.category==='handling'||p.slot.startsWith('rally')))){
+ assert.throws(()=>workshop.select({}, {part:part.id},part.price-1),e=>e.status===409);
+ const purchase=workshop.select({}, {part:part.id},part.price);
+ assert.equal(purchase.price,part.price);
+ assert.equal(purchase.workshop.equipped[part.slot],part.id);
+ const reset=workshop.select(purchase.workshop,{part:workshop.defaults[part.slot]},0);
+ assert.equal(workshop.select(reset.workshop,{part:part.id},0).price,0);
+}
 const bought=workshop.select({}, {part:'turbo'},1000);assert.equal(bought.price,900);
 assert.equal(workshop.select(bought.workshop,{part:'turbo'},0).price,0);
 const swapped=workshop.select(bought.workshop,{part:'supercharger'},1000);

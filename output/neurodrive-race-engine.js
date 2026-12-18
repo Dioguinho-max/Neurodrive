@@ -22,9 +22,6 @@
   const MAX_RACE_SPEED = 205 / 54;
   const vehicles = Object.freeze({
     balanced: Object.freeze({ name:'Equilibrado', mass:1400, speed:205, power:1, grip:1, brake:1, rear:1 }),
-    agile: Object.freeze({ name:'Ágil', mass:1220, speed:195, power:1.07, grip:1.10, brake:1.06, rear:1.08 }),
-    power: Object.freeze({ name:'Velocista', mass:1530, speed:215, power:.97, grip:.94, brake:.97, rear:1 }),
-    drift: Object.freeze({ name:'Drift', mass:1680, speed:200, power:1.03, grip:.96, brake:1, rear:.82 }),
   });
   // Damage is cosmetic. Store only the strongest hit on each face.
   function markDamage(car,nx,ny,force){
@@ -35,8 +32,9 @@
     const severity=force>.58?2:1;
     if((car.damage?.[face]||0)<severity)car.damage={...car.damage,[face]:severity};
   }
-  const vehicleId = value => Object.hasOwn(vehicles, value) ? value : 'balanced';
-  const vehicle = car => window.NeuroTuning?.spec(vehicles[vehicleId(car.vehicle)],car.tuning)||vehicles[vehicleId(car.vehicle)];
+  // Keep the wire identifier stable for saved replays and older clients.
+  const vehicleId = () => 'balanced';
+  const vehicle = car => window.NeuroTuning?.spec(vehicles.balanced,car.tuning,!!car.rally)||vehicles.balanced;
   window.NeuroVehicles = vehicles;
   window.neuroVehicleId = vehicleId;
   // Pure geometry, evaluated before moving any car: no grid-order advantage.
@@ -605,7 +603,7 @@
       const driver = drivers[(id + drivers.length - 1) % drivers.length];
       return {
         tuning:human ? window.NeuroTuning?.normalize(options.tuning) : undefined,
-        vehicle: vehicleId(options.vehicles?.[id+1] ?? (human ? options.vehicle : ['agile','power','balanced','drift','balanced'][id%5])),
+        vehicle: 'balanced',
         slipstream:0, draftTarget:0,
         night: options.night===true, lights:options.night===true?2:0,
         rally: rally || (rallyStage ? {...window.NeuroRally.setup(human ? rallySetup : {suspension:true,tyres:true,short:true}), competitive:true} : undefined),

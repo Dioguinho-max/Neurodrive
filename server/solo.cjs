@@ -7,7 +7,7 @@ module.exports=function createSolo(store,clock=Date.now){
  start(id,data,profile){
   if(!data||!['race','survival','overtake'].includes(data.mode)||!['easy','normal','hard'].includes(data.difficulty)
    ||!['serra','veloz','tecnico','urbano','costa','canion','boreal'].includes(data.track)
-   ||!['balanced','agile','power','drift'].includes(data.vehicle)||!['dry','rain','changing'].includes(data.weather)
+   ||data.vehicle!=='balanced'||!['dry','rain','changing'].includes(data.weather)
    ||![1,3,5,10,20,50].includes(data.laps))throw fail(400,'Configuração inválida.');
   for(const [key,s]of sessions)if(clock()-s.at>7200000)sessions.delete(key);
   if(sessions.size>=256&&!sessions.has(String(id)))throw fail(503,'Tente novamente mais tarde.');

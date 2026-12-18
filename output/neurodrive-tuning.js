@@ -1,6 +1,17 @@
 /* Shared workshop definitions. No client-provided numeric performance values. */
 (() => {
  const parts=[
+ {id:'sportSuspension-stock',slot:'sportSuspension',name:'Original',price:0},
+ {category:'handling', id:'coilover', slot:'sportSuspension', name:'Suspensão de pista', price:600, detail:'+10% de aderência nas curvas de asfalto.'},
+ {id:'brakes-stock',slot:'brakes',name:'Original',price:0},
+ {category:'handling', id:'vented', slot:'brakes', name:'Freios ventilados', price:350, detail:'+6% de força de frenagem.'},
+ {id:'flywheel-stock',slot:'flywheel',name:'Original',price:0},
+ {category:'handling', id:'light', slot:'flywheel', name:'Volante de motor aliviado', price:500, detail:'+7% de força na aceleração.'},
+ {id:'gears-stock',slot:'gears',name:'Original',price:0},
+ {category:'handling', id:'long', slot:'gears', name:'Câmbio longo', price:650, detail:'+10 km/h de limite no asfalto. Marchas mais longas.'},
+ {id:'diff-stock',slot:'diff',name:'Original',price:0},
+ {category:'handling', id:'lsd', slot:'diff', name:'Diferencial de drift', price:450, detail:'Traseira 18% mais solta no modo Drift.'},
+
  {id:'road-suspension',slot:'rallySuspension',name:'Suspensão original',price:0},
  {id:'road-tyres',slot:'rallyTyres',name:'Pneus originais',price:0},
  {id:'road-gears',slot:'rallyGears',name:'Relação original',price:0},
@@ -21,16 +32,20 @@
  {id:'fuel-stock',slot:'fuel',name:'Injeção original',price:0,detail:'Conjunto de fábrica.'},
  {id:'fuel-sport',slot:'fuel',name:'Injeção esportiva',price:400,detail:'+4% de força e +2 km/h de limite.'}
  ];
- const defaults={rallySuspension:'road-suspension',rallyTyres:'road-tyres',rallyGears:'road-gears',induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
+ const defaults={sportSuspension:'sportSuspension-stock',brakes:'brakes-stock',flywheel:'flywheel-stock',gears:'gears-stock',diff:'diff-stock',rallySuspension:'road-suspension',rallyTyres:'road-tyres',rallyGears:'road-gears',induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
  const normalize=value=>Object.fromEntries(Object.entries(defaults).map(([slot,id])=>[slot,parts.some(p=>p.slot===slot&&p.id===value?.[slot])?value[slot]:id]));
  const cache=new WeakMap();
  window.NeuroTuning={parts,defaults,normalize,
-  spec(base,value){
-   const t=value||defaults,key=(t.induction==='turbo'?'turbo':t.induction==='supercharger'?'supercharger':'stock')+':'+(t.ecu==='ecu-sport')+':'+(t.exhaust==='exhaust-sport')+':'+(t.cooling==='intercooler')+':'+(t.cam==='cam-sport')+':'+(t.fuel==='fuel-sport');
+  spec(base,value,rally=false){
+   const t=value||defaults,corner=!rally&&t.sportSuspension==='coilover',long=!rally&&t.gears==='long';
+   const key=Number(corner)+2*long+4*(t.brakes==='vented')+8*(t.flywheel==='light')+16*(t.diff==='lsd')+':'+(t.induction==='turbo'?'turbo':t.induction==='supercharger'?'supercharger':'stock')+':'+(t.ecu==='ecu-sport')+':'+(t.exhaust==='exhaust-sport')+':'+(t.cooling==='intercooler')+':'+(t.cam==='cam-sport')+':'+(t.fuel==='fuel-sport');
    let variants=cache.get(base);if(!variants){variants=new Map();cache.set(base,variants);}
    if(!variants.has(key))variants.set(key,{...base,
-    speed:base.speed+(t.induction==='turbo'?15:t.induction==='supercharger'?8:0)+(t.ecu==='ecu-sport'?3:0)+(t.exhaust==='exhaust-sport'?2:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?2:0)+(t.cam==='cam-sport'?4:0)+(t.fuel==='fuel-sport'?2:0),
-    power:base.power*(1+(t.ecu==='ecu-sport'?.06:0)+(t.exhaust==='exhaust-sport'?.03:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?.05:0)+(t.fuel==='fuel-sport'?.04:0))});
+    grip:base.grip*(corner?1.10:1),
+    brake:base.brake*(t.brakes==='vented'?1.06:1),
+    rear:base.rear*(t.diff==='lsd'?.82:1),
+    speed:base.speed+(long?10:0)+(t.induction==='turbo'?15:t.induction==='supercharger'?8:0)+(t.ecu==='ecu-sport'?3:0)+(t.exhaust==='exhaust-sport'?2:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?2:0)+(t.cam==='cam-sport'?4:0)+(t.fuel==='fuel-sport'?2:0),
+    power:base.power*(t.flywheel==='light'?1.07:1)*(1+(t.ecu==='ecu-sport'?.06:0)+(t.exhaust==='exhaust-sport'?.03:0)+(t.cooling==='intercooler'&&['turbo','supercharger'].includes(t.induction)?.05:0)+(t.fuel==='fuel-sport'?.04:0))});
    return variants.get(key);
   },
   force(car,pedal){

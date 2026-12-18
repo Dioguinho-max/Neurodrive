@@ -41,7 +41,7 @@
       </svg>
       <input type="range" min="0" max="280" value="200" aria-label="RPM">
       <output></output>
-      <p class="workshop-note">${t('Estimativa para o carro Equilibrado. Linha tracejada indica a referência.')}</p>`;
+      <p class="workshop-note">${t('Estimativa para o carro de série. Linha tracejada indica a referência.')}</p>`;
     root.replaceChildren(panel);
     const find=s=>panel.querySelector(s);
     const svg=find('svg'),range=find('input'),button=find('.dyno-controls button');

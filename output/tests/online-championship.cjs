@@ -46,13 +46,13 @@ async function advance(n) { for(let i=0;i<n;i++){tick();if(i%15===0)await pause(
       a.send({type:'ready',ready:true,vehicle:'agile'});b.send({type:'ready',ready:true,vehicle:'power'});
       await a.next(m=>m.type==='lobby'&&m.players.every(p=>p.ready));a.send({type:'start'});
       await a.next(m=>m.type==='state'&&m.stage==='qualifying');
-      assert.equal(current.cars[0].vehicle,'agile');assert.equal(current.cars[1].vehicle,'power');
+      assert.equal(current.cars[0].vehicle,'balanced');assert.equal(current.cars[1].vehicle,'balanced');
       assert.equal(current.cars[2].aiPower,1.55);assert.equal(current.cars[0].tyreWearRate,.06*1.5);
       a.send(settings);assert.match((await a.next(m=>m.type==='error')).message,/antes/);
       a.send({type:'vote',track:'veloz'});assert.match((await a.next(m=>m.type==='error')).message,/votação/);
       current.cars.forEach((car,i)=>{car.bestLap=i===1?40:50+i;});
       current.endQualifying();await advance(603);await a.next(m=>m.stage==='race');
-      assert.equal(current.cars[0].vehicle,'agile');assert.equal(current.cars[1].vehicle,'power');
+      assert.equal(current.cars[0].vehicle,'balanced');assert.equal(current.cars[1].vehicle,'balanced');
       assert.equal(current.laps,5);assert.equal(current.cars[0].weatherMode,'rain');
       await advance(185);
       current.cars.forEach((car,i)=>Object.assign(car,{done:true,finishTime:100+i,place:i+1,bestLap:35+i}));

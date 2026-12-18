@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),host={};
 new Function('window',fs.readFileSync('output/neuro-pista-track.js','utf8'))(host);
 // Expose the real decision routine only within this test harness.
-const source=fs.readFileSync('output/neurodrive-race-engine.js','utf8').replace('cars, laps, pointAt, step, standings, qualifying, requestPit, drift, driftScore,','decide: aiDecision, cars, laps, pointAt, step, standings, qualifying, requestPit, drift, driftScore,');
+const source=fs.readFileSync('output/neurodrive-race-engine.js','utf8').replace('pointAt, step, standings, qualifying,', 'decide: aiDecision, pointAt, step, standings, qualifying,');
 new Function('window',source)(host);
 const race=host.createNeuroRace(host.createNeuroTrack('veloz'),'hard'),bot=race.cars[2],player=race.cars[0];
 for(const c of race.cars)c.done=true;bot.done=player.done=false;

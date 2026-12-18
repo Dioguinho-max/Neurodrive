@@ -253,7 +253,7 @@
     prediction = null; rtt = 0;
     get('online-ready').disabled = false;
     get('online-ready').hidden = get('online-start').hidden = false;
-    get('online-manual').disabled = false; get('online-vehicle-panel').disabled=false;
+    get('online-manual').disabled = false;
     get('online-recover').disabled = true;
     get('online-leave').textContent = 'Sair da sala';
     get('online-room').hidden = true; get('online-back').hidden = true;
@@ -342,7 +342,7 @@
           if (!safeIntro && intro?.active) intro.finish();
           document.querySelectorAll('.race-shift').forEach((button) => { button.hidden = !player.manual; });
           get('online-ready').hidden = get('online-start').hidden = true;
-          get('online-manual').disabled = true; get('online-vehicle-panel').disabled=true;
+          get('online-manual').disabled = true;
           get('online-recover').disabled = latest.phase !== 'racing' || player.done || Boolean(player.cooldown || player.pitState);
           get('online-leave').textContent = latest.phase === 'finished' || player.done ? 'Voltar às salas' : 'Abandonar corrida';
           prediction ||= window.createOnlinePrediction(window.createNeuroTrack(trackId));
@@ -460,7 +460,7 @@
     if (ticket !== preparation || !room) return;
     try {
       prepareRenderer(id);
-      send({ type: 'ready', ready: true, manual: get('online-manual').checked, vehicle:get('online-vehicle').value });
+      send({ type: 'ready', ready: true, manual: get('online-manual').checked });
     } catch { send({ type: 'preparing', loading: false }); say('Não foi possível preparar a pista. Tente o modo Desempenho.'); }
     finally { preparing = false; renderPlayers(); }
   };
@@ -469,8 +469,7 @@
   for (const id of Object.keys(circuitNames)) get('online-vote-' + id).onclick = () => send({ type:'vote', track:id });
   window.addEventListener('neurodrive:language', () => { eventKey = ''; rulesKey='';statsKey=''; renderEvent(); });
   get('online-save-rules').onclick=()=>send({type:'settings', night:get('online-rule-period')?.value==='night', weather:get('online-rule-weather').value,laps:Number(get('online-rule-laps').value),difficulty:get('online-rule-difficulty').value,tyreWear:get('online-rule-wear').value});
-  window.createNeuroVehiclePicker?.('online',()=>{ if(room && !latest) send({type:'ready',ready:false,vehicle:get('online-vehicle').value}); });
-  get('online-manual').onchange = () => { if (room) send({ type: 'ready', ready: false, manual: get('online-manual').checked, vehicle:get('online-vehicle').value }); };
+  get('online-manual').onchange = () => { if (room) send({ type: 'ready', ready: false, manual: get('online-manual').checked }); };
   get('online-start').onclick = () => send({ type: 'start' });
   get('online-leave').onclick = () => send({ type: 'leave' });
   get('race-pit-request').onclick = () => send({ type: 'pit', compound: get('race-pit-compound').value });
