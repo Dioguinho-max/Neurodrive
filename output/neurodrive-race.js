@@ -729,9 +729,10 @@
       sessionDifficulty = get('race-difficulty').value;
       qualifyingGrid = null;
     }
+    const workshop = window.NeuroGarage?.getPlayer?.()?.workshop;
     const raceOptions = {
-      maintenance:!presentation&&!qualifying&&!drift&&!timed&&!survival?(window.NeuroGarage?.getPlayer?.()?.workshop?.condition||{}):null,
-      night:get('menu-period')?.value==='night',vehicle:'balanced', tuning:window.NeuroGarage?.getPlayer?.()?.workshop?.equipped,
+      maintenance:!presentation&&!qualifying&&!drift&&!timed&&!survival?(workshop?.condition||{}):null,
+      night:get('menu-period')?.value==='night',vehicle:'balanced', tuning:workshop?.equipped,
       mode: survival ? 'survival' : timed ? get('menu-mode').value : drift ? 'drift' : 'race',
       driftSetup: get('drift-setup').value === 'loose' ? 'loose' : 'stable',
       session: qualifying ? 'qualifying' : 'race', grid: qualifyingGrid, laps: Number(get('race-laps').value),
@@ -741,6 +742,9 @@
     if(rally) Object.assign(raceOptions,{mode:rallyBots?'race':'rally',weather:get('rally-weather').value==='rain'?'rain':'dry',
       night:get('rally-period').value==='night',maintenance:null,laps:rallyBots?Number(get('rally-laps').value):1});
     race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
+    if (!race.cars[0].condition) {
+      race.cars[0].fluidLevels = window.NeuroMaintenance?.fluidLevels(workshop?.condition);
+    }
     window.NeuroLights?.start(race.cars[0]);
     soloReward=!rally&&!presentation&&!qualifying&&!drift?window.createNeuroSoloReward?.(race,{...raceOptions,track:track.id,difficulty:sessionDifficulty,laps:Number(get('race-laps').value)})||null:null;
     get('race-reward-retry').onclick=()=>{if(soloReward)claimSolo();else if(driftOnline){driftOnlineSubmitted=false;get('race-reward-retry').hidden=true;showResults();}};

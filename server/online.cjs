@@ -191,6 +191,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     peers.forEach((peer, index) => {
       peer.carId = index + 1;
       const car = room.race.cars[index];
+      car.fluidLevels = engine.NeuroMaintenance.fluidLevels(peer.profile.workshop?.condition);
       Object.assign(car, { tuning:engine.NeuroTuning.normalize(peer.profile.workshop?.equipped), accountId: peer.id, name: (peer.profile.nickname || peer.profile.username), manual: peer.manual, vehicle:'balanced',
         skin: { ...catalog.find((s) => s.id === peer.profile.equipped), customization: peer.profile.customization || {} } });
       if(car.rally) Object.assign(car.rally,engine.NeuroRally.installed(car.tuning));

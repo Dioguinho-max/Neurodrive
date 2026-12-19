@@ -19,6 +19,11 @@
     for(const k of keys)s[k]=Number.isFinite(data?.[k])?clamp(data[k]):100;
     return s;
   }
+  // Read-only dashboard snapshot for sessions without mechanical wear.
+  function fluidLevels(data) {
+    const { oil, coolant } = state(data);
+    return { oil, coolant };
+  }
   function service(data,id){
     const s=state(data);
     if(id==='water'||id==='mix'){
@@ -79,5 +84,5 @@
     const s=state(data);
     return keys.filter(k=>s[k]<=20).sort((a,b)=>s[a]-s[b]);
   }
-  window.NeuroMaintenance={lowOil,lowCoolant,criticalLevel,parts,due,state,service,attach,update,repair,name,status};
+  window.NeuroMaintenance={fluidLevels,lowOil,lowCoolant,criticalLevel,parts,due,state,service,attach,update,repair,name,status};
 })();

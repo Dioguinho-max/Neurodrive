@@ -55,6 +55,8 @@ function inbox(ws) {
     a.send({type:'safety-test'});assert.match((await a.next(m=>m.type==='error')).message,/indispon/);
     assert(first.cars.filter(car=>car.player).every(car=>car.skin.customization.number===27),'Saved cosmetic configuration reaches every online car');
     assert.equal(first.cars.filter(c=>c.player&&c.tuning.sportSuspension==='coilover').length,1);
+    assert.deepEqual(first.cars[0].fluidLevels, {oil:81,coolant:100});
+    assert.equal(first.cars[0].condition, undefined);
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
     assert(first.cars.every(car => car.weatherMode === room.weather && car.wetness === (rally?1:0)));
     if(rally){

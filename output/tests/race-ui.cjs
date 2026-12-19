@@ -19,7 +19,7 @@ const documentMock = {
   querySelectorAll: () => [],
   addEventListener(type, handler) { events[type] = handler; },
 };
-for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
+for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
 new Function('window', 'document', 'requestAnimationFrame', 'Date', read('neurodrive-race.js'))(
   host, documentMock, (callback) => { frame = callback; }, { now: () => clock },
 );
@@ -32,11 +32,16 @@ frame(0);
 const idleFrames = sceneFrames;
 frame(0);
 assert.equal(sceneFrames, idleFrames, 'Do not draw the race under the menu');
+host.NeuroGarage = { getSkin:()=>null, beginRace:()=>{}, getPlayer: () => ({ workshop: {condition: {oil:62, coolant:77}} }) };
 nodes['menu-track'].value = 'serra';
 nodes['menu-difficulty'].value = 'normal';
 nodes['menu-laps'].value = '3';
 nodes['race-menu-play'].onclick();
 assert.equal(nodes['race-menu'].open, false);
+assert.equal(nodes['race-oil-value'].textContent, '62%');
+assert.equal(nodes['race-coolant-value'].textContent, '77%');
+assert.equal(lastCars[0].condition, undefined);
+delete host.NeuroGarage;
 assert(sceneFrames > idleFrames, 'Starting a session renders the track again');
 nodes['race-transmission'].value = 'manual';
 nodes['race-transmission'].onchange();

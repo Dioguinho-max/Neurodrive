@@ -127,6 +127,7 @@
       };
     }
     const oil = gauge('race-oil'), coolant = gauge('race-coolant');
+    const fullLevels = window.NeuroMaintenance?.fluidLevels();
     function updateFluids(condition) {
       const available = Number.isFinite(condition?.oil) && Number.isFinite(condition?.coolant);
       if (fluids.hidden === available) fluids.hidden = !available;
@@ -148,7 +149,7 @@
       choice.value = value; syncTyres();
     };
     return (car, position, total, laps, elapsed, phase = 'racing') => {
-    updateFluids(car.condition);
+    updateFluids(car.condition ?? car.fluidLevels ?? fullLevels);
     const panel = get('race-pit-panel');
     if (panel) {
       const hidden = Boolean((!car.tyreWearEnabled && !car.condition) || car.done || phase === 'finished');
