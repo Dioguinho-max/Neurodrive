@@ -37,6 +37,34 @@ for(const key of ['piston','head','crank','rings','gasket']){
  const g=track.pit.garage(0),p=bad.pointAt(g.distance,g.lane);
  assert(Math.hypot(player.x-p.x,player.y-p.y)<.01);
 }
+// The same HUD follows the driver in solo and the selected car online.
+new Function('window',fs.readFileSync(path.join(__dirname,'../neurodrive-hud.js'),'utf8'))(host);
+const gauges = {};
+const hud = host.createRaceHUD(id => gauges[id] ||= {
+  hidden: true, style:{}, dataset:{}, setAttribute(key,value){this[key]=value;}
+});
+const driver = car({oil:25,coolant:35});
+const draw = () => hud(driver,1,6,3,10);
+draw();
+assert.equal(gauges['race-fluids'].hidden,false);
+assert.equal(gauges['race-oil']['data-level'],'normal');
+assert.equal(gauges['race-coolant']['data-level'],'normal');
+Object.assign(driver.condition,{oil:24.9,coolant:15});
+draw();
+assert.equal(gauges['race-oil-value'].textContent,'24%');
+assert.equal(gauges['race-oil']['data-level'],'low');
+assert.equal(gauges['race-coolant']['data-level'],'low');
+Object.assign(driver.condition,{oil:0,coolant:14.9});
+draw();
+assert.equal(gauges['race-oil']['data-level'],'critical');
+assert.equal(gauges['race-coolant']['data-level'],'critical');
+m.repair(driver);
+draw();
+assert.equal(gauges['race-oil-value'].textContent,'100%');
+assert.equal(gauges['race-coolant-value'].textContent,'100%');
+delete driver.condition;
+draw();
+assert.equal(gauges['race-fluids'].hidden,true);
 const workshop=require('../../server/workshop.cjs');
 const saved=workshop.record({},rings.condition);
 const change=workshop.select(saved,{service:'rings'},200);

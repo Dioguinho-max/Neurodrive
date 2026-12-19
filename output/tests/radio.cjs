@@ -18,4 +18,15 @@ radio.update(car,state,true,40000);assert.equal(panel.hidden,true,'No final-race
 state.key='race-3';state.qualifying=false;radio.update(car,state,true,41000);assert(text.textContent.includes('Última'));
 state.phase='finished';radio.update(car,state,true,42000);assert.equal(panel.hidden,true);
 state.key='drift';state.phase='racing';state.drift=true;radio.update(car,state,true,43000);assert.equal(panel.hidden,true);
+new Function('window',fs.readFileSync(path.join(__dirname,'../neurodrive-maintenance.js'),'utf8'))(window);
+state.key='fluids';state.drift=false;car.completedLaps=0;
+car.condition={oil:14,coolant:90};
+radio.update(car,state,true,45000);
+assert.match(text.textContent,/Óleo/);
+car.condition.oil=100;
+radio.update(car,state,true,46000);
+assert.equal(panel.hidden,true);
+car.condition.coolant=8;
+radio.update(car,state,true,47000);
+assert.match(text.textContent,/arrefecimento/);
 console.log('OK: radio priority, expiry, cooldown, pit repairs, stage resets, pause and drift exclusion.');

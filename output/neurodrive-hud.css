@@ -148,3 +148,19 @@
   .drift-award-heading h3 { font-size:20px; }
   .drift-result-targets { margin:10px 0; }
 }
+
+/* Engine levels fit between the tachometer scale and session details. */
+.drive-fluids:not([hidden]) { position:relative; display:flex; justify-content:center; gap:6px; margin-top:-26px; }
+.drive-fluids span { display:flex; align-items:center; justify-content:center; gap:5px; width:90px; height:30px; border-radius:6px; background:#091620ee; color:#93f2c1; font-size:15px; }
+.drive-fluids svg { width:30px; height:24px; stroke:currentColor; fill:none; stroke-width:2.35; stroke-linecap:round; stroke-linejoin:round; }
+.drive-fluids [data-level="low"] { color:#ffc15b; }
+.drive-fluids [data-level="critical"] { color:#ff7875; background:#30161aee; }
+@media (prefers-reduced-motion:no-preference) {
+  .drive-fluids [data-level="critical"] svg { animation:fluid-warning 1.2s ease-in-out infinite alternate; }
+}
+@keyframes fluid-warning { to { opacity:.48; } }
+@media (pointer:coarse), (max-width:900px), (max-height:520px) {
+  .drive-fluids:not([hidden]) { margin-top:0; gap:4px; }
+  .drive-fluids span { width:49%; height:22px; font-size:12px; gap:3px; }
+  .drive-fluids svg { width:22px; height:18px; }
+}

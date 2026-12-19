@@ -112,6 +112,29 @@
     function disabled(node, value) {
       if (node.disabled !== value) node.disabled = value;
     }
+    const fluids = get('race-fluids');
+    function gauge(id) {
+      const node = get(id), value = get(id + '-value');
+      let previous;
+      return (level, warning, name) => {
+        const percent = Math.max(0, Math.min(100, Math.floor(level))) + '%';
+        const label = name + ' ' + percent;
+        if (label === previous) return;
+        previous = label;
+        text(value, percent);
+        attr(node, 'aria-label', label);
+        attr(node, 'data-level', level < window.NeuroMaintenance.criticalLevel ? 'critical' : level < warning ? 'low' : 'normal');
+      };
+    }
+    const oil = gauge('race-oil'), coolant = gauge('race-coolant');
+    function updateFluids(condition) {
+      const available = Number.isFinite(condition?.oil) && Number.isFinite(condition?.coolant);
+      if (fluids.hidden === available) fluids.hidden = !available;
+      if (!available) return;
+      const maintenance = window.NeuroMaintenance;
+      oil(condition.oil, maintenance.lowOil, maintenance.name('oil'));
+      coolant(condition.coolant, maintenance.lowCoolant, maintenance.name('coolant'));
+    }
     const choice = get('race-pit-compound');
     const tyreButtons = [['dry', get('pit-tyre-dry')], ['wet', get('pit-tyre-wet')]];
     function syncTyres() {
@@ -125,6 +148,7 @@
       choice.value = value; syncTyres();
     };
     return (car, position, total, laps, elapsed, phase = 'racing') => {
+    updateFluids(car.condition);
     const panel = get('race-pit-panel');
     if (panel) {
       const hidden = Boolean((!car.tyreWearEnabled && !car.condition) || car.done || phase === 'finished');

@@ -11,6 +11,7 @@
     piston:['Pistões','Pistons',100,.57,true],crank:['Virabrequim','Crankshaft',120,.48,true],
     head:['Cabeçote','Cylinder head',110,.62,true],coolant:['Arrefecimento','Coolant',25,.85]
   };
+  const lowOil = 25, lowCoolant = 35, criticalLevel = 15;
   const keys=Object.keys(parts);
   const clamp=v=>Math.min(100,Math.max(0,v));
   function state(data){
@@ -50,15 +51,15 @@
       s.gasket=clamp(s.gasket-6*laps);
       s.head=clamp(s.head-(car.temperature>=130?65:12)*laps);
     }
-    if(s.oil<15){
+    if(s.oil<criticalLevel){
       s.crank=clamp(s.crank-40*laps);
       s.piston=clamp(s.piston-52*laps);
     }
     const bad=keys.find(k=>parts[k][4]&&s[k]<=0);
-    car.engineFault=bad|| (car.temperature>=115?'heat':s.oil<25?'oil':s.coolant<35?'coolant':keys.find(k=>s[k]<25));
+    car.engineFault=bad|| (car.temperature>=115?'heat':s.oil<lowOil?'oil':s.coolant<lowCoolant?'coolant':keys.find(k=>s[k]<25));
     car.enginePower=(s.piston<20?.82:1)*(s.crank<20?.88:1)*(s.air<20?.78:1)*(s.fuelFilter<20&&car.rpm>4500?.7:1)*
       (s.plugs<20&&Math.sin(car.driveTicks*.16)>.25?.55:1)*(s.wires<20&&car.throttle>.7?.8:1)*
-      (car.temperature>=115?.57:1)*(s.oil<15?.65:1)*(car.smoking?.84:1);
+      (car.temperature>=115?.57:1)*(s.oil<criticalLevel?.65:1)*(car.smoking?.84:1);
     if(bad)car.engineFailure=bad;
   }
   function repair(car){
@@ -78,5 +79,5 @@
     const s=state(data);
     return keys.filter(k=>s[k]<=20).sort((a,b)=>s[a]-s[b]);
   }
-  window.NeuroMaintenance={parts,due,state,service,attach,update,repair,name,status};
+  window.NeuroMaintenance={lowOil,lowCoolant,criticalLevel,parts,due,state,service,attach,update,repair,name,status};
 })();

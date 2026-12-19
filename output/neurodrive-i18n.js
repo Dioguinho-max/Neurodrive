@@ -309,6 +309,8 @@
     'Automática — melhor voz disponível':'Automatic — best available voice',
     'Rádio funcionando. Boa corrida! Cuidado nas frenagens.':'Radio check. Have a great race! Watch your braking.',
     'As vozes disponíveis dependem do dispositivo. Ative a voz da equipe para testar.':'Available voices depend on your device. Enable team voice to preview.',
+    'Óleo em nível crítico. Entre nos boxes.':'Oil level critical. Pit now.',
+    'Líquido de arrefecimento em nível crítico. Entre nos boxes.':'Coolant level critical. Pit now.',
     'RÁDIO DA EQUIPE':'TEAM RADIO', 'Pneu furado. Reduza e entre nos boxes.':'Puncture. Slow down and pit.',
     'Chuva prevista em breve. Prepare sua estratégia.':'Rain expected soon. Plan your strategy.',
     'Pneus no limite. Planeje uma parada.':'Tires are worn. Plan a pit stop.',
