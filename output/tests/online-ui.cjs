@@ -30,6 +30,9 @@ new Function('window', 'document', 'WebSocket', 'fetch', 'performance', 'setInte
 );
 (async () => {
   assert.equal(nodes['online-code'].value,'ABC123');
+  assert.equal(nodes['online-account-link'].href, 'corrida.html?room=abc123#online-account');
+  assert.doesNotThrow(() => listeners['neurodrive:language'](), 'Language can change before joining a room');
+  assert.equal(nodes['online-vote-rally'].hidden, true);
   await nodes['online-connect'].onclick(); socket.onopen();
   const receive = (data) => socket.onmessage({ data: JSON.stringify(data) });
   receive({ type: 'auth', id: '1', name: 'test' });

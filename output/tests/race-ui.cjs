@@ -9,9 +9,10 @@ const events = {};
 let frame;
 let lastCars;
 let clock = 0;
+let sceneFrames = 0;
 const host = {
   addEventListener(type, handler) { events[type] = handler; },
-  createNeuroTrack3D: () => ({ update(cars) { lastCars = cars; } }),
+  createNeuroTrack3D: () => ({ update(cars) { sceneFrames++; lastCars = cars; } }),
 };
 const documentMock = {
   getElementById: (id) => { assert(nodes[id], id); return nodes[id]; },
@@ -27,11 +28,16 @@ assert.equal(nodes['race-menu'].scrollTop, 0, 'Opening resets native dialog scro
 assert.equal(nodes['menu-page-race'].focusOptions.preventScroll, true, 'Initial focus must not scroll to the start button');
 assert.equal(nodes['race-developer'].hidden, true, 'Ferramentas técnicas devem ficar ocultas para o jogador');
 assert.equal(nodes['race-menu-resume'].hidden, true);
+frame(0);
+const idleFrames = sceneFrames;
+frame(0);
+assert.equal(sceneFrames, idleFrames, 'Do not draw the race under the menu');
 nodes['menu-track'].value = 'serra';
 nodes['menu-difficulty'].value = 'normal';
 nodes['menu-laps'].value = '3';
 nodes['race-menu-play'].onclick();
 assert.equal(nodes['race-menu'].open, false);
+assert(sceneFrames > idleFrames, 'Starting a session renders the track again');
 nodes['race-transmission'].value = 'manual';
 nodes['race-transmission'].onchange();
 assert.equal(lastCars[0].manual, true);

@@ -519,9 +519,6 @@
     get(id).onclick = () => {
       get('menu-mode').value = mode;
       get('menu-mode').onchange();
-      if(challengeModes.includes(mode))return;
-      get('menu-track').scrollIntoView?.({ block:'nearest', behavior:'auto' });
-      get(get('menu-track').disabled ? 'race-menu-play' : 'menu-track').focus();
     };
   }
   get('race-menu').oncancel = (event) => { event.preventDefault(); resumeFromMenu(); };
@@ -580,21 +577,21 @@
     const recordNotice = Date.now() < recordNoticeUntil ? `Novo recorde pessoal! ${timeLabel(career.records[track.id])}` : '';
     if (get('race-personal-best').textContent !== recordNotice) get('race-personal-best').textContent = recordNotice;
     player.skin = window.NeuroGarage?.getSkin() || null;
-    const survivors=race.standings().filter(c=>!c.done&&!c.eliminated);
+    const ranking = race.standings();
+    const survivors = race.survival ? ranking.filter(c => !c.done && !c.eliminated) : [];
     const watching=started&&race.survival&&player.eliminated&&race.phase==='racing';
     if(watching&&!survivors.some(c=>c.id===survivalWatch))survivalWatch=survivors[0]?.id;
     const spectator = watching ? survivors.find(c=>c.id===survivalWatch)||player : started && race.qualifying && player.done && race.phase !== 'finished'
       ? race.cars.find((car) => !car.done && !car.pitExit) || player : player;
     get('survival-watch').hidden=!watching||paused||get('race-menu').open;
-    get('survival-pilot').textContent=watching?spectator.name:'';
-    get('survival-prev').disabled=get('survival-next').disabled=survivors.length<2;
+    if (watching && get('survival-pilot').textContent !== spectator.name) get('survival-pilot').textContent = spectator.name;
+    if (watching) get('survival-prev').disabled=get('survival-next').disabled=survivors.length<2;
     window.updateNeuroSurvival?.(get,race,player.id,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open);
     if (finale && !race.qualifying) renderer?.setCeremony?.(race.standings(), finale.elapsed);
     easterEgg?.update(renderer);
     renderer?.setGhost?.(!race.survival && started && !paused && !intro?.active && !finale && spectator===player ? ghost?.pose(race,track) : null);
     renderer?.update(race.cars, player, false, spectator, race.phase === 'finished', race.safetyCar);
     window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing');
-    const ranking = race.standings();
     drivingReviewUI?.update(race.drift || race.survival ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
     updateHUD(watching?spectator:player, ranking.indexOf(watching?spectator:player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
     minimap?.update(track, race.cars.filter(c=>!c.eliminated), watching?spectator.id:player.id, started && !paused && !intro?.active && !finale && !get('race-menu').open && !get('race-results').open && race.phase !== 'finished');
@@ -654,15 +651,17 @@
     }
     get('race-speed-lines').style.opacity = String(Math.max(0, player.speed / player.maxSpeed - 0.55) * 0.5);
     const qualifying = race.qualifying;
-    get('race-ranking-title').textContent = qualifying ? 'Melhores voltas · ordem do grid' : 'Classificação da corrida';
+    const rankingTitle = qualifying ? 'Melhores voltas · ordem do grid' : 'Classificação da corrida';
+    if (get('race-ranking-title').textContent !== rankingTitle) get('race-ranking-title').textContent = rankingTitle;
     const playerBest = player.bestLap === null ? 'sem tempo válido' : timeLabel(player.bestLap);
     const phaseLabel = qualifying ? 'Classificação' : 'Corrida';
     const lapLabel = race.rallyStage ? '1 / 1' : player.completedLaps === 0 ? 'aquecimento' : `tentativa ${Math.min(2, player.completedLaps)}/2`;
-    get('race-session').textContent = `${track.name} · ${(track.length / 4000).toFixed(2)} km · ${phaseLabel}`
+    let sessionLabel = `${track.name} · ${(track.length / 4000).toFixed(2)} km · ${phaseLabel}`
       + (qualifying ? ` · ${lapLabel} · melhor: ${playerBest}${player.invalidLap ? ' · VOLTA INVALIDADA' : ''}` : ` · ${race.laps} voltas`);
-    if(race.survival)get('race-session').textContent=track.name+' · '+(window.NeuroI18n?.t('Sobrevivência')||'Sobrevivência');
-    if(race.defense)get('race-session').textContent=track.name+' · '+(window.NeuroI18n?.t('Defesa da ponta')||'Defesa da ponta');
-    if(race.overtake)get('race-session').textContent=track.name+' · Desafio de ultrapassagem · 90 segundos';
+    if(race.survival) sessionLabel = track.name+' · '+(window.NeuroI18n?.t('Sobrevivência')||'Sobrevivência');
+    if(race.defense) sessionLabel = track.name+' · '+(window.NeuroI18n?.t('Defesa da ponta')||'Defesa da ponta');
+    if(race.overtake) sessionLabel = track.name+' · Desafio de ultrapassagem · 90 segundos';
+    if (get('race-session').textContent !== sessionLabel) get('race-session').textContent = sessionLabel;
     const banner = !started ? 'Pronto para largar?' : paused ? 'Pausado'
       : player.pitExit ? (player.pitWait > 0 ? 'Aguardando liberação dos boxes' : 'Saída automática dos boxes · limite 60 km/h')
       : player.pitReleasedAt !== undefined && race.elapsed - player.pitReleasedAt < 3 ? (race.rallyStage ? 'Você está no controle · tentativa cronometrada' : 'Você está no controle · volta de aquecimento')
@@ -888,9 +887,17 @@
   });
   const sectorHUD=window.createNeuroSectorHUD?.(get('neuro-race'));
   const feedback=window.createNeuroDrivingFeedback?.('race',audio,()=>gamepad?.pad());
+  let menuIdle = false;
   function frame(time) {
     const delta = previousTime === null ? 0 : Math.min(time - previousTime, 100);
     previousTime = time;
+    // Let the first frame clear the HUD and feedback, then leave the GPU to the menu previews.
+    const covered = get('race-menu').open && (!started || paused || race.phase === 'finished');
+    if (covered && menuIdle) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    menuIdle = covered;
     const presenting = intro?.active;
     intro?.tick(delta);
     if (resultsReturnRemaining !== null && get('race-results').open && !document.hidden) {
@@ -919,6 +926,14 @@
 
   refresh();
   openMenu();
+  if (window.location?.hash === '#online-account') {
+    window.NeuroGarage?.showPage('account');
+    const link = document.createElement('a');
+    link.className = 'btn online-return';
+    link.href = 'online.html' + window.location.search;
+    link.textContent = '← Voltar ao multiplayer';
+    get('garage-login-screen').prepend(link);
+  }
   window.NeuroBoot?.ready();
   requestAnimationFrame(frame);
 })();

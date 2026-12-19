@@ -101,12 +101,23 @@
     }
   };
   window.createRaceHUD = (get) => {
+    // Both race modes share this HUD. Avoid waking layout and translation observers
+    // when a gauge or a pit control still shows the same value.
+    function text(node, value) {
+      if (node.textContent !== value) node.textContent = value;
+    }
+    function attr(node, key, value) {
+      if (node.getAttribute?.(key) !== value) node.setAttribute(key, value);
+    }
+    function disabled(node, value) {
+      if (node.disabled !== value) node.disabled = value;
+    }
     const choice = get('race-pit-compound');
     const tyreButtons = [['dry', get('pit-tyre-dry')], ['wet', get('pit-tyre-wet')]];
     function syncTyres() {
       for (const [value, button] of tyreButtons) if (button) {
-        button.disabled = Boolean(choice?.disabled);
-        button.setAttribute('aria-pressed', String((choice?.value || 'dry') === value));
+        disabled(button, Boolean(choice?.disabled));
+        attr(button, 'aria-pressed', String((choice?.value || 'dry') === value));
       }
     }
     for (const [value, button] of tyreButtons) if (button) button.onclick = () => {
@@ -116,19 +127,21 @@
     return (car, position, total, laps, elapsed, phase = 'racing') => {
     const panel = get('race-pit-panel');
     if (panel) {
-      panel.hidden = (!car.tyreWearEnabled&&!car.condition) || car.done || phase === 'finished';
-      panel.setAttribute('data-pit-active', String(Boolean(car.pitState || car.pitRequested)));
+      const hidden = Boolean((!car.tyreWearEnabled && !car.condition) || car.done || phase === 'finished');
+      if (panel.hidden !== hidden) panel.hidden = hidden;
+      attr(panel, 'data-pit-active', String(Boolean(car.pitState || car.pitRequested)));
       const life = Math.ceil((car.tyreLife ?? 1) * 100);
-      panel.setAttribute('data-condition', car.tyreBurst ? 'burst' : life <= 10 ? 'critical' : life <= 30 ? 'worn' : 'normal');
-      get('race-tyres').textContent = car.tyreBurst ? 'PNEU ESTOURADO' : `${car.tyreCompound === 'wet' ? 'Chuva' : 'Seco'} · ${life}%`;
+      attr(panel, 'data-condition', car.tyreBurst ? 'burst' : life <= 10 ? 'critical' : life <= 30 ? 'worn' : 'normal');
+      text(get('race-tyres'), car.tyreBurst ? 'PNEU ESTOURADO' : `${car.tyreCompound === 'wet' ? 'Chuva' : 'Seco'} · ${life}%`);
       const compound = get('race-pit-compound');
-      if (compound) compound.disabled = Boolean(car.pitState || car.pitRequested);
+      if (compound) disabled(compound, Boolean(car.pitState || car.pitRequested));
       syncTyres();
       const rain = get('weather-rain');
-      if (rain) { rain.style.opacity = String(car.rainIntensity || 0); rain.setAttribute('data-active', String(Boolean(car.rainIntensity))); }
+      if (rain) { rain.style.opacity = String(car.rainIntensity || 0); attr(rain, 'data-active', String(Boolean(car.rainIntensity))); }
       window.NeuroWeather?.update(car.rainIntensity, car.speed);
-      get('race-tyre-life').value = life;
-      get('race-pit-status').textContent = car.pitState === 'service'
+      const meter = get('race-tyre-life');
+      if (Number(meter.value) !== life) meter.value = life;
+      let status = car.pitState === 'service'
         ? `Troca de pneus · ${Math.ceil(car.pitTimer / 60)} s`
         : car.pitState ? 'Piloto automático · limite 60 km/h'
         : car.tyreBurst ? `Direção comprometida · ${car.pitRequested ? 'boxes chamados' : 'chame os boxes (B)'}`
@@ -138,28 +151,29 @@
         : `${car.pitStops || 0} parada(s) · desgaste ativo`;
       if(car.condition){
         const en=window.NeuroI18n?.language?.startsWith('en');
-        get('race-pit-status').textContent=car.pitState==='service'?
+        status = car.pitState==='service'?
           (en?'Service + tires · ':'Revisão + pneus · ')+Math.ceil(car.pitTimer/60)+' s':window.NeuroMaintenance.status(car);
-        panel.dataset.engineWarning=String(!!car.engineFault);
+        attr(panel, 'data-engine-warning', String(!!car.engineFault));
       }else delete panel.dataset.engineWarning;
+      text(get('race-pit-status'), status);
       const button = get('race-pit-request');
-      button.disabled = phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done);
-      button.textContent = car.pitState ? 'Equipe trabalhando' : car.pitRequested ? 'Cancelar parada (B)' : 'Chamar boxes (B)';
+      disabled(button, phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done));
+      text(button, car.pitState ? 'Equipe trabalhando' : car.pitRequested ? 'Cancelar parada (B)' : 'Chamar boxes (B)');
       window.NeuroMobilePit?.update(car, phase);
       window.updateNeuroPitStrategy?.(panel,car,compound?.value);
     }
     const rpm = Math.max(0, Math.min(8000, Number(car.rpm) || 0));
-    get('race-rpm-fill').setAttribute('stroke-dashoffset', String(100 - rpm / 80));
-    get('race-instruments').setAttribute('data-redline', String(rpm >= 7500));
-    get('race-rpm').textContent = `${Math.round(rpm / 100) * 100} rpm`;
-    get('race-gear').textContent = car.gear === 0 ? 'R' : String(car.gear || 1);
+    attr(get('race-rpm-fill'), 'stroke-dashoffset', String(100 - rpm / 80));
+    attr(get('race-instruments'), 'data-redline', String(rpm >= 7500));
+    text(get('race-rpm'), `${Math.round(rpm / 100) * 100} rpm`);
+    text(get('race-gear'), car.gear === 0 ? 'R' : String(car.gear || 1));
     const drafting=phase==='racing' && !car.done && !car.pitState && !car.pitExit && !car.offRoad && car.slipstream>.2;
-    get('race-instruments').setAttribute('data-drafting',String(drafting));
-    get('race-drive-mode').textContent = drafting ? (window.NeuroI18n?.t('Vácuo') || 'Vácuo') : car.manual ? 'MANUAL' : 'AUTO';
-    get('race-speed').textContent = String(Math.round(Math.abs(car.speed) * 54));
-    get('race-position').textContent = `${position} / ${total}`;
-    get('race-lap').textContent = `${Math.max(1, Math.min(laps, car.completedLaps + 1))} / ${laps}`;
-    get('race-time').textContent = `${Math.floor(elapsed / 60)}:${(elapsed % 60).toFixed(2).padStart(5, '0')}`;
+    attr(get('race-instruments'), 'data-drafting',String(drafting));
+    text(get('race-drive-mode'), drafting ? (window.NeuroI18n?.t('Vácuo') || 'Vácuo') : car.manual ? 'MANUAL' : 'AUTO');
+    text(get('race-speed'), String(Math.round(Math.abs(car.speed) * 54)));
+    text(get('race-position'), `${position} / ${total}`);
+    text(get('race-lap'), `${Math.max(1, Math.min(laps, car.completedLaps + 1))} / ${laps}`);
+    text(get('race-time'), `${Math.floor(elapsed / 60)}:${(elapsed % 60).toFixed(2).padStart(5, '0')}`);
     };
   };
 })();

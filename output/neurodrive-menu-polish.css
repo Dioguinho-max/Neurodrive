@@ -77,3 +77,66 @@
 @media(prefers-reduced-motion:reduce){.circuit-panorama-media{will-change:auto}}
 
 #online-calendar{grid-column:1/-1;min-width:0}#online-create-panel>.viz-controls{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:600px){#online-create-panel>.viz-controls{grid-template-columns:minmax(0,1fr)}}
+
+/* Event flow. Keep the next action near the player's selection. */
+#menu-race-screen .setup-stage [hidden]{display:none!important}
+#race-menu .setup-step-tabs{gap:4px;margin:12px 0 16px}
+#race-menu .setup-step-tabs .btn{min-height:44px;background:transparent;border:0;border-bottom:2px solid #304151;border-radius:0;color:#b6c8d6}
+#race-menu .setup-step-tabs [aria-pressed=true]{color:#9af0c6;border-color:currentColor;background:#90f2c509}
+#race-menu .setup-stage{min-width:0;scroll-padding-bottom:76px}
+/* The carousel reads the native select and handles track changes. */
+#race-menu .setup-track{display:none}
+#race-menu .setup-actions{display:flex;align-items:center;gap:12px;position:sticky;bottom:0;z-index:4;padding:10px 0;background:#0a141ef7;border-top:1px solid #344957;box-shadow:0 -10px 20px #07111b70}
+#race-menu .setup-actions .btn{margin:0;min-height:48px;width:auto;border-radius:8px}
+#race-menu .setup-actions .btn-primary{flex:1}
+#race-menu .setup-summary{display:block;color:#edf6fc;font-size:clamp(16px,1.4vw,22px);margin:14px 0}
+#race-menu .setup-actions .setup-summary{flex:1.5;min-width:0;font-size:15px;margin:0}
+#race-menu .setup-choice-cards{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px}
+#race-menu .setup-choice-cards .btn{padding:6px 2px;text-align:center;min-width:0}
+#race-menu .menu-settings{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+#race-menu .menu-settings label{min-width:0}
+#race-menu .menu-settings label:has(.setup-choice-cards){grid-column:1/-1;order:-1}
+#race-menu .menu-settings select{min-width:0}
+#race-menu .menu-settings .race-length-presets{display:none}
+#race-menu .setup-stage :is(button,select,summary,a){scroll-margin-bottom:85px}
+#race-menu .setup-stage #race-menu-restart-note{color:#ffcf87}
+#race-menu .setup-actions .btn:focus-visible{outline-offset:2px}
+@media(max-width:960px),(pointer:coarse) and (max-height:540px){
+ #race-menu[open]{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12px max(12px,env(safe-area-inset-right)) 16px max(12px,env(safe-area-inset-left))}
+ #race-menu[open]>.menu-hero{display:contents;position:static}
+ #race-menu[open] .menu-hero>:is(.menu-garage-footer,.legal-links){order:2;margin:14px 0}
+ #race-menu[open] .menu-hero>:is(p,.menu-lights){display:none}
+ #race-menu[open] .menu-hero h2{font-size:28px;margin:0 0 10px}
+ #race-menu[open] .menu-hero h2 span{display:inline}
+ #race-menu[open] :is(.home-showroom,.home-pilot,.menu-content){flex:none;width:100%;max-width:none;min-width:0;box-sizing:border-box}
+ #race-menu[open] .home-showroom{height:138px;margin:0}
+ #race-menu[open] .home-pilot{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;padding:8px;margin:8px 0}
+ #race-menu[open] #home-pilot-coins{grid-column:auto;max-width:28vw;white-space:normal}
+ #race-menu[open] .menu-pages{margin:0;top:0;z-index:6;background:#0b1722}
+ #race-menu[open] .setup-actions .setup-summary{font-size:13px}
+ #race-menu[open] .setup-actions .btn{padding:8px;font-size:14px}
+ #race-menu[open] .setup-choice-cards .btn{font-size:13px}
+ #race-menu[open] .menu-settings{padding:10px;gap:10px}
+ #race-menu[open] .menu-settings select{padding-left:6px}
+ #race-menu[open]:not([data-page=race]) .menu-hero>:is(.home-showroom,.home-pilot){display:none}
+}
+@media(max-height:540px) and (min-width:650px){
+ #race-menu[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.7fr)!important;grid-template-rows:auto;align-items:start;gap:14px}
+ #race-menu[open]>.menu-hero{display:block;padding:0;min-height:0;min-width:0}
+ #race-menu[open] .home-car-caption> :is(span,strong),#race-menu[open] #home-pilot-detail{display:none}
+ #race-menu[open] .home-pilot{grid-template-columns:34px minmax(0,1fr)}
+ #race-menu[open] #home-pilot-coins{grid-column:1/-1}
+ #race-menu[open] .setup-actions{padding:5px 0;background:#0a141e}
+ #race-menu[open] .mode-shortcut small{display:none}
+ #race-menu[open] .mode-shortcut svg{height:40px}
+ #race-menu[open] .mode-shortcut strong{margin:6px 8px;font-size:15px}
+ #race-menu[open] .mode-shortcut{min-height:0;padding-bottom:0}
+ #race-menu[open] .menu-pages{margin:0;padding:2px}
+ #race-menu[open] .menu-pages .btn::before{display:none}
+ #race-menu[open] .setup-actions .btn{min-height:42px}
+ #race-menu[open] .menu-pages .btn{min-height:40px}
+ #race-menu[open] .setup-step-tabs{margin:4px 0 8px}
+}
+
+#online-account-link:not([hidden]), #race-menu .online-return{display:block;margin:10px 0;text-align:center;padding:14px}
+#online-account-link[hidden]{display:none}

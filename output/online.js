@@ -122,7 +122,7 @@
   function renderEvent() {
     renderRules(); renderStats();
     const c = room?.championship, votes = room?.votes || {};
-    const key = JSON.stringify([c, votes, self, window.NeuroI18n?.language]);
+    const key = JSON.stringify([c, votes, self, room?.mode, room?.laps, window.NeuroI18n?.language]);
     if (key === eventKey) return;
     eventKey = key;
     get('online-championship').hidden = !c;
@@ -146,7 +146,7 @@
     for (const id of Object.keys(circuitNames)) {
       const button = get('online-vote-' + id);
       if(id==='rally'){
-        button.hidden=room.mode!=='race'||room.laps>3;
+        button.hidden=room?.mode!=='race'||room.laps>3;
         const option=get('online-rematch-track').querySelector?.('option[value=rally]');
         if(option) option.disabled=option.hidden=button.hidden;
       }
@@ -265,6 +265,8 @@
     if (!response.ok) throw new Error(result.error || 'Não foi possível conectar.');
     return result;
   }
+  const accountLink = get('online-account-link');
+  accountLink.href = 'corrida.html' + (window.location?.search || '') + '#online-account';
   get('online-connect').onclick = async () => {
     get('online-connect').disabled = true; say('Conectando…');
     try {
@@ -277,7 +279,7 @@
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
         if (message.type === 'auth') {
-          self = message.id; send({type:'championships'}); get('online-connect').hidden = true; resetRoom(); say(`Conectado como ${message.name}. Crie uma sala ou informe o código.`);
+          self = message.id; send({type:'championships'}); accountLink.hidden = true; get('online-connect').hidden = true; resetRoom(); say(`Conectado como ${message.name}. Crie uma sala ou informe o código.`);
         } else if(message.type==='championships'){showSavedChampionships(message.items||[]);
         } else if (message.type === 'record') { receiveRecord(message);
         } else if (message.type === 'pong') {
@@ -405,7 +407,7 @@
           updateRematch();
         }
       };
-      socket.onclose = () => { clear(); audio?.silence(); resetRoom(); get('online-options').hidden = true; get('online-connect').hidden = false; get('online-connect').disabled = false; say('Conexão encerrada. Reconecte para entrar em uma nova sala.'); menu(); };
+      socket.onclose = () => { clear(); audio?.silence(); resetRoom(); get('online-options').hidden = true; accountLink.hidden = false; get('online-connect').hidden = false; get('online-connect').disabled = false; say('Conexão encerrada. Reconecte para entrar em uma nova sala.'); menu(); };
       socket.onerror = () => say('Falha na conexão online. Verifique se o backend está ativo.');
     } catch (error) { say(error.message || 'Servidor indisponível.'); get('online-connect').disabled = false; }
   };

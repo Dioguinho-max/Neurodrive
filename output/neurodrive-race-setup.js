@@ -1,28 +1,147 @@
-/* Keep the existing inputs and actions: arrange the Play page into two steps. */
 (() => {
- const get=id=>document.getElementById(id),root=get('menu-race-screen');if(!root)return;
- const en=()=>window.NeuroI18n?.language==='en-US',t=(pt,eng)=>en()?eng:pt;
- const header=document.createElement('div');header.className='setup-step-tabs';header.setAttribute('role','group');
- const stages=[document.createElement('section'),document.createElement('section')];stages.forEach(s=>s.className='setup-stage');
- const original=[...root.children];
- const firstIds=new Set(['challenge-options','rally-route','menu-mode','circuit-preview']);
- for(const node of original){const first=firstIds.has(node.id)||node.classList.contains('mode-shortcuts')||node.classList.contains('mode-icon-defs')||node.tagName==='H3'||node.classList.contains('menu-eyebrow');stages[first?0:1].append(node);}
- let step=0;
- const tabs=stages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>show(i,true);header.append(b);return b;});
- const next=document.createElement('button');next.type='button';next.className='btn btn-primary setup-continue';next.onclick=()=>show(1,true);stages[0].append(next);
- const back=document.createElement('button');back.type='button';back.className='btn setup-back';back.onclick=()=>show(0,true);stages[1].prepend(back);
- root.append(header,...stages);
- function show(value,focus=false){step=value;stages.forEach((s,i)=>s.hidden=i!==step);tabs.forEach((b,i)=>b.setAttribute('aria-pressed',String(step===i)));if(focus){tabs[step].focus({preventScroll:true});get('race-menu').scrollTop=0;} }
- function translate(){tabs[0].textContent=t('1. Modo e circuito','1. Mode and circuit');tabs[1].textContent=t('2. Configurar disputa','2. Event settings');next.textContent=t('Configurar corrida \u2192','Set up race \u2192');back.textContent=t('\u2190 Escolher circuito','\u2190 Choose circuit');header.setAttribute('aria-label',t('Preparar partida','Set up event'));}
- // Direct choice cards for weather and difficulty; native values remain the source of truth.
- for(const id of ['menu-weather','menu-difficulty']){
-  const select=get(id),group=document.createElement('div');group.className='setup-choice-cards';select.after(group);select.classList.add('setup-native-select');
-  const buttons=[...select.options].map(option=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>{if(select.disabled)return;select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);return [option,b];});
-  const update=()=>{for(const [option,b]of buttons){b.textContent=window.NeuroI18n?.t(option.textContent)||option.textContent;b.setAttribute('aria-pressed',String(select.value===option.value));}};
-  const syncDisabled=()=>{for(const [,button] of buttons)button.disabled=select.disabled;};
-  new MutationObserver(syncDisabled).observe(select,{attributes:true,attributeFilter:['disabled']});syncDisabled();
-  select.addEventListener('change',update);window.addEventListener('neurodrive:language',update);update();
- }
- get('menu-page-race').addEventListener('click',()=>show(0));get('menu-new-event').addEventListener('click',()=>show(0));
- window.addEventListener('neurodrive:language',translate);translate();show(0);
+  const get = id => document.getElementById(id);
+  const root = get('menu-race-screen');
+  if (!root) return;
+  const t = (pt, en) => window.NeuroI18n?.language === 'en-US' ? en : pt;
+  const localize = text => window.NeuroI18n?.t(text) || text;
+  const menu = get('race-menu');
+  const track = get('menu-track');
+  const preview = get('circuit-preview');
+  const play = get('race-menu-play');
+  const create = (tag, className) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    return node;
+  };
+  const choose = create('section', 'setup-stage');
+  const configure = create('section', 'setup-stage');
+  const help = [...root.querySelectorAll('details.menu-help')];
+  const [cupRules, localTimes, qualifyingRules] = help;
+  const modeList = root.querySelector('.mode-shortcuts');
+  const circuitField = track.closest('label');
+  circuitField.classList.add('setup-track');
+  choose.append(root.querySelector('.mode-icon-defs'), modeList, get('challenge-options'),
+    get('menu-mode'), circuitField, get('rally-route'), preview);
+  choose.append(get('presentation-entry'));
+  const warning = get('race-menu-restart-note');
+  configure.append(...root.children);
+  configure.append(...help, warning);
+
+  const steps = create('div', 'setup-step-tabs');
+  steps.setAttribute('role', 'group');
+  steps.translate = false;
+  const tabs = [choose, configure].map((stage, index) => {
+    const tab = create('button', 'btn');
+    tab.type = 'button';
+    stage.id = 'setup-stage-' + index;
+    tab.setAttribute('aria-controls', stage.id);
+    tab.onclick = () => show(index, true);
+    steps.append(tab);
+    return tab;
+  });
+  const next = create('button', 'btn btn-primary setup-continue');
+  next.onclick = () => show(1, true);
+  const back = create('button', 'btn setup-back');
+  back.onclick = () => show(0, true);
+  const summary = create('strong', 'setup-summary');
+  summary.translate = next.translate = back.translate = false;
+  summary.setAttribute('aria-live', 'polite');
+  const footer = create('div', 'setup-actions');
+  const launch = create('div', 'setup-actions');
+  footer.append(summary, next);
+  launch.append(back, play);
+  choose.append(footer);
+  configure.append(launch);
+  root.append(steps, choose, configure);
+  let step = 0;
+
+  function show(index, focus = false) {
+    step = index;
+    choose.hidden = step !== 0;
+    configure.hidden = step !== 1;
+    tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(step === i)));
+    if (step) configure.prepend(summary);
+    else footer.prepend(summary);
+    refresh();
+    if (focus) {
+      tabs[step].focus({preventScroll:true});
+      const nav = menu.querySelector('.menu-pages');
+      menu.scrollTop = 0;
+      menu.scrollTop = Math.max(0, nav.getBoundingClientRect().top - menu.getBoundingClientRect().top - 10);
+    }
+  }
+
+  function refresh() {
+    const mode = get('menu-mode').value;
+    const rally = mode === 'rally', cup = mode === 'championship';
+    const card = get('mode-shortcut-' + (mode === 'single' ? 'race' : mode));
+    const name = localize(card.querySelector('strong').textContent);
+    const circuit = rally ? 'Trilha da Mata Alta' : localize(track.selectedOptions[0]?.textContent || '');
+    summary.textContent = name + ' · ' + circuit;
+    tabs[0].textContent = t('1. Modo e pista', '1. Mode and track');
+    tabs[1].textContent = t('2. Configurar', '2. Set up');
+    next.textContent = t('Continuar →', 'Continue →');
+    back.textContent = t('← Voltar', '← Back');
+    steps.setAttribute('aria-label', t('Preparar partida', 'Set up event'));
+    cupRules.hidden = !cup;
+    localTimes.hidden = !(cup || mode === 'single');
+    qualifyingRules.hidden = !(cup || mode === 'single' || (rally && get('rally-format').value === 'bots'));
+    for (const id of ['menu-weather','menu-difficulty','menu-laps']) {
+      const field = get(id);
+      field.closest('label').hidden = field.disabled;
+    }
+  }
+
+  // Use the existing selects for saving settings and launching the event.
+  for (const id of ['menu-weather','menu-difficulty']) {
+    const select = get(id);
+    const group = create('div', 'setup-choice-cards');
+    select.after(group);
+    select.classList.add('setup-native-select');
+    const buttons = [...select.options].map(option => {
+      const b = create('button', 'btn');
+      b.type = 'button';
+      b.onclick = () => {
+        if (select.disabled) return;
+        select.value = option.value;
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+      };
+      group.append(b);
+      return [option, b];
+    });
+    const update = () => {
+      for (const [option, b] of buttons) {
+        b.textContent = option.value === 'changing' ? t('Variável','Changing') : localize(option.textContent);
+        b.setAttribute('aria-pressed', String(select.value === option.value));
+        b.disabled = select.disabled;
+      }
+    };
+    new MutationObserver(update).observe(select, {attributes:true, attributeFilter:['disabled']});
+    select.addEventListener('change', update);
+    window.addEventListener('neurodrive:language', update);
+    update();
+  }
+  // Return from the rally workshop to the event being configured.
+  const returnToRally = create('button', 'btn');
+  returnToRally.hidden = true;
+  returnToRally.translate = false;
+  get('garage-panel').before(returnToRally);
+  get('rally-garage').addEventListener('click', () => {
+    returnToRally.textContent = t('← Voltar ao rali','← Back to rally');
+    returnToRally.hidden = false;
+  });
+  returnToRally.onclick = () => get('menu-page-race').click();
+  new MutationObserver(() => {
+    if (menu.dataset.page !== 'store') returnToRally.hidden = true;
+  }).observe(menu, {attributes:true, attributeFilter:['data-page']});
+
+  root.addEventListener('click', event => {
+    if (event.target.closest('.mode-shortcut, #challenge-options')) refresh();
+  });
+  root.addEventListener('change', refresh);
+  get('menu-new-event').addEventListener('click', () => show(0));
+  get('menu-page-race').addEventListener('click', () => show(step, true));
+  menu.addEventListener('close', () => show(0));
+  window.addEventListener('neurodrive:language', refresh);
+  show(0);
 })();

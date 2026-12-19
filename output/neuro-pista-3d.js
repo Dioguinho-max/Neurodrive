@@ -961,6 +961,7 @@
     const suspensionDelta = new THREE.Vector3(), suspensionInner = new THREE.Vector3();
     const suspensionOuter = new THREE.Vector3(), suspensionSpan = new THREE.Vector3();
     const contactPoint = new THREE.Vector3(), carUp = new THREE.Vector3();
+    const tireSides = [-.6, .6];
     const tireSamples = Array.from({ length: 16 }, (_, i) => [
       Math.cos(i * Math.PI / 8) * wheelRadius, Math.sin(i * Math.PI / 8) * wheelRadius,
     ]);
@@ -2168,14 +2169,14 @@
             + (car.rally ? car.rally.air-car.rally.compression : 0) + (car.rally?.suspension ? .32 : rideOffset(car.skin?.customization));
           model.lastHeading = car.angle; model.suspensionTime = suspensionTime;
           model.group.rotation.set(visualBank + model.suspensionRoll, -car.angle, visualPitch, 'YZX');
-          model.group.updateMatrixWorld(true);
+          model.group.updateWorldMatrix(false, false);
           // Limite de compressão: protege assoalho e para-choques nas cristas.
           let clearance = 0;
           for (const x of [-8.3, 0, 8.3]) for (const z of [-3.9, 0, 3.9]) {
             const underside = contactPoint.set(x, 1.2, z).applyMatrix4(model.group.matrixWorld);
             clearance = Math.max(clearance, track.heightAt(underside.x, underside.z) + .25 - underside.y);
           }
-          if (clearance > 0) { model.group.position.y += clearance; model.group.updateMatrixWorld(true); }
+          if (clearance > 0) { model.group.position.y += clearance; model.group.updateWorldMatrix(false, false); }
           // Origem no bocal real: acompanha relevo e suspensão sem colar a fumaça ao carro.
           // No modo Desempenho, somente o carro acompanhado emite, com menor frequência.
           if (exhaust && options.speedEffects !== false && car.alive !== false && !car.done
@@ -2276,16 +2277,15 @@
             const installed = service && serviceTime >= 4.2;
             const flat = !installed && car.tyreBurst && car.burstWheel === wheelIndex;
             wheel.scale.set(flat ? .8 : 1, flat ? .65 : 1, 1);
-            wheel.children.filter(part => part.userData.tyreBand).forEach(part => {
-              part.material = (installed ? car.pitCompound || car.tyreCompound : car.tyreCompound) === 'wet' ? wetBandMaterial : dryBandMaterial;
-            });
+            wheelCompound(wheel, installed ? car.pitCompound || car.tyreCompound : car.tyreCompound);
             pivot.rotation.y = !service && x > 0 ? -car.steering * .4 : 0;
             // Confere toda a banda de rodagem, inclusive as bordas e pneus furados.
             // Repete porque mover no eixo local também altera a posição no relevo.
             for (let pass = 0; pass < 2; pass++) {
-              wheel.updateWorldMatrix(true, false);
+              pivot.updateWorldMatrix(false, false);
+              wheel.updateWorldMatrix(false, false);
               let correction = -Infinity;
-              for (const sample of tireSamples) for (const side of [-.6, .6]) {
+              for (const sample of tireSamples) for (const side of tireSides) {
                 const point = contactPoint.set(sample[0], sample[1], side).applyMatrix4(wheel.matrixWorld);
                 correction = Math.max(correction, track.heightAt(point.x, point.z) + .19 + lift - point.y);
               }
@@ -2320,17 +2320,19 @@
         });
 
         sensors.visible = showSensors;
-        [-1.2, -0.6, 0, 0.6, 1.2].forEach((offset, index) => {
-          const distance = leader.inputs[index] * 160;
-          sensorPositions.set([
-            leader.x, track.heightAt(leader.x, leader.y) + 7, leader.y,
-            leader.x + Math.cos(leader.angle + offset) * distance,
-            track.heightAt(leader.x + Math.cos(leader.angle + offset) * distance,
-              leader.y + Math.sin(leader.angle + offset) * distance) + 7,
-            leader.y + Math.sin(leader.angle + offset) * distance,
-          ], index * 6);
-        });
-        sensorGeometry.attributes.position.needsUpdate = true;
+        if (showSensors) {
+          [-1.2, -0.6, 0, 0.6, 1.2].forEach((offset, index) => {
+            const distance = leader.inputs[index] * 160;
+            sensorPositions.set([
+              leader.x, track.heightAt(leader.x, leader.y) + 7, leader.y,
+              leader.x + Math.cos(leader.angle + offset) * distance,
+              track.heightAt(leader.x + Math.cos(leader.angle + offset) * distance,
+                leader.y + Math.sin(leader.angle + offset) * distance) + 7,
+              leader.y + Math.sin(leader.angle + offset) * distance,
+            ], index * 6);
+          });
+          sensorGeometry.attributes.position.needsUpdate = true;
+        }
         updateTireEffects();
         render();
       },
