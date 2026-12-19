@@ -840,6 +840,7 @@
           car.tyreLife = 1; car.tyreBurst = false; car.burstWheel = -1; car.tyreDistance = 0;
           car.tyreCompound = car.pitCompound || 'dry';
           if(car.condition)window.NeuroMaintenance.repair(car);
+          if (car.damage) delete car.damage;
           car.pitStops++; car.pitState = 'exit'; journey.node++;
         }
         return;

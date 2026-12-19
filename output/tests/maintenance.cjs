@@ -21,12 +21,15 @@ assert(water.temperature>normal.temperature+10);
 assert(gasket.condition.coolant<normal.condition.coolant-50&&gasket.temperature>=115);
 m.repair(gasket);assert.equal(gasket.condition.coolant,100);assert(gasket.condition.gasket<20);
 const track=host.createNeuroTrack('serra');
-const race=host.createNeuroRace(track,'normal',{maintenance:{air:5,oil:28},laps:3});
+const race=host.createNeuroRace(track,'normal',{maintenance:{air:5,oil:28,oilFilter:78,fuelFilter:65,plugs:70,wires:57,pump:92,belt:42,head:75},laps:3});
 for(let i=0;i<180;i++)race.step({});
 const c=race.cars[0];
-Object.assign(c,track.pointAt(21),{speed:1,tyreLife:.3});
+Object.assign(c,track.pointAt(21),{speed:1,tyreLife:.3,damage:{front:2,rear:1}});
 assert(race.requestPit(1,'wet'));
 for(let i=0;i<3000&&!c.pitStops;i++)race.step({accelerate:true});
+assert(!c.damage);
+for(const [key,part] of Object.entries(m.parts))if(!part[4])assert.equal(c.condition[key],100,key);
+assert(c.condition.head<=75);
 assert.equal(c.pitStops,1);assert.equal(c.tyreCompound,'wet');assert.equal(c.condition.air,100);assert.equal(c.condition.oil,100);
 for(const key of ['piston','head','crank','rings','gasket']){
  const bad=host.createNeuroRace(track,'normal',{maintenance:{[key]:0}});

@@ -12,15 +12,19 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 </div>
 
-## Rali na Trilha da Mata Alta · Entre poeira e chuva
+## Trailer oficial ? Da garagem ? pista
 
-[![Assistir ao trailer de Rali do NeuroDrive. Três carros disputam posição na chuva na Trilha da Mata Alta.](docs/media/neurodrive-rali-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)
+[![Assistir ao trailer do NeuroDrive ? Da garagem ? pista](docs/media/neurodrive-da-garagem-a-pista-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)
 
-**[▶ Assistir ao novo trailer de Rali](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4)** · 33 segundos · Full HD · 30 FPS · Estéreo
+**[? Assistir ao trailer](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)** ? 1 min 02 s ? Full HD ? 30 FPS ? Est?reo
 
-[Assistir também ao trailer da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+Prepare o motor na garagem, teste a pot?ncia no dinam?metro e encare os desafios no asfalto e na terra. **Aos 20 segundos**, acompanhe a nova parada nos boxes. Enquanto a equipe troca os pneus, um mec?nico abre o cap? para revisar o carro.
 
-São **10,67 km de terra, sete saltos e 24 trechos que viram atoleiros na chuva**. Uma volta em ritmo moderado leva cerca de seis minutos.
+**Outros trailers** ? [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) ? [Lan?amento da vers?o 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+
+## Rali na Trilha da Mata Alta ? Entre poeira e chuva
+
+o **10,67 km de terra, sete saltos e 24 trechos que viram atoleiros na chuva**. Uma volta em ritmo moderado leva cerca de seis minutos.
 
 Em **Jogar → Rali → Configurar disputa**, escolha **Seco** ou **Chuva** e combine com **Dia** ou **Noite**. Para treinar, faça uma volta no seco e repita o percurso na chuva. Observe quanto antes você precisa frear para fazer a mesma curva.
 
@@ -329,7 +333,7 @@ Em **Garagem → Manutenção**, confira a vida útil das peças e o nível dos 
 
 - Na puxada, freie com **S** ou **Frear**. Com os rolos parados, segure freio e acelerador para ouvir o corte em 8.000 rpm.
 - Água comum custa 5 moedas e exige mais paradas. O aditivo custa 25. A junta desgastada acelera a perda de fluido e os anéis gastos produzem fumaça e aumentam o consumo de óleo.
-- Chame os boxes com **B** ou pelo celular. A equipe troca os pneus, completa os fluidos e substitui filtros, velas, cabos, bomba e correia abaixo de 25%. O atendimento leva de 8 a 12 segundos.
+- Chame os boxes com **B** ou pelo celular. A equipe instala pneus novos e restaura **todos os itens repar?veis a 100%**, mesmo com pouco desgaste. Isso inclui ?leo, l?quido de arrefecimento, filtros de ar, ?leo e combust?vel, velas, cabos, bomba de ?gua e correia. O atendimento leva de 8 a 12 segundos.
 - Quebras de pistão, anéis, virabrequim, cabeçote ou junta levam o carro de volta à garagem e encerram a prova sem prêmio. Troque a peça na oficina antes de correr de novo.
 
 Em **Garagem → Dinamômetro**, escolha o câmbio e pressione **Iniciar puxada**. Segure **W** ou o botão **Acelerar** para girar os rolos. Solte para reduzir o giro. O tempo começa na primeira acelerada e registra o primeiro corte em sexta. Segure o acelerador para continuar no limitador e use **Parar** para encerrar. No manual, troque com os botões − e + ou as setas ↓ e ↑. Fora da puxada, arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro de série com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.

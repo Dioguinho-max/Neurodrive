@@ -1121,8 +1121,109 @@
       const t = clamp((time - start) / duration, 0, 1);
       return t * t * (3 - 2 * t);
     }
+    // Build the open body and the ninth crew member only on the first pit visit.
+    function createEngineService(model, crew, helper, helmet) {
+      const bay = new THREE.Group();
+      const hood = new THREE.Group();
+      model.group.add(bay);
+      hood.position.set(2.55, 4.61, 0);
+      hood.userData.pitHood = true;
+      bay.add(hood);
+      const panels = [];
+      const box = (parent, size, position, surface) => {
+        const mesh = addMesh(new THREE.BoxGeometry(...size), surface, parent, position);
+        if (surface === model.body.material) panels.push(mesh);
+        return mesh;
+      };
+      // Retain the wheel arches on both sides, leaving a real opening over the engine.
+      const side = new THREE.ExtrudeGeometry(bodyOutline, {depth:.65, bevelEnabled:false, curveSegments:16});
+      for (const z of [-3.95, 3.3]) panels.push(addMesh(side, model.body.material, bay, [0,3,z]));
+      const rear = new THREE.Shape();
+      rear.moveTo(-8,-1.6);
+      rear.absarc(-5,-1.35,archRadius,Math.PI+archAngle,-archAngle,true);
+      rear.lineTo(2.55,-1.6); rear.lineTo(2.55,1.6); rear.lineTo(-8,1.6); rear.closePath();
+      panels.push(addMesh(new THREE.ExtrudeGeometry(rear,{depth:6.6,bevelEnabled:false,curveSegments:16}),
+        model.body.material,bay,[0,3,-3.3]));
+      box(bay,[10.25,.04,1.2],[-2.575,4.62,0],model.playerStripe);
+      box(bay,[5.4,.25,6.6],[5.25,2.05,0],rubber);
+      box(bay,[.32,2.95,6.6],[7.84,2.95,0],model.body.material);
+      box(hood,[5.45,.17,6.6],[2.725,0,0],model.body.material);
+      box(hood,[5.15,.04,1.2],[2.575,.1,0],model.playerStripe);
+      box(hood,[4.7,.09,5.8],[2.7,-.12,0],rubber);
+      box(bay,[3.35,1.65,3.25],[4.9,3.05,0],alloy);
+      box(bay,[3.45,.38,2.2],[4.9,4,0],rubber);
+      for (let x=3.8;x<6.4;x+=.65) box(bay,[.28,.13,2.1],[x,4.24,0],alloy);
+      box(bay,[1.42,1.32,1.12],[6.35,3.22,-2.15],helmet);
+      const gold = material('#f3ab32');
+      addMesh(new THREE.CylinderGeometry(.36,.36,.2,12),gold,bay,[6.45,3.95,-2.15]);
+
+      // The jack occupies the centre. Approach the front from the camera side.
+      const person = helper.clone(true);
+      delete person.userData.tyreAssistant;
+      person.userData.engineMechanic = true;
+      person.remove(person.getObjectByName('wheel-tools'));
+      const uniform = helper.children[0].material;
+      person.traverse(part => { if(part.material === uniform) part.material = gold; });
+      person.rotation.y = Math.PI / 2;
+      person.scale.setScalar(1.24);
+      crew.add(person);
+      const sleeve = new THREE.CylinderGeometry(.23,.265,1,8);
+      const arms = [-1,1].map(sign => ({
+        sign, upper:addMesh(sleeve,gold,crew), lower:addMesh(sleeve,alloy,crew),
+        glove:addMesh(roundedBox(.48,.46,.44,.13),rubber,crew)
+      }));
+      const wrench = new THREE.Group();
+      arms[0].glove.add(wrench);
+      box(wrench,[.58,.12,.17],[-.22,-.09,0],alloy);
+      addMesh(new THREE.CylinderGeometry(.13,.13,.56,8),alloy,wrench,[-.45,-.32,0]);
+      return {bay,hood,panels,person,arms,wrench};
+    }
+
+    const shoulder = new THREE.Vector3(), elbow = new THREE.Vector3(), armDelta = new THREE.Vector3();
+    function poseArm(mesh, a, b) {
+      armDelta.subVectors(b,a);
+      mesh.scale.y = armDelta.length();
+      mesh.position.lerpVectors(a,b,.5);
+      mesh.quaternion.setFromUnitVectors(suspensionUp,armDelta.normalize());
+    }
+    function serviceEngine(team, time, lift) {
+      const {hood,person,arms} = team;
+      const approach = pitPhase(time,0,.45) * (1-pitPhase(time,7.55,.45));
+      const open = pitPhase(time,.43,.98) * (1-pitPhase(time,6.59,.98));
+      const work = pitPhase(time,1.45,.65) * (1-pitPhase(time,5.9,.65));
+      hood.rotation.z = open * 1.18;
+      team.wrench.visible = work > .85;
+      team.wrench.rotation.y = Math.sin(time*9)*.38;
+      person.position.set(11.7-approach*2.66,0,-2.05);
+      const reach = pitPhase(time,.08,.35) * (1-pitPhase(time,7.57,.35));
+      // Release the hood after the initial push and catch it again as it closes.
+      const push = Math.min(open*4,1);
+      const angle = .295*push;
+      const release = pitPhase(open,.25,.55);
+      person.rotation.order = 'ZXY';
+      person.rotation.z = .065*work;
+      for(const {sign,upper,lower,glove} of arms) {
+        shoulder.set(person.position.x-.24*work,3.72,person.position.z+.88*sign);
+        const stroke = Math.sin(time*9+sign)*work;
+        glove.position.set(
+          person.position.x-.55 + reach*(2.55+5.45*Math.cos(angle)-person.position.x+.55)+release*.42-work*1.36,
+          2.36 + reach*(4.58+5.45*Math.sin(angle)-2.36) - release*1.28 + lift + stroke*.08,
+          person.position.z+sign*(.65-.28*work));
+        elbow.lerpVectors(shoulder,glove.position,.5);
+        elbow.y -= .48; elbow.z += sign*.28;
+        poseArm(upper,shoulder,elbow);
+        poseArm(lower,elbow,glove.position);
+      }
+    }
     function updatePitCrew(model, active, time, lift, car) {
-      if (!active) { if (model.crew) model.crew.visible = false; return; }
+      if (!active) {
+        if (model.crew?.visible) {
+          model.crew.visible = model.serviceTeam.bay.visible = false;
+          model.serviceTeam.hood.rotation.z = 0;
+          model.body.visible = model.stripes[0].visible = true;
+        }
+        return;
+      }
       if (!model.crew) {
         const crew = new THREE.Object3D(); crew.userData.pitCrew = true; model.group.add(crew);
         const suit = material('#c92d42', { roughness: .82 }), helmet = material('#f5f2e3', { roughness: .28 }),
@@ -1144,7 +1245,7 @@
             addMesh(roundedBox(.6, .38, .95, .13), rubber, person, [leg * .4, .21, -side * .2]);
             addMesh(roundedBox(.48, .42, .9, .15), helmet, person, [leg * .76, 3, 0]);
           }
-          const arms = new THREE.Object3D(); person.add(arms); arms.position.y = 2.65;
+          const arms = new THREE.Object3D(); arms.name = 'wheel-tools'; person.add(arms); arms.position.y = 2.65;
           for (const arm of [-1, 1]) {
             const mesh = addMesh(roundedBox(.4, .46, 1.3, .16), suit, arms, [arm * .68, -.15, -side * .5]);
             mesh.rotation.x = side * 0.2;
@@ -1178,9 +1279,13 @@
         model.jack = addMesh(new THREE.BoxGeometry(0.6, 1, 0.6), alloy, crew, [8, 0.6, 0]);
         const handle = addMesh(new THREE.CylinderGeometry(0.13, 0.13, 4, 8), helmet, crew, [10.5, 1.5, 0]);
         handle.rotation.z = -0.6;
+        model.serviceTeam = createEngineService(model, crew, model.mechanics.find(m => m.side === 1).helper, helmet);
         model.crew = crew;
       }
       model.crew.visible = true; model.crew.position.y = -lift;
+      model.body.visible = model.stripes[0].visible = false;
+      model.serviceTeam.bay.visible = true;
+      serviceEngine(model.serviceTeam, time, lift);
       model.jack.scale.y = 0.7 + lift; model.jack.position.y = 0.6 + lift / 2;
       const phase = (start, duration) => pitPhase(time, start, duration);
       const arrival = phase(0, .8) * (1 - phase(7, 1));
@@ -1650,10 +1755,11 @@
         const along=Number.isFinite(car.pitTrackProgress)?car.pitTrackProgress:
           Math.max(track.pit.garage(Math.max(0,(car.id||1)-1)).distance,car.progress||0);
         const tangent=track.pointAt(along).angle;
-        const side=car.pitState==='service'?26:40;
-        const x=car.x+Math.cos(tangent)*12+Math.sin(tangent)*side;
-        const z=car.y+Math.sin(tangent)*12-Math.cos(tangent)*side;
-        camera.position.set(x,Math.max(track.heightAt(x,z)+5,track.heightAt(car.x,car.y)+8),z);
+        const servicing = car.pitState === 'service';
+        const side = servicing ? 23 : 40, forward = servicing ? 17 : 12;
+        const x=car.x+Math.cos(tangent)*forward+Math.sin(tangent)*side;
+        const z=car.y+Math.sin(tangent)*forward-Math.cos(tangent)*side;
+        camera.position.set(x,Math.max(track.heightAt(x,z)+5,track.heightAt(car.x,car.y)+(servicing?14:8)),z);
         camera.lookAt(car.x,track.heightAt(car.x,car.y)+3,car.y);
       } else if (mode === 'finish' && car && !car.pitExit) {
         const elapsed = Math.min(6, Math.max(0, (Date.now() - finishCameraAt) / 1000));
@@ -2313,6 +2419,7 @@
           const surface = customized ? model.playerPaint : original === leader ? leaderMaterial
             : car.alive ? bodyMaterials[index % 3] : crashedMaterial;
           model.body.material = surface;
+          if (service) for (const part of model.serviceTeam.panels) part.material = surface;
           model.roof.material = surface;
           model.group.children.filter((part) => part.userData.paint).forEach((part) => { part.material = surface; });
           model.frontWheels.forEach((wheel) => { wheel.rotation.y = -car.steering * 0.4; });

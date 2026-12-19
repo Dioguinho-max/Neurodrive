@@ -70,7 +70,7 @@
   function repair(car){
     const s=car.condition;
     if(!s)return;
-    for(const k of keys)if(!parts[k][4]&&(s[k]<25||k==='oil'||k==='coolant'))s[k]=100;
+    for (const key of keys) if (!parts[key][4]) s[key] = 100;
     car.temperature=82;update(car,0);
   }
   const english=()=>window.NeuroI18n?.language?.startsWith('en');
