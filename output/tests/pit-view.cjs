@@ -76,8 +76,19 @@ for (const config of host.NeuroTracks) {
   car.tyreCompound='wet';car.pitCompound='dry';car.pitTimer=222;now+=17;renderer.update(race.cars,car,false);
   assert(wheels.every(wheel=>bands(wheel).every(b=>b.material.color.getHexString()==='48db86')),'Wet-to-dry replacement also updates during service');
   if(config.id==='serra'){
+    let operator, nozzle;
+    const findFuel = part => {
+      if(part.userData.fuelMechanic) operator=part;
+      if(part.userData.fuelNozzle) nozzle=part;
+    };
+    crew.traverse(findFuel);
+    assert(!operator,'No refuelling during qualifying');
+    car.fuelLevel=.4;
+    renderer.update(race.cars,car,false);
+    crew.traverse(findFuel);
+    assert(operator && nozzle);
     const bodies=[];crew.traverse(part=>{if(part.userData.pitBody)bodies.push(part);});
-    assert.equal(bodies.length,18,'Check torso and helmet for all nine crew members');
+    assert.equal(bodies.length,20,'Check torso and helmet for all ten crew members');
     assert.equal(crew.children.filter(p=>p.userData.engineMechanic).length,1);
     let bonnet;
     model.traverse(p=>{if(p.userData.pitHood)bonnet=p;});
@@ -90,7 +101,14 @@ for (const config of host.NeuroTracks) {
       car.pitTimer=480-tick*3;now+=50;renderer.update(race.cars,car,false);
       scene.updateMatrixWorld(true);
       const inverse=crew.matrixWorld.clone().invert();
-      if(tick===0||tick===159)assert.equal(bonnet.rotation.z,0);
+      if(tick===0||tick===159){
+        assert.equal(bonnet.rotation.z,0);
+        assert(nozzle.position.z < -5);
+      }
+      if(tick>=30 && tick<=130){
+        assert(Math.abs(nozzle.position.z+4.04)<.01);
+        assert(Math.abs(nozzle.position.y+crew.position.y-4)<.01);
+      }
       const moving=crew.children.filter(part=>part.userData.raceWheel&&part.visible);
       for(const wheel of [...wheels.filter(w=>w.visible),...moving]){
         const box=relativeBox(wheel,inverse);

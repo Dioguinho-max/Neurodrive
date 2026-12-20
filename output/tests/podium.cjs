@@ -13,6 +13,7 @@ for (const config of host.NeuroTracks) {
 const track = host.createNeuroTrack(config.id);
 const renderer = host.createNeuroTrack3D(get, { track, racePresentation: true });
 const race = host.createNeuroRace(track), ranking = race.cars.slice(0, 3);
+['jump','spin','salute'].forEach((style,i)=>ranking[i].pilot={style,number:i+1,name:'Driver',suit:'#27c098',helmet:'#ffffff',visor:'#334477',sponsorName:'APEX'});
 const before = JSON.stringify(race.cars);
 renderer.setCeremony(ranking, 0); renderer.update(race.cars, race.cars[0], false, race.cars[0], true);
 const podium = scene.children.find(item => item.userData.mapPodium);

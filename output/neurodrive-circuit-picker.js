@@ -75,11 +75,11 @@
     if(rally) caption.textContent='Trilha da Mata Alta';
     caption.setAttribute('aria-label',photo.alt);if(!solo)host.querySelector('.online-circuit-title').textContent=window.NeuroI18n?.t(track.name)||track.name;
     prev.setAttribute('aria-label',en()?'Previous circuit':'Circuito anterior');next.setAttribute('aria-label',en()?'Next circuit':'Pr\u00f3ximo circuito');
-    prev.hidden=next.hidden=solo&&rally;
+    prev.hidden=next.hidden=selected.disabled||solo&&rally;
     prev.disabled=next.disabled=(solo&&rally)||options.length<2;
   }
   function move(direction){
-    if(solo && get("menu-mode").value==="rally")return;
+    if(selected.disabled||solo && get('menu-mode').value==='rally')return;
     slideDirection=direction;sync();const options=[...selected.options].filter(o=>!o.disabled&&!o.hidden),index=options.findIndex(o=>o.value===selected.value);
     if(!options.length)return;
     selected.value=options[(index+direction+options.length)%options.length].value;
@@ -91,14 +91,20 @@
   source.addEventListener('change',sync);
   document.addEventListener('change',e=>{if(e.target.id?.startsWith('championship-stage-'))sync();});
   if(solo){
-    for(const id of ['mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship','mode-shortcut-rally','mode-shortcut-survival','mode-shortcut-overtake','mode-shortcut-defense','mode-shortcut-challenges'])get(id)?.addEventListener('click',sync);
+    for(const id of ['mode-shortcut-journey','mode-shortcut-drag','mode-shortcut-endurance','mode-shortcut-race','mode-shortcut-drift','mode-shortcut-championship','mode-shortcut-rally','mode-shortcut-survival','mode-shortcut-overtake','mode-shortcut-defense','mode-shortcut-challenges'])get(id)?.addEventListener('click',sync);
     new MutationObserver(sync).observe(get('championship-setup'),{childList:true});
   }
+  if(!solo)get('online-mode')?.addEventListener('change',sync);
   // Quick lap presets remain synchronized with the native accessible selector.
   const laps=get(solo?'menu-laps':'online-laps');
   if(laps){const group=document.createElement('div');group.className='race-length-presets';group.setAttribute('role','group');laps.after(group);
     const buttons=[1,3,5].map(n=>{const b=document.createElement('button');b.type='button';b.className='btn';b.onclick=()=>{laps.value=String(n);laps.dispatchEvent(new Event('change',{bubbles:true}));};group.append(b);return [n,b];});
     const update=()=>{group.setAttribute('aria-label',en()?'Race length':'Dura\u00e7\u00e3o da corrida');for(const [n,b]of buttons){b.textContent=n+' '+(en()?(n===1?'lap':'laps'):(n===1?'volta':'voltas'));b.setAttribute('aria-pressed',String(laps.value===String(n)));b.disabled=![...laps.options].some(o=>!o.disabled&&o.value===String(n));}};
+    const refreshLength=()=>{
+      group.hidden=laps.disabled||[...laps.options].some(o=>o.value==='1'&&o.disabled);
+      update();
+    };
+    new MutationObserver(refreshLength).observe(laps,{subtree:true,attributes:true,attributeFilter:['disabled']});
     laps.addEventListener('change',update);window.addEventListener('neurodrive:language',update);update();
   }
   window.addEventListener('neurodrive:language',sync);sync();

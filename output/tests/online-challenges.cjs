@@ -15,16 +15,26 @@ const create=mod.exports.engine.createNeuroRace;mod.exports.engine.createNeuroRa
   }
   const a=await connect('a'),b=await connect('b');
   async function advance(n){for(let i=0;i<n;i++){timer();if(i%50===0)await new Promise(r=>setImmediate(r));}}
-  for(const mode of ['sprint','lap-challenge','drift-challenge','survival']){
-   const track=mode==='sprint'?'urbano':'serra';
+  for(const mode of ['drag','sprint','lap-challenge','drift-challenge','survival']){
+   const track=mode==='sprint'||mode==='drag'?'urbano':'serra';
    a.send({type:'create',mode,track,laps:3,weather:'rain',night:true});const lobby=await a.next(m=>m.type==='lobby'&&m.mode===mode&&!m.reset);assert.equal(lobby.mode,mode);assert.equal(lobby.weather,'dry');assert.equal(lobby.track,track);
    b.send({type:'join',code:lobby.code});await a.next(m=>m.type==='lobby'&&m.mode===mode&&m.code===lobby.code&&m.players.length===2);
    a.send({type:'ready',ready:true,vehicle:'drift'});b.send({type:'ready',ready:true});await a.next(m=>m.type==='lobby'&&m.mode===mode&&m.code===lobby.code&&m.players.every(p=>p.ready));
    a.send({type:'start'});const initial=await a.next(m=>m.type==='state'&&m.mode===mode&&m.stage==='race');assert(initial.cars.every(c=>c.night&&c.lights===2));assert.equal(initial.cars.length,mode==='survival'?6:2);if(mode==='survival'){assert.equal(initial.survival.next,45);assert.equal(initial.survival.remaining,6);}assert.equal(initial.cars[0].tuning.induction,'turbo');assert.equal(initial.cars[1].tuning.induction,'stock');assert(initial.cars.every(c=>c.sectorTiming),'Authoritative sector timing included in snapshots');
    a.send({type:'input',score:99999999,handbrake:true,lights:3});await new Promise(r=>setImmediate(r));
-   if(mode==='sprint'){await advance(185);assert.equal(current.cars[0].lights,3);assert.equal(current.cars[1].lights,2);current.cars.filter(c=>c.player).forEach((c,i)=>Object.assign(c,{done:true,finishTime:50+i,place:i+1}));await advance(6);}
+   if(mode==='drag'){
+    await advance(181);
+    for(const p of [a,b])p.send({type:'input',accelerate:true});
+    await new Promise(r=>setTimeout(r,20));
+    await advance(1100);
+   }
+   else if(mode==='sprint'){await advance(185);assert.equal(current.cars[0].lights,3);assert.equal(current.cars[1].lights,2);current.cars.filter(c=>c.player).forEach((c,i)=>Object.assign(c,{done:true,finishTime:50+i,place:i+1}));await advance(6);}
    else await advance(mode==='survival'?10200:7390);
    await advance(8);const result=await a.next(m=>m.type==='state'&&m.mode===mode&&m.phase==='finished'&&m.cars.every(c=>!c.rewardPending));assert.equal(result.sessionStandings.length,2);if(mode==='survival'){assert.equal(result.cars.filter(c=>c.eliminated).length,5);assert.equal(result.survival.remaining,1);assert.equal(awards,2);assert.equal(records,0);}assert(result.cars.every(c=>!c.rewardPending));
+   if(mode==='drag'){
+    assert(result.cars.every(c=>c.progress===1608&&c.finishTime>0&&c.reaction!=null));
+    assert.equal(result.cars[0].place,1);
+   }
    if(mode==='drift-challenge')assert(result.cars.every(c=>c.challengeScore===0),'Forged scores ignored');
    b.send({type:'rematch',track:'serra'});await b.next(m=>m.type==='error');
    a.send({type:'rematch',track:'serra'});const rematch=await a.next(m=>m.type==='lobby'&&m.mode===mode&&m.reset);assert.equal(rematch.code,lobby.code);assert.deepEqual(rematch.sessionStandings,result.sessionStandings);assert(rematch.players.every(p=>!p.ready));

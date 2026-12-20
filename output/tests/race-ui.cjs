@@ -19,7 +19,7 @@ const documentMock = {
   querySelectorAll: () => [],
   addEventListener(type, handler) { events[type] = handler; },
 };
-for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
+for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-replay.js', 'neurodrive-maintenance.js', 'neurodrive-race-engine.js', 'neurodrive-hud.js']) new Function('window', read(file))(host);
 new Function('window', 'document', 'requestAnimationFrame', 'Date', read('neurodrive-race.js'))(
   host, documentMock, (callback) => { frame = callback; }, { now: () => clock },
 );
@@ -107,10 +107,11 @@ assert(nodes['race-session'].textContent.includes('Corrida'));
 assert.equal(nodes['race-lap'].textContent, '1 / 5');
 assert.equal(nodes['race-laps'].disabled, true);
 assert.equal(nodes['race-results'].open, false);
+for (let i = 271; i < 477; i++) frame(i * 17);
 Object.assign(lastCars[0], { done: true, place: 2, finishTime: 100 });
 Object.assign(lastCars[1], { done: true, place: 1, finishTime: 90 });
 Object.assign(lastCars[2], { done: true, place: 3, finishTime: 110 });
-for (let i = 271; i < 520; i++) frame(i * 17);
+for (let i = 477; i < 520; i++) frame(i * 17);
 assert.equal(nodes['race-results'].open, false, 'Pódio aguarda a apresentação de chegada');
 assert.equal(nodes['race-finale'].hidden, false);
 nodes['finale-skip'].onclick();
@@ -119,6 +120,17 @@ assert.equal(nodes['race-podium'].hidden, false);
 assert.equal(nodes['race-results-table'].hidden, true);
 assert.equal((nodes['race-podium'].innerHTML.match(/class="podium-place"/g) || []).length, 3);
 assert(nodes['race-podium'].innerHTML.includes('1:30.00'));
+assert.equal(nodes['watch-replay'].hidden,false);
+nodes['watch-replay'].onclick();
+assert.equal(nodes['race-results'].open,false);
+nodes['replay-speed'].onclick();
+nodes['replay-camera'].onclick();
+nodes['replay-pause'].onclick();
+nodes['replay-seek'].oninput({target:{value:'0.15'}});
+frame(519*17);
+assert.equal(lastCars[0].broadcast,2);
+nodes['replay-back'].onclick();
+assert.equal(nodes['race-results'].open,true);
 nodes['race-results-continue'].onclick();
 assert.equal(nodes['race-results-table'].hidden, false);
 assert.equal(nodes['race-podium'].hidden, true);

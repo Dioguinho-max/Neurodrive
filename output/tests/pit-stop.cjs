@@ -13,7 +13,7 @@ for (const config of host.NeuroTracks) {
     const car = race.cars[ai ? 1 : 0];
     race.cars.forEach(other => { if (other !== car && other.id !== 1) other.done = true; });
     if (ai) Object.assign(race.cars[0], track.pointAt(1500));
-    Object.assign(car, track.pointAt(21), { speed: 1, tyreLife: .35,
+    Object.assign(car, track.pointAt(21), { speed: 1, tyreLife: .35, fuelLevel:.24, brakeWear:.3, brakeHeat:.75,
       progress: track.length * 2 + 21, completedLaps: 2, checkpoint: 24 });
     if (!ai) {
       assert(race.requestPit(car.id));
@@ -33,6 +33,14 @@ for (const config of host.NeuroTracks) {
       }
       if (before.state === 'service') {
         serviceTicks++;
+        if(serviceTicks===60)assert.equal(car.fuelLevel,.24);
+        if(serviceTicks===240)assert(Math.abs(car.fuelLevel-.62)<.001);
+        if(serviceTicks===400)assert.equal(car.fuelLevel,1);
+        if(car.pitState==='exit'){
+          assert.equal(car.fuelLevel,1);
+          assert.equal(car.brakeWear,0);
+          assert.equal(car.brakeHeat,0);
+        }
         assert.equal(car.speed, 0);
         assert.equal(car.x, before.x);
         assert.equal(car.y, before.y);

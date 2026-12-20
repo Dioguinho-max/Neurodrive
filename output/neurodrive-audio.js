@@ -42,7 +42,7 @@
     }
 
     function updateInduction(car, now) {
-      const type = car.tuning?.induction, turbo = type === 'turbo';
+      const type = car.tuning?.induction, turbo = ['turbo','turbo-small','turbo-large'].includes(type);
       if (!turbo && type !== 'supercharger') {
         if (induction) muteInduction(now);
         return;
@@ -274,6 +274,19 @@
       master.gain.setTargetAtTime(0, now, 0.015);
     }
 
+    let cheerGain;
+    function updateCrowd(car,now){
+      if(!cheerGain&&car.crowd>0){
+        const noise=context.createBuffer(1,context.sampleRate*2,context.sampleRate);
+        const data=noise.getChannelData(0);
+        for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.76+.16*Math.sin(4*Math.PI*i/context.sampleRate));
+        const source=context.createBufferSource(),filter=context.createBiquadFilter();
+        filter.type='bandpass';filter.frequency.value=680;filter.Q.value=1.55;
+        source.buffer=noise;source.loop=true;cheerGain=context.createGain();cheerGain.gain.value=0;
+        source.connect(filter);filter.connect(cheerGain);cheerGain.connect(master);source.start();
+      }
+      if(cheerGain)cheerGain.gain.setTargetAtTime((car.crowd||0)*.07,now,.18);
+    }
     function updateRain(car, now) {
       const intensity = Math.max(0, Math.min(1, Number(car.rainIntensity) || 0));
       if (!rainSource && intensity > 0) {
@@ -354,6 +367,7 @@
       master.gain.setTargetAtTime(volume * (window.NeuroRadioSpeaking ? .72 : 1), now, 0.08);
       playLanding(car.rally, now);
       updateRain(car, now);
+      updateCrowd(car,now);
       updateInduction(car,now);
       const combustionFrequency = car.rpm / 60 * 2;
       low.frequency.setTargetAtTime(car.rpm / 60, now, 0.035);

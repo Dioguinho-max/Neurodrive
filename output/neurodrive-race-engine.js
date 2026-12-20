@@ -8,10 +8,34 @@
     command.brake || analog(command.braking) > 0 ? -(command.brake ? 1 : analog(command.braking)) : command.accelerate ? 1 : analog(command.throttle),
   ];
   const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
+  // Shared world coordinates keep the visible pools and wheel contact in sync.
+  const poolCache = new WeakMap();
+  window.neuroPuddles = track => {
+    if (!poolCache.has(track)) {
+      const pools = [];
+      for (let d = 510, i = 0; d < track.length - 200; d += 790, i++) {
+        const p = track.pointAt(d, (i % 2 ? -1 : 1) * track.halfWidth * .32);
+        pools.push({...p, cos:Math.cos(p.angle), sin:Math.sin(p.angle)});
+      }
+      poolCache.set(track, pools);
+    }
+    return poolCache.get(track);
+  };
+  function roadWater(track, car) {
+    if (!(car.wetness > .55) || car.speed < 1.3 || car.rally?.air) return 0;
+    for (const p of window.neuroPuddles(track)) {
+      const x=car.x-p.x, y=car.y-p.y;
+      if (Math.abs(x)>38 || Math.abs(y)>38) continue;
+      const depth=1-((x*p.cos+y*p.sin)/34)**2-((y*p.cos-x*p.sin)/13)**2;
+      if (depth>0) return depth * (car.wetness-.55)/.45 * clamp((car.speed-1.3)/1.5,0,1)
+        * (car.tyreCompound==='wet'?.31:.62);
+    }
+    return 0;
+  }
   const weatherGripFactor = car => {
     const wet = clamp(car.wetness || 0, 0, 1);
     // A primeira umidade pouco afeta o slick; a perda cresce com o acúmulo de água.
-    return car.tyreCompound === 'wet' ? .88 - wet * .10 : 1 - .72 * wet * wet;
+    return (1-(car.aquaplane||0)) * (car.tyreCompound === 'wet' ? .88 - wet * .10 : 1 - .72 * wet * wet);
   };
   const tyreGripFactor = car => {
     const wear = !car.tyreWearEnabled ? 1 : car.tyreBurst ? .16 : 1 - .5 * Math.pow(1 - clamp(car.tyreLife ?? 1, 0, 1), 1.7);
@@ -102,12 +126,21 @@
     }
     const drag = 0.0015 + 0.0006 * (car.speed / 3.2) ** 2 * (1-.65*car.slipstream);
     car.brake += clamp(Math.max(0, -pedal) - car.brake, -0.08, 0.045);
+    const vented=car.tuning?.brakes==='vented';
+    const heat=car.brake * Math.abs(car.speed) * (vented?.00165:.0021);
+    const cooling=(.0006+.00022*Math.abs(car.speed))*(vented?1.45:1)*(1+.6*(car.wetness||0));
+    car.brakeHeat=clamp((car.brakeHeat||0)+heat-cooling,0,1);
+    car.brakeWear=clamp((car.brakeWear||0)+heat*(.012+.03*car.brakeHeat),0,1);
+    const fade=1-.35*clamp((car.brakeHeat-.63)/.37,0,1)-.18*car.brakeWear;
     const traction = weatherGripFactor(car);
     const boostForce=window.NeuroTuning?.force(car,pedal)||1;
-    const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake
+    const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake * fade
       : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * (car.rally ? (car.rally.short && car.gear<6 ? 1.48 : 1.24) : 1) * (car.rally ? 1+(spec.speed-vehicles[vehicleId(car.vehicle)].speed)/205 : 1) * boostForce * (car.enginePower??1)
         * (car.player ? 1 : 1 + ((car.aiPower || 1) - 1) * (1 - .8 * clamp(car.wetness || 0, 0, 1)));
-    car.speed = clamp(car.speed + force - drag, 0, maximumSpeed);
+    const massFactor=car.fuelLevel==null?1:1-.025*car.fuelLevel;
+    // Reserve mode leaves enough propulsion to reach pit entry.
+    const reserve=car.fuelLevel===0&&force>0?clamp((1.25-car.speed)*3,.13,1):1;
+    car.speed = clamp(car.speed + force*massFactor*reserve - drag, 0, maximumSpeed);
     const targetRpm = clamp(900 + car.speed * 54 / (gearLimits[car.gear - 1]*ratio) * (REV_LIMIT - 900), 900, REV_LIMIT);
     // Embreagem acopla gradualmente após a largada, sem trocar marchas parado.
     if (car.launchTicks > 0) { car.launchTicks--; car.rpm += (targetRpm - car.rpm) * 0.16; }
@@ -164,6 +197,7 @@
   };
 
   function advanceCar(track, car, steering, pedal, maximumSpeed, allowReverse = true, handbrake = false) {
+    car.aquaplane=Math.max(roadWater(track,car),(car.aquaplane||0)-.018);
     car.impact = (car.impact || 0) * 0.86;
     if (car.driftMode) {
       const demand = handbrake ? 1 : 0;
@@ -204,8 +238,11 @@
     const lateralDemand = Math.abs(requestedYaw * car.speed) * 900;
     // Margem arcade no asfalto: curvas suaves e médias são mais tolerantes.
     const tyreGrip = tyreGripFactor(car);
-    const grip = (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
-    const brakeLoad = Math.min(0.6, car.brake * 0.6);
+    const pressure=car.tuning?.pressure, stiffness=car.tuning?.stiffness;
+    const uneven=car.offRoad||car.rally;
+    const suspension=stiffness==='stiffness2'?(uneven?.94:1.035):stiffness==='stiffness0'?(uneven?1.06:.98):1;
+    const grip = suspension * (pressure==='pressure0'?1.035:pressure==='pressure2'?.97:1) * (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
+    const brakeLoad = Math.min(0.6, car.brake * (car.tuning?.balance==='balance2'?.71:car.tuning?.balance==='balance0'?.51:.6));
     const lateralGrip = grip * Math.sqrt(1 - brakeLoad * brakeLoad);
     car.gripUsage = lateralDemand / lateralGrip;
     car.sliding = !car.rally?.air && car.gripUsage > (car.rally ? 1.6 : 1.15) && car.speed > 0.4;
@@ -243,6 +280,9 @@
       yaw+=r.slip-previous+(r.pull||0);
       car.sliding = Math.abs(r.slip)>.11 || (r.surface==='bog' && car.sliding);
     }
+    // Rearward bias allows more rotation under trail braking.
+    if(car.tuning?.balance==='balance0')car.angle+=yaw*.14*car.brake;
+    if(car.tuning?.balance==='balance2')car.angle-=yaw*.09*car.brake;
     car.angle = wrap(car.angle + yaw);
     if (car.tyreBurst) {
       // Desvio previsível pela distância, compartilhado pelo servidor e pela previsão local.
@@ -258,7 +298,7 @@
     if (car.offRoad && !car.rally?.air) car.speed = Math.sign(car.speed) * Math.max(0, Math.abs(car.speed) - .0009 - Math.abs(car.speed) * .00034);
     if (car.tyreWearEnabled) {
       car.tyreDistance = (car.tyreDistance || 0) + Math.abs(car.speed);
-      car.tyreLife = Math.max(0, (car.tyreLife ?? 1) - Math.abs(car.speed) / track.length * (car.tyreWearRate ?? .28)
+      car.tyreLife = Math.max(0, (car.tyreLife ?? 1) - Math.abs(car.speed) / track.length * (car.tyreWearRate ?? .28) * (pressure==='pressure0'?1.14:pressure==='pressure2'?.89:1)
         * (1 + Math.min(1, Math.max(0, car.gripUsage - 1)) * .55 + car.brake * .18 + Number(car.offRoad) * .2)
         * (car.tyreCompound === 'wet' ? 1 + .4 * (1 - (car.wetness || 0)) : 1));
       if (car.tyreLife <= 0 && !car.tyreBurst) {
@@ -334,7 +374,7 @@
   // Visual prediction uses the same drivetrain, grip and wall response as the server.
   // Lap progress, collisions between cars and rewards remain server-authoritative.
   window.predictNeuroCar = (track, car, command) => {
-    if (car.done || car.pitState || car.pitExit) return;
+    if (car.done || car.pitState || car.pitExit || car.drag) return;
     const shift = command.shiftUp ? 1 : command.shiftDown ? -1 : 0;
     if (car.manual && shift && shift !== (car.lastShift || 0) && !car.shiftTicks && !car.cooldown) {
       const gear = clamp(car.gear + shift, 0, 6);
@@ -544,7 +584,15 @@
     };}};
   }
 
+  window.neuroDragLabel=(car,time)=>{
+    const en=window.NeuroI18n?.language?.startsWith('en');
+    const reaction=car.early?(en?'Early +0.5 s':'Queimada +0,5 s'):car.reaction==null?(en?'GO!':'VAI!'):(en?'Reaction ':'Reação ')+car.reaction.toFixed(3)+' s';
+    const shift=!car.done&&car.shiftFlash>time?(en?'Perfect!':'Perfeita!'):car.manual&&car.rpm>=7200&&car.rpm<7980?(en?'SHIFT!':'TROQUE!'):car.perfectShifts+(en?' perfect shifts':' trocas perfeitas');
+    return Math.floor(car.progress/4)+' m · '+reaction+(car.manual?' · '+shift:'')+(car.trapSpeed?' · '+car.trapSpeed+' km/h':'');
+  };
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
+    const drag=options.mode==='drag';
+    const endurance=options.endurance===true && options.session!=='qualifying';
     const survival=options.mode==='survival'?{next:45,interval:30,grace:15,remaining:6,last:null}:null;
     const overtake = options.mode === 'overtake' && !options.online ? {limit:90,target:3,success:false,invalid:false} : null;
     const defense = options.mode === 'defense' && !options.online
@@ -570,6 +618,9 @@
     // A normal stint consumes about 70%, preserving a margin for reaching pit entry.
     const plannedStops = laps < 5 ? 0 : laps < 10 ? 1 : 2 + Math.floor((laps - 10) / 10);
     const stintLaps = Math.ceil(laps / (plannedStops + 1));
+    // A full tank includes a reserve for detours and laps behind the safety car.
+    const fuelEnabled=!drag&&!qualifying&&!rally&&!survival&&!timedChallenge&&!drift;
+    const tankLaps=Math.max(3,stintLaps)*1.35;
     const tyreWearRate = (qualifying ? .06 : laps < 5 ? .08 : .70 / (stintLaps * 1.08))
       * ({ reduced:.6, normal:1, intense:1.5 }[options.tyreWear] || 1);
     const startDistance = 0;
@@ -619,6 +670,7 @@
         pitExit: pitStart, pitWait: id * 120, pitNode: 1,
         throttle: 0, brake: 0, manual: human && options.transmission === 'manual', limiter: false, cutTicks: 0, launchTicks: 0,
         gripUsage: 0, sliding: false, offRoad: false, bodyRoll: 0,
+        fuelLevel:fuelEnabled?1:undefined,
         progress: distance - startDistance, checkpoint: 0,
         finishTime: null, place: null, cooldown: 0, stalled: 0, wallContact: false, wallCooldown: 0,
         tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !rally && (rallyStage || !survival && !timedChallenge && !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5)), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
@@ -630,10 +682,42 @@
       };
     });
 
+    if(drag){
+      cars.length=options.online?options.humans.length:2;
+      cars.forEach((car,i)=>{
+        const lane=(i-(cars.length-1)/2)*16;
+        Object.assign(car,{x:-810,y:-650+lane,angle:0,progress:0,tyreWearEnabled:false,
+          aiPower:car.player?1:({easy:.88,normal:1,hard:1.07}[difficulty]||1),drag:true,reaction:null,perfectShifts:0,shiftFlash:0,early:false});
+      });
+    }
+    function dragStep(input){
+      for(const car of cars){
+        if(car.done||car.disconnected)continue;
+        const cmd=options.online?input[car.id]||{}:input;
+        let pedal=car.player?playerCommand(cmd)[1]:elapsed>=({easy:.58,normal:.31,hard:.13}[difficulty]||.31)?1:0;
+        if(car.early&&elapsed<.5)pedal=0;
+        if(car.reaction===null && pedal>.1)car.reaction=elapsed;
+        car.activations=[car.inputs,[],[0,pedal]];
+        updatePowertrain(car,pedal,MAX_RACE_SPEED,false);
+        car.progress+=car.speed;
+        if(car.progress>=1608){
+          car.trapSpeed=Math.round(car.speed*54);
+          car.finishTime=elapsed-(car.progress-1608)/(car.speed*60);
+          car.progress=1608;car.done=true;car.completedLaps=1;
+        }
+        car.x=-810+car.progress;
+      }
+      const ranked=standings();
+      ranked.forEach((c,i)=>{if(c.finishTime!=null)c.place=i+1;});
+      if(elapsed>=45||cars.every(c=>c.done||c.disconnected)){
+        for(const c of cars){c.done=true;c.speed=0;c.rpm=900;}
+        phase='finished';
+      }
+    }
     if(options.maintenance&&!qualifying&&!timedChallenge&&!survival&&!drift&&!options.online)
       window.NeuroMaintenance?.attach(cars[0],options.maintenance);
 
-    const drivingReview = drift ? null : window.createNeuroDrivingReview(cars, qualifying);
+    const drivingReview = drift || drag ? null : window.createNeuroDrivingReview(cars, qualifying);
 
     function sensors(car) {
       return [-1.2, -0.6, 0, 0.6, 1.2].map((offset) => {
@@ -799,9 +883,9 @@
     }
 
     function requestPit(id, compound) {
-      if (drift) return false;
+      if (drift||drag) return false;
       const car = cars.find((candidate) => candidate.id === id);
-      if ((rallyStage && qualifying) || !car || (!car.tyreWearEnabled&&!car.condition) || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
+      if ((rallyStage && qualifying) || !car || (!car.tyreWearEnabled&&!car.condition&&!(car.fuelLevel<.28)) || car.done || car.pitState || car.cooldown || phase !== 'racing') return false;
       if (compound !== undefined && !['dry', 'wet'].includes(compound)) return false;
       car.pitCompound = compound || car.tyreCompound || 'dry';
       car.pitRequested = !car.pitRequested;
@@ -836,10 +920,19 @@
       car.activations = [car.inputs, [], [0, 0]];
       if (car.pitState === 'service') {
         car.speed = 0;
-        if (--car.pitTimer <= 0) {
+        car.pitTimer--;
+        if (fuelEnabled && Number.isFinite(journey?.startFuel)) {
+          // Same eight-unit timeline as the crew, scaled for longer repairs.
+          const time = 8 * (1 - car.pitTimer / car.pitDuration);
+          const filled = clamp((time - 1.5) / 5, 0, 1);
+          car.fuelLevel = journey.startFuel + (1 - journey.startFuel) * filled;
+        }
+        if (car.pitTimer <= 0) {
           car.tyreLife = 1; car.tyreBurst = false; car.burstWheel = -1; car.tyreDistance = 0;
           car.tyreCompound = car.pitCompound || 'dry';
           if(car.condition)window.NeuroMaintenance.repair(car);
+          car.brakeHeat=car.brakeWear=0;
+          if (fuelEnabled) car.fuelLevel = 1;
           if (car.damage) delete car.damage;
           car.pitStops++; car.pitState = 'exit'; journey.node++;
         }
@@ -875,6 +968,7 @@
         if (car.pitState === 'entry' && journey.node === journey.stop) {
           car.pitState = 'service';
           car.pitDuration=480+(car.engineFault?240:car.temperature>=100?120:0);
+          journey.startFuel = car.fuelLevel;
           car.pitTimer=car.pitDuration; car.speed = 0;
           car.angle = pointAt(p.s).angle;
           break;
@@ -905,6 +999,8 @@
     }
 
     function standings() {
+      if(drag)return [...cars].sort((a,b)=>Number(!!a.disconnected)-Number(!!b.disconnected)||
+        (a.finishTime??Infinity)-(b.finishTime??Infinity)||b.progress-a.progress||a.id-b.id);
       if(survival)return [...cars].sort((a,b)=>Number(!!a.eliminated)-Number(!!b.eliminated)||(a.eliminated?(a.place||99)-(b.place||99):b.progress-a.progress)||a.id-b.id);
       if (qualifying) return [...cars].sort((a, b) =>
         (a.bestLap ?? Infinity) - (b.bestLap ?? Infinity) || a.id - b.id);
@@ -928,7 +1024,11 @@
         ? ease((elapsed - 35) / 25) * (1 - ease((elapsed - 140) / 30)) : 0;
       // Água leva um minuto de chuva forte para acumular e dois para evaporar.
       wetness = clamp(wetness + rainIntensity / 3600 - (1 - rainIntensity) / 7200, 0, 1);
-      for (const car of cars) { car.wetness = wetness; car.rainIntensity = rainIntensity; car.weatherMode = weatherMode; }
+      // Storm fronts run on the simulation clock, including online and replays.
+      const storm=rainIntensity*ease((elapsed%86-12)/12)*(1-ease((elapsed%86-48)/15));
+      const pulse=elapsed%86;
+      const flash=storm*Math.max(0,1-Math.abs(pulse-29)/.32,1-Math.abs(pulse-46)/.24);
+      for (const car of cars) { car.storm=storm; car.lightning=flash; car.wetness = wetness; car.rainIntensity = rainIntensity; car.weatherMode = weatherMode; }
       for (const player of cars.filter((car) => car.player)) {
       const command = options.online ? input[player.id] || {} : input;
       const shift = command.shiftUp ? 1 : command.shiftDown ? -1 : 0;
@@ -937,8 +1037,11 @@
         const gear = clamp(player.gear + shift, 0, 6);
         // Bloqueia reduções que ultrapassariam o corte do motor.
         if (gear !== player.gear && (gear === 0 || player.gear === 0 ? Math.abs(player.speed) < .02 : shift > 0 || player.speed * 54 <= gearLimits[gear - 1]*vehicle(player).speed/205)) {
+          if(drag&&shift<0){previousShifts.set(player.id,shift);continue;}
+          const perfect=drag&&player.rpm>=7200&&player.rpm<7980;
+          if(perfect){player.perfectShifts++;player.shiftFlash=elapsed+.65;}
           player.gear = gear;
-          player.shiftTicks = 14;
+          player.shiftTicks = perfect?3:14;
           player.cutTicks = 0;
         }
       }
@@ -949,6 +1052,7 @@
         for (const car of cars) {
           const command = options.online ? input[car.id] || {} : input;
           car.throttle = car.player ? Math.max(0, playerCommand(command)[1]) : 0.65;
+          if(drag&&car.player&&car.throttle>.1)car.early=true;
           const target = car.throttle ? 900 + car.throttle * (REV_LIMIT - 900) : 900;
           car.rpm += clamp(target - car.rpm, -95, 125);
           car.limiter = car.rpm >= REV_LIMIT - 20;
@@ -961,6 +1065,17 @@
         return;
       }
       elapsed += 1 / 60;
+      if(drag){dragStep(input);return;}
+      if(endurance){
+        const progress=clamp(Math.max(...cars.map(c=>c.progress))/(track.length*laps),0,1);
+        const darkness=.5-.5*Math.cos(progress*Math.PI*2);
+        for(const car of cars){
+          car.darkness=darkness;
+          const night=darkness>.48;
+          if(car.night!==night)car.lights=night?2:0;
+          car.night=night;
+        }
+      }
       const safetyCommands=safety.before();
       for(const car of cars) car.draftTarget=window.neuroDraftTarget(car,cars);
       const before = cars.map((car) => ({ x: car.x, y: car.y, s: car.pitState ? car.pitTrackProgress : track.nearest(car.x, car.y).progress, pit: car.pitExit }));
@@ -977,7 +1092,8 @@
             ? (1 - car.tyreLife) / (car.tyreDistance / track.length) : tyreWearRate * 1.08;
           const reserve = car.driver.reserve ?? .08;
           const needsFreshTyres = car.tyreLife < .27 + reserve && remainingLaps * wearPerLap > car.tyreLife - reserve;
-          if (compound !== car.tyreCompound || car.tyreBurst || needsFreshTyres) {
+          const needsFuel=fuelEnabled&&car.fuelLevel<1.16/tankLaps&&remainingLaps>car.fuelLevel*tankLaps-.12;
+          if (compound !== car.tyreCompound || car.tyreBurst || needsFreshTyres || needsFuel) {
             car.pitRequested = true; car.pitCompound = compound;
           }
         }
@@ -995,6 +1111,12 @@
         advanceCar(track, car, steering, pedal, car.safetyControlled ? 120/54 : car.player ? MAX_RACE_SPEED : aiSpeed, !command.noReverse, command.handbrake);
         if(car.rally) window.NeuroRally.vertical(track,car);
         car.manual=manual;car.aiPower=power;
+        if(fuelEnabled){
+          const load=.73+.25*car.throttle+.09*car.rpm/8000;
+          car.fuelLevel=Math.max(0,car.fuelLevel-Math.abs(car.speed)*load/(track.length*tankLaps));
+        }
+        const lapDistance=Math.abs(car.progress%track.length);
+        car.crowd=Math.max(0,1-Math.min(lapDistance,track.length-lapDistance)/265);
         if(car.condition){
           window.NeuroMaintenance.update(car,Math.abs(car.speed)/track.length);
           if(car.engineFailure){
@@ -1164,13 +1286,13 @@
     }
 
     return {
-      cars, laps, rally, rallyStage, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake, defense, timedChallenge, survival,
+      cars, laps, drag, endurance, rally, rallyStage, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake, defense, timedChallenge, survival,
       safety, get safetyCar(){return safety.state;},
       setTransmission: (mode) => { cars[0].manual = mode === 'manual'; previousShifts.clear(); },
-      recoverCar: (id) => { const car = cars.find((item) => item.id === id); if (car) recover(car); },
+      recoverCar: (id) => { const car = cars.find((item) => item.id === id); if (car && !drag) recover(car); },
       gridOrder: () => standings().map((car) => car.id),
       endQualifying: () => { if (qualifying) phase = 'finished'; },
-      recoverPlayer: () => recover(cars[0]),
+      recoverPlayer: () => !drag && recover(cars[0]),
       get phase() { return phase; },
       get countdown() { return Math.ceil(countdown / 60); },
       get startLights() { return phase === 'countdown' ? Math.min(5, 1 + Math.floor((180 - countdown) / 36)) : 0; },

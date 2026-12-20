@@ -335,6 +335,7 @@
             || latest.stage === 'qualifying' && player.pitExit && !player.done;
           const startIntro = latest.stage === 'waiting' ? latest.waiting <= 8 && latest.waiting >= 7
             : safeIntro;
+          if (latest.mode==='drag' && introSession!==introKey){introSession=introKey;intro?.finish();get('online-lobby').close();}
           if (introSession !== introKey && startIntro && renderer && !document.hidden) {
             intro?.finish(); introSession = introKey; introPrevious = null;
             get('online-lobby').close();
@@ -345,7 +346,7 @@
           document.querySelectorAll('.race-shift').forEach((button) => { button.hidden = !player.manual; });
           get('online-ready').hidden = get('online-start').hidden = true;
           get('online-manual').disabled = true;
-          get('online-recover').disabled = latest.phase !== 'racing' || player.done || Boolean(player.cooldown || player.pitState);
+          get('online-recover').disabled = latest.mode==='drag' || latest.phase !== 'racing' || player.done || Boolean(player.cooldown || player.pitState);
           get('online-leave').textContent = latest.phase === 'finished' || player.done ? 'Voltar às salas' : 'Abandonar corrida';
           prediction ||= window.createOnlinePrediction(window.createNeuroTrack(trackId));
           prediction.receive(player, latest.phase, performance.now(), rtt);
@@ -353,7 +354,7 @@
           const ranking = window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.rank(latest.cars,latest.mode) : [...latest.cars].sort((a, b) => Number(Boolean(a.disconnected||a.engineFailure)) - Number(Boolean(b.disconnected||b.engineFailure)) || (qualifying
             ? (a.bestLap ?? Infinity) - (b.bestLap ?? Infinity) || a.id - b.id
             : (a.place || 99) - (b.place || 99) || b.progress - a.progress));
-          const nextRankingKey = JSON.stringify(ranking.map((car) => [car.id, car.name, car.disconnected, car.done, car.completedLaps, car.bestLap,car.challengeScore,car.challengeBest]));
+          const nextRankingKey = JSON.stringify(ranking.map((car) => [car.id, car.name, car.disconnected, car.done, car.completedLaps, car.bestLap,car.challengeScore,car.challengeBest,car.drag?Math.floor(car.progress/40):null,car.perfectShifts,car.reaction]));
           if (rankingKey !== nextRankingKey) {
           rankingKey = nextRankingKey;
           get('online-ranking').replaceChildren();
@@ -433,6 +434,9 @@
     if(!allowed && trackSelect.value==='rally')trackSelect.value='serra';
     syncRally();
     trackSelect.dispatchEvent?.(new Event('change'));
+    const drag=get('online-mode').value==='drag';
+    get('online-track').disabled=drag;
+    if(drag)get('online-track').value='urbano';
     const tournament = get('online-mode').value === 'tournament';
     get('online-cup-help').hidden = !tournament;
     get('online-championship-help').hidden = get('online-mode').value !== 'championship';
@@ -440,6 +444,8 @@
     const challenge=Boolean(window.NeuroChallenges?.names[get('online-mode').value]);
     get('online-survival-help').hidden=get('online-mode').value!=='survival';
     get('online-challenge-help').hidden=!challenge||get('online-mode').value==='survival';
+    get('online-drag-help').hidden=!drag;
+    if(drag)get('online-challenge-help').hidden=true;
     get('online-weather').disabled=challenge;
     get('online-laps').disabled = tournament||challenge;
     if(challenge){get('online-laps').value='1';get('online-weather').value='dry';}
@@ -527,7 +533,7 @@
   function draw() {
     recordNotice?.update();
     const now = performance.now();
-    sectorHUD?.(latest?.cars.find(c=>c.id===latest.self),latest?.cars||[],latest?.phase==='racing'&&latest.mode!=='drift-challenge'&&latest.mode!=='lap-challenge'&&!latest?.cars.find(c=>c.id===latest.self)?.done&&!get('online-lobby').open&&!intro?.active,now);
+    sectorHUD?.(latest?.cars.find(c=>c.id===latest.self),latest?.cars||[],latest?.phase==='racing'&&latest.mode!=='drift-challenge'&&latest.mode!=='lap-challenge'&&latest.mode!=='drag'&&!latest?.cars.find(c=>c.id===latest.self)?.done&&!get('online-lobby').open&&!intro?.active,now);
     feedback?.update(latest?.cars.find(c=>c.id===latest.self),latest?.cars||[],latest?.phase==='racing'&&!get('online-lobby').open&&!intro?.active,now);
     if(get('online-lobby').open || intro?.active)get('online-challenge-hud').hidden=true;
     if(now-lastHealth>=1000){
@@ -556,7 +562,7 @@
       }
       const cars = motion.sample(performance.now());
       const index = cars.findIndex((car) => car.id === latest.self);
-      const player = latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
+      const player = latest.mode==='drag'||latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
       cars[index] = player;
       window.updateNeuroSurvival?.(get,latest,latest.self,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null);
       const targets=spectatorTargets;

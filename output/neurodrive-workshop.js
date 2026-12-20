@@ -161,6 +161,20 @@
    nav.append(tab);categories.push({slot,panel:group,button:tab});
    const multi=slot==='rally'||slot==='handling';
    if(slot==='rally')tab.id='workshop-rally-tab';
+   if(slot==='handling'){
+    for(const [key,labels] of Object.entries(window.NeuroTuning.adjustments)){
+     const row=node('div','','workshop-categories');
+     group.append(node('h4',labels[0]),node('p',labels[4],'workshop-note'),row);
+     for(let i=0;i<3;i++){
+      const id=key+i,button=node('button',labels[i+1]);
+      button.type='button';button.disabled=!player||busy||equipped[key]===id;
+      button.setAttribute('aria-pressed',String(equipped[key]===id));
+      button.onclick=()=>buy('workshop',{part:id},'Acerto atualizado para a próxima disputa.');
+      row.append(button);
+     }
+    }
+    if(!player)group.append(node('p','Entre para usar'));
+   }
    const catalog=window.NeuroTuning.parts.filter(p=>multi
     ? p.price && (slot==='rally'?p.slot.startsWith('rally'):p.category==='handling')
     : p.slot===slot);

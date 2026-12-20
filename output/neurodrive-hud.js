@@ -97,7 +97,8 @@
     } else if (car.done && !car.disconnected && car.place) {
       markup(`<span class="finish-signal"><span class="chequered-flag" aria-hidden="true"></span> BANDEIRADA · ${Number(car.place)}º LUGAR</span>`);
     } else if (race.phase === 'racing' && race.elapsed < 1) {
-      banner.textContent = 'VAI!';
+      if(car.drag)markup('<span class="start-lights" aria-label="GO">'+ '<i class="start-light" style="background:#5dffa3;box-shadow:0 0 18px #58ffad"></i>'.repeat(5)+'</span>');
+      else banner.textContent = 'VAI!';
     }
   };
   window.createRaceHUD = (get) => {
@@ -123,10 +124,11 @@
         previous = label;
         text(value, percent);
         attr(node, 'aria-label', label);
-        attr(node, 'data-level', level < window.NeuroMaintenance.criticalLevel ? 'critical' : level < warning ? 'low' : 'normal');
+        attr(node, 'data-level', level < (window.NeuroMaintenance?.criticalLevel ?? 15) ? 'critical' : level < warning ? 'low' : 'normal');
       };
     }
     const oil = gauge('race-oil'), coolant = gauge('race-coolant');
+    const fuelNode=get('race-fuel'),fuelGauge=gauge('race-fuel');
     const fullLevels = window.NeuroMaintenance?.fluidLevels();
     function updateFluids(condition) {
       const available = Number.isFinite(condition?.oil) && Number.isFinite(condition?.coolant);
@@ -150,9 +152,14 @@
     };
     return (car, position, total, laps, elapsed, phase = 'racing') => {
     updateFluids(car.condition ?? car.fluidLevels ?? fullLevels);
+    if(fuelNode){
+      const active=Number.isFinite(car.fuelLevel);
+      if(fuelNode.hidden===active)fuelNode.hidden=!active;
+      if(active)fuelGauge(car.fuelLevel*100,28,window.NeuroI18n?.language?.startsWith('en')?'Fuel':'Combustível');
+    }
     const panel = get('race-pit-panel');
     if (panel) {
-      const hidden = Boolean((!car.tyreWearEnabled && !car.condition) || car.done || phase === 'finished');
+      const hidden = Boolean((!car.tyreWearEnabled && !car.condition && !(car.fuelLevel<.28)) || car.done || phase === 'finished');
       if (panel.hidden !== hidden) panel.hidden = hidden;
       attr(panel, 'data-pit-active', String(Boolean(car.pitState || car.pitRequested)));
       const life = Math.ceil((car.tyreLife ?? 1) * 100);
@@ -180,6 +187,9 @@
           (en?'Service + tires · ':'Revisão + pneus · ')+Math.ceil(car.pitTimer/60)+' s':window.NeuroMaintenance.status(car);
         attr(panel, 'data-engine-warning', String(!!car.engineFault));
       }else delete panel.dataset.engineWarning;
+      if(car.fuelLevel<.28 && !car.pitState && !car.pitRequested && !car.engineFault && !car.tyreBurst){
+        status=window.NeuroI18n?.language?.startsWith('en')?'Low fuel · pit to refuel':'Pouco combustível · reabasteça nos boxes';
+      }
       text(get('race-pit-status'), status);
       const button = get('race-pit-request');
       disabled(button, phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done));

@@ -63,13 +63,24 @@
               ctx.fillStyle = '#102536'; ctx.fillRect(0, 0, 512, 384);
               ctx.textAlign = 'center'; ctx.fillStyle = ['#ffd270', '#dce7f0', '#d29870'][index];
               ctx.font = 'bold 238px sans-serif'; ctx.fillText(String(index + 1), 256, 245);
-              ctx.fillStyle = '#eff8ff'; ctx.font = 'bold 37px sans-serif'; ctx.fillText(car.name || 'Piloto', 256, 325, 465);
+              ctx.fillStyle = '#eff8ff'; ctx.font = 'bold 37px sans-serif'; ctx.fillText(car.pilot?.name || car.name || 'Piloto', 256, 325, 465);
             });
             const label = mesh(new THREE.PlaneGeometry(3.95, height * .9), badge, scene, x, height / 2, 2.03);
             label.userData.podiumPlace = index + 1;
             const body = new THREE.Object3D(); body.position.set(x, height, 0); scene.add(body);
             const color = /^#[0-9a-f]{6}$/i.test(car.skin?.color || '') ? car.skin.color : ['#38be98', '#398dd1', '#dc4c66'][index];
-            const suit = surface(color), visor = surface('#11202e');
+            const look=car.pilot;
+            const suit = surface(look?.suit||color), visor = surface(look?.visor||'#11202e');
+            if(look){
+              const bib=printed(256,128,ctx=>{
+                ctx.fillStyle='#112333';ctx.fillRect(0,0,256,128);
+                ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 87px sans-serif';
+                ctx.fillText(String(look.number),128,83);
+                ctx.font='bold 26px sans-serif';ctx.fillStyle='#9cffe2';
+                ctx.fillText(look.sponsorName||'NEURO DRIVE',128,117,243);
+              });
+              mesh(new THREE.PlaneGeometry(1.04,.55),bib,body,0,2.35,.49);
+            }
             const torso = mesh(new THREE.CylinderGeometry(.75, .57, 1.55, 12), suit, body, 0, 2.35);
             torso.scale.z = .64;
             const belt = mesh(new THREE.CylinderGeometry(.6, .61, .16, 12), dark, body, 0, 1.64);
@@ -78,17 +89,19 @@
             mesh(new THREE.BoxGeometry(.055, 1.27, .035), dark, body, 0, 2.38, .465);
             mesh(new THREE.BoxGeometry(.3, .16, .035), white, body, -.3, 2.75, .45);
             mesh(new THREE.BoxGeometry(.22, .09, .04), medal, body, .3, 2.75, .45);
+            const legs=[];
             for (const side of [-1, 1]) {
-              const thigh = mesh(new THREE.CylinderGeometry(.29, .25, .7, 12), suit, body, side * .34, 1.25);
+              const leg=new THREE.Group();leg.position.y=1.6;body.add(leg);legs.push(leg);
+              const thigh = mesh(new THREE.CylinderGeometry(.29, .25, .7, 12), suit, leg, side * .34, -1.6+1.25);
               thigh.scale.z = 1.08;
-              mesh(new THREE.SphereGeometry(.25, 12, 8), suit, body, side * .34, .89);
-              mesh(new THREE.CylinderGeometry(.24, .2, .62, 12), suit, body, side * .34, .57);
-              const boot = mesh(new THREE.SphereGeometry(1, 12, 8), dark, body, side * .34, .19, .13);
+              mesh(new THREE.SphereGeometry(.25, 12, 8), suit, leg, side * .34, -1.6+.89);
+              mesh(new THREE.CylinderGeometry(.24, .2, .62, 12), suit, leg, side * .34, -1.6+.57);
+              const boot = mesh(new THREE.SphereGeometry(1, 12, 8), dark, leg, side * .34, -1.6+.19, .13);
               boot.scale.set(.28, .19, .46);
-              mesh(new THREE.BoxGeometry(.42, .07, .12), white, body, side * .34, .26, .43);
+              mesh(new THREE.BoxGeometry(.42, .07, .12), white, leg, side * .34, -1.6+.26, .43);
             }
             const helmet = new THREE.Group(); helmet.position.y = 3.86; body.add(helmet);
-            const shell = mesh(new THREE.SphereGeometry(.65, 24, 16), white, helmet);
+            const shell = mesh(new THREE.SphereGeometry(.65, 24, 16), look?surface(look.helmet):white, helmet);
             shell.scale.set(1, 1.08, .96);
             const glass = mesh(new THREE.SphereGeometry(.666, 24, 8, .25, Math.PI - .5, 1.13, .6), visor, helmet);
             glass.scale.copy(shell.scale);
@@ -118,7 +131,7 @@
             mesh(new THREE.CylinderGeometry(.13, .16, .5, 16), medal, cup, 0, -.15);
             mesh(new THREE.BoxGeometry(1.15, .2, .7), dark, cup, 0, -.48);
             for (const side of [-1, 1]) mesh(new THREE.TorusGeometry(.38, .075, 8, 20), medal, cup, side * .75, .5);
-            pilots.push({ body, arms, cup, helmet, delay: index * .25 });
+            pilots.push({ body, arms, cup, helmet, legs, height, style:look?.style, delay: index * .25 });
           }
 
     const up = new THREE.Vector3(0, 1, 0), wrist = new THREE.Vector3();
@@ -135,6 +148,15 @@
       update(time) {
         for (const pilot of pilots) {
           pilot.body.visible = time >= 5;
+          const entrance=Math.min(1,Math.max(0,(time-5)/1.1));
+          const walk=entrance*entrance*(3-2*entrance);
+          const stride=Math.sin(entrance*(pilot.style==='jump'?6:4)*Math.PI);
+          const entranceFlair=Math.sin(walk*Math.PI);
+          const landing=Math.min(1,Math.max(0,(walk-.45)/.55));
+          pilot.body.position.z=4.4*(1-walk);
+          pilot.body.position.y=pilot.height*landing+Math.sin(landing*Math.PI)*.75+Math.abs(stride)*.09;
+          pilot.legs[0].rotation.x=stride*.35;
+          pilot.legs[1].rotation.x=-stride*.35;
           const progress = Math.min(1, Math.max(0, time - 6 - pilot.delay) / 1.8);
           const lift = progress * progress * progress * (10 - 15 * progress + 6 * progress * progress);
           const celebration = Math.max(0, time - 7.8 - pilot.delay);
@@ -156,8 +178,21 @@
             arm.hand.position.copy(wrist);
             arm.hand.quaternion.copy(arm.forearm.quaternion);
           }
-          pilot.body.rotation.y = Math.sin(time * 1.1 + pilot.delay) * .035;
+          pilot.body.rotation.y = Math.sin(time * 1.1 + pilot.delay) * .035 + entranceFlair*(pilot.style==='spin'?.62:0);
           pilot.helmet.rotation.x = -.08 * lift + sway * .015;
+          const beat=Math.min(1,celebration/1.65);
+          const wave=Math.sin(beat*Math.PI);
+          if(pilot.style==='jump'){
+            const hop=Math.min(1,celebration/.82);
+            pilot.body.position.y+=4*hop*(1-hop)*1.12;
+            pilot.legs[0].rotation.x+=Math.sin(hop*Math.PI)*.44;
+            pilot.legs[1].rotation.x+=Math.sin(hop*Math.PI)*.26;
+          }
+          if(pilot.style==='spin')pilot.body.rotation.y+=2*Math.PI*beat*beat*(3-2*beat);
+          if(pilot.style==='salute'){
+            pilot.body.rotation.x=wave*.27+entranceFlair*.15;
+            pilot.helmet.rotation.x+=wave*.23;
+          }
         }
       },
       dispose() {

@@ -164,3 +164,11 @@
   .drive-fluids span { width:49%; height:22px; font-size:12px; gap:3px; }
   .drive-fluids svg { width:22px; height:18px; }
 }
+
+.drive-fluids span[hidden] {display:none}
+.drive-fluids:has(#race-fuel:not([hidden])) span {width:30%;gap:2px;font-variant-numeric:tabular-nums}
+@media (pointer:coarse),(max-width:900px),(max-height:520px){
+  .drive-fluids:has(#race-fuel:not([hidden])) {gap:2px}
+  .drive-fluids:has(#race-fuel:not([hidden])) span {width:33%;font-size:10px;gap:1px}
+  .drive-fluids:has(#race-fuel:not([hidden])) svg {width:15px;flex-shrink:1}
+}

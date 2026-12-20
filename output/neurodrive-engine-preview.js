@@ -57,8 +57,9 @@
   box(g,[1.7,.65,1.35],[5,3.2,2.2],dark);
   for(let x=4.35;x<5.8;x+=.22)box(g,[.08,.08,1.2],[x,3.57,2.2],metal);
   pipe(g,[[4.4,3.65,.7],[4.3,3.6,1.3],[4.5,3.35,1.7]],.25,dark);
-  g=part('turbo','induction');
-  mesh(g,new THREE.TorusGeometry(.53,.21,10,24),metal,[5.8,3.3,2.1]);
+  for(const [id,size] of [['turbo',1],['turbo-small',.75],['turbo-large',1.19]]){
+  g=part(id,'induction');
+  mesh(g,new THREE.TorusGeometry(.53*size,.21*size,10,24),metal,[5.8,3.3,2.1]);
   mesh(g,new THREE.CylinderGeometry(.3,.3,.5,16),dark,[5.8,3.3,2.1]).rotation.x=Math.PI/2;
   for(const x of [3.5,4.1,4.7,5.3])pipe(g,[[x,2.9,1.25],[x,2.7,1.7],[5.9,2.7,1.8]],.11,warm);
   pipe(g,[[5.8,3.3,2.1],[6.7,3.1,2.6],[7.4,2.45,2.5],[7.4,2.45,-2.4],[6,3.5,-2.4],[4.5,3.65,-.9]],.2,metal);
@@ -67,6 +68,7 @@
   pipe(g,[[5.8,3.3,2.2],[5.2,3.3,2.8],[4.5,3.3,2.8]],.22,blue);
   mesh(g,new THREE.CylinderGeometry(.24,.43,.7,16),warm,[4.15,3.3,2.8]).rotation.z=Math.PI/2;
   pipe(g,[[5.8,2.9,2],[6.2,2.5,2.3],[6.2,1.8,1.5],[1.8,1.8,1.5]],.15,warm);
+  }
   g=part('supercharger','induction');
   box(g,[2.3,.65,1.4],[4.7,4.25,0],metal);
   for(let x=3.7;x<5.9;x+=.25)box(g,[.1,.12,1.4],[x,4.62,0],blue);
@@ -79,8 +81,9 @@
    for(let z=1.65;z<2.6;z+=.2)box(g,[.6,.06,.06],[2.7,3.62,z],metal);
    pipe(g,[[2.8,3.1,1.5],[2.7,3,1],[3.5,3,1]],.07,dark);
   }
-  for(const [id,sport]of [['exhaust-stock',false],['exhaust-sport',true]]){
+  for(const [id,sport]of [['exhaust-stock',false],['exhaust-sport',true],['headers',true]]){
    g=part(id,'exhaust');
+   if(id==='headers')for(let i=0;i<4;i++)pipe(g,[[3.5+i*.6,2.8,1.25],[3.5+i*.6,2.4,2+i*.16],[2,1.25,1.5]],.13,warm);
    pipe(g,[[2,1.25,1.5],[-2,1.25,1.5],[-4,1.25,2.2],[-7.8,1.25,2.2]],sport?.23:.16,sport?metal:warm);
    box(g,[1.9,.6,1],[-5.8,1.25,2.2],sport?metal:dark);
    for(const z of sport?[1.9,2.5]:[2.2])mesh(g,new THREE.CylinderGeometry(sport?.25:.18,sport?.25:.18,.85,16),metal,[-8.05,1.25,z]).rotation.z=Math.PI/2;

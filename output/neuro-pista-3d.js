@@ -81,6 +81,24 @@
     const asphalt = material(rallyRoad ? '#ffffff' : '#555c65', { vertexColors:rallyRoad, map: asphaltMap, roughness: 0.96 });
     const dryAsphaltColor = asphalt.color.clone(), wetAsphaltColor = asphalt.color.clone().multiplyScalar(.6);
     const updateLighting=window.createNeuroLighting?.(THREE,scene,track,skyLight,sun,textures);
+    const pools=window.neuroPuddles?.(track)||[];
+    let puddles;
+    function showPuddles(wet) {
+      if (!pools.length) return;
+      if (!puddles && wet>.55) {
+        const surface=new THREE.MeshBasicMaterial({color:'#9ebbd1',transparent:true,depthWrite:false,side:THREE.DoubleSide});
+        puddles=new THREE.InstancedMesh(new THREE.CircleGeometry(1,18),surface,pools.length);
+        const obj=new THREE.Object3D();
+        pools.forEach((p,i)=>{
+          const h=(d)=>track.heightAt(p.x+d*p.cos,p.y+d*p.sin);
+          obj.position.set(p.x,h(0)+.24,p.y);
+          obj.rotation.set(-Math.PI/2,-p.angle,Math.atan2(h(20)-h(-20),40),'YZX');
+          obj.scale.set(34,13,1);obj.updateMatrix();puddles.setMatrixAt(i,obj.matrix);
+        });
+        scene.add(puddles);
+      }
+      if(puddles){puddles.visible=wet>.55;puddles.material.opacity=Math.max(0,wet-.55)*.65;}
+    }
     const drySkyColor = scene.background.clone(), rainySkyColor = new THREE.Color('#627789');
     let environmentMap = null;
     function getEnvironment() {
@@ -673,6 +691,43 @@
     });
 
     // Instalações próximas à largada, fora da faixa de corrida e das barreiras.
+    const fans=[],flags=[];
+    let crowdArms, lastCheer=-1;
+    let strip;
+    function dragStrip(count){
+      strip=new THREE.Group();scene.add(strip);
+      const tile=new THREE.BoxGeometry(1,1,1);
+      const stripe=new THREE.MeshBasicMaterial({color:'#f6fbff'});
+      const black=new THREE.MeshBasicMaterial({color:'#0d1824'});
+      const stamp=new THREE.InstancedMesh(tile,stripe,64);
+      const pen=new THREE.Object3D();
+      for(let i=0;i<64;i++){
+        const x=798+((i%2)-.5)*3,z=-650+(Math.floor(i/2)-15.5)*3;
+        pen.position.set(x,track.heightAt(x,z)+.26,z);pen.scale.set(3,.12,3);
+        pen.updateMatrix();stamp.setMatrixAt(i,pen.matrix);
+        stamp.setColorAt(i,(i+Math.floor(i/2))%2?stripe.color:black.color);
+      }
+      strip.add(stamp);
+      for(const x of [-810,798]){
+        for(const side of [-1,1]){
+          const z=-650+side*50;
+          const pillar=addMesh(tile,black,strip,[x,track.heightAt(x,z)+12,z]);
+          pillar.scale.set(2,25,2);
+        }
+        const gantry=addMesh(tile,black,strip,[x,track.heightAt(x,-650)+24,-650]);
+        gantry.scale.set(3,4,102);
+        const band=addMesh(tile,stripe,strip,[x-1.6,gantry.position.y,-650]);
+        band.scale.set(.2,1,95);
+      }
+      const lanes=new THREE.InstancedMesh(tile,stripe,(count-1)*80);
+      let n=0;
+      for(let i=1;i<count;i++)for(let j=0;j<80;j++){
+        const x=-800+j*20,z=-650+(i-count/2)*16;
+        pen.position.set(x,track.heightAt(x,z)+.2,z);pen.scale.set(10,.07,.35);
+        pen.updateMatrix();lanes.setMatrixAt(n++,pen.matrix);
+      }
+      strip.add(lanes);
+    }
     const grandstandDetails = new THREE.Object3D();
     const pitRoofs = [];
     const pitEngineers = [];
@@ -794,13 +849,27 @@
           buildingPart(distance, across, 4.6 + row * 4, [60, 1.2, 3], seatPaint[row % 3]);
           for (let seat = 0; seat < 12; seat++) {
             if ((seat + row) % 4 === 0) continue;
-            buildingPart(distance - 27 + seat * 5, across, 6 + row * 4, [1.5, 2.5, 1.5], seatPaint[(seat + row) % 3], grandstandDetails);
+            const d=distance-27+seat*5,h=6+row*4;
+            const body=buildingPart(d,across,h,[1.65,2.5,1.5],seatPaint[(seat+row)%3],grandstandDetails);
+            buildingPart(d,across,h+1.85,[1.2,1.2,1.2],concrete,grandstandDetails);
+            fans.push(body.position);
+            if(row===4&&seat%4===1){
+              buildingPart(d+1,across,h+4,[.16,9,.16],steel,grandstandDetails);
+              const flag=buildingPart(d+3,across,h+7,[4,2.5,.2],seatPaint[seat%3],grandstandDetails);
+              flag.userData.staticArchitecture=false;
+              flags.push({flag,angle:flag.rotation.y});
+            }
           }
         }
         for (const along of [-31, 31]) buildingPart(distance + along, lane - 20, 17, [1.5, 34, 1.5], steel);
         buildingPart(distance, lane - 10, 35, [70, 2, 34], navy);
       }
 
+      if(fans.length){
+        crowdArms=new THREE.InstancedMesh(block,concrete,2*fans.length);
+        crowdArms.frustumCulled=false;
+        grandstandDetails.add(crowdArms);
+      }
       // Draw repeated static architecture in batches; keep roofs independent
       // because camera transitions still control their transparency.
       for(const parent of [scene,grandstandDetails]) {
@@ -1000,6 +1069,8 @@
     const hubGeometry = new THREE.CylinderGeometry(1.05, 1.05, 1.24, 24);
     hubGeometry.rotateX(Math.PI / 2);
     const spokeGeometry = roundedBox(1.9, 0.16, 1.28, 0.06);
+    const hotRotor=material('#ff6727',{emissive:'#ff3006',emissiveIntensity:1.4});
+    const warmRotor=material('#b64425',{emissive:'#b62d08',emissiveIntensity:.55});
     const rimGeometry = new THREE.TorusGeometry(1.05, 0.07, 6, 24);
     const sidewallGeometry = new THREE.TorusGeometry(1.46, 0.09, 6, 24);
     const alloy = material('#c5ced8', { metalness: 0.8, roughness: 0.3 });
@@ -1215,6 +1286,70 @@
         poseArm(lower,elbow,glove.position);
       }
     }
+    function createFuelService(model) {
+      const station = new THREE.Group();
+      model.crew.add(station);
+      const helper = model.mechanics.find(m => m.side === 1).helper;
+      const person = helper.clone(true), suit = helper.children[0].material;
+      const green = material('#13ae83'), amber = material('#ffb633');
+      person.userData = { fuelMechanic:true };
+      person.remove(person.getObjectByName('wheel-tools'));
+      person.traverse(p => { if(p.material === suit) p.material = green; });
+      person.scale.setScalar(1.16);
+      person.rotation.y = -2.04;
+      station.add(person);
+      const sleeve = new THREE.CylinderGeometry(.21,.25,1,8);
+      const arms = [-1,1].map(sign => ({
+        sign, upper:addMesh(sleeve,green,station), lower:addMesh(sleeve,alloy,station),
+        glove:addMesh(roundedBox(.48,.44,.44,.12),rubber,station)
+      }));
+      // Quick coupling on the rear quarter, clear of the wheel extraction path.
+      const port = addMesh(new THREE.CylinderGeometry(.42,.42,.14,16),alloy,station,[-7.32,4,-4]);
+      port.rotation.x = Math.PI/2;
+      const nozzle = new THREE.Group();
+      nozzle.userData.fuelNozzle = true;
+      station.add(nozzle);
+      const pipe = new THREE.CylinderGeometry(.2,.2,.88,12);
+      addMesh(pipe,alloy,nozzle,[0,0,-.44]).rotation.x = Math.PI/2;
+      addMesh(roundedBox(.58,.54,1,.12),amber,nozzle,[0,0,-1.13]);
+      addMesh(roundedBox(.36,.74,.35,.08),rubber,nozzle,[0,-.43,-1.3]);
+      const tank = new THREE.CylinderGeometry(.85,.85,3.25,16);
+      addMesh(tank,green,station,[-12.8,1.75,-7.7]);
+      for(const y of [.25,2.6,3.3])
+        addMesh(new THREE.CylinderGeometry(.88,.88,.17,16),alloy,station,[-12.8,y,-7.7]);
+      const hose = new THREE.InstancedMesh(new THREE.CylinderGeometry(.15,.15,1,8),rubber,18);
+      hose.frustumCulled = false;
+      station.add(hose);
+      const curve = new THREE.CubicBezierCurve3(new THREE.Vector3(),new THREE.Vector3(),
+        new THREE.Vector3(-12.8,.2,-9),new THREE.Vector3(-12.8,3.35,-7.7));
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), segment = new THREE.Object3D();
+      return {station, update(time,lift){
+        const approach = pitPhase(time,0,1.1)*(1-pitPhase(time,6.9,1.1));
+        const connected = pitPhase(time,1.1,.4)*(1-pitPhase(time,6.5,.4));
+        person.position.set(-11.55+1.9*approach,0,-5.75);
+        person.rotation.z = -.1*approach;
+        port.position.y = 4+lift;
+        const tip = nozzle.position;
+        tip.set(person.position.x+1.55+.78*approach,3.2+approach*(.8+lift),-5.04+connected);
+        for(const {sign,upper,lower,glove} of arms){
+          shoulder.set(person.position.x+.32*approach+.33*sign,3.48,-5.75-.74*sign);
+          glove.position.set(tip.x-.18,tip.y-(sign>0?.4:.08),tip.z-(sign>0?1.29:.56));
+          elbow.lerpVectors(shoulder,glove.position,.5);
+          elbow.y-=.44; elbow.z-=sign*.22;
+          poseArm(upper,shoulder,elbow);poseArm(lower,elbow,glove.position);
+        }
+        curve.v0.set(tip.x,tip.y,tip.z-1.58);
+        curve.v1.set(tip.x-1.4,tip.y+.6,tip.z-2.4);
+        a.copy(curve.v0);
+        for(let i=0;i<hose.count;i++){
+          curve.getPoint((i+1)/hose.count,b);
+          poseArm(segment,a,b);segment.scale.y+=.045;
+          segment.updateMatrix();hose.setMatrixAt(i,segment.matrix);a.copy(b);
+        }
+        hose.instanceMatrix.needsUpdate=true;
+      }};
+    }
+
     function updatePitCrew(model, active, time, lift, car) {
       if (!active) {
         if (model.crew?.visible) {
@@ -1286,6 +1421,11 @@
       model.body.visible = model.stripes[0].visible = false;
       model.serviceTeam.bay.visible = true;
       serviceEngine(model.serviceTeam, time, lift);
+      if(Number.isFinite(car.fuelLevel)){
+        model.fuelTeam ||= createFuelService(model);
+        model.fuelTeam.station.visible = true;
+        model.fuelTeam.update(time,lift);
+      } else if(model.fuelTeam) model.fuelTeam.station.visible = false;
       model.jack.scale.y = 0.7 + lift; model.jack.position.y = 0.6 + lift / 2;
       const phase = (start, duration) => pitPhase(time, start, duration);
       const arrival = phase(0, .8) * (1 - phase(7, 1));
@@ -1532,6 +1672,9 @@
           const arms = [-1, 1].map(() => addMesh(suspensionCylinder, alloy, group));
           const assembly = { pivot, wheel, x, z, strut, arms };
           placeSuspension(assembly);
+          // The original hub sits inside an opaque tire. Expose the rotor behind the spokes.
+          disc.position.z=side*.61;
+          assembly.disc=disc;
           wheels.push(assembly);
           if (x > 0) frontWheels.push(pivot);
         }
@@ -1680,7 +1823,19 @@
       }
       scene.fog.near = drivingFog.near; scene.fog.far = drivingFog.far;
       scene.fog.color.copy(scene.background);
-      if (introProgress !== null && car) {
+      if(introProgress===null && car?.storm){
+        scene.fog.near+=(140-drivingFog.near)*car.storm;
+        scene.fog.far+=(1180-drivingFog.far)*car.storm;
+      }
+      if(car?.broadcast){
+        const tv=car.broadcast,angle=car.angle;
+        const back=tv===1?32:tv===2?-35:16,side=tv===1?17:tv===2?-11:4;
+        const x=car.x-back*Math.cos(angle)-side*Math.sin(angle);
+        const z=car.y-back*Math.sin(angle)+side*Math.cos(angle);
+        const h=track.heightAt(car.x,car.y)+(car.rally?.air||0);
+        camera.position.set(x,Math.max(track.heightAt(x,z)+6,h+(tv===3?84:tv===1?16:9)),z);
+        camera.lookAt(car.x,h+3,car.y);
+      }else if (introProgress !== null && car) {
         // Primeiro mostra o traçado inteiro; o carro só entra no segundo plano.
         const close = clamp((introProgress - .75) / .25, 0, 1);
         const t = close * close * (3 - 2 * close);
@@ -1756,7 +1911,10 @@
           Math.max(track.pit.garage(Math.max(0,(car.id||1)-1)).distance,car.progress||0);
         const tangent=track.pointAt(along).angle;
         const servicing = car.pitState === 'service';
-        const side = servicing ? 23 : 40, forward = servicing ? 17 : 12;
+        // Slide toward the rear quarter as the nozzle connects, then return to the hood.
+        const t=servicing && Number.isFinite(car.fuelLevel) ? 8*(1-car.pitTimer/(car.pitDuration||480)) : 0;
+        const fueling=pitPhase(t,.6,2.8)*(1-pitPhase(t,4.6,2.8));
+        const side = servicing ? 23+5*fueling : 40, forward = servicing ? 17-22*fueling : 12;
         const x=car.x+Math.cos(tangent)*forward+Math.sin(tangent)*side;
         const z=car.y+Math.sin(tangent)*forward-Math.cos(tangent)*side;
         camera.position.set(x,Math.max(track.heightAt(x,z)+5,track.heightAt(car.x,car.y)+(servicing?14:8)),z);
@@ -2150,11 +2308,13 @@
         models.forEach((model) => { materials.add(model.playerPaint); materials.add(model.playerStripe); });
         materials.forEach((surface) => surface.dispose());
         textures.forEach((texture) => texture.dispose());
-        for(const mat of [runningLamp,highLamp,tailLamp,scuff,headlights])materials.add(mat);
+        for(const mat of [runningLamp,highLamp,tailLamp,scuff,headlights,hotRotor,warmRotor])materials.add(mat);
         sun.shadow.map?.dispose();
         renderer.dispose();
       },
       update(population, leader, showSensors, target = leader, finished = false, safetyState = null) {
+        if(leader?.drag&&!strip)dragStrip(population.length);
+        if(strip)strip.visible=!!leader?.drag&&!ceremony;
         safetySignal=finished?'off':safetyState?.signal||'off';
         const safetyNow=performance.now(),blink=Math.floor(safetyNow/450)%2===0;
         for(const leds of safetyLeds)leds.material=safetySignal==='yellow'?(blink?safetyYellow:safetyOff):safetySignal==='green'&&blink?safetyGreen:safetyOff;
@@ -2170,6 +2330,31 @@
         scene.background.lerpColors(drySkyColor, rainySkyColor, rain);
         sun.intensity = 3 - rain * 1.8;
         updateLighting?.(target||leader,leader.night,leader.wetness||0);
+        showPuddles(wet);
+        if(leader.storm){
+          const flash=reduceCameraMotion?0:leader.lightning||0;
+          sun.intensity*=1-.24*leader.storm;
+          skyLight.intensity+=flash*.75;
+          scene.background.multiplyScalar(1-.24*leader.storm+flash*.65);
+        }
+        // Update a single batch at 12 Hz, only while the stands are nearby.
+        const cheer=Math.floor(safetyNow/83);
+        if(crowdArms && grandstandDetails.visible && cheer!==lastCheer && (leader.crowd>0||lastCheer<0||ceremony)){
+          lastCheer=cheer;
+          const pose=fxTransform;
+          fans.forEach((p,i)=>{
+            const raise=Math.sin(cheer*.44+i*1.7);
+            for(let j=0;j<2;j++){
+              const side=j?1:-1;
+              pose.position.set(p.x+side*1.17,p.y+1.25+raise*.55,p.z);
+              pose.rotation.set(0,0,-side*(.38+raise*.32));
+              pose.scale.set(.39,2.1,.39);pose.updateMatrix();
+              crowdArms.setMatrixAt(2*i+j,pose.matrix);
+            }
+          });
+          crowdArms.instanceMatrix.needsUpdate=true;
+          flags.forEach(({flag,angle},i)=>flag.rotation.y=angle+.32*Math.sin(cheer*.45+i));
+        }
         const engineerTime = Date.now();
         for (const engineer of pitEngineers) {
           // Não anima nem redesenha monitores fora do alcance da câmera.
@@ -2379,6 +2564,8 @@
               pivot.position.z = Math.sign(z) * serviceZ;
             }
             wheel.visible = !(service && serviceTime >= 3.2 && serviceTime < 4.2);
+            const heat=(car.brakeHeat||0)*(car.tuning?.balance==='balance2'?(x>0?1.1:.84):car.tuning?.balance==='balance0'?(x>0?.9:1.08):1);
+            assembly.disc.material=heat>.78?hotRotor:heat>.5?warmRotor:alloy;
             wheel.rotation.z = model.spin;
             const installed = service && serviceTime >= 4.2;
             const flat = !installed && car.tyreBurst && car.burstWheel === wheelIndex;

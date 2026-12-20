@@ -13,6 +13,7 @@
   }
   window.NeuroLights = {
     start(car) { driver = car; set(car.night ? 2 : 0); },
+    sync(car){if(car===driver&&car.lights!==level)set(car.lights);},
     get value() { return level; }
   };
   if (button) {
@@ -28,8 +29,8 @@
 
   window.createNeuroLighting = (T, scene, track, sky, sun, textures) => {
     const daySun = sun.color.clone(), nightSky = new T.Color('#081534');
-    const beam = new T.SpotLight('#fff4dd', 1, 180, .48, .7, 1);
-    beam.visible = false;
+    const beam = new T.SpotLight('#fff4dd', 0, 180, .48, .7, 1);
+    // Keep the light count stable so Three.js can reuse the track shaders.
     scene.add(beam,beam.target);
     let poles;
     function streetLights() {
@@ -58,18 +59,24 @@
       }
       group.add(posts,lamps,pools);scene.add(group);return group;
     }
+    const dusk=new T.Color('#ef9057'), blue=new T.Color('#b5ceff'), moon=new T.Color('#c3d8ff');
     return (car, night, wet) => {
-      if(night&&!poles)poles=streetLights();
-      if(poles)poles.visible=night;
-      sky.intensity = night ? 1.02 : 2.4;
-      if(night){
-        sky.color.set('#b5ceff');sun.color.set('#c3d8ff');sun.intensity=.74;
-        scene.background.copy(nightSky);
-        poles.children[2].material.opacity=.16+wet*.06;
-      }else{sky.color.set('#eef8ff');sun.color.copy(daySun);}
+      const light=car.darkness??(night?1:0);
+      if(light>0&&!poles)poles=streetLights();
+      if(poles){
+        poles.visible=light>0;
+        poles.children[2].material.opacity=(.16+wet*.06)*light;
+      }
+      sky.intensity=2.4-1.38*light;
+      sky.color.set('#eef8ff').lerp(blue,light);
+      sun.color.copy(daySun).lerp(moon,light);
+      sun.intensity+=(.74-sun.intensity)*light;
+      if(light>0)scene.background.lerp(dusk,Math.sin(light*Math.PI)**2*.64).lerp(nightSky,light);
       const high=car.lights===3;
-      beam.visible=high||car.lights===2;
-      if(!beam.visible)return;
+      if (!high && car.lights !== 2) {
+        beam.intensity = 0;
+        return;
+      }
       const dx=Math.cos(car.angle),dy=Math.sin(car.angle),reach=high?132:55;
       const x=car.x+dx*reach,y=car.y+dy*reach;
       beam.position.set(car.x+dx*9,track.heightAt(car.x,car.y)+4,car.y+dy*9);

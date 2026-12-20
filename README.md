@@ -12,19 +12,19 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 </div>
 
-## Trailer oficial ? Da garagem ? pista
+## Trailer oficial · Da garagem à pista
 
-[![Assistir ao trailer do NeuroDrive ? Da garagem ? pista](docs/media/neurodrive-da-garagem-a-pista-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)
+[![Assistir ao trailer do NeuroDrive · Da garagem à pista](docs/media/neurodrive-da-garagem-a-pista-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)
 
-**[? Assistir ao trailer](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)** ? 1 min 02 s ? Full HD ? 30 FPS ? Est?reo
+**[▶ Assistir ao trailer](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)** · 1 min 02 s · Full HD · 30 FPS · Estéreo
 
-Prepare o motor na garagem, teste a pot?ncia no dinam?metro e encare os desafios no asfalto e na terra. **Aos 20 segundos**, acompanhe a nova parada nos boxes. Enquanto a equipe troca os pneus, um mec?nico abre o cap? para revisar o carro.
+Prepare o motor na garagem, teste a potência no dinamômetro e encare os desafios no asfalto e na terra. **Aos 20 segundos**, acompanhe a nova parada nos boxes. Enquanto a equipe troca os pneus, um mecânico abre o capô para revisar o carro.
 
-**Outros trailers** ? [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) ? [Lan?amento da vers?o 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+**Outros trailers** · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Lançamento da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
-## Rali na Trilha da Mata Alta ? Entre poeira e chuva
+## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
-o **10,67 km de terra, sete saltos e 24 trechos que viram atoleiros na chuva**. Uma volta em ritmo moderado leva cerca de seis minutos.
+São **10,67 km de terra, sete saltos e 24 trechos que viram atoleiros na chuva**. Uma volta em ritmo moderado leva cerca de seis minutos.
 
 Em **Jogar → Rali → Configurar disputa**, escolha **Seco** ou **Chuva** e combine com **Dia** ou **Noite**. Para treinar, faça uma volta no seco e repita o percurso na chuva. Observe quanto antes você precisa frear para fazer a mesma curva.
 
@@ -99,7 +99,29 @@ Para testar, pressione **Ctrl + D** depois da largada de uma corrida de pelo men
 
 Durante a neutralização, a fila usa condução automática temporária. Os boxes continuam disponíveis. O Safety Car retorna automaticamente, e o controle volta ao piloto na sinalização verde, depois da saída dos boxes. Voltas neutralizadas não entram nos recordes competitivos. O servidor controla o ciclo no online; atualize frontend e backend juntos.
 
+## Carreira, arrancada e endurance
+
+No menu **Jogar**, escolha o modo e avance em **Continuar** para configurar a prova.
+
+- **Carreira solo** — Escolha nome, número, cores do macacão, capacete e viseira. No pódio, seu piloto comemora com salto, giro ou saudação. Você começa independente, com o carro original, e larga em último. As metas nas sete etapas são terminar em 5º, 4º, 4º, 3º, 3º e 2º ou melhor, e vencer a final no Distrito Neon. Se perder a meta, repita a etapa.
+- **Arrancada de 402 m** — Enfrente a IA ou escolha **Online → Disputa → Arrancada** na sala. Acelere no verde. Queimar a largada segura o carro por meio segundo. No câmbio manual, suba a marcha entre 7.200 e 7.980 rpm para reduzir a interrupção da aceleração. Confira seu tempo de reação e suas trocas perfeitas na chegada.
+- **Endurance solo** — Escolha 20 ou 50 voltas. A luz acompanha o avanço do líder, com noite no meio da prova e faróis automáticos. Planeje as paradas considerando combustível, desgaste dos pneus e manutenção.
+
+### Contratos da carreira
+
+Cada meta cumprida vale 20 pontos de reputação (REP). A partir de 20 REP, escolha entre a suspensão e os freios da Aurora GP ou a aceleração da Neon Motorsport. A Boreal Racing oferece turbo, intercooler e freios a partir de 100 REP. Com 40 REP, a APEX Motors oferece bônus de 5 REP por pódio. Após a primeira vitória, a Pulso Racing oferece 15 REP por vitória. Escolha uma equipe e um patrocinador no painel da carreira.
+
+A carreira é salva no navegador deste dispositivo, separada por usuário ou visitante. Os contratos valem apenas na carreira. Ao ganhar a final, você inicia outra temporada mantendo reputação, vitórias e contratos.
+
+## Replay e torcida
+
+Depois de uma corrida solo, escolha **Replay** nos resultados. Arraste a barra para rever uma disputa, pause e alterne entre três ângulos de câmera com o botão **TV**. O botão de velocidade alterna entre 1×, 0,5× e 0,25×. Use **Resultados** ou **Esc** para voltar. A gravação fica em memória até a próxima sessão e não altera os tempos ou prêmios.
+
+Na reta de largada, procure as bandeiras e ouça a torcida. O modo Desempenho reduz os detalhes das arquibancadas.
+
 ## Estratégia de boxes
+
+Nas corridas em circuito e no rali com adversários, acompanhe o combustível no velocímetro. O tanque cheio pesa mais e o consumo depende da distância, do acelerador e do giro do motor. Abaixo de 28%, o marcador fica amarelo. Se zerar, a potência cai para permitir o retorno aos boxes. O mecânico de verde conecta a mangueira à lateral traseira e o marcador sobe até 100% durante a troca de pneus, sem aumentar a duração da parada.
 
 O painel dos boxes mostra o pneu escolhido para a próxima troca, uma faixa aproximada de duração de um jogo novo e a sugestão de composto conforme a pista. A estimativa considera o desgaste configurado e o uso de pneus de chuva no seco, com margem para pilotagem; não garante um número de voltas. No celular, a duração aparece nos botões de escolha. O rádio continua avisando sobre chuva e desgaste, sem trocar pneus automaticamente.
 
@@ -325,6 +347,13 @@ O contador avisa quando faltam dez segundos e destaca quem está em risco. Elimi
 
 A garagem tem abas **Pinturas**, **Visual** e **Motor**, com filtros para pinturas possuídas, disponíveis e exclusivas. Equipar uma pintura continua sendo apenas visual. Na oficina, turbo (900 moedas) e supercharger (900) ocupam o mesmo espaço: escolha um deles. ECU esportiva (450) e escapamento esportivo (300) podem ser combinados. Peças compradas podem ser reinstaladas gratuitamente; valem a partir da próxima largada no solo e online. O turbo acumula pressão em alta rotação, enquanto o supercharger responde imediatamente.
 
+Em **Garagem → Motor → Pilotagem**, entre na conta para acertar gratuitamente pressão dos pneus, suspensão, relação final e distribuição de frenagem. Cada ajuste tem três opções. A do meio restaura o acerto padrão.
+
+Para sair melhor de curvas lentas, experimente o turbo compacto (700 moedas). O grande (1.300) entrega mais força em alta rotação. Combine com o intercooler (650) e o escapamento dimensionado (600) e compare as curvas no dinamômetro.
+
+- Frenagens fortes seguidas aquecem os discos, que ficam vermelhos e perdem eficiência. Os freios ventilados dissipam calor mais rápido. A parada nos boxes restaura os freios.
+- A chuva pode trazer neblina e relâmpagos. Ao atravessar poças em alta velocidade, o carro perde aderência por alguns instantes. Reduza antes da poça e use pneus de chuva.
+
 Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Conquistas concedem bônus adicionais uma única vez. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
 
 ### Manutenção e testes de motor
@@ -333,7 +362,7 @@ Em **Garagem → Manutenção**, confira a vida útil das peças e o nível dos 
 
 - Na puxada, freie com **S** ou **Frear**. Com os rolos parados, segure freio e acelerador para ouvir o corte em 8.000 rpm.
 - Água comum custa 5 moedas e exige mais paradas. O aditivo custa 25. A junta desgastada acelera a perda de fluido e os anéis gastos produzem fumaça e aumentam o consumo de óleo.
-- Chame os boxes com **B** ou pelo celular. A equipe instala pneus novos e restaura **todos os itens repar?veis a 100%**, mesmo com pouco desgaste. Isso inclui ?leo, l?quido de arrefecimento, filtros de ar, ?leo e combust?vel, velas, cabos, bomba de ?gua e correia. O atendimento leva de 8 a 12 segundos.
+- Chame os boxes com **B** ou pelo celular. A equipe instala pneus novos e restaura **todos os itens reparáveis a 100%**, mesmo com pouco desgaste. Isso inclui óleo, líquido de arrefecimento, filtros de ar, óleo e combustível, velas, cabos, bomba de água e correia. O atendimento leva de 8 a 12 segundos.
 - Quebras de pistão, anéis, virabrequim, cabeçote ou junta levam o carro de volta à garagem e encerram a prova sem prêmio. Troque a peça na oficina antes de correr de novo.
 
 Em **Garagem → Dinamômetro**, escolha o câmbio e pressione **Iniciar puxada**. Segure **W** ou o botão **Acelerar** para girar os rolos. Solte para reduzir o giro. O tempo começa na primeira acelerada e registra o primeiro corte em sexta. Segure o acelerador para continuar no limitador e use **Parar** para encerrar. No manual, troque com os botões − e + ou as setas ↓ e ↑. Fora da puxada, arraste o controle de rotação para comparar o motor de fábrica com o instalado. Ao escolher **Ver montagem**, a comparação passa a mostrar o conjunto instalado e a prévia, sem compra. As curvas estimam potência e torque para o carro de série com os multiplicadores da simulação. A escolha de ronco na aba Visual é independente da peça de escapamento.

@@ -134,10 +134,10 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (room.race.cars.some(car => eligibleReward(room,car) && !room.rewards.get(car.id)?.saved))
       throw new Error('Aguarde o salvamento das recompensas.');
     if(room.championship?.pending||room.championship?.error)throw new Error('Aguarde o salvamento do campeonato.');
-    const track = room.championship?.calendar?.[room.championship.round] || msg.track || room.track;
+    const track = room.mode==='drag'?'urbano':room.championship?.calendar?.[room.championship.round] || msg.track || room.track;
     if (!validCircuit(track,room.mode,room.laps)) throw new Error('Circuito inválido.');
     const counts = circuits.map(id => [...(room.votes?.values() || [])].filter(v => v === id).length);
-    if (!room.championship && Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
+    if (room.mode!=='drag' && !room.championship && Math.max(...counts) && counts[circuits.indexOf(track)] !== Math.max(...counts)) throw new Error('Escolha uma das pistas mais votadas.');
     if (room.championship) {
       if (room.championship.round === 3) throw new Error('Campeonato encerrado. Crie uma nova sala para disputar outro.');
       room.championship.round++;room.championship.scored=null;
@@ -358,6 +358,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           do { code = crypto.randomBytes(3).toString('hex').toUpperCase(); } while (rooms.has(code));
           const mode = ['tournament','championship',...challengeModes].includes(msg.mode) ? msg.mode : 'race';
           const room = { night:msg.night===true, weather: ['dry', 'rain', 'changing'].includes(msg.weather) ? msg.weather : 'dry', code, owner: peer.id, track: msg.track, mode, laps: mode === 'tournament' ? 3 : msg.laps, peers: new Set([peer]) };
+          if(mode==='drag')room.track='urbano';
           if(challengeModes.includes(mode)){room.weather='dry';room.laps=1;}
           room.difficulty = ['easy','normal','hard'].includes(msg.difficulty) ? msg.difficulty : 'normal';
           room.tyreWear = ['reduced','normal','intense'].includes(msg.tyreWear) ? msg.tyreWear : 'normal';

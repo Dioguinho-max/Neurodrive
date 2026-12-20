@@ -1,7 +1,7 @@
 (() => {
-  const names={'survival':'Sobrevivência','sprint':'Corrida curta','lap-challenge':'Melhor volta','drift-challenge':'Duelo de Drift'};
+  const names={drag:'Arrancada · 402 m','survival':'Sobrevivência','sprint':'Corrida curta','lap-challenge':'Melhor volta','drift-challenge':'Duelo de Drift'};
   const t=s=>window.NeuroI18n?.t(s)||s;
-  const value=(car,mode)=>car.disconnected?t('Desconectado'):mode==='survival'?(car.eliminated?t('Eliminado'):car.place===1?t('Vencedor'):t('Em pista')):mode==='drift-challenge'?`${car.challengeScore||0} ${t('pontos')}`:mode==='lap-challenge'?(car.challengeBest?car.challengeBest.toFixed(3)+' s':t('Sem volta válida')):car.finishTime!=null?car.finishTime.toFixed(3)+' s':t('Em pista');
+  const value=(car,mode,stateTime=Infinity)=>car.disconnected?t('Desconectado'):mode==='drag'?(car.finishTime!=null?car.finishTime.toFixed(3)+' s · ':car.done?'DNF · ':'')+window.neuroDragLabel(car,stateTime):mode==='survival'?(car.eliminated?t('Eliminado'):car.place===1?t('Vencedor'):t('Em pista')):mode==='drift-challenge'?`${car.challengeScore||0} ${t('pontos')}`:mode==='lap-challenge'?(car.challengeBest?car.challengeBest.toFixed(3)+' s':t('Sem volta válida')):car.finishTime!=null?car.finishTime.toFixed(3)+' s':t('Em pista');
   window.NeuroChallenges={names,value,rank:(cars,mode)=>mode==='survival'?[...cars].sort((a,b)=>Number(!!a.eliminated)-Number(!!b.eliminated)||(a.eliminated?(a.place||99)-(b.place||99):b.progress-a.progress)||a.id-b.id):[...cars].sort((a,b)=>Number(!!a.disconnected)-Number(!!b.disconnected)||((a.done&&b.done)?(a.place||99)-(b.place||99):0)||(mode==='drift-challenge'?(b.challengeScore||0)-(a.challengeScore||0):mode==='lap-challenge'?(a.challengeBest??Infinity)-(b.challengeBest??Infinity):(a.place||99)-(b.place||99)||b.progress-a.progress)||a.id-b.id)};
   window.createNeuroChallengesUI=get=>{
     let standingsKey='',finalKey='';
@@ -26,8 +26,8 @@
         get('race-pit-panel').hidden=true;
         const car=state.cars.find(c=>c.id===state.self);
         const left=Math.max(0,Math.ceil(120-state.elapsed));
-        get('online-challenge-title').textContent=t(names[mode])+(mode==='sprint'?'':` · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`);
-        get('online-challenge-value').textContent=value(car,mode)+(mode==='drift-challenge'?` (+${car.challengeCombo||0} ×${car.challengeMultiplier||1})`:'');
+        get('online-challenge-title').textContent=t(names[mode])+(mode==='sprint'||mode==='drag'?'':` · ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`);
+        get('online-challenge-value').textContent=value(car,mode,state.elapsed)+(mode==='drift-challenge'?` (+${car.challengeCombo||0} ×${car.challengeMultiplier||1})`:'');
         if(state.phase==='finished' && finalKey!==JSON.stringify([state.raceId,state.cars.map(c=>[c.id,c.place,c.disconnected,c.challengeBest,c.challengeScore])])){
           finalKey=JSON.stringify([state.raceId,state.cars.map(c=>[c.id,c.place,c.disconnected,c.challengeBest,c.challengeScore])]);
           get('online-grid-title').textContent=t(names[mode]);get('online-grid-rows').replaceChildren();

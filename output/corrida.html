@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="neurodrive-easter-egg.css"><script src="neurodrive-easter-egg.js" defer></script>
 <script src="neurodrive-intro.js" defer></script><script src="neurodrive-drift-online.js" defer></script><script src="neurodrive-circuit-preview.js" defer></script><script src="neurodrive-minimap.js" defer></script>
   <script src="neurodrive-presentation.js" defer></script><link rel="stylesheet" href="neurodrive-presentation.css">
-  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-ghost.js" defer></script><script src="neurodrive-race.js" defer></script>
+  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-ghost.js" defer></script><script src="neurodrive-journey.js" defer></script><script src="neurodrive-replay.js" defer></script><script src="neurodrive-race.js" defer></script>
     <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
   <link rel="stylesheet" href="neurodrive-mobile.css">
   <link rel="stylesheet" href="neurodrive-home.css">
@@ -82,6 +82,10 @@
             <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M4 10h15l3 3 9-4 2 2-11 10H9L4 16H2V9h2M13 10V5M8 5h10"/><path fill="currentColor" stroke="none" d="M32 15q-6 8 0 9 6-1 0-9"/></svg>
             <b id="race-oil-value"></b>
           </span>
+          <span id="race-fuel" role="img" hidden>
+            <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M3 22h16M6 22V3h10v19M6 11h10m0 2h3q2 0 2 2v3a2 2 0 0 0 4 0V8l-4-4m1 1v4h3"/></svg>
+            <b id="race-fuel-value"></b>
+          </span>
           <span id="race-coolant" role="img">
             <svg viewBox="0 0 36 28" aria-hidden="true"><path d="M12 4h12M14 4v4H7L3 12v10l2 2h26l2-2V12l-4-4h-7V4M7 19q3-3 6 0t6 0 6 0q2-2 4 0M18 9v6m-3-3 3 3 3-3"/></svg>
             <b id="race-coolant-value"></b>
@@ -92,7 +96,7 @@
       <div class="race-stage">
         <canvas id="np-track-3d" role="img" aria-label="Corrida 3D, seu carro usa a pintura escolhida na garagem"></canvas>
         <div id="race-speed-lines" aria-hidden="true"></div>
-        <div id="race-banner" role="status" aria-live="polite">Pronto para largar?</div>
+        <output id="drag-timing" hidden></output><div id="race-banner" role="status" aria-live="polite">Pronto para largar?</div>
         <aside id="drift-hud" hidden aria-label="Pontuação de drift">
           <div class="drift-heading"><span id="drift-clock">DRIFT · 2:00</span><span id="drift-points">0 guardados</span></div>
           <div class="drift-chain"><strong id="drift-chain-score">+0</strong><b id="drift-multiplier">×1</b></div>
@@ -230,8 +234,23 @@
               </svg>
               <strong>Desafios</strong><small>Três provas rápidas contra a IA</small>
             </button>
-          </div>
-          <div id="challenge-options" role="group" aria-label="Desafios" hidden>
+          <button id="mode-shortcut-journey" class="mode-shortcut" type="button" aria-pressed="false">
+ <svg viewBox="0 0 240 72" aria-hidden="true" style="background:#263251">
+ <path d="M0 74 Q90 -23 239 45" fill="none" stroke="#08111b" stroke-width="66"/><use href="#mode-car-icon" color="#96ffe5" transform="translate(125 24) rotate(95) scale(.9)"/><path d="m44 17 5 9 10 1-8 7 2 10-9-5-9 5 2-10-8-7 10-1z" fill="#ffcf73"/>
+ </svg><strong>Carreira</strong><small>Crie seu piloto e conquiste contratos</small>
+</button>
+<button id="mode-shortcut-drag" class="mode-shortcut" type="button" aria-pressed="false">
+ <svg viewBox="0 0 240 72" aria-hidden="true" style="background:#3f292e">
+ <path d="M0 11H240V65H0" fill="#071321"/><path d="M0 38H240" stroke="#84979d" stroke-dasharray="8 5"/><use href="#mode-car-icon" color="#ff6e52" transform="translate(97 24) rotate(90) scale(.62)"/><use href="#mode-car-icon" color="#efc65a" transform="translate(120 52) rotate(90) scale(.62)"/><g fill="#8bf8b9"><circle cx="187" cy="24" r="5"/><circle cx="187" cy="38" r="5"/><circle cx="187" cy="52" r="5"/></g>
+ </svg><strong>Arrancada</strong><small>402 m · Reação e trocas de marcha</small>
+</button>
+<button id="mode-shortcut-endurance" class="mode-shortcut" type="button" aria-pressed="false">
+ <svg viewBox="0 0 240 72" aria-hidden="true" style="background:#10283c">
+ <circle fill="#ffb46b" cx="66" cy="25" r="17"/><path d="M0 57Q95 20 240 62" fill="none" stroke="#070f20" stroke-width="44"/><path d="M128 40L215 29 211 68Z" fill="#ffffae" opacity=".25"/><use href="#mode-car-icon" color="#b9b5ff" transform="translate(112 42) rotate(93) scale(.85)"/>
+ </svg><strong>Endurance</strong><small>Do dia à noite · 20 ou 50 voltas</small>
+</button>
+</div>
+<div id="challenge-options" role="group" aria-label="Desafios" hidden>
             <button id="mode-shortcut-overtake" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">↗</span><strong>Ultrapassagem</strong><small>Do último ao terceiro em 90 segundos</small></button>
             <button id="mode-shortcut-survival" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">⚡</span><strong>Sobrevivência</strong><small>O último sobrevivente vence</small></button>
             <button id="mode-shortcut-defense" class="championship-shortcut" type="button" aria-pressed="false"><span aria-hidden="true">♛</span><strong>Defesa da ponta</strong><small>Lidere por 45 segundos em uma prova de 60</small></button>
@@ -255,7 +274,31 @@
             <button type="button" class="btn" id="rally-garage">Abrir oficina de rali →</button>
           </fieldset>
           <p id="defense-help" hidden>Você larga na frente. Some 45 segundos na liderança em 60 segundos. Se perder a ponta ou sair da pista, o contador pausa até você voltar a liderar na pista.</p>
-          <p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
+          <section id="journey-panel" hidden>
+ <div id="driver-portrait">
+ <svg viewBox="0 0 180 166" aria-hidden="true">
+ <path fill="var(--suit)" d="M8 166l10-43q3-12 42-21h60q39 9 42 21l10 43z"/>
+ <path fill="#0d192b" d="M38 166l-5-50 24-9 13 59m72 0 5-50-24-9-13 59"/>
+ <path fill="var(--helmet)" d="M40 67Q37 10 90 10t50 57l-4 25-23 20H67L44 92z"/>
+ <path fill="var(--visor)" d="M43 50Q90 39 137 50l-4 25q-43 15-86 0z"/>
+ <path fill="#fff" opacity=".5" d="M53 54l43-4-38 10zm17 40h40v4H70z"/>
+ <text id="driver-bib" x="90" y="152" text-anchor="middle" font-size="33" font-weight="900" fill="#fff"></text>
+ </svg>
+ <strong id="driver-label"></strong><span id="driver-contract"></span></div>
+ <div><strong id="driver-next"></strong><progress id="driver-progress" aria-label="Etapas concluídas" max="7"></progress>
+ <p id="driver-goal"></p><b id="driver-stats"></b><div class="driver-design">
+ <label>Nome<input id="driver-name" maxlength="16" placeholder="Piloto"></label>
+ <label>Número<input id="driver-number" type="number" min="1" max="99"></label>
+ <label>Macacão<input id="driver-suit" type="color"></label>
+ <label>Capacete<input id="driver-helmet" type="color"></label>
+ <label>Viseira<input id="driver-visor" type="color"></label>
+ <label>Comemoração<select id="driver-style"><option value="jump">Salto</option><option value="spin">Giro</option><option value="salute">Saudação</option></select></label>
+ </div></div>
+ <div class="driver-deals"><strong>Equipes e patrocinadores</strong><p>Comece com o carro original. Cada meta vale 20 REP. Escolha uma equipe e um patrocinador entre as propostas liberadas.</p><div id="driver-offers"></div><small id="driver-save"></small></div>
+</section>
+<label id="drag-gear-label" hidden>Câmbio<select class="form-select" id="drag-gear"><option value="automatic">Automático</option><option value="manual">Manual · E / Q</option></select></label><p id="drag-guide" hidden>402 m no Distrito Neon. Acelere no verde. Largar antes custa 0,5 s. No manual, troque entre 7.200 e 7.980 rpm.</p>
+<p id="endurance-guide" hidden>Uma prova do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.</p>
+<p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>
           <section id="drift-menu-goals" hidden aria-label="Metas e recorde de Drift"><strong>Medalhas do circuito</strong><p id="drift-menu-targets"></p><p id="drift-menu-record"></p><small>Recorde local deste navegador, separado das moedas e das medalhas da conta.</small></section>
 
@@ -436,10 +479,18 @@
         </div>
       </dialog>
       <dialog id="race-intro" class="race-intro" aria-labelledby="race-intro-title"><div class="intro-circuit"><p id="race-intro-stage"></p><h2 id="race-intro-title"></h2><p>Seu próximo desafio começa aqui.</p></div><aside id="intro-forecast" class="intro-forecast" hidden data-weather="dry" aria-labelledby="intro-forecast-title"><div class="intro-forecast-heading"><h3 id="intro-forecast-title">Previsão do tempo</h3><span>FIM DE SEMANA</span></div><section id="intro-forecast-qualifying" class="intro-forecast-session" data-current="false"><svg class="intro-weather-icon" viewBox="0 0 48 48" aria-hidden="true"><g class="forecast-sun"><circle cx="18" cy="17" r="7"/><path d="M18 4v3m0 20v3M5 17h3m20 0h3M9 8l2 2m14 14 2 2M9 26l2-2M25 10l2-2"/></g><path class="forecast-cloud" d="M13 33h23a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-4 16Z"/><path class="forecast-rain" d="m18 38-2 4m10-4-2 4m10-4-2 4"/></svg><div><div class="intro-forecast-label"><span>Classificação</span><small id="intro-forecast-qualifying-now" hidden>ESTA SESSÃO</small></div><strong id="intro-forecast-qualifying-condition">Tempo seco</strong><p id="intro-forecast-qualifying-detail">Tempo firme do início ao fim.</p></div></section><section id="intro-forecast-race" class="intro-forecast-session" data-current="false"><svg class="intro-weather-icon" viewBox="0 0 48 48" aria-hidden="true"><g class="forecast-sun"><circle cx="18" cy="17" r="7"/><path d="M18 4v3m0 20v3M5 17h3m20 0h3M9 8l2 2m14 14 2 2M9 26l2-2M25 10l2-2"/></g><path class="forecast-cloud" d="M13 33h23a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-4 16Z"/><path class="forecast-rain" d="m18 38-2 4m10-4-2 4m10-4-2 4"/></svg><div><div class="intro-forecast-label"><span>Corrida</span><small id="intro-forecast-race-now" hidden>ESTA SESSÃO</small></div><strong id="intro-forecast-race-condition">Tempo seco</strong><p id="intro-forecast-race-detail">Tempo firme do início ao fim.</p></div></section><p id="intro-forecast-tyres" class="intro-forecast-tyres">Largada: pneus de seco</p></aside><button class="btn" id="race-intro-skip">Pular apresentação →</button></dialog>
+      <div id="replay-controls" hidden>
+        <strong>REPLAY</strong>
+        <button type="button" id="replay-pause" class="btn">Ⅱ</button>
+        <input id="replay-seek" aria-label="Tempo do replay" type="range" min="0" step="0.05">
+        <button type="button" id="replay-speed" class="btn">1×</button>
+        <button type="button" id="replay-camera" class="btn">TV 1</button>
+        <button type="button" id="replay-back" class="btn">Resultados</button>
+      </div>
       <dialog id="race-results" class="race-results" aria-labelledby="race-results-title">
         <p class="race-results-eyebrow" id="race-results-stage"></p>
         <h2 id="race-results-title">Resultados</h2>
-        <p id="race-results-note"></p>
+        <p id="event-outcome" hidden></p><p id="race-results-note"></p>
         <div id="drift-result-medal" hidden role="status"></div>
         <p id="drift-online-status" hidden role="status"></p>
 
@@ -457,6 +508,7 @@
         </div>
         <div id="championship-results" hidden></div>
         <div class="viz-controls race-results-actions">
+          <button class="btn" type="button" id="watch-replay" hidden>▶ Replay</button>
           <button class="btn" id="race-results-stay" type="button" hidden>Continuar vendo</button>
           <button class="btn btn-primary" id="championship-next" hidden>Próxima etapa</button>
           <button class="btn btn-primary" id="race-results-continue">Ver classificação completa</button>

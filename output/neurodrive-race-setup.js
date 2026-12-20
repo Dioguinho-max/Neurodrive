@@ -21,7 +21,7 @@
   const circuitField = track.closest('label');
   circuitField.classList.add('setup-track');
   choose.append(root.querySelector('.mode-icon-defs'), modeList, get('challenge-options'),
-    get('menu-mode'), circuitField, get('rally-route'), preview);
+    get('menu-mode'), get('journey-panel'), circuitField, get('rally-route'), preview);
   choose.append(get('presentation-entry'));
   const warning = get('race-menu-restart-note');
   configure.append(...root.children);
@@ -83,6 +83,7 @@
     next.textContent = t('Continuar →', 'Continue →');
     back.textContent = t('← Voltar', '← Back');
     steps.setAttribute('aria-label', t('Preparar partida', 'Set up event'));
+    get('menu-period').closest('label').hidden=mode==='endurance';
     cupRules.hidden = !cup;
     localTimes.hidden = !(cup || mode === 'single');
     qualifyingRules.hidden = !(cup || mode === 'single' || (rally && get('rally-format').value === 'bots'));
