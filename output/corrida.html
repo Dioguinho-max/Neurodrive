@@ -501,28 +501,42 @@
         <button type="button" id="replay-back" class="btn">Resultados</button>
       </div>
       <dialog id="race-results" class="race-results" aria-labelledby="race-results-title">
-        <p class="race-results-eyebrow" id="race-results-stage"></p>
-        <h2 id="race-results-title">Resultados</h2>
-        <p id="event-outcome" hidden></p><p id="race-results-note"></p>
+        <div class="results-heading"><div><p class="race-results-eyebrow" id="race-results-stage"></p>
+        <h2 id="race-results-title">Resultados</h2></div>
+          <div id="results-best" hidden translate="no"><small></small><strong></strong></div>
+        </div>
+        <nav id="results-nav" hidden translate="no">
+          <button type="button" data-view="podium" aria-controls="race-podium"></button>
+          <button type="button" data-view="table" aria-controls="race-results-table"></button>
+          <button type="button" data-view="driving" aria-controls="results-analysis"></button>
+          <button type="button" data-view="cup" aria-controls="championship-results"></button>
+        </nav>
+        <div id="results-body">
+        <p id="event-outcome" hidden></p>
         <div id="drift-result-medal" hidden role="status"></div>
         <p id="drift-online-status" hidden role="status"></p>
-
-<p id="race-results-improvement" class="session-improvement"></p>
-        <p id="race-results-return" class="text-small" hidden></p>
-        <p id="race-reward" role="status"></p>
-        <button class="btn" id="race-reward-retry" hidden>Tentar resgatar recompensa</button>
         <div id="race-podium" class="race-podium"></div>
         <div id="race-results-table" class="race-timing-scroll">
-          <div class="results-table-toolbar"><span>Toque nos detalhes para ver todos os tempos</span><button class="btn" id="race-results-details" type="button" aria-expanded="false" aria-controls="race-results-rows">Mais detalhes</button></div>
+          <div class="results-table-toolbar"><button class="btn" id="race-results-details" type="button" aria-expanded="false" aria-controls="race-results-rows">Mais detalhes</button></div>
           <table class="table race-timing">
             <thead><tr><th scope="col">Pos.</th><th scope="col">Piloto</th><th scope="col">Volta</th><th scope="col">Última volta</th><th scope="col">Melhor volta</th><th scope="col">Tempo total</th><th scope="col">Diferença</th><th scope="col">Estado</th></tr></thead>
             <tbody id="race-results-rows"></tbody>
           </table>
         </div>
         <div id="championship-results" hidden></div>
+        <div id="results-career"></div>
+        <p id="race-reward" role="status"></p>
+        <button class="btn" id="race-reward-retry" hidden>Tentar resgatar recompensa</button>
+        <div id="results-analysis">
+          <p id="race-results-improvement" class="session-improvement"></p>
+          <p id="race-results-note"></p>
+        </div>
+        </div>
         <div class="viz-controls race-results-actions">
+          <div class="results-clock"><span id="race-results-return" hidden></span>
+            <button class="btn" id="race-results-stay" type="button" hidden>Continuar vendo</button>
+          </div>
           <button class="btn" type="button" id="watch-replay" hidden>▶ Replay</button>
-          <button class="btn" id="race-results-stay" type="button" hidden>Continuar vendo</button>
           <button class="btn btn-primary" id="championship-next" hidden>Próxima etapa</button>
           <button class="btn btn-primary" id="race-results-continue">Ver classificação completa</button>
           <button class="btn btn-primary" id="overtake-retry" type="button" hidden>Tentar novamente</button><button class="btn" id="race-results-close">Voltar à pista</button>

@@ -94,6 +94,7 @@
   let resultsPresented = false;
   let driftVisualMultiplier = 1;
   let driftVisualTotal = 0;
+  const returnLabel = seconds => (window.NeuroI18n?.language==='en-US'?'Menu in ':'Menu em ')+seconds+' s';
   let resultsReturnRemaining = null;
   let resultsReturnScheduled = false;
   function returnToMenu() {
@@ -315,6 +316,7 @@
     get('race-menu').close();
     clearFinale();
     clearInput();
+    window.NeuroResults?.reset();
     const outcome=get('event-outcome'),driver=race.cars[0];
     outcome.hidden=!race.drag&&!race.journey;
     if(race.journey)outcome.textContent=[race.journey.profile.name,race.journey.summary,race.journey.sponsor].filter(Boolean).join(' · ');
@@ -400,7 +402,6 @@
       : 'Resultado ao encerrar a prova do jogador. Quem ainda estava em pista é ordenado pelo progresso e não recebe um tempo de chegada.';
     get('race-results-improvement').textContent = window.NeuroAchievements?.improvement(sessionBestBefore === null ? null : Math.round(sessionBestBefore * 1000), race.cars[0].bestLap === null ? null : Math.round(race.cars[0].bestLap * 1000)) || '';
     get('race-results-rows').innerHTML = get('race-ranking').innerHTML;
-    window.NeuroResults?.refresh();
     get('race-results-table').hidden = !race.qualifying;
     get('race-podium').hidden = race.qualifying;
     if(race.drag){
@@ -420,7 +421,7 @@
     if (!race.qualifying && !resultsReturnScheduled) {
       resultsReturnScheduled = true;
       resultsReturnRemaining = 10000;
-      get('race-results-return').textContent = 'Voltando ao menu em 10 segundos. Você poderá rever estes resultados pelo menu.';
+      get('race-results-return').textContent = returnLabel(10);
     }
     get('race-results-return').hidden = resultsReturnRemaining === null;
     get('race-results-stay').hidden = resultsReturnRemaining === null;
@@ -438,6 +439,7 @@
       const title = championship.stage === championship.tracks.length - 1 ? `Campeão: ${standings[0].name}` : `Campeonato · etapa ${championship.stage + 1} de ${championship.tracks.length}`;
       get('championship-results').innerHTML = `<h3>${title}</h3><ol>${standings.map((entry) => `<li>${entry.name} — ${entry.points} pontos · ${entry.wins} vitórias</li>`).join('')}</ol><p>Empates: vitórias, depois ordem inicial dos pilotos.</p>`;
     }
+    window.NeuroResults?.setup(race,ranking,track);
     if (!get('race-results').open) get('race-results').showModal();
   }
 
@@ -1019,7 +1021,7 @@
     intro?.tick(delta);
     if (resultsReturnRemaining !== null && get('race-results').open && !document.hidden) {
       resultsReturnRemaining -= Math.max(0, delta);
-      get('race-results-return').textContent = `Voltando ao menu em ${Math.max(0, Math.ceil(resultsReturnRemaining / 1000))} segundos. Você poderá rever estes resultados pelo menu.`;
+      get('race-results-return').textContent = returnLabel(Math.max(0, Math.ceil(resultsReturnRemaining / 1000)));
       if (resultsReturnRemaining <= 0) returnToMenu();
     }
     if (finale && !get('race-menu').open && !document.hidden) finale.elapsed += Math.max(0, delta);
