@@ -29,7 +29,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     CREATE TABLE IF NOT EXISTS sessions (
       token_hash TEXT PRIMARY KEY, player_id INTEGER NOT NULL REFERENCES players(id), expires INTEGER NOT NULL
     );`);
-  for (const [name, type] of [['created_at', 'INTEGER NOT NULL DEFAULT 0'], ['workshop', "TEXT NOT NULL DEFAULT '{}'"], ['customization', "TEXT NOT NULL DEFAULT '{}'"], ['nickname', 'TEXT'], ['driver_number', 'INTEGER NOT NULL DEFAULT 0'], ['avatar', 'TEXT'], ['tutorial_complete', 'INTEGER NOT NULL DEFAULT 0']]) {
+  for (const [name, type] of [['driver_design', 'TEXT'], ['created_at', 'INTEGER NOT NULL DEFAULT 0'], ['workshop', "TEXT NOT NULL DEFAULT '{}'"], ['customization', "TEXT NOT NULL DEFAULT '{}'"], ['nickname', 'TEXT'], ['driver_number', 'INTEGER NOT NULL DEFAULT 0'], ['avatar', 'TEXT'], ['tutorial_complete', 'INTEGER NOT NULL DEFAULT 0']]) {
     if (!db.prepare('PRAGMA table_info(players)').all().some(column => column.name === name)) db.exec(`ALTER TABLE players ADD COLUMN ${name} ${type}`);
   }
   const rewards = require('./rewards.cjs')(db, clock);
@@ -65,9 +65,9 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function profile(id) {
-    const player = statement('SELECT id, username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop FROM players WHERE id=?', id);
+    const player = statement('SELECT id, username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop,driver_design FROM players WHERE id=?', id);
     const owned = db.prepare('SELECT skin FROM inventory WHERE player_id=?').all(id).map((row) => row.skin);
-    return { createdAt:player.created_at,serverNow:clock(),workshop:JSON.parse(player.workshop||'{}'), customization: JSON.parse(player.customization || '{}'), username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, bestLaps: [], coins: player.coins, equipped: player.equipped, owned, stats: rewards.stats(id), achievements: rewards.achievements(id),
+    return { driverDesign:JSON.parse(player.driver_design || 'null'), createdAt:player.created_at,serverNow:clock(),workshop:JSON.parse(player.workshop||'{}'), customization: JSON.parse(player.customization || '{}'), username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, bestLaps: [], coins: player.coins, equipped: player.equipped, owned, stats: rewards.stats(id), achievements: rewards.achievements(id),
       tutorialComplete: Boolean(player.tutorial_complete), progression: progression.profile(id), nextBonusAt: player.last_bonus ? player.last_bonus + DAY : 0 };
   }
   function token(req) {
@@ -161,11 +161,12 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
           }
           let player;
           if (url.pathname === '/api/register') {
+            const look = data.driverDesign === undefined ? null : pilot.design(data.driverDesign);
             const salt = crypto.randomBytes(16).toString('hex');
             const derived = (await scrypt(password, salt, 64, { N: 32768, maxmem: 64 * 1024 * 1024 })).toString('hex');
             player = transaction(() => {
               if (statement('SELECT id FROM players WHERE username=?', username)) throw fail(409, 'Esse nome já está em uso.');
-              const id = Number(run('INSERT INTO players(username, password_hash, salt,created_at) VALUES (?, ?, ?, ?)', username, derived, salt,clock()).lastInsertRowid);
+              const id = Number(run('INSERT INTO players(username, password_hash, salt,created_at,driver_design,nickname,driver_number) VALUES (?, ?, ?, ?, ?, ?, ?)', username, derived, salt,clock(),look ? JSON.stringify(look) : null,look?.name ?? null,look?.number ?? 0).lastInsertRowid);
               run('INSERT INTO inventory VALUES (?, ?)', id, 'original');
               return { id };
             });
@@ -199,6 +200,9 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
           run('UPDATE players SET tutorial_complete=1 WHERE id=?', id);
         } else if (url.pathname === '/api/workshop') {
           transaction(()=>{const row=statement('SELECT coins,workshop FROM players WHERE id=?',id);const change=require('./workshop.cjs').select(JSON.parse(row.workshop||'{}'),data,row.coins);run('UPDATE players SET coins=coins-?,workshop=? WHERE id=?',change.price,JSON.stringify(change.workshop),id);});
+        } else if (url.pathname === '/api/driver-design') {
+          const look = pilot.design(data);
+          run('UPDATE players SET driver_design=?,nickname=?,driver_number=? WHERE id=?',JSON.stringify(look),look.name,look.number,id);
         } else if (url.pathname === '/api/customization') {
           const value = require('./customization.cjs')(data);
           run('UPDATE players SET customization=? WHERE id=?', JSON.stringify(value), id);

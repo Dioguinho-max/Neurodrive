@@ -197,6 +197,7 @@
     return preview;
   }
   window.NeuroGarage = {
+    saveDesign: design => act('driver-design',design,'Piloto salvo na conta.'),
     partImage(id){return showroom?.partImage?.(id);},
     showEngineAssembly(before,after,slot){
       const token=++assemblyToken;
@@ -245,6 +246,7 @@
   }
   function setAuthMode(mode) {
     authMode = mode;
+    window.NeuroJourney?.mount(player,!player && mode==='register');
     get('garage-confirm-label').hidden = mode !== 'register';
     get('garage-confirm').required = mode === 'register';
     get('garage-confirm').disabled = mode !== 'register';
@@ -305,6 +307,7 @@
     pilotPanel?.render(player, skins);
     window.NeuroHome?.update(player, skins);
     window.NeuroAccount?.setPlayer(player?.username);
+    window.NeuroJourney?.mount(player,!player && authMode==='register');
     get('garage-auth-intro').hidden = Boolean(player);
     get('garage-auth').hidden = Boolean(player);
     get('auth-login-mode').hidden = get('auth-register-mode').hidden = Boolean(player);
@@ -381,6 +384,7 @@
       if (error.status === 401 && !['login', 'register', 'password'].includes(route)) player = null;
       get('garage-status').textContent = error.status ? error.message : 'Conexão interrompida. Tente novamente; uma compra repetida não cobra duas vezes.';
     } finally { busy = false; render(); }
+    if (saved && route==='register') window.NeuroAccount?.show('career');
     return saved;
   }
   async function connect() {
@@ -411,7 +415,7 @@
       get('garage-status').textContent = 'As senhas não coincidem.';
       return;
     }
-    act(action, { username: get('garage-username').value.trim(), password: get('garage-password').value }, action === 'register' ? 'Conta criada! Você recebeu 500 moedas.' : 'Bem-vindo de volta!');
+    act(action, { driverDesign: action==='register' ? window.NeuroJourney?.registration() : undefined, username: get('garage-username').value.trim(), password: get('garage-password').value }, action === 'register' ? 'Conta criada! Você recebeu 500 moedas.' : 'Bem-vindo de volta!');
   };
   get('garage-logout').onclick = () => act('logout', {}, 'Você saiu da conta. Modo visitante ativado.');
   get('garage-password-form').onsubmit = (event) => {

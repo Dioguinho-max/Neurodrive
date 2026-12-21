@@ -1,5 +1,50 @@
 // One head model shared by the career editor and the awards ceremony.
 (() => {
+  // Bevel a box while keeping broad, flat faces and crisp printed graphics.
+  window.neuroDriverBlock=(T,w,h,d,r=.06)=>{
+    const geo=new T.BoxGeometry(w,h,d,3,3,3);
+    const p=geo.attributes.position, n=geo.attributes.normal;
+    const half=new T.Vector3(w,h,d).multiplyScalar(.5);
+    const inner=half.clone().subScalar(r),low=inner.clone().negate();
+    const v=new T.Vector3(),core=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      for(const k of ['x','y','z']) if(Math.abs(v[k])<half[k]*.8)v[k]=Math.sign(v[k])*inner[k];
+      core.copy(v).clamp(low,inner);
+      v.sub(core).normalize();
+      n.setXYZ(i,v.x,v.y,v.z);
+      v.multiplyScalar(r).add(core);
+      p.setXYZ(i,v.x,v.y,v.z);
+    }
+    return geo;
+  };
+  window.neuroDriverBody=(T,body,suit,dark,white)=>{
+    const block=(parent,material,x,y,z,w,h,d,r)=>{
+      const m=new T.Mesh(window.neuroDriverBlock(T,w,h,d,r),material);
+      parent.add(m);m.position.set(x,y,z);return m;
+    };
+    const torso=block(body,suit,0,2.39,0,1.4,1.52,.88,.09);
+    torso.name='driver-jacket';
+    const pos=torso.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++)pos.setX(i,pos.getX(i)*(.925+.095*pos.getY(i)));
+    block(body,dark,0,1.62,0,1.25,.22,.87);
+    block(body,white,0,1.77,0,1.21,.06,.87,.02);
+    block(body,white,0,1.62,.44,.25,.12,.04,.015);
+    block(body,dark,0,3.16,0,.67,.21,.65);
+    const legs=[];
+    for(const side of [-1,1]){
+      const x=side*.326;
+      block(body,dark,side*.5,2.45,.442,.10,1.23,.025,.01).rotation.z=-side*.08;
+      block(body,white,side*.29,2.89,.449,.3,.07,.03,.01);
+      const leg=new T.Group();leg.position.y=1.57;body.add(leg);legs.push(leg);
+      block(leg,suit,x,-.64,0,.607,1.34,.72);
+      block(leg,dark,x,-.74,.335,.48,.28,.11,.045);
+      block(leg,white,x,-1.12,0,.61,.09,.735,.02);
+      block(leg,dark,x,-1.375,.113,.628,.39,.96,.07);
+      block(leg,white,x,-1.4,.586,.47,.064,.03,.01);
+    }
+    return legs;
+  };
   window.neuroDriverHead = (T, parent, look) => {
     const materials = new Map();
     const paint = color => {
@@ -173,34 +218,23 @@
         function piece(g,m,x,y,z,scale=[1,1,1]){
           const obj=new T.Mesh(g,m);obj.position.set(x,y,z);obj.scale.set(...scale);model.add(obj);return obj;
         }
-        const ball=new T.SphereGeometry(1,20,14);
-        const tube=(m,x,y,h,w,base)=>piece(new T.CylinderGeometry(w,base,h,20),m,x,y,0);
-        tube(suit,0,2.39,1.52,.72,.574).scale.z=.65;
-        tube(white,0,1.785,.057,.596,.596).scale.z=.715;
-        tube(dark,0,1.64,.166,.61,.61).scale.z=.73;
-        tube(dark,0,3.19,.235,.29,.36);
-        for(const sign of [-1,1]){
-          const x=sign*.316;
-          tube(suit,x,1.25,.76,.296,.25);
-          piece(ball,dark,x,.86,0,[.256,.245,.26]);
-          tube(white,x,.446,.071,.24,.24);
-          tube(suit,x,.56,.61,.239,.194);
-          piece(ball,dark,x,.183,.107,[.26,.19,.43]);
-          piece(ball,white,x,.228,.446,[.18,.046,.08]);
-          piece(ball,suit,sign*.716,2.9,0,[.263,.26,.264]);
-          tube(suit,sign*.805,2.56,.78,.245,.208).rotation.z=sign*.215;
-          tube(white,sign*.815,2.55,.106,.24,.24).rotation.z=sign*.215;
-          piece(ball,dark,sign*.9,2.177,0,[.21,.218,.21]);
-          tube(suit,sign*.91,1.92,.538,.207,.155);
-          tube(white,sign*.91,1.75,.08,.181,.181);
-          piece(ball,dark,sign*.91,1.54,.03,[.179,.24,.2]);
-          piece(ball,dark,sign*.455,2.41,.34,[.057,.61,.05]).rotation.z=-sign*.14;
+        window.neuroDriverBody(T,model,suit,dark,white);
+        for(const side of [-1,1]){
+          const part=(mat,x,y,z,w,h,d,r=.06)=>piece(window.neuroDriverBlock(T,w,h,d,r),mat,side*x,y,z);
+          part(suit,.908,2.69,0,.445,.87,.71,.105).rotation.z=side*.12;
+          part(white,.91,2.68,0,.454,.105,.716,.025).rotation.z=side*.12;
+          part(dark,.95,2.24,0,.4,.19,.56);
+          part(suit,.95,1.99,.064,.42,.53,.59).rotation.x=-.22;
+          part(dark,.95,1.77,.125,.43,.15,.58,.04);
+          part(dark,.95,1.51,.193,.42,.45,.53,.10);
+          part(white,.95,1.56,.453,.26,.075,.035,.012);
+          part(dark,.777,1.56,.335,.17,.24,.21);
         }
         const bib=document.createElement('canvas');bib.width=256;bib.height=128;
         const ctx=bib.getContext('2d');ctx.fillStyle='#112333';ctx.fillRect(0,0,256,128);
         ctx.textAlign='center';ctx.fillStyle='white';ctx.font='900 86px sans-serif';ctx.fillText(s.number,128,82);
         ctx.fillStyle='#8affc8';ctx.font='bold 25px sans-serif';ctx.fillText(s.sponsorName||'NEURO DRIVE',128,114,238);
-        piece(new T.PlaneGeometry(.99,.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(bib)}),0,2.41,.486);
+        piece(new T.PlaneGeometry(.85,.55),new T.MeshBasicMaterial({map:new T.CanvasTexture(bib)}),0,2.41,.452);
         const head=new T.Group();head.position.y=3.86;model.add(head);
         if(s.wear==='helmet')window.neuroRaceHelmet(T,head,s);
         else window.neuroDriverHead(T,head,s);

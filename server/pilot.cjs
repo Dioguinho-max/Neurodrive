@@ -50,4 +50,23 @@ function storage(env = process.env, request = fetch) {
     if (!response.ok) throw fail(503, 'Não foi possível remover a foto. Tente novamente.');
   } };
 }
-module.exports = { details, avatar, publicPilot, storage };
+// Career progress and contracts are never accepted as part of the driver's look.
+function design(data) {
+  const { nickname, number } = details({ nickname:data?.name, number:data?.number });
+  const result = {name:nickname, number};
+  for (const field of ['helmet','suit','visor','skinTone','eyes','hairColor']) {
+    if (typeof data[field] !== 'string' || !/^#[0-9a-f]{6}$/i.test(data[field]))
+      throw fail(400,'Cor do piloto inválida.');
+    result[field] = data[field];
+  }
+  const options = {
+    haircut:['sweep','short','curl','long','bare'], graphic:['bolt','stripe','apex'],
+    wear:['face','helmet'], style:['jump','salute','spin']
+  };
+  for (const [field,values] of Object.entries(options)) {
+    if (!values.includes(data[field])) throw fail(400,'Visual do piloto inválido.');
+    result[field] = data[field];
+  }
+  return result;
+}
+module.exports = { design, details, avatar, publicPilot, storage };

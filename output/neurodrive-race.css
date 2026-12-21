@@ -319,21 +319,19 @@ body { overflow: hidden; }
  #replay-controls button{padding:6px 10px}
 }
 
-#journey-panel:not([hidden]){display:grid;grid-template-columns:minmax(145px,1fr) 2fr;gap:18px;padding:16px;border:1px solid #39576a;border-radius:14px;background:linear-gradient(128deg,#183744,#0a1421 65%)}
+#driver-studio:not([hidden]){display:grid;grid-template-columns:minmax(145px,1fr) 2fr;gap:18px;padding:16px;border:1px solid #39576a;border-radius:14px;background:linear-gradient(128deg,#183744,#0a1421 65%)}
 #driver-portrait{display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;overflow-wrap:anywhere;gap:6px}
 #driver-portrait svg{width:min(100%,180px);filter:drop-shadow(0 6px 8px #0004)}
 #driver-portrait strong,#driver-next{font-size:20px;font-weight:900}
 #driver-progress{display:block;margin-top:8px;width:100%;height:9px;accent-color:#8cf4c0}
 #driver-stats,#event-outcome{color:#98f1c3;font-weight:800}
-.driver-design,#driver-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:10px;margin-block:12px}
+.driver-design{display:grid;grid-template-columns:repeat(auto-fit,minmax(114px,1fr));gap:10px;margin-block:12px}
 .driver-design label{display:grid;gap:4px;font-size:14px}
 .driver-design :is(input,select){padding:6px;width:100%;min-width:0;box-sizing:border-box;height:44px;border:1px solid #415c72;border-radius:6px;color:white;background:#10212f}
 .driver-deals{grid-column:1/-1}
-#driver-offers button{white-space:normal;line-height:1.4;padding:10px}
-#driver-offers [aria-pressed=true]{color:#091c25;background:#96f4ca}
 #driver-save,#driver-contract{color:#bbced7}
 #drag-timing:not([hidden]){position:absolute;top:12%;left:50%;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:#07141de6;color:#a0f6d2;font-weight:800;z-index:3;text-align:center;pointer-events:none}
-@media(max-width:600px){#journey-panel:not([hidden]){grid-template-columns:1fr}#driver-portrait svg{max-width:110px}#drag-timing{font-size:12px;max-width:48%}}
+@media(max-width:600px){#driver-studio:not([hidden]){grid-template-columns:1fr}#driver-portrait svg{max-width:110px}#drag-timing{font-size:12px;max-width:48%}}
 
 .race-length-presets[hidden]{display:none!important}
 
@@ -342,7 +340,7 @@ body { overflow: hidden; }
 #driver-turn:not([hidden]){display:flex;gap:4px}
 #driver-turn button{min-width:42px;padding:6px;font-size:17px}
 #driver-turn button[aria-pressed=true]{color:#081b26;background:#88efc5}
-#journey-panel>*{min-width:0}
+#driver-studio>*{min-width:0}
 @media(max-width:600px){#driver-model{max-width:190px}}
 
 #race-menu .mode-shortcut[hidden]{display:none!important}
@@ -352,5 +350,5 @@ body { overflow: hidden; }
 .driver-deals .driver-editor{margin-top:0}
 .driver-editor{margin-top:12px;border-top:1px solid #6d939955}
 .driver-editor summary{padding:12px 0;color:#9bf8ce;font-weight:700;cursor:pointer}
-#journey-panel{margin-top:12px}
+#driver-studio{margin-top:12px}
 #driver-model{max-height:320px;object-fit:contain}

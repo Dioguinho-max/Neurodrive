@@ -100,6 +100,8 @@
     }
   }
   window.createNeuroPodiumScene = (THREE, ranking, { sponsorImages = [] } = {}) => {
+    // Standalone podium embeds can run without the career editor.
+    const driverBlock = window.neuroDriverBlock || ((T,w,h,d)=>new T.BoxGeometry(w,h,d));
     const scene = new THREE.Object3D(), pilots = [], textures = [];
     scene.userData.mapPodium = true;
     const top = ranking.filter(car => !car.disconnected).slice(0, 3);
@@ -173,27 +175,15 @@
                 ctx.font='bold 26px sans-serif';ctx.fillStyle='#9cffe2';
                 ctx.fillText(look.sponsorName||'NEURO DRIVE',128,117,243);
               });
-              mesh(new THREE.PlaneGeometry(1.04,.55),bib,body,0,2.35,.49);
+              mesh(new THREE.PlaneGeometry(.85,.55),bib,body,0,2.41,.452);
             }
-            const torso = mesh(new THREE.CylinderGeometry(.75, .57, 1.55, 12), suit, body, 0, 2.35);
-            torso.scale.z = .64;
-            const belt = mesh(new THREE.CylinderGeometry(.6, .61, .16, 12), dark, body, 0, 1.64);
-            belt.scale.z = .7;
-            mesh(new THREE.CylinderGeometry(.28, .34, .2, 16), dark, body, 0, 3.18);
-            mesh(new THREE.BoxGeometry(.055, 1.27, .035), dark, body, 0, 2.38, .465);
-            mesh(new THREE.BoxGeometry(.3, .16, .035), white, body, -.3, 2.75, .45);
-            mesh(new THREE.BoxGeometry(.22, .09, .04), medal, body, .3, 2.75, .45);
-            const legs=[];
-            for (const side of [-1, 1]) {
-              const leg=new THREE.Group();leg.position.y=1.6;body.add(leg);legs.push(leg);
-              const thigh = mesh(new THREE.CylinderGeometry(.29, .25, .7, 12), suit, leg, side * .34, -1.6+1.25);
-              thigh.scale.z = 1.08;
-              mesh(new THREE.SphereGeometry(.25, 12, 8), suit, leg, side * .34, -1.6+.89);
-              mesh(new THREE.CylinderGeometry(.24, .2, .62, 12), suit, leg, side * .34, -1.6+.57);
-              const boot = mesh(new THREE.SphereGeometry(1, 12, 8), dark, leg, side * .34, -1.6+.19, .13);
-              boot.scale.set(.28, .19, .46);
-              mesh(new THREE.BoxGeometry(.42, .07, .12), white, leg, side * .34, -1.6+.26, .43);
-            }
+            const legs = window.neuroDriverBody?.(THREE,body,suit,dark,white) || [-1,1].map(side=>{
+              if(side<0)mesh(driverBlock(THREE,1.32,1.58,.84),suit,body,0,2.37);
+              const leg=new THREE.Group();leg.position.y=1.6;body.add(leg);
+              mesh(driverBlock(THREE,.6,1.4,.7),suit,leg,side*.33,-.7);
+              mesh(driverBlock(THREE,.62,.35,.9),dark,leg,side*.33,-1.42,.1);
+              return leg;
+            });
             const helmet = new THREE.Group(); helmet.position.y = 3.86; body.add(helmet);
             if(look?.wear==='face' && window.neuroDriverHead){
               window.neuroDriverHead(THREE,helmet,look);
@@ -212,9 +202,9 @@
               }
             }
             const arms = [-1, 1].map(side => {
-              const arm = new THREE.Object3D(); arm.position.set(side * .77, 2.96, 0); body.add(arm);
-              const upper = mesh(new THREE.CylinderGeometry(.23, .21, 1, 12), suit, arm);
-              const forearm = mesh(new THREE.CylinderGeometry(.21, .19, 1, 12), suit, arm);
+              const arm = new THREE.Object3D(); arm.position.set(side * .87, 2.96, 0); body.add(arm);
+              const upper = mesh(driverBlock(THREE,.44,1,.56,.085), suit, arm);
+              const forearm = mesh(driverBlock(THREE,.40,1,.48,.07), suit, arm);
               const elbow = mesh(new THREE.SphereGeometry(.22, 12, 8), suit, arm);
               mesh(new THREE.SphereGeometry(.25, 12, 8), suit, arm);
               const hand = mesh(new THREE.SphereGeometry(1, 12, 8), white, arm);

@@ -35,12 +35,18 @@ async function api(route, data, cookie = '', extra = {}) {
     assert.equal((await api('me')).status, 401);
     assert.equal((await api('register', { username: 'piloto', password: 'curta' })).status, 400);
     const credentials = { username: 'piloto', password: 'SenhaTeste_12345' };
-    const registration = await api('register', credentials);
+    const driverDesign={"name":"Piloto","number":18,"skinTone":"#bd805e","eyes":"#61371d","hairColor":"#311d1b","haircut":"sweep","wear":"helmet","graphic":"bolt","helmet":"#ffc452","suit":"#17b88c","visor":"#142b46","style":"spin"};
+    const registration = await api('register', { ...credentials,driverDesign });
     assert.equal(registration.status, 200);
     assert.equal(registration.data.player.coins, 500);
     assert.match(registration.cookie, /HttpOnly/);
     assert.match(registration.cookie, /SameSite=Strict/);
     let cookie = registration.cookie.split(';')[0];
+    assert.deepEqual(registration.data.player.driverDesign,driverDesign);
+    assert.equal((await api('driver-design',driverDesign)).status,401);
+    assert.equal((await api('driver-design',{...driverDesign,graphic:'invalid'},cookie)).status,400);
+    const updatedLook={...driverDesign,number:44,style:'jump'};
+    assert.deepEqual((await api('driver-design',{...updatedLook,rep:999},cookie)).data.player.driverDesign,updatedLook);
     const cosmetic={number:27,rim:'#BBAAFF',decal:'apex',spoiler:'gt',wheels:'mesh',skirts:'race',bumper:'sport',suspension:'low',sound:'race'};
     for(const field of ['spoiler','wheels','skirts','bumper','suspension','sound']){
       assert.equal((await api('customization',{...cosmetic,[field]:'invalid'},cookie)).status,400);

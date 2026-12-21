@@ -78,7 +78,7 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         try {
           if (url.pathname === '/api/register') {
             const salt = crypto.randomBytes(16).toString('hex');
-            player = await store.create(username, (await derive(data.password, salt)).toString('hex'), salt);
+            player = await store.create(username, (await derive(data.password, salt)).toString('hex'), salt, data.driverDesign === undefined ? null : pilot.design(data.driverDesign));
           } else {
             player = await store.find(username);
             const candidate = await derive(data.password, player?.salt || 'unknown-user-padding');
@@ -118,6 +118,9 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         await store.completeTutorial(id);
       } else if (url.pathname === '/api/workshop') {
         await store.workshop(id,data);
+      } else if (url.pathname === '/api/driver-design') {
+        await store.limit(hash('profile:' + id));
+        await store.updateDesign(id, pilot.design(data));
       } else if (url.pathname === '/api/customization') {
         await store.limit(hash('customization:' + id));
         await store.updateCustomization(id, require('./customization.cjs')(data));

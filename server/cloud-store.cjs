@@ -50,23 +50,23 @@ class CloudStore {
     finally { client.release(); }
   }
   async find(username) { return (await this.pool.query('SELECT * FROM neurodrive.players WHERE lower(username)=lower($1)', [username])).rows[0]; }
-  async create(username, passwordHash, salt) {
+  async create(username, passwordHash, salt, look = null) {
     try {
       return await this.transaction(async (db) => {
-        const user = (await db.query('INSERT INTO neurodrive.players(username,password_hash,salt,created_at) VALUES($1,$2,$3,$4) RETURNING id', [username, passwordHash, salt, Date.now()])).rows[0];
+        const user = (await db.query('INSERT INTO neurodrive.players(username,password_hash,salt,created_at,driver_design,nickname,driver_number) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id', [username, passwordHash, salt, Date.now(),look ? JSON.stringify(look) : null,look?.name ?? null,look?.number ?? 0])).rows[0];
         await db.query("INSERT INTO neurodrive.inventory VALUES($1,'original')", [user.id]);
         return user;
       });
     } catch (err) { if (err.code === '23505') throw fail(409, 'Esse nome já está em uso.'); throw err; }
   }
   async profile(id) {
-    const player = (await this.pool.query('SELECT username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop FROM neurodrive.players WHERE id=$1', [id])).rows[0];
+    const player = (await this.pool.query('SELECT username, nickname, driver_number, avatar, coins, equipped, last_bonus, tutorial_complete, customization,created_at,workshop,driver_design FROM neurodrive.players WHERE id=$1', [id])).rows[0];
     if (!player) throw fail(401, 'Conta não encontrada.');
     const owned = (await this.pool.query('SELECT skin FROM neurodrive.inventory WHERE player_id=$1', [id])).rows.map((row) => row.skin);
     const stats = (await this.pool.query('SELECT count(*)::int AS races, count(*) FILTER(WHERE place=1)::int AS wins, count(*) FILTER(WHERE place<=3)::int AS podiums, count(*) FILTER(WHERE pole)::int AS poles FROM neurodrive.results WHERE player_id=$1', [id])).rows[0];
     const bestLaps = (await this.pool.query('SELECT track, min(best_lap) AS time FROM neurodrive.results WHERE player_id=$1 AND best_lap>0 AND track IS NOT NULL GROUP BY track', [id])).rows;
     const achievements = (await this.pool.query('SELECT code,achieved,track,season FROM neurodrive.achievements WHERE player_id=$1 ORDER BY achieved,code', [id])).rows.map(row => ({ ...row, achieved: Number(row.achieved) }));
-    return { createdAt:Number(player.created_at),serverNow:Date.now(),workshop:player.workshop||{}, customization: player.customization || {}, tutorialComplete: player.tutorial_complete === true, username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, coins: player.coins, equipped: player.equipped, owned, stats, bestLaps,
+    return { driverDesign:player.driver_design || null,createdAt:Number(player.created_at),serverNow:Date.now(),workshop:player.workshop||{}, customization: player.customization || {}, tutorialComplete: player.tutorial_complete === true, username: player.username, nickname: player.nickname || player.username, number: player.driver_number, avatar: player.avatar, coins: player.coins, equipped: player.equipped, owned, stats, bestLaps,
       achievements, progression: progression.list((await this.pool.query('SELECT code,progress,achieved FROM neurodrive.progression WHERE player_id=$1', [id])).rows), nextBonusAt: Number(player.last_bonus) ? Number(player.last_bonus) + 86400000 : 0 };
   }
   async saveCondition(id,condition){
@@ -85,6 +85,9 @@ class CloudStore {
   }
   async updateCustomization(id, data) {
     await this.pool.query('UPDATE neurodrive.players SET customization=$1::jsonb WHERE id=$2', [JSON.stringify(data),id]);
+  }
+  async updateDesign(id, look) {
+    await this.pool.query('UPDATE neurodrive.players SET driver_design=$1::jsonb,nickname=$2,driver_number=$3 WHERE id=$4',[JSON.stringify(look),look.name,look.number,id]);
   }
   async updatePilot(id, data) {
     await this.pool.query('UPDATE neurodrive.players SET nickname=$1,driver_number=$2 WHERE id=$3', [data.nickname, data.number, id]);

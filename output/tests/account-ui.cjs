@@ -8,13 +8,14 @@ const nodes = Object.fromEntries(ids.map(id => [id, { hidden: false, value: '', 
 const window = {};
 new Function('window','document', fs.readFileSync(path.join(__dirname, '../neurodrive-account.js'), 'utf8'))(window, { getElementById: id => nodes[id] });
 const active = name => {
-  for (const page of ['overview','achievements','edit','security']) {
+  for (const page of ['overview','career','achievements','edit','security']) {
     assert.equal(nodes['account-'+page].hidden, page !== name);
     assert.equal(nodes['account-tab-'+page].attributes['aria-selected'], String(page === name));
     assert.equal(nodes['account-tab-'+page].tabIndex, page === name ? 0 : -1);
   }
 };
 active('overview');
+nodes['account-tab-career'].onclick(); active('career');
 window.NeuroAccount.setPlayer('tester');
 nodes['account-tab-edit'].onclick(); active('edit');
 nodes['pilot-nickname'].value = 'Unsaved nickname';

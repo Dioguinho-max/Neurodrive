@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const get = id => document.getElementById(id);
-  const pages = ['overview', 'achievements', 'edit', 'security'];
+  const pages = ['overview', 'career', 'achievements', 'edit', 'security'];
   if (!get('account-tab-overview')) return;
   let identity = null;
   function show(page, focus = false) {
@@ -12,6 +12,7 @@
       button.tabIndex = selected ? 0 : -1;
       get(`account-${name}`).hidden = !selected;
     }
+    if (page === 'career') window.NeuroJourney?.editPilot();
     if (focus) get(`account-tab-${page}`).focus();
   }
   for (const [index, name] of pages.entries()) {

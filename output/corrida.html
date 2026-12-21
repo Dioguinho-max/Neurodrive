@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="neurodrive-easter-egg.css"><script src="neurodrive-easter-egg.js" defer></script>
 <script src="neurodrive-intro.js" defer></script><script src="neurodrive-drift-online.js" defer></script><script src="neurodrive-circuit-preview.js" defer></script><script src="neurodrive-minimap.js" defer></script>
   <script src="neurodrive-presentation.js" defer></script><link rel="stylesheet" href="neurodrive-presentation.css">
-  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-ghost.js" defer></script><script src="neurodrive-avatar.js" defer></script><script src="neurodrive-journey.js" defer></script><script src="neurodrive-replay.js" defer></script><script src="neurodrive-race.js" defer></script>
+  <script src="neurodrive-safety-ui.js" defer></script><script src="neurodrive-review.js" defer></script><script src="neurodrive-ghost.js" defer></script><script src="neurodrive-avatar.js" defer></script><link rel="stylesheet" href="neurodrive-desk.css"><script src="neurodrive-desk.js" defer></script><script src="neurodrive-journey.js" defer></script><script src="neurodrive-replay.js" defer></script><script src="neurodrive-race.js" defer></script>
     <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
   <link rel="stylesheet" href="neurodrive-mobile.css">
   <link rel="stylesheet" href="neurodrive-home.css">
@@ -275,36 +275,8 @@
             <button type="button" class="btn" id="rally-garage">Abrir oficina de rali →</button>
           </fieldset>
           <p id="defense-help" hidden>Você larga na frente. Some 45 segundos na liderança em 60 segundos. Se perder a ponta ou sair da pista, o contador pausa até você voltar a liderar na pista.</p>
-          <section id="journey-panel" hidden>
- <div id="driver-portrait">
- <canvas hidden id="driver-model" aria-label="Piloto 3D"></canvas>
- <div id="driver-turn" hidden><button type="button" class="btn" id="driver-left" aria-label="Girar à esquerda">↶</button><button type="button" class="btn" id="driver-zoom" aria-pressed="false">Zoom</button><button type="button" class="btn" id="driver-right" aria-label="Girar à direita">↷</button></div>
- <svg viewBox="0 0 180 166" aria-hidden="true">
- <path fill="var(--suit)" d="M8 166l10-43q3-12 42-21h60q39 9 42 21l10 43z"/>
- <path fill="#0d192b" d="M38 166l-5-50 24-9 13 59m72 0 5-50-24-9-13 59"/>
- <path fill="var(--helmet)" d="M40 67Q37 10 90 10t50 57l-4 25-23 20H67L44 92z"/>
- <path fill="var(--visor)" d="M43 50Q90 39 137 50l-4 25q-43 15-86 0z"/>
- <path fill="#fff" opacity=".5" d="M53 54l43-4-38 10zm17 40h40v4H70z"/>
- <text id="driver-bib" x="90" y="152" text-anchor="middle" font-size="33" font-weight="900" fill="#fff"></text>
- </svg>
- <strong id="driver-label"></strong><span id="driver-contract"></span></div>
- <div><strong id="driver-next"></strong><progress id="driver-progress" aria-label="Etapas concluídas" max="7"></progress>
- <p id="driver-goal"></p><b id="driver-stats"></b><details class="driver-editor"><summary>Personalizar piloto</summary><div class="driver-design">
- <label>Nome<input id="driver-name" maxlength="16" placeholder="Piloto"></label>
- <label>Número<input id="driver-number" type="number" min="1" max="99"></label>
- <label>Tom de pele<input id="driver-skinTone" type="color"></label>
- <label>Olhos<input id="driver-eyes" type="color"></label>
- <label>Cabelo<select id="driver-haircut"><option value="sweep">Lateral</option><option value="short">Curto</option><option value="curl">Cacheado</option><option value="long">Longo</option><option value="bare">Raspado</option></select></label>
- <label>Cor do cabelo<input id="driver-hairColor" type="color"></label>
- <label>No pódio<select id="driver-wear"><option value="face">Sem capacete</option><option value="helmet">Com capacete</option></select></label>
- <label>Macacão<input id="driver-suit" type="color"></label>
- <label>Capacete<input id="driver-helmet" type="color"></label>
- <label>Grafismo<select id="driver-graphic"><option value="apex">Apex</option><option value="bolt">Raio</option><option value="stripe">Faixas</option></select></label>
- <label>Viseira<input id="driver-visor" type="color"></label>
- <label>Comemoração<select id="driver-style"><option value="jump">Salto</option><option value="spin">Giro</option><option value="salute">Saudação</option></select></label>
- </div></details></div>
- <div class="driver-deals"><details class="driver-editor"><summary>Equipes e patrocinadores <span id="driver-offer-count" translate="no"></span></summary><p>Comece com o carro original. Cada meta vale 20 REP. Escolha uma equipe e um patrocinador entre as propostas liberadas.</p><div id="driver-offers"></div></details><small id="driver-save"></small></div>
-</section>
+          <section id="journey-panel" hidden><strong id="driver-next"></strong><progress id="driver-progress" aria-label="Etapas concluídas" max="7"></progress>
+ <p id="driver-goal"></p><b id="driver-stats"></b><button type="button" class="btn" id="journey-manage">Gerenciar piloto e contratos →</button></section>
 <label id="drag-gear-label" hidden>Câmbio<select class="form-select" id="drag-gear"><option value="automatic">Automático</option><option value="manual">Manual · E / Q</option></select></label><p id="drag-guide" hidden>402 m no Distrito Neon. Acelere no verde. Largar antes custa 0,5 s. No manual, troque entre 7.200 e 7.980 rpm.</p>
 <p id="endurance-guide" hidden>A classificação define o grid. A corrida vai do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.</p>
 <p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
@@ -389,7 +361,7 @@
 <nav class="legal-links" aria-label="Informações legais"><a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a><a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a></nav><p class="text-small">Antes de criar sua conta, leia os termos e saiba como seus dados são utilizados.</p>
             <form id="garage-auth">
               <fieldset id="garage-auth-fields">
-                <label class="form-label">Nome de piloto
+                <label class="form-label">Nome da conta
                   <input id="garage-username" name="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]{3,20}" placeholder="Seu_nome">
                 </label>
                 <label class="form-label">Senha
@@ -397,9 +369,11 @@
                 </label>
                 <label class="form-label" id="garage-confirm-label" hidden>Confirme a senha<input id="garage-confirm" type="password" autocomplete="new-password" minlength="10" maxlength="128"></label>
                 <button class="btn" id="garage-show-password" type="button">Mostrar senha</button>
+                <div id="register-driver" hidden></div>
                 <button class="btn btn-primary auth-submit" id="garage-auth-submit" type="submit" value="login">Entrar na conta</button>
               </fieldset>
             </form>
+            <details id="guest-career"><summary>Piloto visitante e contratos</summary></details>
             <div id="garage-account" hidden>
               <header class="pilot-card account-hero" aria-label="Perfil do piloto">
                 <div class="pilot-hero">
@@ -410,11 +384,41 @@
               </header>
               <div class="account-tabs" role="tablist" aria-label="Painel da conta">
                 <button type="button" class="btn" id="account-tab-overview" role="tab" aria-selected="true" aria-controls="account-overview" tabindex="0">Visão geral</button>
+                <button type="button" class="btn" id="account-tab-career" role="tab" aria-selected="false" aria-controls="account-career" tabindex="-1">Carreira</button>
                 <button type="button" class="btn" id="account-tab-achievements" role="tab" aria-selected="false" aria-controls="account-achievements" tabindex="-1">Conquistas</button>
                 <button type="button" class="btn" id="account-tab-edit" role="tab" aria-selected="false" aria-controls="account-edit" tabindex="-1">Editar perfil</button>
                 <button type="button" class="btn" id="account-tab-security" role="tab" aria-selected="false" aria-controls="account-security" tabindex="-1">Segurança</button>
               </div>
               <p id="pilot-status" role="status" aria-live="polite"></p>
+              <section id="account-career" class="account-section" role="tabpanel" aria-labelledby="account-tab-career" hidden><section id="driver-studio">
+ <div id="driver-portrait">
+ <canvas hidden id="driver-model" aria-label="Piloto 3D"></canvas>
+ <div id="driver-turn" hidden><button type="button" class="btn" id="driver-left" aria-label="Girar à esquerda">↶</button><button type="button" class="btn" id="driver-zoom" aria-pressed="false">Zoom</button><button type="button" class="btn" id="driver-right" aria-label="Girar à direita">↷</button></div>
+ <svg viewBox="0 0 180 166" aria-hidden="true">
+ <path fill="var(--suit)" d="M8 166l10-43q3-12 42-21h60q39 9 42 21l10 43z"/>
+ <path fill="#0d192b" d="M38 166l-5-50 24-9 13 59m72 0 5-50-24-9-13 59"/>
+ <path fill="var(--helmet)" d="M40 67Q37 10 90 10t50 57l-4 25-23 20H67L44 92z"/>
+ <path fill="var(--visor)" d="M43 50Q90 39 137 50l-4 25q-43 15-86 0z"/>
+ <path fill="#fff" opacity=".5" d="M53 54l43-4-38 10zm17 40h40v4H70z"/>
+ <text id="driver-bib" x="90" y="152" text-anchor="middle" font-size="33" font-weight="900" fill="#fff"></text>
+ </svg>
+ <strong id="driver-label"></strong><span id="driver-contract"></span></div>
+ <div><details class="driver-editor"><summary>Personalizar piloto</summary><div class="driver-design">
+ <label>Nome<input id="driver-name" maxlength="24" placeholder="Piloto"></label>
+ <label>Número<input id="driver-number" type="number" min="0" max="99"></label>
+ <label>Tom de pele<input id="driver-skinTone" type="color"></label>
+ <label>Olhos<input id="driver-eyes" type="color"></label>
+ <label>Cabelo<select id="driver-haircut"><option value="sweep">Lateral</option><option value="short">Curto</option><option value="curl">Cacheado</option><option value="long">Longo</option><option value="bare">Raspado</option></select></label>
+ <label>Cor do cabelo<input id="driver-hairColor" type="color"></label>
+ <label>No pódio<select id="driver-wear"><option value="face">Sem capacete</option><option value="helmet">Com capacete</option></select></label>
+ <label>Macacão<input id="driver-suit" type="color"></label>
+ <label>Capacete<input id="driver-helmet" type="color"></label>
+ <label>Grafismo<select id="driver-graphic"><option value="apex">Apex</option><option value="bolt">Raio</option><option value="stripe">Faixas</option></select></label>
+ <label>Viseira<input id="driver-visor" type="color"></label>
+ <label>Comemoração<select id="driver-style"><option value="jump">Salto</option><option value="spin">Giro</option><option value="salute">Saudação</option></select></label>
+ </div></details></div>
+ <div class="driver-deals"><span id="driver-career-stats"></span><button type="button" id="driver-computer"><strong></strong><small></small><span id="driver-offer-count"></span></button><button type="button" id="driver-apply" class="btn btn-primary">Salvar piloto</button><small id="driver-save" role="status"></small></div>
+</section></section>
               <section id="account-overview" class="account-section" role="tabpanel" aria-labelledby="account-tab-overview" tabindex="0">
                 <div class="pilot-stats"><div><strong id="pilot-races">0</strong><span>Corridas</span></div><div><strong id="pilot-wins">0</strong><span>Vitórias</span></div><div><strong id="pilot-podiums">0</strong><span>Pódios</span></div><div><strong id="pilot-poles">—</strong><span>Poles</span></div></div>
                 <div class="account-overview-grid">

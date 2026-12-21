@@ -68,9 +68,15 @@ function messages(ws) {
     await store.workshop(mechanic.id,{part:'ecu-sport'});
     assert.equal((await store.profile(mechanic.id)).coins,50);
     await assert.rejects(store.workshop(mechanic.id,{part:'turbo',price:0}),e=>e.status===409);
-    const registration = await api('register', { username: 'player_one', password: 'SenhaSegura_123' });
+    const driverDesign={"name":"Piloto","number":18,"skinTone":"#bd805e","eyes":"#61371d","hairColor":"#311d1b","haircut":"sweep","wear":"helmet","graphic":"bolt","helmet":"#ffc452","suit":"#17b88c","visor":"#142b46","style":"spin"};
+    const registration = await api('register', { ...{ username: 'player_one', password: 'SenhaSegura_123' },driverDesign });
     assert.equal(registration.status, 200);
     const ca = registration.cookie;
+    assert.deepEqual(registration.data.player.driverDesign,driverDesign);
+    assert.equal((await api('driver-design',driverDesign)).status,401);
+    assert.equal((await api('driver-design',{...driverDesign,graphic:'invalid'},ca)).status,400);
+    const updatedLook={...driverDesign,number:44,style:'jump'};
+    assert.deepEqual((await api('driver-design',{...updatedLook,rep:999},ca)).data.player.driverDesign,updatedLook);
     const cosmetic={number:27,rim:'#BBAAFF',decal:'apex'};
     assert.equal((await api('customization',cosmetic)).status,401);
     const painted=await api('customization',cosmetic,ca);

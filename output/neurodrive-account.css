@@ -15,7 +15,7 @@
 #garage-account .pilot-car svg { width: 100%; height: auto; }
 #garage-account .pilot-car .garage-preview { min-height: 0; }
 #garage-account .pilot-car :is(.garage-preview-controls,.garage-preview-palette) { display: none; }
-.account-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid #91bdb426; border-radius: 12px; background: #101f2a; }
+.account-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 5px; border: 1px solid #91bdb426; border-radius: 12px; background: #101f2a; }
 #garage-account .account-tabs .btn { min-height: 44px; border: 1px solid transparent; background: transparent; padding: 9px 6px; font-size: 12px; border-radius: 8px; }
 #garage-account .account-tabs .btn[aria-selected="true"] { background: #284c43; color: #c2ffe0; border-color: #95eac366; }
 .account-section { padding: 18px 0 0; outline-offset: 4px; }
@@ -81,3 +81,39 @@
   .account-signout { align-items: flex-start; flex-direction: column; gap: 6px; }
 }
 @media(max-width:370px) { .account-tabs { grid-template-columns: repeat(2,minmax(0,1fr)); } #pilot-search-form { flex-direction: column; align-items: stretch; } }
+
+#journey-panel:not([hidden]) {display:grid; gap:10px; padding:16px; border:1px solid #39576a; border-radius:14px; background:#10212f}
+#journey-panel p {margin:0}
+#journey-manage {justify-self:start}
+#register-driver, #driver-studio {grid-column:1/-1; min-width:0}
+#register-driver #driver-studio .driver-deals, #register-driver #driver-contract {display:none}
+#driver-studio .driver-editor {margin:0; border:0}
+#driver-studio .driver-editor summary, #guest-career>summary {cursor:pointer; padding:12px 0; font-weight:700; color:#9bf8ce}
+#driver-studio .driver-design {grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+#driver-studio #driver-save {display:block; margin-top:10px}
+#driver-studio #driver-apply {margin-top:12px}
+#driver-studio .driver-deals {border-top:1px solid #39576a}
+@media(max-width:760px) {
+  #garage-account .account-tabs {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #race-menu #garage-account .account-tabs .btn {font-size:12px; overflow-wrap:anywhere}
+}
+
+#garage-login-screen:has(#register-driver:not([hidden]),#guest-career[open]) {
+  max-width:none; padding:clamp(8px,1.6vw,18px)
+}
+#driver-studio {scroll-margin-top:92px}
+#driver-studio #driver-turn button {white-space:nowrap; min-width:38px; font-size:14px}
+#driver-studio #driver-portrait {align-self:start}
+#driver-career-stats {display:block; margin:8px 0; color:#98f1c3; font-weight:700}
+#register-driver #driver-portrait {position:sticky; top:96px}
+#register-driver #driver-studio {margin-top:16px}
+@media(min-width:900px) {
+  #garage-auth-fields:has(#register-driver:not([hidden])) {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px}
+  #garage-auth-fields:has(#register-driver:not([hidden])) > .form-label {margin:0}
+  #garage-auth-submit {grid-column:1/-1}
+}
+@media(max-width:600px) {
+  #register-driver #driver-portrait {position:static}
+  #register-driver #driver-studio {padding:10px}
+  #register-driver #driver-studio .driver-design {grid-template-columns:repeat(2,minmax(0,1fr))}
+}

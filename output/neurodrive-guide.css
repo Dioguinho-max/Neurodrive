@@ -43,3 +43,22 @@
   #menu-guide small {float:right; font-size:10px}
   #menu-guide p {margin-bottom:6px}
 }
+
+#menu-guide header {display:flex; align-items:center; justify-content:space-between; gap:8px}
+#menu-guide select {
+  font:inherit; font-weight:700; font-size:14px; color:#a1ffd4; max-width:74%;
+  background:#0c2230; border:1px solid #436367; border-radius:7px; padding:5px 8px;
+}
+#menu-guide .guide-example:not([hidden]) {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  position:absolute; top:clamp(12px, 30vh - 70px, 34vh); left:50%; transform:translateX(-50%);
+  width:min(340px,92%); background:#102433; font-size:clamp(16px,4vw,22px); font-weight:800;
+  padding:24px 0 10px; border-radius:10px; color:#a1ffd4; font-variant-numeric:tabular-nums;
+}
+#menu-guide .guide-example::before {content:attr(data-label); position:absolute; top:6px; color:#abc3d6; font-size:10px; letter-spacing:.16em}
+#menu-guide .guide-example svg {width:26px; height:22px; fill:none; stroke:currentColor; stroke-width:2}
+@media(max-height:380px) {
+  #menu-guide select {padding:2px 6px; font-size:13px}
+  #menu-guide section {width:min(570px,100% - 16px)}
+  #menu-guide .guide-example:not([hidden]) {top:14px}
+}

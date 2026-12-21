@@ -6,6 +6,9 @@
   "Tom de pele":"Skin tone","Olhos":"Eyes","Cabelo":"Hair","Cor do cabelo":"Hair color","No pódio":"On the podium","Com capacete":"With helmet","Sem capacete":"Without helmet","Curto":"Short","Cacheado":"Curly","Longo":"Long","Lateral":"Side part","Raspado":"Shaved",
 
   "Carreira": "Career",
+  "Piloto visitante e contratos": "Guest driver and contracts",
+  "Gerenciar piloto e contratos →": "Manage driver and contracts →",
+  "Piloto salvo na conta.": "Driver saved to your account.",
   "Crie seu piloto e conquiste contratos": "Create your driver and earn contracts",
   "Arrancada": "Drag race",
   "402 m · Reação e trocas de marcha": "402 m · Reaction and shifting",
