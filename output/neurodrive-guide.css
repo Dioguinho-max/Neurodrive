@@ -1,0 +1,45 @@
+#race-menu .menu-guide-start {
+  display:block; margin:0 0 6px auto; padding:8px 12px;
+  background:#102d32; color:#a6ffdc; border:1px solid #345953;
+  border-radius:24px; font:inherit; font-size:14px; font-weight:700; cursor:pointer;
+}
+#race-menu .menu-guide-start:hover { background:#204740 }
+#menu-guide[open] {
+  position:fixed; inset:0; margin:0; padding:0; border:0;
+  width:100%; height:100%; max-width:none; max-height:none;
+  background:transparent; color:#edf7ff; overflow:hidden; touch-action:none;
+}
+#menu-guide::backdrop { background:transparent }
+#menu-guide .guide-ring {
+  position:absolute; border-radius:10px; outline:2px solid #94ffcc; outline-offset:3px;
+  box-shadow:0 0 0 5px #86ffd026,0 0 0 200vmax #030b15d9;
+}
+#menu-guide section {
+  position:absolute; width:min(364px, 100% - 16px); box-sizing:border-box;
+  background:linear-gradient(115deg,#162f3c,#0b1725); padding:18px;
+  border:1px solid #365661; border-top:3px solid #95f4c5; border-radius:14px;
+  box-shadow:0 10px 28px #0006;
+}
+#menu-guide small {color:#90efc2; font-size:11px; font-weight:800; letter-spacing:.14em; white-space:pre}
+#menu-guide h2 { font-size:22px; line-height:1.15; margin:6px 0 }
+#menu-guide p { color:#cee0eb; font-size:15px; line-height:1.4; margin:0 0 14px }
+#menu-guide footer {display:flex; align-items:center; gap:6px}
+#menu-guide button { font:inherit; font-size:14px; font-weight:bold; min-height:42px; border:0; border-radius:8px; padding:0 12px; background:#233c4c; color:inherit; cursor:pointer }
+#menu-guide button:first-child { background:transparent; margin-right:auto; color:#c0d3dc }
+#menu-guide button:last-child { background:#97f1c6; color:#071923 }
+#menu-guide button:disabled {opacity:.4}
+#menu-guide button:focus-visible, #race-menu .menu-guide-start:focus-visible {outline:2px solid white; outline-offset:2px}
+@media(max-height:490px),(max-width:390px) {
+  #menu-guide section {padding:10px 12px; width:min(460px, 100% - 16px)}
+  #menu-guide h2 {font-size:18px; margin:3px 0}
+  #menu-guide p {font-size:14px; margin-bottom:8px; line-height:1.25}
+  #menu-guide button {padding:0 9px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #menu-guide .guide-ring {transition:top .18s,left .18s,width .18s,height .18s}
+}
+@media(max-height:360px) {
+  #menu-guide section {padding:7px 12px; width:min(520px, 100% - 16px)}
+  #menu-guide small {float:right; font-size:10px}
+  #menu-guide p {margin-bottom:6px}
+}

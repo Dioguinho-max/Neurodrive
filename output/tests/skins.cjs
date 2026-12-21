@@ -82,16 +82,30 @@ assert(previewModel.children[0].geometry !== models[0].children[0].geometry, 'Ge
 assert.deepEqual([...previewModel.children[0].geometry.attributes.position.array], [...models[0].children[0].geometry.attributes.position.array]);
 const pivot=previewModel.children.find(p=>p.userData.wheelPivot);
 const center=pivot.position.y+previewModel.position.y;
-const spokes=()=>rims(pivot).filter(p=>p.userData.spoke!==undefined&&p.visible).length;
-assert.equal(spokes(),3);
+const casting = () => rims(pivot).find(p => p.userData.wheelFace);
+const original = casting().geometry;
+assert.equal(original.name, 'stock');
+const disc = pivot.children.find(p => p.geometry?.parameters?.radiusTop === .82);
+assert(Math.abs(casting().position.z) > Math.abs(disc.position.z) + disc.geometry.parameters.height/2);
+const validate = require('../../server/customization.cjs');
+const designs = new Set([original]);
+for (const wheels of ['split','mesh','star','turbine','fork']) {
+  const customization = validate({number:23, rim:'#ffd254', decal:'pulso', wheels});
+  preview.setSkin({...catalog[0],customization});
+  assert.equal(casting().geometry.name,wheels);
+  assert.equal(casting().material.color.getHexString(),'ffd254');
+  assert(rims(previewModel).filter(p => p.userData.wheelFace).every(p => p.geometry === casting().geometry));
+  designs.add(casting().geometry);
+}
+assert.equal(designs.size,6);
 preview.setSkin({...catalog[0],customization:{wheels:'mesh',spoiler:'gt',suspension:'low',skirts:'sport',bumper:'race'}});
-assert.equal(spokes(),6);
+assert.equal(casting().geometry.name,'mesh');
 assert(previewModel.position.y<0 && previewModel.children[5].position.y>6);
 assert(Math.abs(pivot.position.y+previewModel.position.y-center)<1e-6);
 assert(previewModel.children[6].scale.x>1);
 assert(previewModel.children.find(p=>p.userData.skirt).scale.z>1);
 preview.setSkin(catalog[0]);
-assert.equal(spokes(),3);
+assert.equal(casting().geometry,original);
 assert.equal(previewModel.position.y,0);
 assert.equal(previewModel.children[5].position.y,5);
 const initialCamera = camera.position.clone();

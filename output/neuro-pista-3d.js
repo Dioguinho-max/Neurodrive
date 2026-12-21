@@ -1068,7 +1068,37 @@
     const tireRubber = material('#292c30', { map: treadMap, bumpMap: treadMap, bumpScale: 0.035, roughness: 0.98 });
     const hubGeometry = new THREE.CylinderGeometry(1.05, 1.05, 1.24, 24);
     hubGeometry.rotateX(Math.PI / 2);
-    const spokeGeometry = roundedBox(1.9, 0.16, 1.28, 0.06);
+    const rotor = material('#414b56', { metalness: .55, roughness: .55 });
+    // One shared casting per design, mirrored on the other side of the wheel.
+    const rimDesigns = new Map([
+      ['stock', [6, [[.21,-.1],[1.05,-.075],[1.05,.075],[.21,.1]]]],
+      ['split', [8, [[.21,-.06],[.85,-.12],[1.05,-.12],[1.05,.12],[.85,.12],[.21,.06]]]],
+      ['mesh', [12, [[.22,-.045],[1.05,-.055],[1.05,.055],[.22,.045]]]],
+      ['star', [5, [[.2,-.14],[.42,-.16],[1.05,-.075],[1.05,.075],[.42,.16],[.2,.14]]]],
+      ['turbine', [7, [[.21,-.09],[.6,-.04],[1.04,.08],[.97,.39],[.67,.19],[.21,.075]]]],
+      ['fork', [5, [[.21,-.09],[.54,-.09],[.99,-.34],[1.03,-.2],[.65,0],[1.03,.2],[.99,.34],[.54,.09],[.21,.09]]]],
+    ]);
+    const rimCastings = new Map();
+    function rimCasting(style) {
+      if (!rimDesigns.has(style)) style = 'stock';
+      if (rimCastings.has(style)) return rimCastings.get(style);
+      const [count, outline] = rimDesigns.get(style);
+      const hub = new THREE.Shape();
+      hub.absarc(0, 0, .26, 0, Math.PI * 2);
+      const bore = new THREE.Path();
+      bore.absarc(0, 0, .112, 0, Math.PI * 2, true);
+      hub.holes.push(bore);
+      const shapes = [hub];
+      for (let i = 0; i < count; i++) {
+        const angle = i * Math.PI * 2 / count;
+        const c = Math.cos(angle), s = Math.sin(angle);
+        shapes.push(new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x*c-y*s, x*s+y*c))));
+      }
+      const geometry = new THREE.ExtrudeGeometry(shapes, {depth:.07, bevelEnabled:false, curveSegments:8});
+      geometry.name = style;
+      rimCastings.set(style, geometry);
+      return geometry;
+    }
     const hotRotor=material('#ff6727',{emissive:'#ff3006',emissiveIntensity:1.4});
     const warmRotor=material('#b64425',{emissive:'#b62d08',emissiveIntensity:.55});
     const rimGeometry = new THREE.TorusGeometry(1.05, 0.07, 6, 24);
@@ -1176,9 +1206,12 @@
       const wheel=addMesh(options.quality === 'ultra' ? ultraWheelGeometry : wheelGeometry,tireRubber,parent);
       wheel.userData.raceWheel=true;
       addMesh(hubGeometry,rubber,wheel).userData.performanceDetail=true;
-      for(let spoke=0;spoke<6;spoke++){const part=addMesh(spokeGeometry,alloy,wheel);part.userData.spoke=spoke;part.visible=spoke<3;part.rotation.z=spoke*Math.PI/3;part.userData.rimColor=true;}
       for(const face of [-1,1]){
-        const rim=addMesh(rimGeometry,alloy,wheel,[0,0,face*.64]);rim.userData.rimColor=true;rim.userData.performanceDetail=!!side&&face!==side;
+        const spokes = addMesh(rimCasting('stock'), alloy, wheel, [0,0,face*.71]);
+        if (face < 0) spokes.rotation.y = Math.PI;
+        spokes.userData.rimColor = spokes.userData.wheelFace = true;
+        spokes.userData.performanceDetail = !!side && face !== side;
+        const rim=addMesh(rimGeometry,alloy,wheel,[0,0,face*.71]);rim.userData.rimColor=true;rim.userData.performanceDetail=!!side&&face!==side;
         addMesh(sidewallGeometry,tireRubber,wheel,[0,0,face*.56]).userData.performanceDetail=true;
         const band=addMesh(wetBandGeometry,dryBandMaterial,wheel,[0,0,face*.65]);
         band.userData.tyreBand=true;band.userData.performanceDetail=!!side&&face!==side;
@@ -1541,12 +1574,7 @@
       }
       group.traverse(part=>{
         if(part.userData.rimColor)part.material=look.rim;
-        if(part.userData.spoke!==undefined){
-          const count=custom.wheels==='mesh'?6:custom.wheels==='split'?4:3;
-          part.visible=part.userData.spoke<count;
-          part.rotation.z=part.userData.spoke*Math.PI/count;
-          part.scale.y=count===6?.58:count===4?1.45:1;
-        }
+        if (part.userData.wheelFace) part.geometry = rimCasting(custom.wheels);
         if(part.userData.wingSupport)part.visible=custom.spoiler==='gt';
         if(part.userData.skirt){
           const race=custom.skirts==='race',sport=custom.skirts==='sport';
@@ -1645,10 +1673,10 @@
             lining, group, [x, wheelRadius, side * 3.05]);
           if (side < 0) back.rotation.y = Math.PI;
           back.userData.wheelWell = true;
-          const disc = addMesh(new THREE.CylinderGeometry(.82, .82, .14, 24), alloy,
+          const disc = addMesh(new THREE.CylinderGeometry(.82, .82, .14, 24), rotor,
             group, [x, wheelRadius, side * 3.72]);
           disc.rotation.x = Math.PI / 2;
-          const caliper = addMesh(roundedBox(.3, .65, .24, .08), red, group, [x + .65, wheelRadius, side * 3.76]);
+          const caliper = addMesh(roundedBox(.3, .65, .05, .02), red, group, [x + .65, wheelRadius, side * 3.76]);
           const hub = addMesh(new THREE.CylinderGeometry(.2, .2, .3, 12), alloy,
             group, [x, wheelRadius, side * 3.85]);
           hub.rotation.x = Math.PI / 2;
@@ -1678,6 +1706,7 @@
           placeSuspension(assembly);
           // The original hub sits inside an opaque tire. Expose the rotor behind the spokes.
           disc.position.z=side*.61;
+          caliper.position.z=side*.68;
           assembly.disc=disc;
           wheels.push(assembly);
           if (x > 0) frontWheels.push(pivot);
@@ -2174,7 +2203,7 @@
           if (part.userData.tyreBand) part.material = dryBandMaterial;
           if (part.isSprite) part.visible = false;
           if (part.userData.pitCrew) part.visible = false;
-          if (part.geometry) { part.geometry = part.geometry.clone(); geometries.add(part.geometry); }
+          if (part.geometry && !part.userData.wheelFace) { part.geometry = part.geometry.clone(); geometries.add(part.geometry); }
           if (part.material) { part.material = part.material.clone(); surfaces.add(part.material); }
         });
         model.children[3].visible = model.children[4].visible = true;
@@ -2302,8 +2331,8 @@
       },
       dispose() {
         listeners.forEach(([type, handler, settings]) => canvas.removeEventListener(type, handler, settings));
-        const geometries = new Set([springGeometry, suspensionCylinder, wetBandGeometry, foliageGeometry, lightFoliageGeometry]);
-        const materials = new Set([dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial, safetyYellow, safetyGreen, safetyOff]);
+        const geometries = new Set([...rimCastings.values(), springGeometry, suspensionCylinder, wetBandGeometry, foliageGeometry, lightFoliageGeometry]);
+        const materials = new Set([rotor, dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial, safetyYellow, safetyGreen, safetyOff]);
         scene.traverse((object) => {
           if (object.geometry) geometries.add(object.geometry);
           if (object.material) materials.add(object.material);
@@ -2577,7 +2606,7 @@
             }
             wheel.visible = !(service && serviceTime >= 3.2 && serviceTime < 4.2);
             const heat=(car.brakeHeat||0)*(car.tuning?.balance==='balance2'?(x>0?1.1:.84):car.tuning?.balance==='balance0'?(x>0?.9:1.08):1);
-            assembly.disc.material=heat>.78?hotRotor:heat>.5?warmRotor:alloy;
+            assembly.disc.material=heat>.78?hotRotor:heat>.5?warmRotor:rotor;
             wheel.rotation.z = model.spin;
             const installed = inBox && car.pitTimer <= (car.pitDuration||480)*.475;
             const flat = !installed && car.tyreBurst && car.burstWheel === wheelIndex;

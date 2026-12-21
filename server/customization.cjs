@@ -1,6 +1,6 @@
 'use strict';
 const decals=['neurodrive','apex','pulso','vertex','nova','none'];
-const choices={"spoiler":["lip","gt"],"wheels":["split","mesh"],"skirts":["sport","race"],"bumper":["sport","race"],"suspension":["low","high"],"sound":["sport","race"]};
+const choices={"spoiler":["lip","gt"],"wheels":["split","mesh","star","turbine","fork"],"skirts":["sport","race"],"bumper":["sport","race"],"suspension":["low","high"],"sound":["sport","race"]};
 module.exports = data => {
   if(!data || !Number.isInteger(data.number) || data.number<0 || data.number>99 ||
      typeof data.rim!=='string' || !/^#[0-9a-f]{6}$/i.test(data.rim) || !decals.includes(data.decal))
