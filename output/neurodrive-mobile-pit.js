@@ -65,9 +65,17 @@
       requested = Boolean(car.pitRequested);
       const disabled = phase !== 'racing' || Boolean(car.pitState || car.cooldown || car.done || car.pitExit);
       toggle.disabled = disabled;
-      title.textContent = car.pitState ? 'Nos boxes' : requested ? 'Cancelar boxes' : 'Boxes';
-      status.textContent = car.tyreBurst ? 'PNEU ESTOURADO' : `${car.tyreCompound === 'wet' ? 'Chuva' : 'Seco'} · ${Math.ceil((car.tyreLife ?? 1) * 100)}%`;
-      if(car.condition&&car.engineFault)status.textContent=window.NeuroMaintenance.name(car.engineFault)+' · '+Math.round(car.temperature)+'°';
+      const en=window.NeuroI18n?.language?.startsWith('en');
+      const compound=car.tyreCompound==='wet'?(en?'Wet':'Chuva'):(en?'Dry':'Seco');
+      const heading=car.pitState?(en?'In pits':'Nos boxes'):requested?(en?'Cancel stop':'Cancelar boxes'):(en?'Pit stop':'Boxes');
+      const temp=car.condition&&Number.isFinite(car.temperature)?' · '+Math.round(car.temperature)+'°':'';
+      let detail=compound+' · '+Math.ceil((car.tyreLife??1)*100)+'%'+temp;
+      if(car.pitState==='service')detail=(en?'Service · ':'Serviço · ')+Math.ceil(car.pitTimer/60)+' s';
+      else if(car.tyreBurst)detail=en?'BLOWOUT':'PNEU ESTOURADO';
+      else if(car.engineFault)detail=window.NeuroMaintenance.name(car.engineFault)+temp;
+      else if(requested)detail=car.pitCompound==='wet'?(en?'Wet':'Chuva'):(en?'Dry':'Seco');
+      if(title.textContent!==heading)title.textContent=heading;
+      if(status.textContent!==detail)status.textContent=detail;
       for (const button of buttons) button.disabled = disabled || requested;
       if (disabled || requested || panel.hidden) close();
     },

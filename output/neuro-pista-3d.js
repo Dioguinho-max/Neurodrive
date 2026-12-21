@@ -1350,6 +1350,10 @@
       }};
     }
 
+    // Three still visits invisible descendants during matrix updates.
+    function skipHiddenCrew(force) {
+      if(this.visible) THREE.Object3D.prototype.updateMatrixWorld.call(this,force);
+    }
     function updatePitCrew(model, active, time, lift, car) {
       if (!active) {
         if (model.crew?.visible) {
@@ -1360,7 +1364,7 @@
         return;
       }
       if (!model.crew) {
-        const crew = new THREE.Object3D(); crew.userData.pitCrew = true; model.group.add(crew);
+        const crew = new THREE.Object3D(); crew.userData.pitCrew = true; crew.updateMatrixWorld = skipHiddenCrew; model.group.add(crew);
         const suit = material('#c92d42', { roughness: .82 }), helmet = material('#f5f2e3', { roughness: .28 }),
           visor = material('#102432', { metalness: .45, roughness: .15 }), trim = material('#233344');
         model.mechanics = [];
@@ -2380,6 +2384,7 @@
         }
         snapshot = { leader, target, targetIndex: population.indexOf(target) };
         models.forEach((model, index) => { model.group.visible = index < population.length; });
+        let builtCrew = false;
         population.forEach((car, index) => {
           if(rallyPose) car={...car,...rallyPose,player:true};
           const model = models[index] || (models[index] = createCarModel(index));
@@ -2431,7 +2436,12 @@
             model.lastSpeed = car.speed;
           }
           model.group.visible = true;
-          const service = car.pitState === 'service';
+          // Visual work only. Never delay the followed car or the simulation.
+          const inBox = car.pitState === 'service';
+          const range = lightweight ? 160 : 320;
+          const nearBox = (camera.position.x-car.x)**2+(camera.position.z-car.y)**2 < range*range;
+          const service = inBox && (original===target || (nearBox && (model.crew || !builtCrew)));
+          if(service && !model.crew) builtCrew=true;
           const serviceTime = service ? (1-car.pitTimer/(car.pitDuration||480))*8 : 0;
           const lift = service ? Math.min(1, Math.max(0, serviceTime - 0.7), Math.max(0, 7.7 - serviceTime)) * 0.9 : 0;
           model.group.position.set(car.x, track.heightAt(car.x, car.y) + 0.15 + lift, car.y);
@@ -2567,7 +2577,7 @@
             const heat=(car.brakeHeat||0)*(car.tuning?.balance==='balance2'?(x>0?1.1:.84):car.tuning?.balance==='balance0'?(x>0?.9:1.08):1);
             assembly.disc.material=heat>.78?hotRotor:heat>.5?warmRotor:alloy;
             wheel.rotation.z = model.spin;
-            const installed = service && serviceTime >= 4.2;
+            const installed = inBox && car.pitTimer <= (car.pitDuration||480)*.475;
             const flat = !installed && car.tyreBurst && car.burstWheel === wheelIndex;
             wheel.scale.set(flat ? .8 : 1, flat ? .65 : 1, 1);
             wheelCompound(wheel, installed ? car.pitCompound || car.tyreCompound : car.tyreCompound);

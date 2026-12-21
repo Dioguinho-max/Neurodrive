@@ -101,15 +101,19 @@
               mesh(new THREE.BoxGeometry(.42, .07, .12), white, leg, side * .34, -1.6+.26, .43);
             }
             const helmet = new THREE.Group(); helmet.position.y = 3.86; body.add(helmet);
-            const shell = mesh(new THREE.SphereGeometry(.65, 24, 16), look?surface(look.helmet):white, helmet);
-            shell.scale.set(1, 1.08, .96);
-            const glass = mesh(new THREE.SphereGeometry(.666, 24, 8, .25, Math.PI - .5, 1.13, .6), visor, helmet);
-            glass.scale.copy(shell.scale);
-            const chin = mesh(new THREE.SphereGeometry(.65, 20, 8, .4, Math.PI - .8, 1.78, .36), suit, helmet);
-            chin.scale.set(1.025, 1.08, .99);
-            for (const side of [-1, 1]) {
-              const hinge = mesh(new THREE.CylinderGeometry(.095, .095, .035, 12), dark, helmet, side * .64, .04, 0);
-              hinge.rotation.z = Math.PI / 2;
+            if(look?.wear==='face' && window.neuroDriverHead){
+              window.neuroDriverHead(THREE,helmet,look);
+            }else{
+              const shell = mesh(new THREE.SphereGeometry(.65, 24, 16), look?surface(look.helmet):white, helmet);
+              shell.scale.set(1, 1.08, .96);
+              const glass = mesh(new THREE.SphereGeometry(.666, 24, 8, .25, Math.PI - .5, 1.13, .6), visor, helmet);
+              glass.scale.copy(shell.scale);
+              const chin = mesh(new THREE.SphereGeometry(.65, 20, 8, .4, Math.PI - .8, 1.78, .36), suit, helmet);
+              chin.scale.set(1.025, 1.08, .99);
+              for (const side of [-1, 1]) {
+                const hinge = mesh(new THREE.CylinderGeometry(.095, .095, .035, 12), dark, helmet, side * .64, .04, 0);
+                hinge.rotation.z = Math.PI / 2;
+              }
             }
             const arms = [-1, 1].map(side => {
               const arm = new THREE.Object3D(); arm.position.set(side * .77, 2.96, 0); body.add(arm);

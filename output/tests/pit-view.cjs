@@ -27,6 +27,19 @@ for (const config of host.NeuroTracks) {
   renderer.update(race.cars, car, false);
   scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
   assert.equal(scene.children.filter(object => object.userData.pitEngineer).length, 12, 'Dois chefes em cada um dos seis boxes');
+  // Concurrent service outside camera range should not construct five crews.
+  const distant=race.cars.slice(1).map(c=>({...c,x:car.x+1800,pitExit:false,pitState:'service',pitTimer:300}));
+  renderer.update([car,...distant],car,false);
+  let teams=0;scene.traverse(o=>{if(o.userData.pitCrew)teams++;});
+  assert.equal(teams,0);
+  // Nearby opponents should appear progressively even if they all stop on the same tick.
+  for(let frame=1;frame<=distant.length;frame++){
+    for(const rival of distant){rival.x=camera.position.x;rival.y=camera.position.z;}
+    renderer.update([car,...distant],car,false);
+    teams=0;scene.traverse(o=>{if(o.userData.pitCrew && o.visible)teams++;});
+    assert.equal(teams,frame);
+  }
+  renderer.update(race.cars,car,false);
   const paved = (distance, lane) => {
     const point = track.pointAt(distance, lane);
     const down = new THREE.Raycaster(new THREE.Vector3(point.x, track.heightAt(point.x, point.y) + 1, point.y), new THREE.Vector3(0, -1, 0), 0, 2);

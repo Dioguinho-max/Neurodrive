@@ -5,6 +5,17 @@ const dry=api.NeuroPitStrategy(tyre,'dry'),wet=api.NeuroPitStrategy(tyre,'wet');
 assert.equal(api.NeuroPitStrategy({...tyre,wetness:.6},'dry').recommended,'wet');assert.equal(api.NeuroPitStrategy({...tyre,tyreWearEnabled:false},'dry').enabled,false);
 assert.ok(api.NeuroPitStrategy({...tyre,tyreWearRate:.3},'dry').high<dry.high,'Wear setting changes duration');
 assert.equal(tyre.tyreCompound,'dry','Advice never changes the chosen tyre');
+const display={'pit-estimate':{},'pit-advice':{hidden:true}};
+new Function('window','document',fs.readFileSync(path.join(__dirname,'../neurodrive-driver-assist.js'),'utf8'))(api,{getElementById:id=>display[id]});
+const panel={};
+api.updateNeuroPitStrategy(panel,tyre,'dry');
+assert.equal(display['pit-advice'].hidden,true);
+assert.match(display['pit-estimate'].textContent,/3–4 voltas/);
+api.updateNeuroPitStrategy(panel,{...tyre,wetness:.6},'dry');
+assert.equal(display['pit-advice'].hidden,false);
+assert.match(display['pit-advice'].textContent,/Chuva/);
+api.updateNeuroPitStrategy(panel,{...tyre,wetness:.6},'wet');
+assert.equal(display['pit-advice'].hidden,true);
 const review=fs.readFileSync(path.join(__dirname,'../neurodrive-review.js'),'utf8');assert.ok(!review.includes("className='race-rival'"),'No rival overlay');
 console.log('OK: tyre estimates and advice without automatic selection.');
 

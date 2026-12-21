@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeuroDrive · Modelos de painel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07101a;color:#f4f8ff;font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:24px 14px}
+header,footer,.line,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{flex-wrap:wrap}
+header b{font-size:23px;font-style:italic;letter-spacing:-1.5px}
+em,.green{color:#89f6c1}
+h1{font-size:clamp(20px,3vw,32px);margin:20px 0 4px}
+p{margin:6px 0 18px;color:#bdd0df}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,306px),1fr));gap:14px}
+article{border:1px solid #304353;border-radius:16px;overflow:hidden;background:#122130}
+h2{font-size:18px;margin:16px}
+h2 span{color:#86f2c3;font-size:13px;letter-spacing:2px;margin-right:10px}
+article p{font-size:14px;padding:0 16px}
+.view{min-height:530px;gap:10px;position:relative;background:linear-gradient(128deg,transparent 55%,#c4cace66 55.3% 56%,transparent 56.3%),linear-gradient(155deg,#456477 0 28%,#293b4b 28% 44%,#7a807e 44% 45%,#535c63 45% 100%);display:flex;flex-direction:column;justify-content:space-between;align-items:end;padding:14px}
+.pit,.dash,.vitals{width:min(100%,260px);border-radius:12px;background:#061421ed;box-shadow:0 6px 20px #08132344;padding:13px;border:1px solid #ffffff26}
+.line{font-size:14px}
+small,.line span{color:#bed1dc;font-size:12px;font-weight:600}
+button{font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:#203949;color:#edf6ff;border:1px solid #456377;padding:10px 13px;min-height:44px;border-radius:8px}
+button:hover{border-color:white}
+button[aria-pressed=true],.request{color:#092031;background:#91f1c1;border-color:transparent}
+.request{width:100%}
+.options{display:flex;gap:8px;margin:12px 0}
+.options button{flex:1}
+.track{height:5px;background:#ffffff24;margin:8px 0;border-radius:3px}
+.track:before{content:"";display:block;width:57%;background:#8af1be;height:100%;border-radius:3px}
+details summary{cursor:pointer;color:#aeeddb;padding:8px 0}
+details{font-size:13px}
+.dash{text-align:center}
+.dial{display:flex;align-items:center;justify-content:center;gap:18px;position:relative;margin-bottom:8px}
+.speed{font:bold 54px/1 system-ui;letter-spacing:-2px}
+.gear{color:#9ef3cb;font:bold 38px/1 system-ui;padding-left:17px;border-left:1px solid #ffffff40}
+.dial small{display:block;letter-spacing:1.6px;font-size:10px;margin-top:4px}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.round .dial{padding:30px 0 5px}
+.rpm{font-weight:bold;font-size:14px;color:#c3dde4}
+.bottom{border-top:1px solid #ffffff28;margin-top:9px;padding-top:10px}
+.bars{height:11px;border-radius:2px;background:repeating-linear-gradient(90deg,transparent 0 6%,#061421 6% 7%),linear-gradient(90deg,#76e8c8 58%,#ffcc66 58% 74%,#36505e 74% 91%,#ff736b 91%);margin-bottom:10px}
+.compact .pit{width:220px}.compact details .line{font-size:12px;gap:4px;white-space:nowrap}
+.compact .dash{width:220px}
+summary{list-style:none}
+summary:after{content:' ＋';color:#8ef4c7}
+details[open] summary:after{content:' −'}
+.vitals{padding:10px 13px;margin-top:auto}
+.warn{display:none;color:#ffbd75;font-weight:bold;background:#351e13;padding:5px;border-radius:5px;font-size:13px;margin-top:6px}
+.low .warn{display:block}
+.low .oil{color:#ffbd75}
+footer{margin-top:18px}
+footer button{flex:1}
+</style>
+<main>
+<header><b>NEURO<em>DRIVE</em></b><small>ESTUDO DE INTERFACE &nbsp; / &nbsp; ENDURANCE</small></header>
+<h1>O que você quer ver durante a volta?</h1>
+<p>Compare o lado direito da tela. Teste os pneus, chame os boxes e simule um alerta de óleo.</p>
+<div class="grid"></div>
+<footer><button id="alert" aria-pressed="false">Simular óleo baixo</button><button id="reset">Reiniciar exemplos</button></footer>
+</main>
+<script>
+const modes=[
+ ['Clássico','round','Mantém o arco de RPM. Óleo e fluido aparecem em alertas. Abra a estratégia para ver mais detalhes.'],
+ ['Compacto','compact','Deixa mais pista à vista. Toque em Boxes para escolher pneus e pedir a parada.'],
+ ['Endurance','endurance','Deixa os níveis dos três reservatórios à vista. A barra de RPM libera espaço para a estratégia.']
+];
+const arc='<svg viewBox="0 0 220 110"><path d="M12 100 A98 98 0 0 1 208 100" fill="none" stroke="#314855" stroke-width="6"/><path d="M12 100 A98 98 0 0 1 208 100" fill="none" stroke="#8df4c2" pathLength="100" stroke-dasharray="74 26" stroke-width="6"/><path d="M201 72 L208 100" stroke="#ff8078" stroke-width="5"/></svg>';
+const data='<div class="line"><b class="oil">Óleo 91%</b><b>Fluido 97%</b><b>92 °C</b></div>';
+const choice='<div class="options"><button aria-pressed="true">Seco</button><button aria-pressed="false">Chuva</button></div><button class="request">Chamar boxes</button>';
+for(const [i,[name,style,desc]] of modes.entries()){
+ const a=document.createElement('article');
+ a.className=style;
+ const tyre='<div class="line"><b>Seco · 57%</b><span>3–4 voltas</span></div><div class="track"></div>';
+ const options=i===1?'<details><summary>Boxes</summary>'+data+choice+'</details>':(i===0?'<details><summary>Estratégia</summary>'+data+'</details>':'')+choice;
+ a.innerHTML='<h2><span>0'+(i+1)+'</span>'+name+'</h2><div class="view"><div class="pit">'+tyre+options+'</div>'+(i===2?'<div class="vitals">'+data+'</div>':'')+
+ '<div class="dash">'+(i===0?'':'<div class="bars"></div>')+'<div class="dial">'+(i===0?arc:'')+'<div class="speed">85<small>KM/H</small></div><div class="gear">3<small>AUTO</small></div></div><div class="line"><b class="rpm">5.900 rpm</b><b class="green">⛽ 62%</b></div><div class="warn">Óleo baixo · 14%</div><div class="line bottom"><b>P1 / 6</b><span>VOLTA 3 / 20</span><b>1:03.33</b></div></div></div><p>'+desc+'</p>';
+ const buttons=a.querySelectorAll('.options button'),request=a.querySelector('.request');
+ let queued=false;
+ const selected=()=>a.querySelector('[aria-pressed=true]').innerText;
+ buttons.forEach(b=>b.onclick=()=>{buttons.forEach(el=>el.setAttribute('aria-pressed',el===b));request.textContent='Chamar · '+selected();});
+ request.onclick=()=>{
+  queued=!queued;buttons.forEach(b=>b.disabled=queued);
+  request.textContent=queued?'Cancelar · '+selected():'Chamar boxes';
+  if(i===1)a.querySelector('summary').textContent=queued?'Boxes · '+selected():'Boxes';
+ };
+ document.querySelector('.grid').append(a);
+}
+document.querySelector('#alert').onclick=e=>{
+ const on=document.body.classList.toggle('low');e.target.setAttribute('aria-pressed',on);
+ document.querySelectorAll('.oil').forEach(el=>el.textContent=on?'Óleo 14%':'Óleo 91%');
+};
+document.querySelector('#reset').onclick=()=>location.reload();
+</script></html>

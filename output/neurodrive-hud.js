@@ -123,6 +123,7 @@
         if (label === previous) return;
         previous = label;
         text(value, percent);
+        node.style?.setProperty?.('--level',percent);
         attr(node, 'aria-label', label);
         attr(node, 'data-level', level < (window.NeuroMaintenance?.criticalLevel ?? 15) ? 'critical' : level < warning ? 'low' : 'normal');
       };
@@ -138,6 +139,7 @@
       oil(condition.oil, maintenance.lowOil, maintenance.name('oil'));
       coolant(condition.coolant, maintenance.lowCoolant, maintenance.name('coolant'));
     }
+    const temperature = get('pit-temperature');
     const choice = get('race-pit-compound');
     const tyreButtons = [['dry', get('pit-tyre-dry')], ['wet', get('pit-tyre-wet')]];
     function syncTyres() {
@@ -173,21 +175,27 @@
       window.NeuroWeather?.update(car.rainIntensity, car.speed);
       const meter = get('race-tyre-life');
       if (Number(meter.value) !== life) meter.value = life;
-      let status = car.pitState === 'service'
-        ? `Troca de pneus · ${Math.ceil(car.pitTimer / 60)} s`
-        : car.pitState ? 'Piloto automático · limite 60 km/h'
-        : car.tyreBurst ? `Direção comprometida · ${car.pitRequested ? 'boxes chamados' : 'chame os boxes (B)'}`
-        : car.pitRequested ? 'Parada solicitada · entrada após a largada'
-        : life <= 10 ? 'Pneus no limite! Troque antes de chegar a 0%.'
-        : life <= 30 ? 'Aderência reduzida · planeje sua parada'
-        : `${car.pitStops || 0} parada(s) · desgaste ativo`;
-      if(car.condition){
-        const en=window.NeuroI18n?.language?.startsWith('en');
-        status = car.pitState==='service'?
-          (en?'Service + tires · ':'Revisão + pneus · ')+Math.ceil(car.pitTimer/60)+' s':window.NeuroMaintenance.status(car);
-        attr(panel, 'data-engine-warning', String(!!car.engineFault));
-      }else delete panel.dataset.engineWarning;
-      if(car.fuelLevel<.28 && !car.pitState && !car.pitRequested && !car.engineFault && !car.tyreBurst){
+      const en=window.NeuroI18n?.language?.startsWith('en');
+      if(temperature){
+        const hot=car.temperature>=115;
+        const show=Number.isFinite(car.temperature) && !!car.condition;
+        if(temperature.hidden===show)temperature.hidden=!show;
+        if(show){
+          text(temperature,Math.round(car.temperature)+' °C');
+          attr(temperature,'data-hot',String(hot));
+        }
+      }
+      attr(panel,'data-engine-warning',String(!!car.engineFault));
+      const next=(car.pitCompound||compound?.value)==='wet'?(en?'Wet':'Chuva'):(en?'Dry':'Seco');
+      let status = '';
+      if(car.pitState==='service') status=(en?'Service · ':'Serviço · ')+Math.ceil(car.pitTimer/60)+' s';
+      else if(car.pitState) status=en?'Autopilot · 60 km/h':'Piloto automático · 60 km/h';
+      else if(car.pitRequested) status=(en?'Confirmed · ':'Confirmado · ')+next;
+      else if(car.tyreBurst) status=en?'Pit now':'Entre nos boxes';
+      else if(car.engineFault) status=window.NeuroMaintenance.name(car.engineFault)+(en?' · Pit now':' · Vá aos boxes');
+      else if(life<=10) status=en?'Change tires now':'Troque os pneus agora';
+      else if(life<=30) status=en?'Reduced grip':'Aderência reduzida';
+      if(car.fuelLevel<.28 && !car.pitState && !car.pitRequested && !car.engineFault && !car.tyreBurst && life>10){
         status=window.NeuroI18n?.language?.startsWith('en')?'Low fuel · pit to refuel':'Pouco combustível · reabasteça nos boxes';
       }
       text(get('race-pit-status'), status);

@@ -9,7 +9,7 @@
     {name:'Neon Motorsport',kit:{induction:'turbo-small',flywheel:'light'},pt:'Aceleração e retomada',en:'Acceleration and response'},
     {name:'Boreal Racing',kit:{induction:'turbo',cooling:'intercooler',brakes:'vented'},pt:'Turbo e intercooler',en:'Turbo and intercooler'}
   ];
-  const defaults={stage:0,season:1,rep:0,wins:0,team:-1,sponsor:-1,helmet:'#ffc452',suit:'#17b88c',visor:'#142b46',number:7,style:'jump',name:''};
+  const defaults={skinTone:'#bd805e',eyes:'#61371d',hairColor:'#311d1b',haircut:'sweep',wear:'face',stage:0,season:1,rep:0,wins:0,team:-1,sponsor:-1,helmet:'#ffc452',suit:'#17b88c',visor:'#142b46',number:7,style:'jump',name:''};
   const key=()=> 'neurodrive-driver-v1:'+ (window.NeuroGarage?.getPlayer?.()?.username||'guest');
   const validColor=value=>/^#[a-f0-9]{6}$/i.test(value);
   let storageKey,state,volatile=false;
@@ -25,7 +25,9 @@
     if(!teams[state.team])state.team=-1;
     if(state.sponsor>1)state.sponsor=-1;
     if(typeof data?.name==='string')state.name=data.name.slice(0,16);
-    for(const k of ['helmet','suit','visor'])if(validColor(data?.[k]))state[k]=data[k];
+    for(const k of ['helmet','suit','visor','skinTone','hairColor','eyes'])if(validColor(data?.[k]))state[k]=data[k];
+    if(['sweep','short','curl','long','bare'].includes(data?.haircut))state.haircut=data.haircut;
+    if(data?.wear==='helmet')state.wear='helmet';
     if(['jump','salute','spin'].includes(data?.style))state.style=data.style;
   }
   function save(k,s){
@@ -33,6 +35,7 @@
   }
   function draw(){
     const preview=get('driver-portrait');
+    window.previewNeuroDriver?.(state);
     for(const k of ['helmet','suit','visor'])preview.style.setProperty('--'+k,state[k]);
     get('driver-bib').textContent=state.number;
     get('driver-label').textContent=state.name||t('Estreante','Rookie');
@@ -64,9 +67,9 @@
   function show(){
     load();
     get('menu-track').value=calendar[state.stage];
-    for(const k of ['name','number','helmet','suit','visor','style']){
+    for(const k of ['name','number','wear','skinTone','eyes','hairColor','haircut','helmet','suit','visor','style']){
       const input=get('driver-'+k);input.value=state[k];
-      input[k==='number'||k==='style'?'onchange':'oninput']=()=>{
+      input[k==='number'||input.tagName==='SELECT'?'onchange':'oninput']=()=>{
         state[k]=k==='number'?Math.min(99,Math.max(1,Math.round(+input.value||1))):input.value;
         if(k==='number')input.value=state[k];
         save(storageKey,state);draw();

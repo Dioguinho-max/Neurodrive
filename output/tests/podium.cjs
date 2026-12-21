@@ -6,14 +6,14 @@ let scene, camera;
 class Renderer { constructor() { this.shadowMap = {}; } setPixelRatio() {} setSize() {} render(s, c) { scene = s; camera = c; } dispose() {} }
 const host = { THREE: { ...THREE, WebGLRenderer: Renderer }, devicePixelRatio: 1 };
 const document = { createElement: () => ({ getContext: () => null }) };
-for (const file of ['neuro-pista-track.js', 'neurodrive-race-engine.js', 'neurodrive-podium.js', 'neuro-pista-3d.js']) new Function('window', 'document', fs.readFileSync(path.join(__dirname, '..', file), 'utf8'))(host, document);
+for (const file of ['neuro-pista-track.js', 'neurodrive-race-engine.js', 'neurodrive-avatar.js', 'neurodrive-podium.js', 'neuro-pista-3d.js']) new Function('window', 'document', fs.readFileSync(path.join(__dirname, '..', file), 'utf8'))(host, document);
 const nodes = new Map();
 const get = id => { if (!nodes.has(id)) nodes.set(id, { value: 'chase', clientWidth: 1200, clientHeight: 720, addEventListener() {}, removeEventListener() {} }); return nodes.get(id); };
 for (const config of host.NeuroTracks) {
 const track = host.createNeuroTrack(config.id);
 const renderer = host.createNeuroTrack3D(get, { track, racePresentation: true });
 const race = host.createNeuroRace(track), ranking = race.cars.slice(0, 3);
-['jump','spin','salute'].forEach((style,i)=>ranking[i].pilot={style,number:i+1,name:'Driver',suit:'#27c098',helmet:'#ffffff',visor:'#334477',sponsorName:'APEX'});
+['jump','spin','salute'].forEach((style,i)=>ranking[i].pilot={style,wear:i===2?'helmet':'face',haircut:i?'curl':'long',number:i+1,name:'Driver',suit:'#27c098',helmet:'#ffffff',visor:'#334477',sponsorName:'APEX'});
 const before = JSON.stringify(race.cars);
 renderer.setCeremony(ranking, 0); renderer.update(race.cars, race.cars[0], false, race.cars[0], true);
 const podium = scene.children.find(item => item.userData.mapPodium);

@@ -336,3 +336,11 @@ body { overflow: hidden; }
 @media(max-width:600px){#journey-panel:not([hidden]){grid-template-columns:1fr}#driver-portrait svg{max-width:110px}#drag-timing{font-size:12px;max-width:48%}}
 
 .race-length-presets[hidden]{display:none!important}
+
+#driver-model{width:min(100%,262px);height:auto;aspect-ratio:4/5;cursor:grab;touch-action:pan-y;background:radial-gradient(ellipse 46% 5% at 50% 94%,#05121c 30%,transparent),radial-gradient(ellipse at 50% 50%,#32605e,transparent 70%);border-radius:12px}
+#driver-model:active{cursor:grabbing}
+#driver-turn:not([hidden]){display:flex;gap:4px}
+#driver-turn button{min-width:42px;padding:6px;font-size:17px}
+#driver-turn button[aria-pressed=true]{color:#081b26;background:#88efc5}
+#journey-panel>*{min-width:0}
+@media(max-width:600px){#driver-model{max-width:190px}}

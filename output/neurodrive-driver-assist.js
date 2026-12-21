@@ -15,22 +15,28 @@
   const pit=new WeakMap();
   window.updateNeuroPitStrategy=(panel,car,selected)=>{
     if(!panel)return;let ui=pit.get(panel);
-    if(!ui){const note=document.createElement('div');note.className='pit-strategy';note.setAttribute('translate','no');panel.append(note);ui={note,key:'',mobile:null};pit.set(panel,ui);}
-    const next=car.pitRequested||car.pitState?car.pitCompound:selected;
-    const strategy=window.NeuroPitStrategy(car,next);
-    const recommendation=t('Sugest\u00e3o: ','Suggested: ')+name(strategy.recommended);
-    const heading=(car.pitRequested?t('Confirmado: ','Confirmed: '):t('Pr\u00f3xima troca: ','Next change: '))+name(strategy.compound);
-    const text=`${heading} \u00b7 ${duration(strategy)}`;
-    const key=JSON.stringify([text,recommendation,en()]);
-    if(key!==ui.key){ui.key=key;ui.note.replaceChildren();const strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=text;small.textContent=recommendation+t(' \u00b7 Estimativa varia com clima e pilotagem.',' \u00b7 Estimate varies with weather and driving.');ui.note.append(strong,small);}
+    if(!ui){
+      ui={estimate:document.getElementById('pit-estimate'),advice:document.getElementById('pit-advice'),mobile:null};
+      pit.set(panel,ui);
+    }
+    const strategy=window.NeuroPitStrategy(car,selected);
+    const recommendation=t('Sugestão · ','Suggested · ')+name(strategy.recommended);
+    const estimate=strategy.enabled?duration(strategy):'';
+    if(ui.estimate && ui.estimate.textContent!==estimate)ui.estimate.textContent=estimate;
+    if(ui.advice){
+      const mismatch=strategy.recommended!==strategy.compound;
+      if(ui.advice.hidden===mismatch)ui.advice.hidden=!mismatch;
+      if(mismatch&&ui.advice.textContent!==recommendation)ui.advice.textContent=recommendation;
+    }
     const options=document.getElementById('mobile-pit-options');
-    if(options){
+    if(options && !options.hidden){
       if(!ui.mobile){ui.mobile=document.createElement('small');ui.mobile.className='pit-strategy-mobile';ui.mobile.setAttribute('translate','no');options.append(ui.mobile);}
       if(ui.mobile.textContent!==recommendation)ui.mobile.textContent=recommendation;
       for(const button of options.querySelectorAll('[data-compound]')){
         let hint=button.querySelector('.pit-stint');if(!hint){hint=document.createElement('small');hint.className='pit-stint';hint.setAttribute('translate','no');button.append(hint);}
         const s=window.NeuroPitStrategy(car,button.dataset.compound),text=duration(s);if(hint.textContent!==text)hint.textContent=text;
-        button.dataset.recommended=String(s.compound===s.recommended);
+        const suggested=String(s.compound===s.recommended);
+        if(button.dataset.recommended!==suggested)button.dataset.recommended=suggested;
       }
     }
   };

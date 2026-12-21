@@ -72,10 +72,10 @@
         <div class="drive-session"><span>POS<strong id="race-position">1 / 6</strong></span><span>VOLTA<strong id="race-lap">1 / 3</strong></span><span class="drive-time">TEMPO<strong id="race-time">0:00.00</strong></span></div>
       </aside>
 <aside id="race-pit-panel" class="race-pit-panel" hidden aria-label="Pneus e boxes">
-<strong id="race-tyres">Pneus ? 100%</strong>
-<progress id="race-tyre-life" max="100" value="100" aria-label="Condi??o dos pneus"></progress>
+<div class="pit-readings"><strong id="race-tyres">Seco · 100%</strong><span id="pit-temperature" hidden></span></div>
+<progress id="race-tyre-life" max="100" value="100" aria-label="Condição dos pneus"></progress>
 <p id="race-pit-status" role="status"></p>
-<div class="pit-compound-label"><span id="pit-compound-title">Pr&#243;xima troca</span><input id="race-pit-compound" type="hidden" value="dry"><div class="pit-compound-buttons" role="group" aria-labelledby="pit-compound-title"><button id="pit-tyre-dry" type="button" aria-pressed="true">Seco</button><button id="pit-tyre-wet" type="button" aria-pressed="false">Chuva</button></div></div><button class="btn" id="race-pit-request" type="button">Chamar boxes (B)</button>
+<div class="pit-compound-label"><div class="pit-next"><span id="pit-compound-title">Próxima troca</span><small id="pit-advice" translate="no" hidden></small><span id="pit-estimate" translate="no"></span></div><input id="race-pit-compound" type="hidden" value="dry"><div class="pit-compound-buttons" role="group" aria-labelledby="pit-compound-title"><button id="pit-tyre-dry" type="button" aria-pressed="true">Seco</button><button id="pit-tyre-wet" type="button" aria-pressed="false">Chuva</button></div></div><button class="btn" id="race-pit-request" type="button">Chamar boxes (B)</button>
 </aside>
   <ol id="online-ranking" aria-label="Posições da corrida"></ol>
   <div class="viz-controls race-touch" aria-label="Controles de dire&#231;&#227;o">
