@@ -1,7 +1,6 @@
 .pit-readings,.pit-next{display:flex;justify-content:space-between;align-items:center;gap:6px}
 .pit-readings{font-size:14px;font-variant-numeric:tabular-nums}
-#pit-temperature{font-size:12px;color:#bdd4e0;white-space:nowrap}
-#pit-temperature[data-hot=true],#pit-advice{color:#ffbf74}
+#pit-advice{color:#ffbf74}
 #race-pit-status:empty{display:none}
 #race-pit-panel #race-pit-status{font-size:12px;line-height:1.3;margin:7px 0 0;color:#ffd299}
 #race-pit-panel[data-pit-active=true] #race-pit-status{color:#9cf1cc}

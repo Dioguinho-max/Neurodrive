@@ -180,3 +180,7 @@
   .drive-fluids span::after{height:2px}
 }
 .drive-fluids span[hidden]{display:none}
+
+.drive-rpm{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#pit-temperature:not([hidden]){font-size:.9em;line-height:1;color:#d3e7f2;border-left:1px solid #bad5e055;padding-left:.55em;margin-left:.55em}
+#pit-temperature[data-hot=true]{color:#ff8d77;font-weight:800}

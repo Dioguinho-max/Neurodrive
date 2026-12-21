@@ -18,9 +18,38 @@
   const help = [...root.querySelectorAll('details.menu-help')];
   const [cupRules, localTimes, qualifyingRules] = help;
   const modeList = root.querySelector('.mode-shortcuts');
+  const categories=create('div','mode-categories');
+  categories.setAttribute('role','group');
+  categories.translate=false;
+  const groups=[
+    ['Corridas','Races',['race','endurance','online']],
+    ['Especiais','Specials',['drift','rally','drag']],
+    ['Progresso','Progress',['journey','championship','challenges']]
+  ].map(([pt,en,ids])=>{
+    const button=create('button','btn');
+    button.type='button';
+    const cards=ids.map(id=>id==='online'?modeList.querySelector('a'):get('mode-shortcut-'+id));
+    button.onclick=()=>{
+      const selected=cards.find(c=>c.getAttribute('aria-pressed')==='true');
+      if(selected)selected.focus();else cards[0].click();
+    };
+    categories.append(button);
+    return {pt,en,button,cards};
+  });
+  function selectGroup(mode){
+    const id=['overtake','survival','defense'].includes(mode)?'challenges':mode==='single'?'race':mode;
+    categories.setAttribute('aria-label',t('Categorias','Categories'));
+    for(const {pt,en,button,cards} of groups){
+      const active=cards.includes(get('mode-shortcut-'+id));
+      button.textContent=t(pt,en);
+      button.setAttribute('aria-pressed',String(active));
+      button.title=cards.map(card=>localize(card.querySelector('strong').textContent)).join(' · ');
+      for(const card of cards)card.hidden=!active;
+    }
+  }
   const circuitField = track.closest('label');
   circuitField.classList.add('setup-track');
-  choose.append(root.querySelector('.mode-icon-defs'), modeList, get('challenge-options'),
+  choose.append(root.querySelector('.mode-icon-defs'), categories, modeList, get('challenge-options'),
     get('menu-mode'), get('journey-panel'), circuitField, get('rally-route'), preview);
   choose.append(get('presentation-entry'));
   const warning = get('race-menu-restart-note');
@@ -73,6 +102,7 @@
 
   function refresh() {
     const mode = get('menu-mode').value;
+    selectGroup(mode);
     const rally = mode === 'rally', cup = mode === 'championship';
     const card = get('mode-shortcut-' + (mode === 'single' ? 'race' : mode));
     const name = localize(card.querySelector('strong').textContent);
@@ -86,7 +116,7 @@
     get('menu-period').closest('label').hidden=mode==='endurance';
     cupRules.hidden = !cup;
     localTimes.hidden = !(cup || mode === 'single');
-    qualifyingRules.hidden = !(cup || mode === 'single' || (rally && get('rally-format').value === 'bots'));
+    qualifyingRules.hidden = !(cup || mode === 'single' || mode === 'endurance' || (rally && get('rally-format').value === 'bots'));
     for (const id of ['menu-weather','menu-difficulty','menu-laps']) {
       const field = get(id);
       field.closest('label').hidden = field.disabled;

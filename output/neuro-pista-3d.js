@@ -1813,7 +1813,7 @@
       motionSpeed+=(speedTarget-motionSpeed)*(1-Math.exp(-motionDelta/.3));
       const speedRatio=motionSpeed;
       const raceCamera = options.speedEffects && mode === 'chase';
-      const desiredFov = cockpitView ? 78 : introProgress !== null ? 45 : raceCamera ? 60 + speedRatio * 16 : 45;
+      const desiredFov = cockpitView ? 78 : ceremony ? 49 : introProgress !== null ? 45 : raceCamera ? 60 + speedRatio * 16 : 45;
       // A tomada aérea não precisa enxergar objetos a centímetros da lente.
       // Um near maior preserva a precisão entre asfalto, terreno e marcações.
       const near = introProgress !== null && introProgress < .3 ? 10 : .5;
@@ -1896,12 +1896,14 @@
           camera.lookAt(car.x, track.heightAt(car.x, car.y) + 3, car.y);
         }
       } else if (ceremony) {
-        const close = clamp((ceremony.time - 4) / 3, 0, 1);
+        const approach = clamp((ceremony.time - 4) / 3, 0, 1);
+        const close = approach * approach * (3 - 2 * approach);
         const origin = ceremony.origin;
-        const eye = new THREE.Vector3(-28 * (1 - close) + 8 * close, 36 - close * 17, 80 - close * 38);
+        const eye = new THREE.Vector3(-28 * (1 - close) + 5 * close, 36 - close * 20, 80 - close * 40);
+        eye.z *= Math.max(1,1.12/camera.aspect);
         eye.applyAxisAngle(new THREE.Vector3(0, 1, 0), -origin.angle);
         camera.position.set(origin.x + eye.x, ceremony.height + eye.y, origin.y + eye.z);
-        camera.lookAt(origin.x, ceremony.height + 7, origin.y);
+        camera.lookAt(origin.x, ceremony.height + 9, origin.y);
       } else if (cockpitView) {
         const forwardX = Math.cos(car.angle), forwardZ = Math.sin(car.angle);
         const x = car.x + forwardX * 2, z = car.y + forwardZ * 2;

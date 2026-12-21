@@ -75,7 +75,7 @@
  <svg viewBox="0 0 42 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <g class="position"><path d="M12 4Q9 12 12 20Q24 12 12 4ZM30 4Q33 12 30 20Q18 12 30 4ZM3 5L7 6M2 12H6M3 19L7 18M39 5L35 6M40 12H36M39 19L35 18"/></g>
  <g class="beam"><path d="M20 3Q16 12 20 21Q39 21 39 12Q39 3 20 3Z"/><path class="rays" d="M3 5H14M3 10H14M3 15H14M3 20H14"/></g></svg></button>
- <div class="drive-rpm" id="race-rpm">900 rpm</div>
+ <div class="drive-rpm"><span id="race-rpm">900 rpm</span><span id="pit-temperature" hidden></span></div>
         </div>
         <div class="drive-fluids" id="race-fluids" hidden translate="no">
           <span id="race-oil" role="img">
@@ -133,7 +133,7 @@
         </div>
       </div>
 <aside id="race-pit-panel" class="race-pit-panel" hidden aria-label="Pneus e boxes">
-<div class="pit-readings"><strong id="race-tyres">Seco · 100%</strong><span id="pit-temperature" hidden></span></div>
+<div class="pit-readings"><strong id="race-tyres">Seco · 100%</strong></div>
 <progress id="race-tyre-life" max="100" value="100" aria-label="Condição dos pneus"></progress>
 <p id="race-pit-status" role="status"></p>
 <div class="pit-compound-label"><div class="pit-next"><span id="pit-compound-title">Próxima troca</span><small id="pit-advice" translate="no" hidden></small><span id="pit-estimate" translate="no"></span></div><input id="race-pit-compound" type="hidden" value="dry"><div class="pit-compound-buttons" role="group" aria-labelledby="pit-compound-title"><button id="pit-tyre-dry" type="button" aria-pressed="true">Seco</button><button id="pit-tyre-wet" type="button" aria-pressed="false">Chuva</button></div></div><button class="btn" id="race-pit-request" type="button">Chamar boxes (B)</button>
@@ -288,7 +288,7 @@
  </svg>
  <strong id="driver-label"></strong><span id="driver-contract"></span></div>
  <div><strong id="driver-next"></strong><progress id="driver-progress" aria-label="Etapas concluídas" max="7"></progress>
- <p id="driver-goal"></p><b id="driver-stats"></b><div class="driver-design">
+ <p id="driver-goal"></p><b id="driver-stats"></b><details class="driver-editor"><summary>Personalizar piloto</summary><div class="driver-design">
  <label>Nome<input id="driver-name" maxlength="16" placeholder="Piloto"></label>
  <label>Número<input id="driver-number" type="number" min="1" max="99"></label>
  <label>Tom de pele<input id="driver-skinTone" type="color"></label>
@@ -298,13 +298,14 @@
  <label>No pódio<select id="driver-wear"><option value="face">Sem capacete</option><option value="helmet">Com capacete</option></select></label>
  <label>Macacão<input id="driver-suit" type="color"></label>
  <label>Capacete<input id="driver-helmet" type="color"></label>
+ <label>Grafismo<select id="driver-graphic"><option value="apex">Apex</option><option value="bolt">Raio</option><option value="stripe">Faixas</option></select></label>
  <label>Viseira<input id="driver-visor" type="color"></label>
  <label>Comemoração<select id="driver-style"><option value="jump">Salto</option><option value="spin">Giro</option><option value="salute">Saudação</option></select></label>
- </div></div>
- <div class="driver-deals"><strong>Equipes e patrocinadores</strong><p>Comece com o carro original. Cada meta vale 20 REP. Escolha uma equipe e um patrocinador entre as propostas liberadas.</p><div id="driver-offers"></div><small id="driver-save"></small></div>
+ </div></details></div>
+ <div class="driver-deals"><details class="driver-editor"><summary>Equipes e patrocinadores <span id="driver-offer-count" translate="no"></span></summary><p>Comece com o carro original. Cada meta vale 20 REP. Escolha uma equipe e um patrocinador entre as propostas liberadas.</p><div id="driver-offers"></div></details><small id="driver-save"></small></div>
 </section>
 <label id="drag-gear-label" hidden>Câmbio<select class="form-select" id="drag-gear"><option value="automatic">Automático</option><option value="manual">Manual · E / Q</option></select></label><p id="drag-guide" hidden>402 m no Distrito Neon. Acelere no verde. Largar antes custa 0,5 s. No manual, troque entre 7.200 e 7.980 rpm.</p>
-<p id="endurance-guide" hidden>Uma prova do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.</p>
+<p id="endurance-guide" hidden>A classificação define o grid. A corrida vai do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.</p>
 <p id="survival-help" hidden>Seis carros. 15 segundos de preparação e eliminações a cada 30 segundos (primeira aos 45 s). O último vence. Bots completam a sala. Pista seca, sem desgaste. Recompensas por participação ativa.</p><input type="hidden" id="menu-mode" value="single">
           <p id="drift-help" hidden>Drift solo: use Espaço ou A / ✕ para um toque de freio de mão ao virar. No celular, use o botão acima das setas. Solte e dose acelerador e contravolante para sustentar a derrapagem. Encadeie derrapagens acima de 30 km/h para chegar a ×8. Endireite por 1,2 s para guardar os pontos. Batidas, rodadas e saídas da pista perdem o combo. Pista seca, sem desgaste de pneus; pontos separados das moedas e dos recordes de volta.</p>
           <section id="drift-menu-goals" hidden aria-label="Metas e recorde de Drift"><strong>Medalhas do circuito</strong><p id="drift-menu-targets"></p><p id="drift-menu-record"></p><small>Recorde local deste navegador, separado das moedas e das medalhas da conta.</small></section>

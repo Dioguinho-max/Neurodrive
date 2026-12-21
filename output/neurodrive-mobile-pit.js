@@ -68,11 +68,10 @@
       const en=window.NeuroI18n?.language?.startsWith('en');
       const compound=car.tyreCompound==='wet'?(en?'Wet':'Chuva'):(en?'Dry':'Seco');
       const heading=car.pitState?(en?'In pits':'Nos boxes'):requested?(en?'Cancel stop':'Cancelar boxes'):(en?'Pit stop':'Boxes');
-      const temp=car.condition&&Number.isFinite(car.temperature)?' · '+Math.round(car.temperature)+'°':'';
-      let detail=compound+' · '+Math.ceil((car.tyreLife??1)*100)+'%'+temp;
+      let detail=compound+' · '+Math.ceil((car.tyreLife??1)*100)+'%';
       if(car.pitState==='service')detail=(en?'Service · ':'Serviço · ')+Math.ceil(car.pitTimer/60)+' s';
       else if(car.tyreBurst)detail=en?'BLOWOUT':'PNEU ESTOURADO';
-      else if(car.engineFault)detail=window.NeuroMaintenance.name(car.engineFault)+temp;
+      else if(car.engineFault)detail=window.NeuroMaintenance.name(car.engineFault);
       else if(requested)detail=car.pitCompound==='wet'?(en?'Wet':'Chuva'):(en?'Dry':'Seco');
       if(title.textContent!==heading)title.textContent=heading;
       if(status.textContent!==detail)status.textContent=detail;

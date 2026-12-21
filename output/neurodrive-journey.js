@@ -9,7 +9,7 @@
     {name:'Neon Motorsport',kit:{induction:'turbo-small',flywheel:'light'},pt:'Aceleração e retomada',en:'Acceleration and response'},
     {name:'Boreal Racing',kit:{induction:'turbo',cooling:'intercooler',brakes:'vented'},pt:'Turbo e intercooler',en:'Turbo and intercooler'}
   ];
-  const defaults={skinTone:'#bd805e',eyes:'#61371d',hairColor:'#311d1b',haircut:'sweep',wear:'face',stage:0,season:1,rep:0,wins:0,team:-1,sponsor:-1,helmet:'#ffc452',suit:'#17b88c',visor:'#142b46',number:7,style:'jump',name:''};
+  const defaults={skinTone:'#bd805e',eyes:'#61371d',hairColor:'#311d1b',haircut:'sweep',wear:'face',graphic:'apex',stage:0,season:1,rep:0,wins:0,team:-1,sponsor:-1,helmet:'#ffc452',suit:'#17b88c',visor:'#142b46',number:7,style:'jump',name:''};
   const key=()=> 'neurodrive-driver-v1:'+ (window.NeuroGarage?.getPlayer?.()?.username||'guest');
   const validColor=value=>/^#[a-f0-9]{6}$/i.test(value);
   let storageKey,state,volatile=false;
@@ -27,6 +27,7 @@
     if(typeof data?.name==='string')state.name=data.name.slice(0,16);
     for(const k of ['helmet','suit','visor','skinTone','hairColor','eyes'])if(validColor(data?.[k]))state[k]=data[k];
     if(['sweep','short','curl','long','bare'].includes(data?.haircut))state.haircut=data.haircut;
+    if(['bolt','stripe','apex'].includes(data?.graphic))state.graphic=data.graphic;
     if(data?.wear==='helmet')state.wear='helmet';
     if(['jump','salute','spin'].includes(data?.style))state.style=data.style;
   }
@@ -35,12 +36,12 @@
   }
   function draw(){
     const preview=get('driver-portrait');
-    window.previewNeuroDriver?.(state);
+    window.previewNeuroDriver?.({...state,sponsorName:sponsors()[state.sponsor]});
     for(const k of ['helmet','suit','visor'])preview.style.setProperty('--'+k,state[k]);
     get('driver-bib').textContent=state.number;
     get('driver-label').textContent=state.name||t('Estreante','Rookie');
     get('driver-contract').textContent=(teams[state.team]?.name||t('Independente','Independent'))+' · '+(sponsors()[state.sponsor]||t('Sem patrocínio','Unsigned'));
-    get('driver-stats').textContent=t('Temporada ','Season ')+state.season+'   /   '+state.rep+' REP   /   '+state.wins+t(' vitórias',' wins');
+    get('driver-stats').textContent=t('Temporada ','Season ')+state.season+'   /   '+state.rep+' REP   /   '+state.wins+(state.wins===1?t(' vitória',' win'):t(' vitórias',' wins'));
     get('driver-next').textContent=t('Etapa ','Round ')+(state.stage+1)+'/7 · '+get('menu-track').selectedOptions[0].textContent;
     const event=start();
     const distance=event.laps===1?t('1 volta','1 lap'):t('3 voltas','3 laps');
@@ -52,7 +53,9 @@
   function sponsors(){return ['APEX Motors','Pulso Racing'];}
   function offers(){
     const root=get('driver-offers');root.replaceChildren();
+    let available=0;
     function offer(kind,i,name,desc,ready,condition){
+      if(ready)available++;
       const b=document.createElement('button');
       b.type='button';b.className='btn';b.disabled=!ready;
       b.setAttribute('aria-pressed',String(state[kind]===i));
@@ -63,11 +66,12 @@
     teams.forEach((team,i)=>offer('team',i,team.name,en()?team.en:team.pt,state.rep>=(i===2?100:20),(i===2?100:20)+' REP'));
     sponsors().forEach((name,i)=>offer('sponsor',i,name,i?t('+15 REP por vitória','+15 REP per win'):t('+5 REP por pódio','+5 REP per podium'),
       i?state.wins>0:state.rep>=40,i?t('Vença uma corrida','Win a race'):'40 REP'));
+    get('driver-offer-count').textContent=available?' · '+available+'/5':'';
   }
   function show(){
     load();
     get('menu-track').value=calendar[state.stage];
-    for(const k of ['name','number','wear','skinTone','eyes','hairColor','haircut','helmet','suit','visor','style']){
+    for(const k of ['name','number','graphic','wear','skinTone','eyes','hairColor','haircut','helmet','suit','visor','style']){
       const input=get('driver-'+k);input.value=state[k];
       input[k==='number'||input.tagName==='SELECT'?'onchange':'oninput']=()=>{
         state[k]=k==='number'?Math.min(99,Math.max(1,Math.round(+input.value||1))):input.value;

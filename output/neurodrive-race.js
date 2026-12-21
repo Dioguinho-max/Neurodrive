@@ -224,7 +224,7 @@
       for(const id of ['rally-level','rally-distance','rally-rules']) get(id).hidden=!bots;
     }
     get('race-menu-play').textContent = bots ? 'Iniciar classificação' : isRally ? 'Iniciar rali' : isDrift ? 'Iniciar Drift' : challengeModes.includes(get('menu-mode').value)?'Iniciar desafio':'Iniciar classificação';
-    if(['journey','drag','endurance'].includes(event))get('race-menu-play').textContent=event==='drag'?'Iniciar arrancada':event==='journey'?'Disputar etapa':'Iniciar Endurance';
+    if(event==='journey'||event==='drag')get('race-menu-play').textContent=event==='drag'?'Iniciar arrancada':'Disputar etapa';
     window.updateNeuroCircuitPreview?.(get);
     get('drift-board-list').textContent = '';
     get('drift-board-status').textContent = '';
@@ -795,7 +795,7 @@
     const eventMode=get('menu-mode').value;
     const journey=eventMode==='journey'?window.NeuroJourney.start():null;
     const drag=eventMode==='drag',endurance=eventMode==='endurance';
-    if(drag||journey||endurance){
+    if(drag||journey){
       qualifying=false;championship=null;
       qualifyingGrid=journey?[2,3,4,5,6,1]:null;
       sessionDifficulty=journey?.difficulty||get('race-difficulty').value;

@@ -7,7 +7,7 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>NeuroDrive · Online</title>
   <link rel="stylesheet" href="neuro-pista.css"><link rel="stylesheet" href="neurodrive-race.css"><link rel="stylesheet" href="online.css">
-  <script src="vendor/three.min.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css"><script src="neuro-pista-track.js" defer></script><script src="neurodrive-rally.js" defer></script>
+  <script src="vendor/three.min.js" defer></script><script src="neurodrive-avatar.js" defer></script><script src="neurodrive-podium.js" defer></script><link rel="stylesheet" href="neurodrive-podium.css"><script src="neuro-pista-track.js" defer></script><script src="neurodrive-rally.js" defer></script>
   <script src="neurodrive-maintenance.js" defer></script><script src="neurodrive-tuning.js" defer></script><script src="neurodrive-race-engine.js" defer></script><script src="neurodrive-prediction.js" defer></script>
   <script src="neurodrive-night.js" defer></script><script src="neuro-pista-3d.js" defer></script><script src="neurodrive-audio.js?v=original-restored-1" defer></script><script src="neurodrive-feedback.js" defer></script><script src="neurodrive-sectors.js" defer></script><link rel="stylesheet" href="neurodrive-sectors.css"><link rel="stylesheet" href="neurodrive-hud.css"><script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><link rel="stylesheet" href="neurodrive-driver-assist.css"><script src="neurodrive-driver-assist.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css"><script src="neurodrive-online-buffer.js" defer></script>
   <link rel="stylesheet" href="neurodrive-menu.css?v=menus-2">
@@ -53,7 +53,7 @@
  <svg viewBox="0 0 42 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
  <g class="position"><path d="M12 4Q9 12 12 20Q24 12 12 4ZM30 4Q33 12 30 20Q18 12 30 4ZM3 5L7 6M2 12H6M3 19L7 18M39 5L35 6M40 12H36M39 19L35 18"/></g>
  <g class="beam"><path d="M20 3Q16 12 20 21Q39 21 39 12Q39 3 20 3Z"/><path class="rays" d="M3 5H14M3 10H14M3 15H14M3 20H14"/></g></svg></button>
- <div class="drive-rpm" id="race-rpm">900 rpm</div>
+ <div class="drive-rpm"><span id="race-rpm">900 rpm</span><span id="pit-temperature" hidden></span></div>
         </div>
         <div class="drive-fluids" id="race-fluids" hidden translate="no">
           <span id="race-oil" role="img">
@@ -72,7 +72,7 @@
         <div class="drive-session"><span>POS<strong id="race-position">1 / 6</strong></span><span>VOLTA<strong id="race-lap">1 / 3</strong></span><span class="drive-time">TEMPO<strong id="race-time">0:00.00</strong></span></div>
       </aside>
 <aside id="race-pit-panel" class="race-pit-panel" hidden aria-label="Pneus e boxes">
-<div class="pit-readings"><strong id="race-tyres">Seco · 100%</strong><span id="pit-temperature" hidden></span></div>
+<div class="pit-readings"><strong id="race-tyres">Seco · 100%</strong></div>
 <progress id="race-tyre-life" max="100" value="100" aria-label="Condição dos pneus"></progress>
 <p id="race-pit-status" role="status"></p>
 <div class="pit-compound-label"><div class="pit-next"><span id="pit-compound-title">Próxima troca</span><small id="pit-advice" translate="no" hidden></small><span id="pit-estimate" translate="no"></span></div><input id="race-pit-compound" type="hidden" value="dry"><div class="pit-compound-buttons" role="group" aria-labelledby="pit-compound-title"><button id="pit-tyre-dry" type="button" aria-pressed="true">Seco</button><button id="pit-tyre-wet" type="button" aria-pressed="false">Chuva</button></div></div><button class="btn" id="race-pit-request" type="button">Chamar boxes (B)</button>

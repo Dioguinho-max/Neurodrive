@@ -34,7 +34,7 @@ race.step({});assert(!car.night&&car.darkness<.05&&car.lights===0);
 const journey=host.NeuroJourney;
 assert.deepEqual(journey.start().tuning,{});
 const rookie=journey.start();
-Object.assign(rookie.profile,{haircut:'curl',hairColor:'#211403',skinTone:'#a26d49',eyes:'#665544',wear:'face'});
+Object.assign(rookie.profile,{graphic:'bolt',haircut:'curl',hairColor:'#211403',skinTone:'#a26d49',eyes:'#665544',wear:'face'});
 journey.finish(rookie,{place:6,finishTime:11});
 function reloadJourney(){
  new Function('window','localStorage',fs.readFileSync(path.join(__dirname,'../neurodrive-journey.js'),'utf8'))(host,storage);

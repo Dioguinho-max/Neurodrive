@@ -101,11 +101,11 @@ Durante a neutralização, a fila usa condução automática temporária. Os box
 
 ## Carreira, arrancada e endurance
 
-No menu **Jogar**, escolha o modo e avance em **Continuar** para configurar a prova.
+No menu **Jogar**, escolha **Corridas** (Corrida, Online e Endurance), **Especiais** (Drift, Rali e Arrancada) ou **Progresso** (Copa, Desafios e Carreira). Selecione o modo e avance em **Continuar** para configurar a prova.
 
-- **Carreira solo** — Gire o piloto 3D e use o zoom para escolher o tom de pele, os olhos, o corte e a cor do cabelo. Personalize nome, número, cores do macacão, capacete e viseira. No pódio, com ou sem capacete, seu piloto comemora com salto, giro ou saudação. Você começa independente, com o carro original, e larga em último. As metas nas sete etapas são terminar em 5º, 4º, 4º, 3º, 3º e 2º ou melhor, e vencer a final no Distrito Neon. Se perder a meta, repita a etapa.
+- **Carreira solo** — Gire o piloto 3D e use o zoom para escolher o tom de pele, os olhos, o corte e a cor do cabelo. Personalize nome, número, cores do macacão, capacete e viseira. O capacete recebe seu número, um dos três grafismos e a marca do patrocinador contratado. No pódio, diante da arquibancada animada, com ou sem capacete, seu piloto comemora com salto, giro ou saudação. Você começa independente, com o carro original, e larga em último. As metas nas sete etapas são terminar em 5º, 4º, 4º, 3º, 3º e 2º ou melhor, e vencer a final no Distrito Neon. Se perder a meta, repita a etapa.
 - **Arrancada de 402 m** — Enfrente a IA ou escolha **Online → Disputa → Arrancada** na sala. Acelere no verde. Queimar a largada segura o carro por meio segundo. No câmbio manual, suba a marcha entre 7.200 e 7.980 rpm para reduzir a interrupção da aceleração. Confira seu tempo de reação e suas trocas perfeitas na chegada.
-- **Endurance solo** — Escolha 20 ou 50 voltas. A luz acompanha o avanço do líder, com noite no meio da prova e faróis automáticos. Planeje as paradas considerando combustível, desgaste dos pneus e manutenção.
+- **Endurance solo** — Escolha 20 ou 50 voltas e dispute a classificação para definir o grid. A luz acompanha o avanço do líder, com noite no meio da prova e faróis automáticos. Planeje as paradas considerando combustível, desgaste dos pneus e manutenção.
 
 ### Contratos da carreira
 

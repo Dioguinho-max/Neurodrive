@@ -52,6 +52,76 @@
     }
   };
 
+  // Closed racing shell, shaped chin guard and curved shield. Front faces +Z.
+  window.neuroRaceHelmet=(T,parent,look)=>{
+    const base=look.helmet||'#f4faff',accent=look.suit||'#27cb9d';
+    const trim='#101d2a',ink='#f7fbff';
+    const surface=(color,roughness=.39)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide});
+    const rim=surface(trim),paint=surface(base),stripe=surface(accent);
+    const shape=[
+      [-.59,.36,.38,.07],[-.55,.54,.55,.09],[-.43,.596,.633,.115],
+      [-.23,.616,.629,.085],[.03,.619,.631,.01],[.31,.597,.601,-.015],
+      [.45,.54,.536,-.027],[.56,.43,.421,-.031],[.64,.287,.273,-.04],[.68,0,0,-.04]
+    ];
+    function point(y,a,pad){
+      const k=Math.max(1,shape.findIndex(row=>row[0]>=y));
+      const row=shape[k],prev=shape[k-1],t=(y-prev[0])/(row[0]-prev[0]);
+      const at=i=>prev[i]+t*(row[i]-prev[i]);
+      const f=v=>Math.sign(v)*Math.pow(Math.abs(v),.82);
+      return [(at(1)+pad)*f(Math.sin(a)),y,at(3)+(at(2)+pad)*f(Math.cos(a))];
+    }
+    function patch(mat,left,right,bottom,top,pad=0,cols=36,rows=8){
+      const pos=[],uv=[],idx=[];
+      for(let i=0;i<=rows;i++)for(let j=0;j<=cols;j++){
+        const u=j/cols,v=i/rows,a=left+(right-left)*u;
+        const low=typeof bottom==='function'?bottom(u):bottom;
+        const high=typeof top==='function'?top(u):top;
+        pos.push(...point(low+(high-low)*v,a,pad));uv.push(u,v);
+        if(i&&j){const k=i*(cols+1)+j;idx.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1);}
+      }
+      const geo=new T.BufferGeometry();
+      geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
+      const part=new T.Mesh(geo,mat);parent.add(part);return part;
+    }
+    function decal(text,from,to,y,height){
+      const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+      const ctx=canvas.getContext?.('2d');
+      const mat=new T.MeshBasicMaterial({color:trim,side:T.DoubleSide});
+      if(ctx){
+        ctx.fillStyle=trim;ctx.fillRect(0,0,512,128);
+        ctx.fillStyle=ink;ctx.font='italic 900 106px sans-serif';ctx.textAlign='center';
+        ctx.fillText(text,256,102,472);
+        mat.map=new T.CanvasTexture(canvas);mat.map.colorSpace=T.SRGBColorSpace;mat.color.set(ink);
+      }
+      patch(mat,from,to,y,y+height,.036).name='helmet-'+text;
+    }
+    const pi=Math.PI;
+    patch(paint,-pi,pi,-.59,.68,0,48,32).name='race-shell';
+    patch(rim,-pi,pi,-.592,-.521,.009);
+    const bolt=look.graphic==='bolt',straight=look.graphic==='stripe';
+    // A single upper stripe and paired jaw vents frame the visor.
+    for(const sign of [-1,1]){
+      const line=u=>straight?-.32:bolt?-.41+.74*u-.35*(u>.43?1:0):-.48+.59*u;
+      patch(stripe,sign*.31,sign*pi,line,u=>line(u)+.142,.012);
+      patch(rim,sign*.31,sign*pi,u=>line(u)+.155,u=>line(u)+.188,.014);
+      for(let j=0;j<3;j++)patch(rim,sign*.18,sign*.42,-.454+j*.053,-.425+j*.053,.024,6,1);
+      const pivot=new T.Mesh(new T.CylinderGeometry(.092,.092,.064,12),rim);
+      pivot.rotation.z=pi/2;pivot.position.set(.619*sign,.06,.135);parent.add(pivot);
+      const pin=new T.Mesh(new T.CylinderGeometry(.045,.045,.07,10),stripe);
+      pin.rotation.copy(pivot.rotation);pin.position.copy(pivot.position);parent.add(pin);
+      const number=String(look.number||'01');
+      decal(number,sign*1.92-.318,sign*1.92+.318,-.076,.32);
+    }
+    patch(stripe,-.16,.16,.435,.68,.008,8,12);
+    const lower=u=>-.211+.17*Math.pow(2*u-1,4);
+    patch(rim,-1.29,1.29,lower,.277,.031);
+    patch(surface(look.visor||'#10263e',.13),-1.215,1.215,u=>lower(u)+.04,.24,.045);
+    patch(surface('#7397aa'),-1.09,.87,.181,.207,.053,24,1);
+    decal(look.sponsorName||'NEURO DRIVE',-.96,.96,.283,.148);
+    decal(String(look.number||'01'),-.148,.148,-.467,.202);
+    decal(look.sponsorName||'NEURO DRIVE',pi-.89,pi+.89,.185,.175);
+  };
   // Render on demand, without a second animation loop during gameplay.
   let viewer, unavailable=false;
   window.previewNeuroDriver = look => {
@@ -70,7 +140,7 @@
       for(const [x,y,z,color] of [[4,6,5,0xffeddb],[-3,3,-4,0x6bf8dc]]){
         const light=new T.DirectionalLight(color,2);light.position.set(x,y,z);scene.add(light);
       }
-      let model, key, angle=-.22, close=false;
+      let model, key, angle=-.35, close=false;
       const render=()=>{
         model.rotation.y=angle;
         camera.position.set(0,close?3.69:2.3,9);
@@ -89,7 +159,7 @@
       get('portrait').querySelector('svg').style.display='none';
       get('turn').hidden=false;
       viewer=s=>{
-        const next=JSON.stringify([s.skinTone,s.eyes,s.hairColor,s.haircut,s.suit,s.number,s.helmet,s.visor,s.wear]);
+        const next=JSON.stringify([s.skinTone,s.eyes,s.hairColor,s.haircut,s.suit,s.number,s.helmet,s.visor,s.wear,s.graphic,s.sponsorName]);
         if(key===next)return;
         key=next;
         if(model){
@@ -106,12 +176,14 @@
         const ball=new T.SphereGeometry(1,20,14);
         const tube=(m,x,y,h,w,base)=>piece(new T.CylinderGeometry(w,base,h,20),m,x,y,0);
         tube(suit,0,2.39,1.52,.72,.574).scale.z=.65;
+        tube(white,0,1.785,.057,.596,.596).scale.z=.715;
         tube(dark,0,1.64,.166,.61,.61).scale.z=.73;
         tube(dark,0,3.19,.235,.29,.36);
         for(const sign of [-1,1]){
           const x=sign*.316;
           tube(suit,x,1.25,.76,.296,.25);
           piece(ball,dark,x,.86,0,[.256,.245,.26]);
+          tube(white,x,.446,.071,.24,.24);
           tube(suit,x,.56,.61,.239,.194);
           piece(ball,dark,x,.183,.107,[.26,.19,.43]);
           piece(ball,white,x,.228,.446,[.18,.046,.08]);
@@ -120,20 +192,18 @@
           tube(white,sign*.815,2.55,.106,.24,.24).rotation.z=sign*.215;
           piece(ball,dark,sign*.9,2.177,0,[.21,.218,.21]);
           tube(suit,sign*.91,1.92,.538,.207,.155);
+          tube(white,sign*.91,1.75,.08,.181,.181);
           piece(ball,dark,sign*.91,1.54,.03,[.179,.24,.2]);
-          piece(ball,dark,sign*.455,2.41,.34,[.107,.691,.071]).rotation.z=-sign*.14;
+          piece(ball,dark,sign*.455,2.41,.34,[.057,.61,.05]).rotation.z=-sign*.14;
         }
         const bib=document.createElement('canvas');bib.width=256;bib.height=128;
         const ctx=bib.getContext('2d');ctx.fillStyle='#112333';ctx.fillRect(0,0,256,128);
         ctx.textAlign='center';ctx.fillStyle='white';ctx.font='900 86px sans-serif';ctx.fillText(s.number,128,82);
-        ctx.fillStyle='#8affc8';ctx.font='bold 25px sans-serif';ctx.fillText('NEURO DRIVE',128,114);
+        ctx.fillStyle='#8affc8';ctx.font='bold 25px sans-serif';ctx.fillText(s.sponsorName||'NEURO DRIVE',128,114,238);
         piece(new T.PlaneGeometry(.99,.5),new T.MeshBasicMaterial({map:new T.CanvasTexture(bib)}),0,2.41,.486);
         const head=new T.Group();head.position.y=3.86;model.add(head);
-        if(s.wear==='helmet'){
-          piece(ball,new T.MeshStandardMaterial({color:s.helmet}),0,3.86,0,[.65,.702,.624]);
-          piece(new T.SphereGeometry(.668,24,10,.25,Math.PI-.5,1.13,.6),new T.MeshStandardMaterial({color:s.visor,roughness:.22}),0,3.86,0,[1,1.08,.96]);
-          piece(new T.SphereGeometry(.665,24,8,.4,Math.PI-.8,1.78,.36),suit,0,3.86,0,[1,1.08,.96]);
-        }else window.neuroDriverHead(T,head,s);
+        if(s.wear==='helmet')window.neuroRaceHelmet(T,head,s);
+        else window.neuroDriverHead(T,head,s);
         render();
       };
     }

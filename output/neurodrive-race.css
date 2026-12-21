@@ -344,3 +344,13 @@ body { overflow: hidden; }
 #driver-turn button[aria-pressed=true]{color:#081b26;background:#88efc5}
 #journey-panel>*{min-width:0}
 @media(max-width:600px){#driver-model{max-width:190px}}
+
+#race-menu .mode-shortcut[hidden]{display:none!important}
+.mode-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border-radius:11px;background:#081723}
+#race-menu .mode-categories .btn{border:0;background:none;color:#b7cdd8;min-width:0;padding:6px 2px;min-height:42px;border-radius:8px;font-size:clamp(12px,1.6vw,15px)}
+#race-menu .mode-categories [aria-pressed=true]{background:#20433f;color:#afffe0;box-shadow:inset 0 -2px #93ffce}
+.driver-deals .driver-editor{margin-top:0}
+.driver-editor{margin-top:12px;border-top:1px solid #6d939955}
+.driver-editor summary{padding:12px 0;color:#9bf8ce;font-weight:700;cursor:pointer}
+#journey-panel{margin-top:12px}
+#driver-model{max-height:320px;object-fit:contain}

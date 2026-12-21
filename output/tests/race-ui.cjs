@@ -366,3 +366,19 @@ assert.equal(rallyHud.hidden,true);
 nodes['mode-shortcut-race'].onclick();
 assert.equal(nodes['rally-setup'].hidden,true);
 console.log('OK: Rali solo e ajustes exclusivos.');
+for(const laps of ['20','50']){
+  nodes['menu-laps'].options=[];
+  nodes['mode-shortcut-endurance'].onclick();
+  nodes['menu-laps'].value=laps;
+  nodes['race-menu-play'].onclick();
+  assert(lastCars[0].pitExit);
+  lastCars[0].bestLap=60;
+  lastCars[1].bestLap=55;
+  nodes['race-end-qualifying'].onclick();
+  nodes['finale-skip'].onclick();
+  nodes['race-results-continue'].onclick();
+  assert.match(nodes['race-session'].textContent,/Endurance/);
+  assert.equal(nodes['race-lap'].textContent,'1 / '+laps);
+  assert(lastCars[0].progress<lastCars[1].progress);
+}
+console.log('OK: Endurance grid from qualifying, 20 and 50 laps.');

@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const dictionary = {
+  'Personalizar piloto':'Customize driver','Grafismo':'Livery','Raio':'Bolt','Faixas':'Stripes',
   "Tom de pele":"Skin tone","Olhos":"Eyes","Cabelo":"Hair","Cor do cabelo":"Hair color","No pódio":"On the podium","Com capacete":"With helmet","Sem capacete":"Without helmet","Curto":"Short","Cacheado":"Curly","Longo":"Long","Lateral":"Side part","Raspado":"Shaved",
 
   "Carreira": "Career",
@@ -21,7 +22,7 @@
   "Equipes e patrocinadores": "Teams and sponsors",
   "Comece com o carro original. Cada meta vale 20 REP. Escolha uma equipe e um patrocinador entre as propostas liberadas.": "Start with a stock car. Each goal is worth 20 REP. Choose a team and sponsor from unlocked offers.",
   "402 m no Distrito Neon. Acelere no verde. Largar antes custa 0,5 s. No manual, troque entre 7.200 e 7.980 rpm.": "402 m at Distrito Neon. Launch on green. Jump starts cost 0.5 s. Shift between 7,200 and 7,980 rpm in manual.",
-  "Uma prova do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.": "From dawn to the next morning. Automatic headlights at dusk. Plan fuel, tires and maintenance.",
+  "A classificação define o grid. A corrida vai do amanhecer até a próxima manhã. Faróis automáticos ao anoitecer. Planeje combustível, pneus e manutenção.": "Qualifying determines the grid. Race from dawn to the next morning. Automatic headlights at dusk. Plan fuel, tires and maintenance.",
   "Iniciar arrancada": "Start drag race",
   "Disputar etapa": "Race this round",
   "Iniciar Endurance": "Start Endurance",
