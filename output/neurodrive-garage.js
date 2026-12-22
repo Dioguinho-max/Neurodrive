@@ -23,6 +23,75 @@
   function readCustomization(){
     return {...Object.fromEntries(styleKeys.map(key=>[key,get("garage-"+key)?.value||"stock"])),number:Number(get('garage-number').value),rim:get('garage-rim').value,decal:get('garage-decal').value};
   }
+  let visualCategory='wheels';
+  const visualCatalog=get('visual-catalog');
+  function drawCatalog(){
+    if(!visualCatalog || get('garage-customization').hidden || !get('garage-wheels').options)return;
+    const en=window.NeuroI18n?.language==='en-US';
+    const tabs=document.createElement('div'),cards=document.createElement('div');
+    tabs.className='visual-tabs';cards.className='visual-products';
+    for(const key of styleKeys){
+      const field=get('garage-'+key);
+      const label=field.closest('label');
+      label.hidden=true;
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=label.firstChild.textContent.trim();
+      button.setAttribute('aria-pressed',String(key===visualCategory));
+      button.onclick=()=>{
+        visualCategory=key;
+        drawCatalog();
+        visualCatalog.querySelector('[data-category='+key+']').focus({preventScroll:true});
+      };
+      button.dataset.category=key;
+      tabs.append(button);
+    }
+    const select=get('garage-'+visualCategory);
+    const options=[...select.options];
+    const images=showroom?.exteriorImages?.(visualCategory,readCustomization(),options.map(o=>o.value));
+    function highlight(){
+      for(const card of cards.children){
+        const selected=card.value===select.value;
+        card.setAttribute('aria-pressed',String(selected));
+        card.lastChild.textContent=selected?(en?'Selected':'Selecionado'):(en?'Fit part':'Instalar');
+      }
+    }
+    for(const [i,option] of options.entries()){
+      const card=document.createElement('button');
+      card.type='button';card.value=option.value;
+      if(images?.[i]){
+        const photo=document.createElement('img');
+        photo.src=images[i];photo.alt='';card.append(photo);
+      }
+      const title=document.createElement('strong');
+      title.textContent=option.textContent;
+      card.append(title,document.createElement('span'));
+      card.onclick=()=>{
+        if(select.value===option.value)return;
+        const before=readCustomization();
+        select.value=option.value;
+        comparing=false;
+        previewActions();
+        highlight();
+        if(showroom&&previewSkin){
+          const skin=customizedSkin(previewSkin,true);
+          if(showroom.installExterior){
+            showroom.setSkin({...skin,customization:before});
+            showroom.installExterior(visualCategory,before,skin.customization);
+          }else showroom.setSkin(skin);
+          const canvas=get('garage-preview-canvas');
+          const box=canvas.getBoundingClientRect();
+          if(box.top<160||box.bottom>window.innerHeight)canvas.scrollIntoView({block:'center',behavior:'instant'});
+        }
+      };
+      cards.append(card);
+    }
+    highlight();
+    visualCatalog.replaceChildren(tabs,cards);
+    get('garage-listen').hidden=visualCategory!=='sound';
+  }
+  window.addEventListener?.('neurodrive:language',()=>requestAnimationFrame(drawCatalog));
+  get('garage-rim')?.addEventListener?.('change',drawCatalog);
   function syncCustomization(){
     if(!get('garage-customization'))return;
     const stamp=JSON.stringify([player?.username,player?.customization]);
@@ -87,7 +156,7 @@
     const equipped = player?.equipped === skin?.id;
     const button = get('garage-preview-equip');
     button.textContent = equipped ? 'Equipada' : !player ? 'Entre para usar' : owned ? 'Equipar seleção' : skin?.exclusive ? 'Exclusiva dos desafios' : `Comprar · ${skin?.price || 0} moedas`;
-    button.disabled = busy || !skin || !player || equipped || (!owned && (skin.exclusive || player.coins < skin.price));
+    button.disabled = busy || !skin?.id || !player || equipped || (!owned && (skin.exclusive || player.coins < skin.price));
     get('garage-compare').disabled = !player || !skin || equipped;
     get('garage-compare').setAttribute('aria-pressed', String(comparing));
     get('garage-compare').textContent = comparing ? 'Voltar à seleção' : 'Comparar com equipada';
@@ -103,6 +172,7 @@
         showroom ||= previewFactory(get('garage-preview-canvas'));
         showroom.setSkin(customizedSkin(skin,true));
         showroom.setWorkshop?.(workshopOpen,engineDraft||player?.workshop?.equipped,dynoOpen);
+        drawCatalog();
         get('garage-preview-note').textContent = 'Arraste para girar • Setas do teclado também funcionam • Prévia sem compra';
       } catch {
         showroom?.dispose(); showroom = null;
@@ -198,6 +268,7 @@
   }
   window.NeuroGarage = {
     saveDesign: design => act('driver-design',design,'Piloto salvo na conta.'),
+    drawCatalog,
     partImage(id){return showroom?.partImage?.(id);},
     showEngineAssembly(before,after,slot){
       const token=++assemblyToken;
@@ -239,7 +310,10 @@
     get('garage-title').textContent = page === 'store' ? 'Garagem e oficina' : 'Sua conta de piloto';
     for (const tab of ['race', 'account', 'store', 'settings', 'records']) get(`menu-page-${tab}`).setAttribute('aria-pressed', String(page === tab));
     render();
-    if (page === 'store' && skins.length) inspectSkin(previewSkin || skins.find((skin) => skin.id === player?.equipped) || skins[0]);
+    if (page === 'store') {
+      const selected=skins.find(skin=>skin.id===(previewSkin?.id||player?.equipped));
+      inspectSkin(selected||skins[0]||{name:'Original',color:'#51bd91',accent:'#e1f9ee',finish:'metallic'});
+    }
     else if (page !== 'store') { showroom?.dispose(); showroom = null; }
     // Page changes start at the heading, even after browsing a long shop/profile.
     get('race-menu').scrollTop = 0;

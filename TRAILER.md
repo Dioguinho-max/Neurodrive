@@ -1,5 +1,22 @@
 # NeuroDrive — trailer de apresentação
 
+## Trailer oficial do NeuroDrive 2.0 · Da garagem à pista
+
+[Assistir ao trailer](docs/media/neurodrive-oficial.mp4) · [Capa](docs/media/neurodrive-oficial-preview.jpg) · 2 minutos · 1920 × 1080 · 30 FPS · Estéreo
+
+| Tempo | Cena |
+| --- | --- |
+| 0:00–0:19 | Criação do piloto, rodas, montagem do turbo e dinamômetro |
+| 0:19–0:30 | Classificação, desafio de ultrapassagem e proposta de patrocínio |
+| 0:30–0:51 | Costa Aurora, Cânion Rubro e Pico Boreal |
+| 0:51–1:01 | Chuva na Serra Verde e parada para manutenção |
+| 1:01–1:09 | Drift e Laboratório de IA |
+| 1:09–1:24 | Rali de dia e à noite, com saltos e barro |
+| 1:24–1:34 | Desempenho da carreira e disputa com seis carros |
+| 1:34–2:00 | Safety car, pódio, chegada e QR code |
+
+A montagem combina cenas dirigidas no motor 3D, capturas da interface e imagens sem áudio dos circuitos e da sequência final do trailer 1.0. A disputa com seis carros ilustra o multiplayer. A trilha usa a música original do menu a 108 BPM. Os motores e as ferramentas foram renderizados separadamente.
+
 ## Trailer 6 — Rali entre poeira e chuva
 
 [Assistir ao vídeo](docs/media/neurodrive-rali.mp4) · [Capa](docs/media/neurodrive-rali-preview.jpg) · 33 segundos · 1920 × 1080 · 30 FPS · Áudio estéreo

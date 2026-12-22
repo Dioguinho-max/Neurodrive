@@ -8,19 +8,19 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 **[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente)
 
-**VERSÃO 1.0 OFICIAL — um projeto independente para correr com os amigos.**
+**VERSÃO 2.0 OFICIAL — um projeto independente para correr com os amigos.**
 
 </div>
 
-## Trailer · Prévia da atualização 2.0
+## Trailer oficial do NeuroDrive 2.0
 
-[![Assistir à prévia do NeuroDrive 2.0](docs/media/neurodrive-previa-2-preview.jpg)](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-previa-2.mp4)
+[![Assistir ao trailer oficial do NeuroDrive](docs/media/neurodrive-oficial-preview.jpg)](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-oficial.mp4)
 
-**[Assistir ao trailer em Full HD](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-previa-2.mp4)** · 25 segundos · 30 FPS · Estéreo
+**[Assistir em Full HD](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-oficial.mp4)** · 2 minutos · 30 FPS · Estéreo
 
-Entre na garagem, alinhe no grid da Serra Verde e acompanhe a disputa no asfalto molhado. A bandeira amarela avisa sobre um carro lento e a câmera do replay acompanha a passagem do pelotão.
+Crie seu piloto, prepare o motor no dinamômetro e dispute a pole. O trailer passa pelo computador da carreira, pelos boxes e pelo Laboratório de IA antes de levar a disputa para a terra, a chuva e a noite. Escaneie o QR code no final para jogar.
 
-**Outros trailers** · [Da garagem à pista](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4) · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Lançamento da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+**Outros trailers** · [Da garagem à pista](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4) · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Trailer de estreia](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
 ## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
@@ -321,7 +321,7 @@ Os testes cobrem física, contas, menus, multiplayer, pneus, clima e outros recu
 
 Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experimentar e se divertir com amigos. O NeuroDrive reúne entretenimento e um laboratório didático de redes neurais em um mesmo projeto.
 
-As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 1.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
+As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 2.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
 
 As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
 

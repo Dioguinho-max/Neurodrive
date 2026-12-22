@@ -181,3 +181,15 @@
  .service-menu .service-fluids button{flex-direction:column;gap:5px}
  .service-fluids .service-art{height:72px;width:72px}
 }
+
+#garage-customization label[hidden],#garage-listen[hidden]{display:none!important}
+.visual-tabs,.visual-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.visual-tabs button,.visual-products button{min-width:0;min-height:42px;border:1px solid #395261;border-radius:9px;color:#e9f6fa;background:#142936;font:600 14px system-ui;cursor:pointer}
+.visual-products button{display:grid;gap:8px;padding:0 0 12px;overflow:hidden;align-content:start}
+.visual-products img{width:100%;aspect-ratio:2;display:block}
+.visual-products span{color:#97f2c4;font-size:13px}
+.visual-tabs button[aria-pressed=true]{color:#09271f;background:#97f2c4}
+.visual-products button[aria-pressed=true]{border-color:#97f2c4;background:#153931}
+.visual-products button:hover,.visual-tabs button:hover{border-color:#97f2c4}
+#garage-custom-save{margin-top:8px}
+@media(max-width:700px){.visual-tabs,.visual-products:has(> :nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}}

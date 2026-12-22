@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS neurodrive.record_seasons (
   id TEXT PRIMARY KEY, name TEXT NOT NULL
 );
 -- Keep the season ID to preserve existing records and achievements.
-INSERT INTO neurodrive.record_seasons VALUES('beta-1', 'Temporada de estreia · 1.0') ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name;
+INSERT INTO neurodrive.record_seasons VALUES('beta-1', 'Temporada de estreia · 2.0') ON CONFLICT (id) DO UPDATE SET name=EXCLUDED.name;
 CREATE TABLE IF NOT EXISTS neurodrive.lap_records (
   season TEXT NOT NULL REFERENCES neurodrive.record_seasons(id),
   track TEXT NOT NULL CHECK(track IN ('serra','veloz','tecnico')),

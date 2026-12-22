@@ -4,6 +4,7 @@
   const menu = get('race-menu'), canvas = get('home-car-canvas');
   if (!menu || !canvas) return;
   let factory, preview, skin, page = 'race', frame = 0, last = 0, identityName = null;
+  let travelling=false;
   function showIdentity() {
     get('home-pilot-name').textContent = identityName || (window.NeuroI18n?.t('Piloto visitante') || 'Piloto visitante');
   }
@@ -12,6 +13,7 @@
   const compact = window.matchMedia('(max-width: 850px), (pointer: coarse)');
   function stop() {
     cancelAnimationFrame(frame); frame = 0; last = 0;
+    travelling=false;
     preview?.dispose(); preview = null;
     canvas.hidden = true;
     get('home-car-fallback').hidden = false;
@@ -26,6 +28,7 @@
   }
   function sync() {
     if (!factory || !menu.open || document.hidden || !['race', 'pause'].includes(page)) { stop(); return; }
+    if(travelling)return;
     try {
       canvas.hidden = false;
       preview ||= factory(canvas);
@@ -61,6 +64,11 @@
       if(pc?.getClientRects().length){
         if(!pc.onclick)window.NeuroJourney?.editPilot();
         pc.click();
+        get('driver-desk')?.addEventListener('close',()=>{
+          window.NeuroGarage.showPage('race');
+          menu.scrollTop=0;
+          get('tour-desk').focus({preventScroll:true});
+        },{once:true});
       }
     }],
     ['shop','Oficina','Workshop',()=>{
@@ -69,8 +77,9 @@
     }],
     ['lane','Pista →','Track →',()=>{
       window.NeuroGarage?.showPage('race');
-      get('menu-race-screen')?.querySelector('.setup-step-tabs button')?.click();
-      get('menu-race-screen')?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+      const configure=get('menu-race-screen')?.querySelector('[aria-controls="setup-stage-1"]');
+      configure?.click();
+      configure?.scrollIntoView({block:'center'});
     }]
   ];
   function captions(){
@@ -79,14 +88,16 @@
   captions();
   window.addEventListener('neurodrive:language',captions);
   for(const [key,,,open] of trips)get('tour-'+key).onclick=()=>{
+    if(travelling)return;
     if(!preview?.visit||reduced.matches){open();return;}
     cancelAnimationFrame(frame);
+    travelling=true;
     const start=performance.now();
     function move(now){
       const t=Math.min(1,(now-start)/780);
       preview.visit(key,t);
       if(t<1)frame=requestAnimationFrame(move);
-      else open();
+      else {travelling=false;open();}
     }
     frame=requestAnimationFrame(move);
   };

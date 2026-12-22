@@ -144,6 +144,7 @@
     const crashedMaterial = material('#657078');
     const brakeMaterial = material('#ff2929', { emissive: '#ff1515', emissiveIntensity: 1 });
 
+    const roundedShapes=new Map();
     function addMesh(geometry, surface, parent, position) {
       const mesh = new THREE.Mesh(geometry, surface);
       if (position) mesh.position.set(...position);
@@ -753,6 +754,34 @@
     }
     const grandstandDetails = new THREE.Object3D();
     const pitRoofs = [];
+    const pitDetails = new Map();
+    const trimSurface = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62});
+    function combinePitDetails(parent, key, parts){
+      if(!pitDetails.has(key)){
+        const positions=[],normals=[],colors=[],indices=[];
+        const v=new THREE.Vector3();
+        for(const part of parts){
+          part.updateMatrix();
+          const {position,normal}=part.geometry.attributes;
+          const offset=positions.length/3;
+          for(let i=0;i<position.count;i++){
+            v.fromBufferAttribute(position,i).applyMatrix4(part.matrix).toArray(positions,positions.length);
+            v.fromBufferAttribute(normal,i).transformDirection(part.matrix).toArray(normals,normals.length);
+            part.material.color.toArray(colors,colors.length);
+          }
+          const index=part.geometry.index;
+          for(let i=0;i<(index?.count??position.count);i++)indices.push(offset+(index?index.getX(i):i));
+        }
+        const mesh=new THREE.BufferGeometry();
+        mesh.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+        mesh.setAttribute('normal',new THREE.Float32BufferAttribute(normals,3));
+        mesh.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+        mesh.setIndex(indices);
+        pitDetails.set(key,mesh);
+      }
+      parent.remove(...parts);
+      addMesh(pitDetails.get(key),trimSurface,parent);
+    }
     const pitEngineers = [];
     scene.add(grandstandDetails);
     if (options.racePresentation) {
@@ -844,6 +873,8 @@
           addMesh(roundedBox(.38, .45, 1.1, .13), uniform, arm, [0, -.06, .4]);
           addMesh(roundedBox(.35, .21, .4, .09), skin, arm, [0, .01, 1]); hands.push(arm);
         }
+        // Both desks in a bay share the rigid parts. Keep the screen, keyboard and joints separate.
+        combinePitDetails(station, 'desk-' + bay, station.children.filter(p => p.isMesh && !p.isInstancedMesh));
         const screen = document.createElement('canvas'); screen.width = 256; screen.height = 128;
         const ctx = screen.getContext?.('2d');
         let map;
@@ -998,6 +1029,8 @@
 
     // Modelos low-poly: comprimento e largura seguem o desenho original (16 × 9).
     function roundedBox(width, height, depth, radius) {
+      const key=[width,height,depth,radius].join(":");
+      if(roundedShapes.has(key))return roundedShapes.get(key);
       const geometry = new THREE.BoxGeometry(width, height, depth, 6, 4, 4);
       const position = geometry.attributes.position, normals = geometry.attributes.normal;
       const point = new THREE.Vector3(), center = new THREE.Vector3(), normal = new THREE.Vector3();
@@ -1011,6 +1044,7 @@
         position.setXYZ(i, point.x, point.y, point.z);
         normals.setXYZ(i, normal.x, normal.y, normal.z);
       }
+      roundedShapes.set(key,geometry);
       return geometry;
     }
     // Recortes reais na carroceria: a roda cabe dentro da caixa sem atravessar a lataria.
@@ -1410,6 +1444,14 @@
     function skipHiddenCrew(force) {
       if(this.visible) THREE.Object3D.prototype.updateMatrixWorld.call(this,force);
     }
+    // Each uniform uses the same rigid trim. Keep the articulated limbs,
+    // suit and helmet independent for animation and team colours.
+    function batchUniform(person, side){
+      const fabric=person.children[0].material;
+      const parts=person.children.filter(p=>p.isMesh && !p.userData.pitBody &&
+        p.material!==fabric && p.geometry.type!=='TubeGeometry');
+      combinePitDetails(person, side, parts);
+    }
     function updatePitCrew(model, active, time, lift, car) {
       if (!active) {
         if (model.crew?.visible) {
@@ -1447,6 +1489,7 @@
             addMesh(roundedBox(.43, .4, .42, .13), rubber, arms, [arm * .63, -.23, -side * 1.12]);
           }
           // Um auxiliar por roda: mesmo acabamento, uniforme azul e mãos livres para transportá-la.
+          batchUniform(person,side);
           const helper = person.clone(true);
           helper.userData.tyreAssistant = true;
           const helperSuit = material('#28658c', { roughness: .82 });
@@ -1567,7 +1610,7 @@
       const number = Number.isInteger(custom.number) ? custom.number : group.userData.defaultNumber || 1;
       const rim = /^#[0-9a-f]{6}$/i.test(custom.rim || '') ? custom.rim : '#c5ced8';
       const sponsor = sponsors[custom.decal] || sponsors.neurodrive;
-      const key = [number,rim,custom.decal,custom.spoiler,custom.wheels,custom.skirts,custom.bumper,custom.suspension,group.children.length].join(':');
+      const key = [number,rim,custom.decal,custom.spoiler,custom.wheels,custom.skirts,custom.bumper,custom.sound,custom.suspension,group.children.length].join(':');
       let look = carLooks.get(group);
       if (look?.key === key) return;
       if (!look) {
@@ -1601,6 +1644,10 @@
         if(part.userData.rimColor)part.material=look.rim;
         if (part.userData.wheelFace) part.geometry = rimCasting(custom.wheels);
         if(part.userData.wingSupport)part.visible=custom.spoiler==='gt';
+        if(part.userData.tailpipe){
+          const scale=custom.sound==='race'?1.6:custom.sound==='sport'?1.24:1;
+          part.scale.set(scale,scale,scale);
+        }
         if(part.userData.skirt){
           const race=custom.skirts==='race',sport=custom.skirts==='sport';
           part.scale.set(race?1.1:1,race?2.5:sport?1.8:1,race?5:sport?3:1);
@@ -1643,7 +1690,7 @@
       addMesh(bumperGeometry, rubber, group, [-8.2, 1.7, 0]);
       addMesh(grilleGeometry, rubber, group, [8.03, 2.8, 0]);
       for (const side of [-1, 1]) {
-        addMesh(exhaustGeometry, alloy, group, [-8.3, 1.9, side * 2.5]);
+        addMesh(exhaustGeometry, alloy, group, [-8.3, 1.9, side * 2.5]).userData.tailpipe=true;
         addMesh(new THREE.BoxGeometry(5, 0.3, 0.15), rubber, group, [0, 1.9, side * 4]).userData.skirt=true;
         const support=addMesh(new THREE.BoxGeometry(.48,1.45,.22),rubber,group,[-7,5.32,side*2.8]);
         support.userData.wingSupport=true;support.visible=false;
@@ -2283,6 +2330,7 @@
         let enginePreview,bay,dynoView=false;
         const home=previewCanvas.id==='home-car-canvas';
         let tour=null;
+        const exitScenery=new THREE.Group();previewScene.add(exitScenery);
         if(home){
           bay=window.createNeuroBay?.(THREE,previewScene,previewWheels);
           bay?.show(true,false);
@@ -2298,6 +2346,7 @@
             strip(mint,.38,h,.06,6.2+i*.6,4.8+h/2,-11.71);
           }
           strip(steel,3.1,.12,.82,8,3.77,-11.25);
+          const firstExitPart=previewScene.children.length;
           // Open pit lane, visible on the drive out.
           for(const side of [-1,1]){
             strip(steel,2,16,3,30,7,side*12);
@@ -2306,15 +2355,125 @@
           }
           strip(steel,2,3,27,30,15,0);
           strip(mint,.4,.35,21,29,13.6,0);
-          strip(new THREE.MeshBasicMaterial({color:0xaad8e5}),1,27,48,52,13,0);
+          strip(steel,42,.15,18,43,-.44,0);
+          for(let x=30;x<64;x+=7)strip(mint,3,.05,.24,x,-.33,0);
+          strip(new THREE.MeshBasicMaterial({color:0xaad8e5}),1,27,48,69,13,0);
+          exitScenery.add(...previewScene.children.slice(firstExitPart));
+          exitScenery.visible=false;
+          for(const part of previewScene.children)if(part.userData.ceilingFixture)part.visible=false;
+        }
+        let installation=null;
+        function fitHeight(height){
+          model.position.y=height;
+          for(const wheel of previewWheels){
+            wheel.pivot.position.y=wheelRadius-height;
+            placeSuspension(wheel);
+          }
+        }
+        function cancelFit(){
+          if(!installation)return;
+          cancelAnimationFrame(installation.frame);
+          installation.restore();
+          installation=null;
+        }
+        function exteriorParts(slot){
+          const parts=model.children;
+          switch(slot){
+            case 'wheels': return previewWheels.map(wheel=>wheel.pivot);
+            case 'spoiler': return [parts[5],...parts.filter(p=>p.userData.wingSupport)];
+            case 'bumper': return [parts[6],parts[7]];
+            case 'skirts': return parts.filter(p=>p.userData.skirt);
+            case 'sound': return parts.filter(p=>p.userData.tailpipe);
+            default: return [];
+          }
+        }
+        function installExterior(slot,before,after){
+          cancelFit();
+          const rear=slot==='spoiler'||slot==='sound';
+          azimuth=rear?2.56:slot==='bumper'?.54:1.34;
+          elevation=slot==='spoiler'?.35:.18;
+          previewZoom=.9;
+          const apply=custom=>{
+            decorateCar(model,custom,true);
+            fitHeight(rideOffset(custom));
+          };
+          const finish=()=>{apply(after);draw();};
+          if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){finish();return;}
+          const parts=exteriorParts(slot);
+          const saved=parts.map(p=>({position:p.position.clone(),scale:p.scale.clone()}));
+          const restore=()=>parts.forEach((p,i)=>{
+            p.position.copy(saved[i].position);
+            p.scale.copy(saved[i].scale);
+          });
+          const start=performance.now();
+          let swapped=false;
+          const animation={restore(){restore();finish();}};
+          installation=animation;
+          function tick(now){
+            const t=Math.min(1,Math.max(0,(now-start)/1300));
+            restore();
+            if(t>=1){installation=null;finish();return;}
+            if(slot==='suspension'){
+              const lift=Math.sin(Math.PI*t)*1.25;
+              fitHeight(rideOffset(before)*(1-t)+rideOffset(after)*t+lift);
+            }else{
+              if(t>=.5&&!swapped){
+                apply(after);swapped=true;
+                parts.forEach((p,i)=>{
+                  saved[i].position.copy(p.position);
+                  saved[i].scale.copy(p.scale);
+                });
+              }
+              const distance=Math.sin(Math.PI*t);
+              for(const p of parts){
+                if(slot==='spoiler')p.position.y+=distance*4;
+                else if(rear||slot==='bumper')p.position.x+=Math.sign(p.position.x)*distance*4;
+                else p.position.z+=Math.sign(p.position.z)*distance*4;
+                p.scale.multiplyScalar(Math.min(1,Math.abs(t-.5)*7));
+              }
+            }
+            draw();
+            animation.frame=requestAnimationFrame(tick);
+          }
+          tick(start);
+        }
+        // Render the actual fitted part with a dedicated close-up camera.
+        function exteriorImages(slot,custom,values){
+          cancelFit();
+          const framing={
+            wheels:[5,1.8,4,1,1,10,5],
+            spoiler:[-7,5,0,-10,4,6,7],
+            skirts:[0,1.7,4,2,1,10,4],
+            bumper:[8,1.9,0,10,2,5,6],
+            suspension:[0,3,0,0,0,14,11],
+            sound:[-8,1.9,2.5,-9,0,3,2.3]
+          };
+          const [x,y,z,dx,dy,dz,size]=framing[slot];
+          const camera=new THREE.OrthographicCamera(-size,size,size/2,-size/2,.1,100);
+          camera.position.set(x+dx,y+dy,z+dz);camera.lookAt(x,y,z);
+          try{
+            previewRenderer.setSize(288,144,false);
+            return values.map(value=>{
+              const option={...custom,[slot]:value};
+              decorateCar(model,option,true);
+              fitHeight(rideOffset(option));
+              previewRenderer.render(previewScene,camera);
+              return previewCanvas.toDataURL('image/png');
+            });
+          }finally{
+            decorateCar(model,custom,true);
+            fitHeight(rideOffset(custom));
+            lastWidth=0;draw();
+          }
         }
         function visit(station,progress){
           const pose={
-            desk:[10,7,-1,8,5.8,-12],
-            shop:[-3,9,5,-7,5,-12],
-            lane:[9,6,0,44,4,0],
+            desk:[11,9,-3,8,5.8,-12],
+            shop:[-6,10,2,-7,5,-12],
+            lane:[17,7,2,44,4,0],
           }[station];
           if(!tour)tour={start:view.position.clone()};
+          exitScenery.visible=station==='lane' && progress>.55;
           tour.pose=pose;tour.t=progress*progress*(3-2*progress);
           draw();
         }
@@ -2351,8 +2510,10 @@
         return {
           draw,
           visit,
+          installExterior, exteriorImages,
           spinDyno(distance){if(dynoView&&bay){bay.spin(distance);draw();}},
           setWorkshop(open,loadout,dyno=false) {
+            cancelFit();
             if((open||dyno)&&!bay)bay=window.createNeuroBay?.(THREE,previewScene,previewWheels);
             platform.visible=!(bay&&(open||dyno));
             bay?.show(open||dyno,dyno);
@@ -2393,7 +2554,8 @@
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },
           reset() { resetView(); draw(); },
           setSkin(skin) {
-            tour=null;
+            cancelFit();
+            tour=null;exitScenery.visible=false;
             const matte = skin.finish === 'matte', metallic = skin.finish === 'metallic';
             for (const part of model.children.filter((part, index) => index === 0 || index === 2 || part.userData.paint)) {
               const paint = part.material;
@@ -2404,15 +2566,11 @@
             }
             for (const index of [3, 4]) model.children[index].material.color.set(skin.accent);
             enginePreview?.paint(skin.color,skin.accent);
-            model.position.y=rideOffset(skin.customization);
-            for(const assembly of previewWheels){
-              assembly.pivot.position.y=wheelRadius-model.position.y;
-              placeSuspension(assembly);
-            }
+            fitHeight(rideOffset(skin.customization));
             decorateCar(model,skin.customization,true);
             draw();
           },
-          dispose() { disposed = true; bay?.dispose(); enginePreview?.dispose(); const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
+          dispose() { disposed = true; cancelFit(); bay?.dispose(); enginePreview?.dispose(); const look=carLooks.get(model);look?.map?.dispose();look?.rim.dispose(); geometries.forEach((item) => item.dispose()); surfaces.forEach((item) => item.dispose()); previewRenderer.dispose(); },
         };
       },
       dispose() {
@@ -2482,7 +2640,7 @@
         const engineerTime = Date.now();
         for (const engineer of pitEngineers) {
           // Não anima nem redesenha monitores fora do alcance da câmera.
-          const engineerRange = options.quality === 'performance' ? 85 : 320;
+          const engineerRange = options.quality === 'performance' ? 75 : 175;
           engineer.station.visible = engineer.station.position.distanceToSquared(camera.position) < engineerRange * engineerRange;
           if (!engineer.station.visible) continue;
           const teamCar = population.find(car => car.id === engineer.bay + 1);
@@ -2558,7 +2716,7 @@
           model.group.visible = true;
           // Visual work only. Never delay the followed car or the simulation.
           const inBox = car.pitState === 'service';
-          const range = lightweight ? 160 : 320;
+          const range = lightweight ? 110 : 210;
           const nearBox = (camera.position.x-car.x)**2+(camera.position.z-car.y)**2 < range*range;
           const service = inBox && (original===target || (nearBox && (model.crew || !builtCrew)));
           if(service && !model.crew) builtCrew=true;

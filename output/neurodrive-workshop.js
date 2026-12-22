@@ -31,6 +31,7 @@
    get('workshop-tab-'+id)?.setAttribute('aria-pressed',String(id===value));
    const panel=get(id==='style'?'garage-customization':'workshop-'+id);
    if(panel)panel.hidden=id!==value;
+   if(id==='style'&&value==='style')window.NeuroGarage?.drawCatalog?.();
   }
  }
  for(const id of ['paint','style','engine','dyno','service'])if(get('workshop-tab-'+id))get('workshop-tab-'+id).onclick=()=>select(id);
