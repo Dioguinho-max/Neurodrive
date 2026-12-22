@@ -352,3 +352,21 @@ body { overflow: hidden; }
 .driver-editor summary{padding:12px 0;color:#9bf8ce;font-weight:700;cursor:pointer}
 #driver-studio{margin-top:12px}
 #driver-model{max-height:320px;object-fit:contain}
+
+.safety-notice[data-signal="blue"]{border-color:#67b6ff;color:#badaff}
+.safety-notice:is([data-signal="red"],[data-signal="penalty"]){border-color:#ff675e;color:#ffd1cd}
+#replay-driver{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.race-intro .intro-grid:not([hidden]){
+ position:absolute;left:var(--intro-gutter,4%);top:30%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ width:min(360px,40vw);background:linear-gradient(115deg,#091927fa,#102330d9);border-left:3px solid #99f4c9;
+ padding:12px;gap:6px;color:white;font:600 14px/1.45 system-ui;text-align:left;border-radius:0 10px 10px 0
+}
+.intro-grid strong{grid-column:1/-1;letter-spacing:.15em;font-size:11px;color:#a4bdcb}
+.intro-grid span{padding:6px;white-space:pre;overflow:hidden;text-overflow:ellipsis;background:#ffffff0c}
+.intro-grid span[data-self=true]{color:#96f2bd;background:#96f2bd20}
+@media(max-height:500px),(max-width:650px){
+ .race-intro .intro-grid:not([hidden]){font-size:11px;gap:2px;padding:6px;width:min(290px,52vw);top:34%}
+ .intro-grid span{padding:3px}
+ #replay-driver{max-width:105px}
+}
+@media(orientation:portrait){.race-intro .intro-grid:not([hidden]){top:19%;width:85%}}

@@ -340,7 +340,7 @@
             intro?.finish(); introSession = introKey; introPrevious = null;
             get('online-lobby').close();
 
-            intro?.start(window.createNeuroTrack(trackId), latest.stage === 'qualifying', player.weatherMode || room?.weather || 'dry');
+            intro?.start(window.createNeuroTrack(trackId), latest.stage === 'qualifying', player.weatherMode || room?.weather || 'dry', (latest.stage==='waiting' && latest.grid ? latest.grid.map((c,i)=>({...c,gridSlot:i+1})) : latest.cars).filter(c=>!c.disconnected).map(c=>({...c,self:c.id===latest.self})));
           }
           if (!safeIntro && intro?.active) intro.finish();
           document.querySelectorAll('.race-shift').forEach((button) => { button.hidden = !player.manual; });
@@ -562,7 +562,7 @@
       }
       const cars = motion.sample(performance.now());
       const index = cars.findIndex((car) => car.id === latest.self);
-      const player = latest.mode==='drag'||latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
+      const player = latest.cars[index]?.flag==='red'||latest.mode==='drag'||latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
       cars[index] = player;
       window.updateNeuroSurvival?.(get,latest,latest.self,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null);
       const targets=spectatorTargets;
@@ -578,7 +578,7 @@
       easterEgg?.update(renderer);
       drivingReviewUI?.update(latest.mode?.includes('challenge') ? null : latest.cars.find(c => c.id === latest.self), latest.cars, latest.stage !== 'race', !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase === 'racing' && !player.done, latest.phase === 'finished' || latest.stage === 'waiting');
       minimap?.update(trackId, cars.filter(c=>!c.eliminated), targets.length?spectator.id:player.id, !get('online-lobby').open && !intro?.active && ceremonyElapsed === null && latest.phase !== 'finished');
-      window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing');
+      window.updateNeuroSafetyHUD?.(get('neuro-race'),latest.safetyCar,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null&&latest.phase==='racing',latest.cars[index]);
       if(window.NeuroLights)player.lights=window.NeuroLights.value;
       renderer.update(cars, player, false, spectator, latest.phase === 'finished', latest.safetyCar); audio?.update(targets.length?spectator:player, latest, (!player.done||targets.length>0) && !document.hidden);
     }

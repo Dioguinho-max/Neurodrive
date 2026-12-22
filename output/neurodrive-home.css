@@ -81,3 +81,9 @@ body:has(#race-intro[open]) :is(.race-tower, .race-touch, .drive-hud, #race-pit-
 @media (min-width: 851px) {
  #race-menu[open][data-page="store"] { grid-template-columns: minmax(180px, .35fr) minmax(0, 1.65fr); }
 }
+
+.garage-tour{position:absolute;inset:9px 9px auto;display:flex;justify-content:center;gap:5px;z-index:2}
+.garage-tour button{cursor:pointer;min-height:38px;padding:5px clamp(5px,1vw,14px);border:1px solid #9df6ca44;border-radius:6px;background:#091925dc;font:700 13px system-ui;color:#e8f9ff}
+.garage-tour button:is(:hover,:focus-visible){color:#0b221f;background:#9af1c4}
+#race-menu[data-page=pause] .garage-tour{display:none}
+@media(max-width:850px),(pointer:coarse){#race-menu[data-page=race] .home-showroom{height:245px}.garage-tour button{font-size:12px;flex:1;min-height:41px}}

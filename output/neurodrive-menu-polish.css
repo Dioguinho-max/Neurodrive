@@ -140,3 +140,16 @@
 
 #online-account-link:not([hidden]), #race-menu .online-return{display:block;margin:10px 0;text-align:center;padding:14px}
 #online-account-link[hidden]{display:none}
+
+#race-menu[data-page=race] .home-showroom{container-type:inline-size}
+@media(max-height:500px) and (orientation:landscape){
+ #race-menu[open][data-page=race] .home-showroom{height:210px}
+}
+@container (max-width:300px){
+ #race-menu[open] .garage-tour{inset:auto 4px 4px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ #race-menu[open] .garage-tour button,#race-menu[open] .home-car-caption .btn{font-size:11px;min-width:0;min-height:36px;line-height:1.15;padding:2px;white-space:normal}
+ #race-menu[open] .home-car-caption{padding:0;inset:auto 4px 4px auto;width:calc(50% - 6px);display:block;z-index:3}
+ #race-menu[open] .home-car-caption :is(span,strong){display:none}
+ #race-menu[open] #home-customize.btn{width:100%;font-size:11px;white-space:nowrap}
+ #race-menu[open] #home-car-canvas{height:calc(100% - 80px)}
+}

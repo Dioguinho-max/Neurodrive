@@ -19,7 +19,7 @@
   function animate(now) {
     if (!preview) return;
     if (now - last >= 50) {
-      preview.rotate(last ? Math.min(now - last, 100) * .00008 : 0);
+      preview.rotate(last ? (Math.sin(now*.00045)-Math.sin(last*.00045))*.24 : 0);
       last = now;
     }
     frame = requestAnimationFrame(animate);
@@ -53,6 +53,42 @@
       else avatar.textContent = (player?.nickname || player?.username || 'ND').slice(0,2).toUpperCase();
       sync();
     },
+  };
+  const trips=[
+    ['desk','Computador','Computer',()=>{
+      get('journey-manage').click();
+      const pc=get('driver-computer');
+      if(pc?.getClientRects().length){
+        if(!pc.onclick)window.NeuroJourney?.editPilot();
+        pc.click();
+      }
+    }],
+    ['shop','Oficina','Workshop',()=>{
+      window.NeuroGarage?.showPage('store');
+      get('workshop-tab-engine')?.click();
+    }],
+    ['lane','Pista →','Track →',()=>{
+      window.NeuroGarage?.showPage('race');
+      get('menu-race-screen')?.querySelector('.setup-step-tabs button')?.click();
+      get('menu-race-screen')?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+    }]
+  ];
+  function captions(){
+    for(const [key,pt,en] of trips)get('tour-'+key).textContent=window.NeuroI18n?.language==='en-US'?en:pt;
+  }
+  captions();
+  window.addEventListener('neurodrive:language',captions);
+  for(const [key,,,open] of trips)get('tour-'+key).onclick=()=>{
+    if(!preview?.visit||reduced.matches){open();return;}
+    cancelAnimationFrame(frame);
+    const start=performance.now();
+    function move(now){
+      const t=Math.min(1,(now-start)/780);
+      preview.visit(key,t);
+      if(t<1)frame=requestAnimationFrame(move);
+      else open();
+    }
+    frame=requestAnimationFrame(move);
   };
   get('home-customize').onclick = () => window.NeuroGarage?.showPage('store');
   get('home-pilot').onclick = () => window.NeuroGarage?.showPage('account');

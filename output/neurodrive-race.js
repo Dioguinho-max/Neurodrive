@@ -39,11 +39,13 @@
     if(!replay?.duration)return;
     get('race-results-stay').onclick();
     get('race-results').close();
-    playback={time:0,rate:1,paused:false,camera:1};
+    playback={time:0,rate:1,paused:false,camera:1,driver:0};
+    get('replay-driver').hidden=race.cars.length<2;
+    get('replay-driver').textContent='↻ '+race.cars[0].name;
     get('neuro-race').classList?.add('replaying');
     get('replay-controls').hidden=false;
     get('replay-seek').max=replay.duration;
-    get('replay-camera').textContent='TV 1';
+    get('replay-camera').textContent='TV';
     get('replay-pause').textContent='Ⅱ';
     get('replay-speed').textContent='1×';
     get('replay-back').textContent=window.NeuroI18n?.language?.startsWith('en')?'Results':'Resultados';
@@ -55,9 +57,13 @@
     playback.rate=playback.rate===1?.5:playback.rate===.5?.25:1;
     get('replay-speed').textContent=playback.rate+'×';
   };
+  get('replay-driver').onclick=()=>{
+    playback.driver=(playback.driver+1)%race.cars.length;
+    get('replay-driver').textContent='↻ '+race.cars[playback.driver].name;
+  };
   get('replay-camera').onclick=()=>{
     playback.camera=playback.camera%3+1;
-    get('replay-camera').textContent='TV '+playback.camera;
+    get('replay-camera').textContent=(window.NeuroI18n?.language==='en-US'?['TV','Front','Aerial']:['TV','Frente','Aérea'])[playback.camera-1];
   };
   get('replay-pause').onclick=()=>{
     if(playback.time>=replay.duration)playback.time=0;
@@ -669,7 +675,7 @@
     easterEgg?.update(renderer);
     renderer?.setGhost?.(!race.survival && started && !paused && !intro?.active && !finale && spectator===player ? ghost?.pose(race,track) : null);
     renderer?.update(race.cars, player, false, spectator, race.phase === 'finished', race.safetyCar);
-    window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing');
+    window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing',player);
     drivingReviewUI?.update(race.drift || race.survival ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
     updateHUD(watching?spectator:player, ranking.indexOf(watching?spectator:player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
     minimap?.update(track, race.cars.filter(c=>!c.eliminated), watching?spectator.id:player.id, started && !paused && !intro?.active && !finale && !get('race-menu').open && !get('race-results').open && race.phase !== 'finished');
@@ -866,7 +872,7 @@
     get('race-pause').textContent = 'Pausar (P)';
     get('race-pause').disabled = false;
     get('race-recover').disabled = false;
-    intro?.start(track, qualifying, race.cars[0].weatherMode);
+    intro?.start(track, qualifying, race.cars[0].weatherMode, drift||drag||race.rally?[]:race.cars.map(c=>({...c,self:c===race.cars[0]})));
     refresh();
   }
   get('race-start').onclick = () => startSession(true);
@@ -1004,9 +1010,10 @@
       if(playback.time>=replay.duration){playback.paused=true;get('replay-pause').textContent='▶';}
       get('replay-seek').value=playback.time;
       const cars=replay.sample(playback.time);
-      cars[0].broadcast=playback.camera;
-      renderer.update(cars,cars[0],false,cars[0]);
-      audio?.update(cars[0],{phase:'racing'},!playback.paused&&!document.hidden);
+      const target=cars[playback.driver];
+      for(const c of cars)c.broadcast=c===target?playback.camera:0;
+      renderer.update(cars,target,false,target);
+      audio?.update(target,{phase:'racing'},!playback.paused&&!document.hidden);
       requestAnimationFrame(frame);
       return;
     }

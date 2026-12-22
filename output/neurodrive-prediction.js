@@ -13,7 +13,7 @@
     function simulate(now) {
       if (!state) return null;
       const car = simulated;
-      if (phase !== 'racing' || car.done || car.cooldown || car.pitState || car.pitExit || car.safetyControlled) return car;
+      if (car.flag==='red'||car.flag==='penalty'||phase !== 'racing' || car.done || car.cooldown || car.pitState || car.pitExit || car.safetyControlled) return car;
       const end = Math.min(now, received + 200);
       while (simulatedTime + 1000 / 60 <= end) {
         simulatedTime += 1000 / 60;

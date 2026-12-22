@@ -12,15 +12,15 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 </div>
 
-## Trailer oficial · Da garagem à pista
+## Trailer · Prévia da atualização 2.0
 
-[![Assistir ao trailer do NeuroDrive · Da garagem à pista](docs/media/neurodrive-da-garagem-a-pista-preview.jpg)](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)
+[![Assistir à prévia do NeuroDrive 2.0](docs/media/neurodrive-previa-2-preview.jpg)](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-previa-2.mp4)
 
-**[▶ Assistir ao trailer](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4)** · 1 min 02 s · Full HD · 30 FPS · Estéreo
+**[Assistir ao trailer em Full HD](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-previa-2.mp4)** · 25 segundos · 30 FPS · Estéreo
 
-Prepare o motor na garagem, teste a potência no dinamômetro e encare os desafios no asfalto e na terra. **Aos 20 segundos**, acompanhe a nova parada nos boxes. Enquanto a equipe troca os pneus, um mecânico abre o capô para revisar o carro.
+Entre na garagem, alinhe no grid da Serra Verde e acompanhe a disputa no asfalto molhado. A bandeira amarela avisa sobre um carro lento e a câmera do replay acompanha a passagem do pelotão.
 
-**Outros trailers** · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Lançamento da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+**Outros trailers** · [Da garagem à pista](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4) · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Lançamento da versão 1.0](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
 
 ## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
@@ -89,6 +89,27 @@ Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem 
 
 O Difícil aumenta a potência e o ritmo dos bots, com alvo de velocidade de 225 km/h antes dos fatores de veículo, vácuo e classificação. É uma vantagem arcade explícita dos adversários; o carro do jogador conserva sua física. Fácil e Normal também receberam ajustes menores. As regras são compartilhadas pelo solo e pelo servidor online; para jogar pela internet, atualize o backend junto com o frontend.
 
+## Garagem interativa e grid
+
+Na aba **Jogar**, use **Computador** para consultar a carreira, **Oficina** para abrir as peças do motor ou **Pista** para escolher o evento. Os atalhos movem a câmera dentro da garagem. A preferência de movimento reduzido pula o trajeto.
+
+No fim da apresentação da corrida, confira as posições do grid e procure seu nome em verde. A classificação continua com a apresentação do circuito e do clima.
+
+## Pista e direção de prova
+
+No asfalto molhado, a passagem dos carros ajuda a secar a faixa central. Observe a parte mais clara da pista e tome cuidado ao sair dela para ultrapassar. Poças ainda podem causar aquaplanagem.
+
+Nas provas de circuito, o servidor também aplica estas regras no online.
+
+| Sinal | O que fazer |
+| --- | --- |
+| Amarelo | Há um carro lento ou parado à frente. Reduza e procure uma passagem segura. |
+| Azul | Facilite a passagem de quem vai dar uma volta em você ou está em volta rápida na classificação. |
+| Vermelho | Um engavetamento suspende a prova por quatro segundos. O relógio da corrida para. |
+| Verde | Retome a aceleração após a interrupção. |
+
+A direção de prova analisa saídas prolongadas em velocidade quando você volta ao asfalto. Na terceira infração após dois avisos, o carro recebe um limitador por três segundos. O resumo de pilotagem mostra quantas penalidades você recebeu. Na classificação, sair da pista invalida a volta.
+
 ## Safety Car
 
 Corridas solo e online contam com um carro de segurança amarelo, identificado nas laterais e na traseira, giroflex e garagem exclusiva. Painéis de LED ao longo dos circuitos sinalizam amarelo durante a neutralização e verde na relargada.
@@ -115,7 +136,7 @@ A carreira é salva no navegador deste dispositivo, separada por usuário ou vis
 
 ## Replay e torcida
 
-Depois de uma corrida solo, escolha **Replay** nos resultados. Arraste a barra para rever uma disputa, pause e alterne entre três ângulos de câmera com o botão **TV**. O botão de velocidade alterna entre 1×, 0,5× e 0,25×. Use **Resultados** ou **Esc** para voltar. A gravação fica em memória até a próxima sessão e não altera os tempos ou prêmios.
+Depois de uma corrida solo, escolha **Replay** nos resultados. Arraste a barra para rever uma disputa, pause e alterne entre três ângulos de câmera com o botão **TV**. A câmera de pista acompanha a passagem do carro de posições fixas. Alterne para a vista frontal ou aérea e toque no nome do piloto para seguir outro carro. O botão de velocidade alterna entre 1×, 0,5× e 0,25×. Use **Resultados** ou **Esc** para voltar. A gravação fica em memória até a próxima sessão e não altera os tempos ou prêmios.
 
 Na reta de largada, procure as bandeiras e ouça a torcida. O modo Desempenho reduz os detalhes das arquibancadas.
 

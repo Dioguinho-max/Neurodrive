@@ -1,7 +1,7 @@
 // Sample the simulation, never the framebuffer. Downsample very long events in place.
 window.createNeuroReplay = () => {
   const fields=['x','y','angle','speed','steering','bodyRoll','brake','brakeHeat','throttle','rpm',
-    'wetness','rainIntensity','storm','lightning','lights','pitTimer','pitDuration','progress','crowd','darkness'];
+    'lineDrying','wetness','rainIntensity','storm','lightning','lights','pitTimer','pitDuration','progress','crowd','darkness'];
   const states=[null,'entry','service','exit'];
   const stride=fields.length+6, frames=[];
   let step=6,ticks=0,actors=[];

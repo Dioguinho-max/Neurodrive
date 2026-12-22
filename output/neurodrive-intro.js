@@ -2,7 +2,24 @@
   window.createNeuroIntro = (get, camera, clear, sound = () => null) => {
     const dialog = get('race-intro');
     let active = false, elapsed = 0, forecastPlayed = false, weatherMode = 'dry';
+    const grid=get('intro-grid');
+    function present(cars){
+      if(!grid?.replaceChildren)return;
+      grid.replaceChildren();
+      if(cars.length<2)return;
+      const en=window.NeuroI18n?.language==='en-US';
+      const label=document.createElement('strong');
+      label.textContent=en?'STARTING GRID':'GRID DE LARGADA';
+      grid.append(label);
+      for(const [i,c] of [...cars].sort((a,b)=>a.gridSlot-b.gridSlot).entries()){
+        const row=document.createElement('span');
+        row.textContent='P'+(i+1)+'   '+(en&&c.self&&c.name==='Você'?'You':c.name);
+        row.dataset.self=String(!!c.self);
+        grid.append(row);
+      }
+    }
     function finish() {
+      if(grid)grid.hidden=true;
       active = false; elapsed = 0; camera(null); clear();
       sound()?.stopIntro?.();
       get('intro-forecast').hidden = true;
@@ -13,7 +30,8 @@
     document.addEventListener?.('visibilitychange', () => { if (document.hidden) sound()?.stopIntro?.(); });
     return {
       get active() { return active; }, finish,
-      start(track, qualifying, weather = 'dry') {
+      start(track, qualifying, weather = 'dry', drivers = []) {
+        present(qualifying?[]:drivers);
         finish();
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const mode = ['dry', 'rain', 'changing'].includes(weather) ? weather : 'dry';
@@ -53,6 +71,7 @@
           }
           dialog.setAttribute('data-shot', closeup ? 'car' : flyby ? 'flyby' : 'overview');
           get('intro-forecast').hidden = !flyby || closeup;
+          if(grid)grid.hidden=!closeup||!grid.childElementCount;
           camera(elapsed / 8000);
         }
       },

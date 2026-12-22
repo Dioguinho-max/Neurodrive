@@ -33,7 +33,7 @@
     return 0;
   }
   const weatherGripFactor = car => {
-    const wet = clamp(car.wetness || 0, 0, 1);
+    const wet = clamp((car.wetness || 0) - (car.lineGrip || 0), 0, 1);
     // A primeira umidade pouco afeta o slick; a perda cresce com o acúmulo de água.
     return (1-(car.aquaplane||0)) * (car.tyreCompound === 'wet' ? .88 - wet * .10 : 1 - .72 * wet * wet);
   };
@@ -657,6 +657,7 @@
       const driver = drivers[(id + drivers.length - 1) % drivers.length];
       return {
         tuning:human ? window.NeuroTuning?.normalize(options.tuning) : undefined,
+        gridSlot:slot+1,
         vehicle: 'balanced',
         slipstream:0, draftTarget:0,
         night: options.night===true, lights:options.night===true?2:0,
@@ -1016,8 +1017,52 @@
 
     const safety = createSafetyControl(track,cars,{standings,get phase(){return phase;},get elapsed(){return elapsed;},laps}, !survival&&!timedChallenge&&!qualifying&&!drift&&!options.challengeSolo&&!rallyStage&&laps>=3&&options.safetyCar!==false);
 
+    const circuit = !drag && !survival && !drift && !rallyStage && !timedChallenge;
+    let lineDrying=0, redTicks=0, restartUntil=0, nextRed=0;
+    const reviews=new Map(cars.map(c=>[c,{outside:0, strikes:0, review:0, slow:0}]));
+    function raceControl(){
+      const eligible=c=>!c.done&&!c.disconnected&&!c.pitState&&!c.pitExit&&!c.cooldown;
+      const active=cars.filter(eligible);
+      const stopped=active.filter(c=>!c.offRoad && Math.abs(c.speed)<.22);
+      // Reserve a stoppage for a pile-up, not a slow hairpin or stalled starter.
+      if(!qualifying && elapsed>12 && elapsed>nextRed && !safety.active && stopped.length>=4 &&
+          stopped.some(a=>a.impact>.45 && stopped.filter(b=>Math.hypot(a.x-b.x,a.y-b.y)<105).length>=4)){
+        redTicks=240;nextRed=elapsed+90;restartUntil=elapsed+3;
+        for(const c of cars){c.speed=0;c.restartIn=4;c.flag='red';c.recordLapInvalid=true;}
+        return;
+      }
+      for(const c of cars){
+        c.flag='';
+        if(!eligible(c)||safety.active)continue;
+        const r=reviews.get(c);
+        const behind=b=>((b.progress-c.progress)%track.length+track.length)%track.length;
+        if(elapsed<restartUntil)c.flag='green';
+        else if(elapsed>6 && stopped.some(b=>b!==c && behind(b)<200))c.flag='yellow';
+        else if(active.some(b=>b!==c && b.speed>c.speed+.1 && behind(b)>track.length-100 &&
+          (qualifying ? b.completedLaps>0 && !b.recordLapInvalid && (c.recordLapInvalid||!c.completedLaps) : b.progress>c.progress+track.length-100)))c.flag='blue';
+        if(qualifying)continue;
+        // A sustained excursion at speed counts once, on rejoining the road.
+        if(c.offRoad){
+          if(c.speed>1.3 && !c.wallContact)r.outside++;
+        }else{
+          if(r.outside>=36 && !r.review && !r.slow)r.review=elapsed+1.5;
+          r.outside=0;
+        }
+        if(r.review && elapsed>=r.review){
+          r.review=0;
+          if(++r.strikes===3){r.strikes=0;r.slow=elapsed+3;c.trackPenalties=(c.trackPenalties||0)+1;}
+          else r.warn=elapsed+2.5;
+        }
+        if(r.slow>elapsed){
+          if(c.speed>1.5)c.speed=Math.max(1.5,c.speed-.045);
+          c.flag='penalty';
+        }else if(!c.flag)c.flag=r.review?'review':r.warn>elapsed?'limit'+r.strikes:'';
+      }
+    }
+
     function step(input = {}) {
       if (phase === 'finished') return;
+      if(redTicks>0){for(const c of cars)c.restartIn=Math.ceil(redTicks/60);redTicks--;return;}
       // Relógio fixo compartilhado: nenhuma decisão meteorológica no cliente online.
       const ease = value => { const t = clamp(value, 0, 1); return t * t * (3 - 2 * t); };
       rainIntensity = weatherMode === 'rain' ? 1 : weatherMode === 'changing'
@@ -1065,6 +1110,7 @@
         return;
       }
       elapsed += 1 / 60;
+      if(circuit){raceControl();if(redTicks)return;}
       if(drag){dragStep(input);return;}
       if(endurance){
         const progress=clamp(Math.max(...cars.map(c=>c.progress))/(track.length*laps),0,1);
@@ -1078,7 +1124,17 @@
       }
       const safetyCommands=safety.before();
       for(const car of cars) car.draftTarget=window.neuroDraftTarget(car,cars);
-      const before = cars.map((car) => ({ x: car.x, y: car.y, s: car.pitState ? car.pitTrackProgress : track.nearest(car.x, car.y).progress, pit: car.pitExit }));
+      // The same centre band drives grip and the colour of the asphalt.
+      const drying=circuit && wetness>0;
+      const before = cars.map(car=>{
+        const near=car.pitState?null:track.nearest(car.x,car.y);
+        const weight=drying && near && !car.pitExit ? Math.max(0,1-near.distance/(track.halfWidth*.55)) : 0;
+        if(weight && !car.done)lineDrying+=weight*Math.min(3,Math.abs(car.speed))*.11/track.length;
+        car.lineGrip=weight*lineDrying;
+        return {x:car.x,y:car.y,s:near?near.progress:car.pitTrackProgress,pit:car.pitExit};
+      });
+      lineDrying=drying?clamp(lineDrying-rainIntensity*.00014,0,Math.min(wetness*.72,.54-rainIntensity*.38)):0;
+      for(const car of cars)car.lineDrying=lineDrying;
       for (const car of cars) {
         if (car.done) continue;
         if (car.pitExit || car.pitState || car.cooldown || !track.contains(car.x, car.y)) car.recordLapInvalid = true;

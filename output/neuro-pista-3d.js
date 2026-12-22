@@ -183,6 +183,17 @@
       mudColors.needsUpdate=true;
     }
 
+    let lineColors, lineWeights, lastDryBand=-1;
+    function updateLine(amount){
+      const band=Math.round((amount||0)*32);
+      if(!lineColors || lastDryBand===band)return;
+      lastDryBand=band;
+      for(let i=0;i<lineWeights.length;i++){
+        const shade=1+lineWeights[i]*band*.023;
+        lineColors.setXYZ(i,shade,shade,shade);
+      }
+      lineColors.needsUpdate=true;
+    }
     function ribbon(inner, outer, surface, from = 0, count = track.points.length) {
       const vertices = [], uv = [], colors = [];
       for (let step = 0; step < count; step++) {
@@ -245,7 +256,19 @@
       }
     }
 
-    ribbon(-track.halfWidth, track.halfWidth, asphalt);
+    const roadMesh=ribbon(-track.halfWidth, track.halfWidth, asphalt);
+    if(!rallyRoad){
+      const count=roadMesh.geometry.attributes.position.count;
+      const bands=Math.ceil(track.halfWidth*2/8);
+      lineWeights=new Float32Array(count);
+      for(let i=0;i<count;i++){
+        const edge=(Math.floor(i/6)%bands)+Number([2,3,5].includes(i%6));
+        lineWeights[i]=Math.max(0,1-Math.abs(2*edge/bands-1)/.55);
+      }
+      lineColors=new THREE.BufferAttribute(new Float32Array(count*3).fill(1),3);
+      roadMesh.geometry.setAttribute('color',lineColors);
+      asphalt.vertexColors=true;
+    }
     if (rallyRoad) {
       window.NeuroRally.scenery(THREE,scene,track);
       mudSigns=scene.getObjectByName('rally-mud-signs');
@@ -1505,6 +1528,8 @@
 
     const safetyLeds=[];
     const safetyYellow=new THREE.MeshBasicMaterial({color:'#ffc638',toneMapped:false});
+    const safetyRed=new THREE.MeshBasicMaterial({color:'#ff453d',toneMapped:false});
+    const safetyBlue=new THREE.MeshBasicMaterial({color:'#549aff',toneMapped:false});
     const safetyGreen=new THREE.MeshBasicMaterial({color:'#56f3a3',toneMapped:false});
     const safetyOff=new THREE.MeshBasicMaterial({color:'#263739'});
     let safetySignal='off';
@@ -1866,7 +1891,14 @@
         const x=car.x-back*Math.cos(angle)-side*Math.sin(angle);
         const z=car.y-back*Math.sin(angle)+side*Math.cos(angle);
         const h=track.heightAt(car.x,car.y)+(car.rally?.air||0);
-        camera.position.set(x,Math.max(track.heightAt(x,z)+6,h+(tv===3?84:tv===1?16:9)),z);
+        // Trackside tripods repeat at a fixed interval, panning as the driver passes.
+        if(tv===1 && !car.pitState && !car.pitExit){
+          const s=track.nearest(car.x,car.y).progress;
+          const spacing=track.length/Math.ceil(track.length/240);
+          const station=Math.round(s/spacing);
+          const post=track.pointAt(station*spacing,(station%2?1:-1)*(track.halfWidth-3));
+          camera.position.set(post.x,Math.max(track.heightAt(post.x,post.y)+17,h+12),post.y);
+        }else camera.position.set(x,Math.max(track.heightAt(x,z)+6,h+(tv===3?84:tv===1?16:9)),z);
         camera.lookAt(car.x,h+3,car.y);
       }else if (introProgress !== null && car) {
         // Primeiro mostra o traçado inteiro; o carro só entra no segundo plano.
@@ -1916,13 +1948,18 @@
             z = car.y + Math.sin(tangent) * 10 - Math.cos(tangent) * distance;
             height = 10 - t * 3;
           } else {
-            const angle = car.angle + .55 + (1 - t) * .25;
+            const angle = car.angle + .55 + (1 - t) * .6;
             x = car.x + Math.cos(angle) * distance;
             z = car.y + Math.sin(angle) * distance;
             height = 24 - t * 14;
+            // Open on the front row and pull back to the selected driver.
+            const lead=(1-t)*30*((car.gridSlot||1)-1);
+            x+=Math.cos(car.angle)*lead;z+=Math.sin(car.angle)*lead;
+            height+=Math.min(20,lead*.25);
           }
           camera.position.set(x, Math.max(track.heightAt(x, z) + 5, track.heightAt(car.x, car.y) + height), z);
-          camera.lookAt(car.x, track.heightAt(car.x, car.y) + 3, car.y);
+          const look=(car.pitExit||car.pitState)?0:(1-t)*30*((car.gridSlot||1)-1);
+          camera.lookAt(car.x+Math.cos(car.angle)*look, track.heightAt(car.x, car.y) + 3, car.y+Math.sin(car.angle)*look);
         }
       } else if (ceremony) {
         const approach = clamp((ceremony.time - 4) / 3, 0, 1);
@@ -2014,7 +2051,7 @@
       const pitCamera=!!(car&&(car.pitState||car.pitExit));
       if(car)cameraAnchor.set(car.x,track.heightAt(car.x,car.y),car.y);
       if(pitCamera)pitCameraUntil=motionNow+800;
-      if(cameraReady&&cameraCar===car?.id&&!cameraWasCockpit&&!cockpitView&&introProgress===null&&!ceremony&&mode==='chase'&&motionNow<pitCameraUntil){
+      if(!car?.broadcast&&cameraReady&&cameraCar===car?.id&&!cameraWasCockpit&&!cockpitView&&introProgress===null&&!ceremony&&mode==='chase'&&motionNow<pitCameraUntil){
         const blend=1-Math.exp(-motionDelta/.16);
         // Smooth the camera offset, not the car's motion: otherwise fixed physics ticks
         // and uneven render frames make the car oscillate against the delayed camera.
@@ -2244,6 +2281,44 @@
         let workshopView=false,previewZoom=1,focusSlot='',serviceX;
         const partImages=new Map();
         let enginePreview,bay,dynoView=false;
+        const home=previewCanvas.id==='home-car-canvas';
+        let tour=null;
+        if(home){
+          bay=window.createNeuroBay?.(THREE,previewScene,previewWheels);
+          bay?.show(true,false);
+          const steel=new THREE.MeshStandardMaterial({color:0x172332,roughness:.48});
+          const screen=new THREE.MeshBasicMaterial({color:0x173954});
+          const mint=new THREE.MeshBasicMaterial({color:0x76e7b5});
+          const strip=(material,...args)=>scenery(new THREE.BoxGeometry(...args.slice(0,3)),material,...args.slice(3));
+          strip(steel,.4,2,.4,8,4.5,-12);
+          strip(steel,5.6,3.6,.35,8,6,-12);
+          strip(screen,5.24,3.22,.1,8,6,-11.79);
+          for(let i=0;i<7;i++){
+            const h=[.45,.85,.7,1.3,1,1.7,2.15][i];
+            strip(mint,.38,h,.06,6.2+i*.6,4.8+h/2,-11.71);
+          }
+          strip(steel,3.1,.12,.82,8,3.77,-11.25);
+          // Open pit lane, visible on the drive out.
+          for(const side of [-1,1]){
+            strip(steel,2,16,3,30,7,side*12);
+            strip(mint,.35,15,.38,29,7,side*10.5);
+            strip(mint,38,.04,.18,34,-.46,side*7);
+          }
+          strip(steel,2,3,27,30,15,0);
+          strip(mint,.4,.35,21,29,13.6,0);
+          strip(new THREE.MeshBasicMaterial({color:0xaad8e5}),1,27,48,52,13,0);
+        }
+        function visit(station,progress){
+          const pose={
+            desk:[10,7,-1,8,5.8,-12],
+            shop:[-3,9,5,-7,5,-12],
+            lane:[9,6,0,44,4,0],
+          }[station];
+          if(!tour)tour={start:view.position.clone()};
+          tour.pose=pose;tour.t=progress*progress*(3-2*progress);
+          draw();
+        }
+
         function resetView(){
           previewZoom=1;focusSlot='';serviceX=undefined;enginePreview?.focus?.();
           azimuth=dynoView?1.12:.7;
@@ -2262,10 +2337,20 @@
           const x=service?serviceX:closeup?(rear?-6:4.8):0,y=service?2.25:closeup?(rear?1.8:4.7):workshopView?4:3;
           const radius=previewZoom*(service?Math.max(12,13/view.aspect):closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):view.aspect<1.4?44:35);
           view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,z+Math.sin(azimuth)*radius*Math.cos(elevation));
-          bay?.frame(view.position);view.lookAt(x,y,z); previewRenderer.render(previewScene, view);
+          if(tour){
+            const {start,pose,t}=tour;
+            view.position.copy(start).lerp(new THREE.Vector3(...pose.slice(0,3)),t);
+            view.position.y+=Math.sin(t*Math.PI)*5;
+            bay?.frame(view.position);
+            view.lookAt(pose[3]*t,3+(pose[4]-3)*t,pose[5]*t);
+          }else{
+            bay?.frame(view.position);view.lookAt(x,y,z);
+          }
+          previewRenderer.render(previewScene, view);
         }
         return {
           draw,
+          visit,
           spinDyno(distance){if(dynoView&&bay){bay.spin(distance);draw();}},
           setWorkshop(open,loadout,dyno=false) {
             if((open||dyno)&&!bay)bay=window.createNeuroBay?.(THREE,previewScene,previewWheels);
@@ -2308,6 +2393,7 @@
           rotate(x, y = 0) { azimuth += x; elevation = Math.max(0.12, Math.min(1.35, elevation + y)); draw(); },
           reset() { resetView(); draw(); },
           setSkin(skin) {
+            tour=null;
             const matte = skin.finish === 'matte', metallic = skin.finish === 'metallic';
             for (const part of model.children.filter((part, index) => index === 0 || index === 2 || part.userData.paint)) {
               const paint = part.material;
@@ -2332,7 +2418,7 @@
       dispose() {
         listeners.forEach(([type, handler, settings]) => canvas.removeEventListener(type, handler, settings));
         const geometries = new Set([...rimCastings.values(), springGeometry, suspensionCylinder, wetBandGeometry, foliageGeometry, lightFoliageGeometry]);
-        const materials = new Set([rotor, dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial, safetyYellow, safetyGreen, safetyOff]);
+        const materials = new Set([rotor, dryBandMaterial, wetBandMaterial, damperMaterial, springMaterial, safetyRed, safetyBlue, safetyYellow, safetyGreen, safetyOff]);
         scene.traverse((object) => {
           if (object.geometry) geometries.add(object.geometry);
           if (object.material) materials.add(object.material);
@@ -2352,7 +2438,9 @@
         if(strip)strip.visible=!!leader?.drag&&!ceremony;
         safetySignal=finished?'off':safetyState?.signal||'off';
         const safetyNow=performance.now(),blink=Math.floor(safetyNow/450)%2===0;
-        for(const leds of safetyLeds)leds.material=safetySignal==='yellow'?(blink?safetyYellow:safetyOff):safetySignal==='green'&&blink?safetyGreen:safetyOff;
+        const signal=safetySignal==='off'&&!finished?leader?.flag:safetySignal;
+        const lamp=signal==='yellow'?safetyYellow:signal==='green'?safetyGreen:signal==='red'?safetyRed:signal==='blue'?safetyBlue:safetyOff;
+        for(const leds of safetyLeds)leds.material=blink?lamp:safetyOff;
         if(safetyState?.car && !ceremony && (safetyState.phase!=='idle'||introProgress!==null||Math.hypot(camera.position.x-safetyState.car.x,camera.position.z-safetyState.car.y)<350)){
           const safetyDisplay=safetyMotion(safetyState.car,safetyState.time,safetyNow,safetyState.phase==='idle');
           population=[...population,safetyDisplay];
@@ -2365,6 +2453,7 @@
         scene.background.lerpColors(drySkyColor, rainySkyColor, rain);
         sun.intensity = 3 - rain * 1.8;
         updateLighting?.(target||leader,leader.night,leader.wetness||0);
+        updateLine(leader?.lineDrying);
         showPuddles(wet);
         if(leader.storm){
           const flash=reduceCameraMotion?0:leader.lightning||0;
@@ -2490,7 +2579,7 @@
           const lateral = suspensionDt > 0 ? headingDelta / suspensionDt * Math.max(0, car.speed) * 15 : 0;
           const desiredRoll = service || car.pitExit || car.cooldown || teleported ? 0
             : clamp(Number.isFinite(car.bodyRoll) ? car.bodyRoll : lateral / 9.81 * .075, -.085, .085);
-          const resetSuspension = teleported || Boolean(car.cooldown);
+          const resetSuspension = (ceremony && car.speed===0) || teleported || Boolean(car.cooldown);
           model.rollSpring ||= { value: 0, velocity: 0 };
           model.suspensionRoll = smoothSuspension(model, 'rollSpring', desiredRoll, suspensionDt, 7, resetSuspension);
           const visualBank = smoothSuspension(model, 'bankSpring', bank, suspensionDt, 12, resetSuspension);

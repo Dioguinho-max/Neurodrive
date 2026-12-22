@@ -152,5 +152,24 @@ for (const config of host.NeuroTracks) {
     const projected=new THREE.Vector3(car.x,track.heightAt(car.x,car.y)+3,car.y).project(camera);
     assert(Math.abs(projected.x)<.002&&Math.abs(projected.y)<.002,'Pit camera must keep the moving car anchored between uneven render/physics frames');
   }
+  // TV pans from a fixed post. Other angles follow the selected car.
+  Object.assign(car,track.pointAt(45),{pitState:null,pitExit:false,broadcast:1,gridSlot:6});
+  renderer.update(race.cars,car,false);
+  const post=camera.position.clone();
+  Object.assign(car,track.pointAt(52));
+  renderer.update(race.cars,car,false);
+  assert.equal(camera.position.x,post.x);
+  assert.equal(camera.position.z,post.z);
+  for(const broadcast of [2,3]){
+    car.broadcast=broadcast;
+    renderer.update(race.cars,car,false);
+    assert(camera.position.distanceTo(post)>5);
+  }
+  car.broadcast=0;
+  for(const t of [.75,.85,.99]){
+    renderer.setIntro(t);renderer.update(race.cars,car,false);
+    assert(camera.position.toArray().every(Number.isFinite));
+  }
+  renderer.setIntro(null);
 }
 console.log('OK: clear pit camera, stable entry, complete crew wheels and immediate dry/wet mounting on all circuits.');
