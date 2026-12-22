@@ -55,6 +55,8 @@
     const distance=event.laps===1?t('1 volta','1 lap'):t('3 voltas','3 laps');
     const level={easy:t('Fácil','Easy'),normal:'Normal',hard:t('Difícil','Hard')}[event.difficulty];
     get('driver-goal').textContent=distance+' · '+level+' · '+(goals[state.stage]===1?t('Vença a final para conquistar o título!','Win the final to claim the title!'):t('Largue em último e termine no top ','Start last and finish in the top ')+goals[state.stage]+t(' para avançar.',' to advance.'));
+    get('driver-goal').textContent+=' · '+t('Equipe rival: ','Rival team: ')+event.rival.name;
+    if(state.promise>=0)get('driver-goal').textContent+=' · '+t(interview[state.promise].pt,interview[state.promise].en);
     get('driver-save').textContent=volatile?t('Sem armazenamento. Progresso apenas nesta aba.','Storage unavailable. Progress only in this tab.'):t('Progresso e contratos salvos neste dispositivo.','Progress and contracts are saved on this device.');
     get('driver-progress').value=state.stage;
     get('journey-manage').textContent=t('Gerenciar piloto e contratos','Manage driver and contracts')+(state.mail.length?' · '+state.mail.length+(state.mail.length===1?t(' proposta',' offer'):t(' propostas',' offers')):'')+' →';
@@ -78,24 +80,47 @@
     });
     return s.mail.length-old;
   }
+  // The driver can opt for a shorter, higher-stakes term before signing.
+  function terms(index,performance=false) {
+    const p=partners[index];
+    if(!p||!performance)return p;
+    return {...p,duration:p.duration-1,reward:p.reward+6,fine:p.fine+4};
+  }
+  const interview=[
+    {pt:'Vou buscar o pódio',en:'I’ll aim for the podium',rep:5},
+    {pt:'Vou terminar sem incidentes',en:'I’ll finish without incidents',rep:4},
+    {pt:'Vou vencer a equipe rival',en:'I’ll beat the rival team',rep:3}
+  ];
+  function rivalFor(s){
+    const options=teams.filter((_,i)=>i!==s.team);
+    return options[(s.stage+s.season-1)%options.length];
+  }
   function restoreDesk(data) {
+    state.performanceDeal=state.sponsor>=0&&data?.performanceDeal===true;
+    state.promise=Number.isInteger(data?.promise)&&interview[data.promise]?data.promise:-1;
     state.history=Array.isArray(data?.history)?data.history.filter(r=>r && calendar.includes(r.track)).slice(-30):[];
-    state.remaining=state.sponsor<0?0:Math.min(partners[state.sponsor].duration,
+    state.remaining=state.sponsor<0?0:Math.min(terms(state.sponsor,state.performanceDeal).duration,
       Number.isInteger(data?.remaining)&&data.remaining>0?data.remaining:partners[state.sponsor].duration);
     state.mail=Array.isArray(data?.mail)?[...new Set(data.mail.filter(i=>Number.isInteger(i)&&partners[i]&&i!==state.sponsor))]:[];
     if(!Array.isArray(data?.mail))invite(state);
   }
   function decision(action,i) {
     if(!Number.isInteger(i)||key()!==storageKey)return false;
-    if(action==='team'){
+    if(action==='answer'){
+      const row=state.history.at(-1);
+      if(!row||row.answer!=null||!interview[i]||state.promise>=0)return false;
+      state.history=[...state.history.slice(0,-1),{...row,answer:i}];
+      state.promise=i;
+    }else if(action==='team'){
       if(!teams[i]||state.rep<(i===2?100:20))return false;
       state.team=i;
     }else{
       if(!state.mail.includes(i))return false;
-      if(action==='sign'){
+      if(action==='sign'||action==='negotiate'){
         if(state.sponsor!==-1)return false;
         state.sponsor=i;
-        state.remaining=partners[i].duration;
+        state.performanceDeal=action==='negotiate';
+        state.remaining=terms(i,state.performanceDeal).duration;
       }else if(action!=='decline')return false;
       state.mail=state.mail.filter(id=>id!==i);
     }
@@ -109,7 +134,7 @@
     button.querySelector('small').textContent=t('Desempenho • Contratos • Comissários','Performance • Contracts • Stewards');
     get('driver-offer-count').textContent=count?count+(count===1?t(' proposta',' offer'):t(' propostas',' offers')):t('Abrir →','Open →');
     button.onclick=()=>window.openDriverDesk({
-      state,partners,teams,t,calendar,
+      state,partners,teams,t,calendar,terms,interview,getRival:()=>rivalFor(state),
       choose(action,i){
         if(!decision(action,i))return false;
         draw();portrait(draft);offers();
@@ -190,28 +215,33 @@
   function start(){
     load();
     const s={...state,mail:[...state.mail]},i=s.stage;
-    return {profile:s,initial:{...s},key:storageKey,track:calendar[i],laps:i<3?1:3,difficulty:i<2?'easy':i<5?'normal':'hard',
+    return {profile:s,rival:rivalFor(s),initial:{...s},key:storageKey,track:calendar[i],laps:i<3?1:3,difficulty:i<2?'easy':i<5?'normal':'hard',
       tuning:teams[s.team]?.kit||{},sponsor:sponsors()[s.sponsor]};
   }
-  function finish(event,car){
+  function finish(event,car,order=[]){
     if(event.summary)return event.summary;
     const s=event.profile,place=car.place,valid=car.finishTime!=null&&!car.engineFailure&&place>0;
     const passed=valid&&place<=goals[s.stage],champ=passed&&s.stage===6;
     const review=car.drivingReview||{};
     const incidents=Math.max(0,Math.trunc(review.incidents||0));
-    const contract=partners[s.sponsor];
+    const contract=terms(s.sponsor,s.performanceDeal);
+    const rivalPlace=order.findIndex(other=>other.id===event.rivalId)+1;
+    const beatRival=valid&&rivalPlace>place;
+    const fulfilled=valid&&[place<=3,incidents===0,beatRival][s.promise];
+    const pressBonus=fulfilled?interview[s.promise].rep:0;
     const earned=contract && valid && place<=contract.goal && (!contract.clean || !incidents);
     const bonus=earned && incidents<2?contract.reward:0;
     const base=valid?(passed?20:5)+(place===1?15:place<=3?5:0):0;
     const fine=contract && incidents>=3?Math.min(s.rep+base,contract.fine):0;
-    const points=base+bonus-fine;
+    const points=base+bonus-fine+pressBonus;
     const before=s.rep;
     const row={season:s.season,stage:s.stage+1,track:event.track,place:valid?place:0,
       lap:car.bestLap||null,speed:review.topSpeed||0,passes:review.overtakes||0,
-      incidents,bonus,fine,points,sponsor:s.sponsor,date:Date.now()};
+      incidents,bonus,fine,points,pressBonus,rival:event.rival.name,rivalPlace,beatRival,sponsor:s.sponsor,date:Date.now()};
     s.history=[...s.history,row].slice(-30);
     const expired=contract && --s.remaining===0;
-    if(expired)s.sponsor=-1;
+    if(expired){s.sponsor=-1;s.performanceDeal=false;}
+    s.promise=-1;
     s.rep+=points;
     if(valid&&place===1)s.wins++;
     if(passed)s.stage=(s.stage+1)%7;
@@ -219,13 +249,16 @@
     // Keep edits made in the pause menu without changing this round's bonuses.
     const updated = {...s};
     if (event.key===storageKey && event.initial) {
-      for(const k of [...fields,'team','sponsor','remaining','mail']) if(state[k] !== event.initial[k]) updated[k]=state[k];
+      for(const k of [...fields,'team','sponsor','performanceDeal','remaining','mail','promise']) if(state[k] !== event.initial[k]) updated[k]=state[k];
     }
     const incoming=invite(updated,row);
     save(event.key,updated);
     if(event.key===storageKey)state=updated;
     const result=champ?t('Campeão da temporada!','Season champion!'):passed?t('Etapa concluída','Round complete'):t('Tente a etapa novamente','Retry this round');
     event.summary=[result,(points>=0?'+':'')+points+' REP',
+      rivalPlace&&event.rival.name+' P'+rivalPlace+(beatRival?t(' · Rival superada',' · Rival beaten'):''),
+      pressBonus&&t('Promessa cumprida +','Promise kept +')+pressBonus+' REP',
+      t('Entrevista disponível no computador do piloto','Interview available on the driver computer'),
       bonus && t('Bônus de patrocínio +','Sponsor bonus +')+bonus+' REP',
       fine ? t('Multa −','Fine −')+fine+' REP' : contract && incidents>=2 && t('Bônus suspenso','Bonus suspended'),
       expired && t('Contrato encerrado','Contract ended'),

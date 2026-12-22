@@ -132,7 +132,9 @@
     car.brakeHeat=clamp((car.brakeHeat||0)+heat-cooling,0,1);
     car.brakeWear=clamp((car.brakeWear||0)+heat*(.012+.03*car.brakeHeat),0,1);
     const fade=1-.35*clamp((car.brakeHeat-.63)/.37,0,1)-.18*car.brakeWear;
-    const traction = weatherGripFactor(car);
+    // Worn tread also reduces stopping power, particularly on standing water.
+    const treadLoss = car.tyreWearEnabled ? (1-clamp(car.tyreLife ?? 1,0,1)) ** 2 : 0;
+    const traction = weatherGripFactor(car) * (1-treadLoss*(.12+.14*(car.wetness||0)));
     const boostForce=window.NeuroTuning?.force(car,pedal)||1;
     const force = car.brake > 0 ? -car.brake * 0.026 * traction * spec.brake * fade
       : car.shiftTicks || (car.manual && car.limiter) ? 0 : pedal * gearForce[car.gear - 1] * Math.sqrt(traction) * spec.power * (car.rally ? (car.rally.short && car.gear<6 ? 1.48 : 1.24) : 1) * (car.rally ? 1+(spec.speed-vehicles[vehicleId(car.vehicle)].speed)/205 : 1) * boostForce * (car.enginePower??1)
@@ -590,6 +592,29 @@
     const shift=!car.done&&car.shiftFlash>time?(en?'Perfect!':'Perfeita!'):car.manual&&car.rpm>=7200&&car.rpm<7980?(en?'SHIFT!':'TROQUE!'):car.perfectShifts+(en?' perfect shifts':' trocas perfeitas');
     return Math.floor(car.progress/4)+' m · '+reaction+(car.manual?' · '+shift:'')+(car.trapSpeed?' · '+car.trapSpeed+' km/h':'');
   };
+  // Oriented footprints. Project both cars onto the two axes of each chassis.
+  // Use the shallowest penetration to prevent sideways contacts acting as rear impacts.
+  function carContact(a,b) {
+    const dx=b.x-a.x, dy=b.y-a.y;
+    if(dx*dx+dy*dy>361) return null;
+    const ax=Math.cos(a.angle), ay=Math.sin(a.angle), bx=Math.cos(b.angle), by=Math.sin(b.angle);
+    const cos=Math.abs(ax*bx+ay*by), sin=Math.abs(ax*by-ay*bx);
+    const length=8.2*(1+cos)+4.5*sin, width=4.5*(1+cos)+8.2*sin;
+    let depth=Infinity, nx, ny;
+    for(let i=0;i<4;i++){
+      const x=i===0?ax:i===1?-ay:i===2?bx:-by;
+      const y=i===0?ay:i===1?ax:i===2?by:bx;
+      const separation=dx*x+dy*y;
+      const overlap=(i%2?width:length)-Math.abs(separation);
+      if(overlap<=0)return null;
+      if(overlap<depth){
+        const sign=separation<0?-1:1;
+        depth=overlap;nx=x*sign;ny=y*sign;
+      }
+    }
+    return {nx,ny,depth};
+  }
+
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
     const drag=options.mode==='drag';
     const endurance=options.endurance===true && options.session!=='qualifying';
@@ -1205,18 +1230,15 @@
         return;
       }
 
-      // Colisões circulares aproximadas, sem permitir empurrar carros para fora.
       for (let i = 0; i < cars.length; i++) {
         for (let j = i + 1; j < cars.length; j++) {
           const a = cars[i], b = cars[j];
           if (qualifying || a.done || b.done || a.cooldown || b.cooldown || a.pitState || b.pitState) continue;
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const distance = Math.hypot(dx, dy);
-          if (distance >= 17) continue;
+          const contact=carContact(a,b);
+          if(!contact)continue;
           a.progressionIncident = b.progressionIncident = true;
-          const nx = distance > 0.001 ? dx / distance : Math.cos(a.angle + Math.PI / 2);
-          const ny = distance > 0.001 ? dy / distance : Math.sin(a.angle + Math.PI / 2);
-          const push = (17 - distance) / 2 + 0.01;
+          const {nx,ny,depth}=contact;
+          const push=depth*.5+.01;
           const aNormal = Math.cos(a.angle) * nx + Math.sin(a.angle) * ny;
           const bNormal = Math.cos(b.angle) * nx + Math.sin(b.angle) * ny;
           const closingSpeed = Math.max(0, a.speed * aNormal - b.speed * bNormal);

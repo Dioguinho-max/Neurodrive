@@ -12,14 +12,14 @@
     b.type='button'; b.onclick=run;
     return b;
   }
-  window.openDriverDesk=({state:s,partners,teams,t,choose:commit})=>{
+  window.openDriverDesk=({state:s,partners,teams,t,terms:contractTerms,interview,getRival,choose:commit})=>{
     if(document.getElementById('driver-desk'))return;
     const desk=make(document.body,'dialog');
     desk.id='driver-desk';
     desk.translate=false;
     desk.setAttribute('aria-label',t('Computador do piloto','Driver computer'));
     const tip=t('Carreira • Histórico das últimas 30 provas neste dispositivo','Career • Last 30 events on this device');
-    const rows=s.history;
+    let rows=s.history;
     const track=r=>[...document.getElementById('menu-track').options].find(o=>o.value===r.track)?.textContent||r.track;
     const date=r=>new Date(r.date).toLocaleDateString(t('pt-BR','en-US'));
     const rank=r=>r.place?'P'+r.place:'DNF';
@@ -27,7 +27,7 @@
       const box=make(parent,'div');
       make(box,'small',name);make(box,'strong',value);
     };
-    const names=[t('Desempenho','Performance'),t('Propostas','Inbox'),t('Contratos','Contracts'),t('Comissários','Stewards'),t('Meu piloto','My driver')];
+    const names=[t('Desempenho','Performance'),t('Propostas','Inbox'),t('Contratos','Contracts'),t('Comissários','Stewards'),t('Meu piloto','My driver'),t('Imprensa','Press')];
     const iconShapes=[
       '<rect x="5" y="4" width="52" height="41" rx="5" fill="#dce5ee"/><path fill="#455574" d="M24 44h15l3 9H20z"/><rect x="13" y="52" width="36" height="6" rx="2" fill="#bdcada"/><rect x="10" y="9" width="42" height="30" rx="2" fill="#103981"/><path d="M15 33l9-11 7 4 15-13" fill="none" stroke="#8fff47" stroke-width="4"/><circle cx="50" cy="42" r="1.6" fill="lime"/>',
       '<path fill="#ffc14e" d="M3 23L31 3l29 20v33H3Z"/><path fill="#fffde6" d="M12 8h40v39H12Z"/><path stroke="#5181be" stroke-width="3" d="M17 15h29M17 22h24M17 29h27"/><path fill="#ffdc6a" d="M3 23l28 17 29-17v33H3Z"/><path fill="#ffb22b" d="M3 56l28-21 29 21Z"/>',
@@ -35,6 +35,7 @@
       '<path fill="#f2f6ff" d="M6 48h52v10H6Z"/><path fill="#c21b23" d="M11 48l2-24a19 19 0 0138 0l2 24Z"/><path fill="#ff5241" d="M16 44l1-20a15 15 0 0129-3L34 44Z"/><path stroke="white" stroke-width="5" d="M22 31q0-17 11-17"/><path fill="#1d3874" d="M8 45h48v7H8z"/>',
       '<path fill="#2886da" d="M4 56Q4 34 28 34h9q23 0 23 22Z"/><path fill="white" d="M19 36h25L31 54Z"/><circle cx="31" cy="21" r="17" fill="#ffcc8a"/><path fill="#8b4423" d="M15 23Q9 3 30 3q20 0 18 19l-8-10q-5 6-22 6Z"/><path stroke="#4e251c" stroke-width="2" d="M25 23v3m12-3v3m-10 4q4 3 8 0"/>'
     ];
+    iconShapes.push('<rect x="18" y="3" width="28" height="39" rx="14" fill="#f6c451"/><path d="M10 27v4a22 22 0 0 0 44 0v-4M32 53v7M20 60h24" fill="none" stroke="#fff" stroke-width="5"/>');
     function icon(node,i){
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 64 64');
@@ -64,6 +65,7 @@
     });
     const badge=make(entries[1],'b');
     function notify(){
+      entries[5].classList.toggle('press-ready',!!rows.length&&rows.at(-1).answer==null&&s.promise<0);
       badge.hidden=tray.hidden=!s.mail.length;
       badge.textContent=s.mail.length;
       tray.textContent='✉ '+s.mail.length;
@@ -173,7 +175,7 @@
     desk.onclose=()=>{restoreStudio();clearInterval(timer);observer.disconnect();desk.remove();};
     desk.showModal();
     function application(id,main,status){
-      const pages=[dashboard,inbox,contracts,stewards];
+      const pages=[dashboard,inbox,contracts,stewards,null,press];
       let metricIndex=0,selected=rows.length-1;
       function open(i,message=tip){
         if(i!==id){launch(i,message);return;}
@@ -184,10 +186,31 @@
       }
       function choose(action,index){
         if(!commit(action,index))return false;
+        rows=s.history;
         notify();
         for(const view of windows.values())if(view.id!==id)view.render();
-        if(action==='sign')open(1);
+        if(action==='sign'||action==='negotiate')open(1);
         return true;
+      }
+      function press(){
+        make(main,'h2',t('Sala de imprensa','Press room'));
+        const rival=getRival();
+        make(main,'p',t('Próxima equipe rival · ','Next rival team · ')+rival.name+' · '+t(rival.pt,rival.en));
+        const row=rows.at(-1);
+        if(!row){make(main,'p',t('Complete uma prova de carreira para participar da primeira entrevista.','Complete a career race for your first interview.'));return;}
+        make(main,'h3',track(row)+' · '+rank(row));
+        if(row.rivalPlace)make(main,'p',row.rival+' · P'+row.rivalPlace);
+        if(s.promise>=0){
+          const goal=interview[s.promise];
+          make(main,'p',t('Compromisso para a próxima corrida','Next race commitment'));
+          make(main,'strong',t(goal.pt,goal.en)+' · +'+goal.rep+' REP');
+          return;
+        }
+        make(main,'h3',row.incidents?t('Após os incidentes, qual é seu plano?','After the incidents, what’s your plan?'):t('O que a torcida pode esperar na próxima prova?','What can fans expect at the next race?'));
+        make(main,'p',t('Escolha uma resposta. Cumpra a promessa na próxima prova da carreira para receber o bônus.','Pick an answer. Deliver in the next career race to earn the bonus.'));
+        interview.forEach((goal,i)=>action(main,t(goal.pt,goal.en)+' · +'+goal.rep+' REP',()=>{
+          if(choose('answer',i))open(5,t('Resposta publicada','Answer published'));
+        },'press-choice'));
       }
       function dashboard(){
         make(main,'h2',t('Resumo da carreira','Career overview'));
@@ -250,11 +273,12 @@
           action(row,t('Ler proposta →','Read offer →'),()=>letter(i,false));
         });
       }
-      function letter(i,active){
-        const p=partners[i];
+      function letter(i,active,alternate=false){
+        const p=contractTerms(i,active?s.performanceDeal:alternate);
         main.replaceChildren();
         action(main,'← '+names[active?2:1],()=>open(active?2:1));
         make(main,'h2',p.name);
+        make(main,'strong',(active?s.performanceDeal:alternate)?t('Contrato por desempenho','Performance deal'):t('Contrato padrão','Standard deal'));
         make(main,'p',t('Piloto ','Driver ')+(s.name||'#'+s.number)+t(', queremos nossa marca no seu macacão e capacete. A parceria começa na próxima largada da carreira.',', we want our brand on your suit and helmet. The agreement starts at your next career race.'));
         const terms=make(main,'div',null,'desk-stats');
         metric(terms,t('Objetivo','Objective'),t(p.pt,p.en));
@@ -265,8 +289,9 @@
         make(main,'p',t('Contrato exclusivo até o fim do prazo. Se recusar, você poderá receber outra proposta ao repetir um bom resultado.','Exclusive until expiry. If you decline, another strong finish can bring a new offer.'));
         if(!active){
           const actions=make(main,'div',null,'desk-actions');
+          if(s.sponsor===-1)action(actions,alternate?t('Voltar à proposta inicial','Restore original offer'):t('Negociar prazo menor e bônus maior','Negotiate a shorter term and higher bonus'),()=>letter(i,false,!alternate));
           action(actions,t('Assinar contrato','Sign contract'),()=>{
-            if(choose('sign',i))open(2,t('Contrato assinado com ','Signed with ')+p.name);
+            if(choose(alternate?'negotiate':'sign',i))open(2,t('Contrato assinado com ','Signed with ')+p.name);
           },'desk-primary').disabled=s.sponsor!==-1;
           action(actions,t('Recusar','Decline'),()=>{if(choose('decline',i))open(1,t('Proposta recusada','Offer declined'));});
           if(s.sponsor!==-1)make(main,'p',t('Aguarde o término do contrato atual para assinar.','Wait for the current contract to end before signing.'));

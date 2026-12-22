@@ -127,3 +127,6 @@
   #driver-desk .xp-tasks button {min-width:26px}
   #driver-desk .xp-tasks {gap:1px;padding-inline:2px}
 }
+
+#driver-desk .xp-icons .press-ready::after {content:"!";position:absolute;top:2px;right:10px;border-radius:50%;background:#ffe16c;color:#172949;font-weight:bold;width:20px;line-height:20px;text-shadow:none}
+#driver-desk .desk-main .press-choice {display:block;width:100%;margin:8px 0;padding:12px;text-align:left;white-space:normal}

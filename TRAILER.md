@@ -13,9 +13,9 @@
 | 1:01–1:09 | Drift e Laboratório de IA |
 | 1:09–1:24 | Rali de dia e à noite, com saltos e barro |
 | 1:24–1:34 | Desempenho da carreira e disputa com seis carros |
-| 1:34–2:00 | Safety car, pódio, chegada e QR code |
+| 1:34–2:00 | Safety car, comemoração no pódio, vista aérea do Autódromo Veloz e QR code |
 
-A montagem combina cenas dirigidas no motor 3D, capturas da interface e imagens sem áudio dos circuitos e da sequência final do trailer 1.0. A disputa com seis carros ilustra o multiplayer. A trilha usa a música original do menu a 108 BPM. Os motores e as ferramentas foram renderizados separadamente.
+A montagem combina cenas dirigidas no motor 3D, capturas da interface e imagens sem áudio dos circuitos do trailer 1.0. A disputa com seis carros ilustra o multiplayer. A trilha usa a música original do menu a 108 BPM. Os sons do motor e das ferramentas diminuem antes da comemoração. No pódio, a câmera se afasta dos pilotos até mostrar o traçado inteiro.
 
 ## Trailer 6 — Rali entre poeira e chuva
 

@@ -2722,7 +2722,8 @@
           if(service && !model.crew) builtCrew=true;
           const serviceTime = service ? (1-car.pitTimer/(car.pitDuration||480))*8 : 0;
           const lift = service ? Math.min(1, Math.max(0, serviceTime - 0.7), Math.max(0, 7.7 - serviceTime)) * 0.9 : 0;
-          model.group.position.set(car.x, track.heightAt(car.x, car.y) + 0.15 + lift, car.y);
+          const roadHeight = track.heightAt(car.x, car.y) + .15;
+          model.group.position.set(car.x, roadHeight + lift, car.y);
           updatePitCrew(model, service, serviceTime, lift, car);
           const forwardX = Math.cos(car.angle), forwardY = Math.sin(car.angle);
           const pitch = Math.atan2(track.heightAt(car.x + forwardX * 8, car.y + forwardY * 8)
@@ -2741,9 +2742,11 @@
           model.rollSpring ||= { value: 0, velocity: 0 };
           model.suspensionRoll = smoothSuspension(model, 'rollSpring', desiredRoll, suspensionDt, 7, resetSuspension);
           const visualBank = smoothSuspension(model, 'bankSpring', bank, suspensionDt, 12, resetSuspension);
-          const visualPitch = smoothSuspension(model, 'pitchSpring', car.rally?.air ? car.rally.pitch : pitch, suspensionDt, car.rally?.landingTicks ? 55 : 12, resetSuspension);
-          const visualHeight = smoothSuspension(model, 'heightSpring', track.heightAt(car.x, car.y) + .15, suspensionDt, 14, resetSuspension || !!car.rally?.landingTicks);
-          const roadHeight = track.heightAt(car.x, car.y) + .15;
+          // Positive pitch raises the nose. Suppress load transfer across teleports and pit lifts.
+          const loadTransfer = resetSuspension || service || car.pitExit || car.rally?.air ? 0 :
+            clamp((car.throttle||0)*.012-(car.brake||0)*.034,-.034,.012)*Math.min(1,Math.abs(car.speed));
+          const visualPitch = smoothSuspension(model, 'pitchSpring', car.rally?.air ? car.rally.pitch : pitch+loadTransfer, suspensionDt, car.rally?.landingTicks ? 55 : 12, resetSuspension);
+          const visualHeight = smoothSuspension(model, 'heightSpring', roadHeight, suspensionDt, 14, resetSuspension || !!car.rally?.landingTicks);
           model.group.position.y = clamp(visualHeight, roadHeight - .35, roadHeight + .35) + lift
             + (car.rally ? car.rally.air-car.rally.compression : 0) + (car.rally?.suspension ? .32 : rideOffset(car.skin?.customization));
           model.lastHeading = car.angle; model.suspensionTime = suspensionTime;
@@ -2836,6 +2839,15 @@
           }
           model.lastX = car.x; model.lastY = car.y;
           const up = carUp.set(0, 1, 0).applyQuaternion(model.group.quaternion);
+          const distanceSq=camera.position.distanceToSquared(model.group.position);
+          const distant=lightweight && original!==target && !service && !ceremony && !car.rally &&
+            distanceSq > (model.distant ? 135 : 155)**2;
+          if(model.distant!==distant || model.detailQuality!==lightweight){
+            model.distant=distant;
+            model.detailQuality=lightweight;
+            for(const {wheel} of model.wheels)for(const mesh of wheel.children)
+              mesh.visible=!distant && (!lightweight || !mesh.userData.performanceDetail);
+          }
           model.wheels.forEach((assembly, wheelIndex) => {
             const { pivot, wheel, x, z, strut, arms } = assembly;
             // Contra-inclinação e altura independentes mantêm o pneu apoiado.
@@ -2862,7 +2874,7 @@
             pivot.rotation.y = !service && x > 0 ? -car.steering * .4 : 0;
             // Confere toda a banda de rodagem, inclusive as bordas e pneus furados.
             // Repete porque mover no eixo local também altera a posição no relevo.
-            for (let pass = 0; pass < 2; pass++) {
+            for (let pass = 0; pass < (distant ? 0 : 2); pass++) {
               pivot.updateWorldMatrix(false, false);
               wheel.updateWorldMatrix(false, false);
               let correction = -Infinity;
@@ -2874,7 +2886,7 @@
             }
             const detailVisible = options.quality === 'performance'
               ? service && original === target
-              : camera.position.distanceToSquared(model.group.position) < 220 * 220;
+              : distanceSq < 220 * 220;
             strut.visible = detailVisible; arms.forEach(arm => { arm.visible = detailVisible; });
             if (detailVisible) placeSuspension(assembly);
           });

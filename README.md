@@ -18,9 +18,15 @@ Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift ·
 
 **[Assistir em Full HD](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-oficial.mp4)** · 2 minutos · 30 FPS · Estéreo
 
-Crie seu piloto, prepare o motor no dinamômetro e dispute a pole. O trailer passa pelo computador da carreira, pelos boxes e pelo Laboratório de IA antes de levar a disputa para a terra, a chuva e a noite. Escaneie o QR code no final para jogar.
+Crie seu piloto, prepare o motor no dinamômetro e dispute a pole. O trailer passa pelo computador da carreira, pelos boxes e pelo Laboratório de IA antes de levar a disputa para a terra, a chuva e a noite. A música original do menu acompanha a corrida até a comemoração no pódio. Quando a câmera subir sobre o Autódromo Veloz, prepare o celular para escanear o QR code e jogar.
 
 **Outros trailers** · [Da garagem à pista](https://github.com/Dioguinho-max/Neurodrive/raw/refs/heads/main/docs/media/neurodrive-da-garagem-a-pista.mp4) · [Rali na Trilha da Mata Alta](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-rali.mp4) · [Trailer de estreia](https://github.com/Dioguinho-max/neurodrive/raw/refs/heads/main/docs/media/neurodrive-trailer-1.0.mp4)
+
+## Novidades na versão web
+
+- **Carreira** · Enfrente uma equipe rival por etapa, responda à imprensa e negocie bônus e multas com os patrocinadores. [Veja como funcionam os contratos](#contratos-da-carreira).
+- **Pilotagem** · As colisões acompanham o formato e a direção dos carros. A suspensão reage à aceleração e à frenagem, e pneus gastos exigem mais espaço para parar, principalmente na chuva.
+- **Modo Desempenho** · Os carros distantes usam rodas mais simples e menos cálculos de suspensão. O carro que você acompanha mantém os detalhes.
 
 ## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
@@ -130,7 +136,11 @@ No menu **Jogar**, escolha **Corridas** (Corrida, Online e Endurance), **Especia
 
 ### Contratos da carreira
 
-Cada meta cumprida vale 20 pontos de reputação (REP). A partir de 20 REP, escolha entre a suspensão e os freios da Aurora GP ou a aceleração da Neon Motorsport. A Boreal Racing oferece turbo, intercooler e freios a partir de 100 REP. Com 40 REP, a APEX Motors oferece bônus de 5 REP por pódio. Após a primeira vitória, a Pulso Racing oferece 15 REP por vitória. Escolha uma equipe e um patrocinador no painel da carreira.
+Cada meta cumprida vale 20 pontos de reputação (REP). A partir de 20 REP, escolha entre a suspensão e os freios da Aurora GP ou a aceleração da Neon Motorsport. A Boreal Racing oferece turbo, intercooler e freios a partir de 100 REP. Em cada etapa, um dos adversários representa outra equipe e usa o pacote de peças dela. A meta da etapa informa o nome da equipe rival. Confira o resultado do duelo depois da prova.
+
+No **Computador do piloto → Imprensa**, responda à entrevista para assumir uma meta na próxima corrida. Um pódio vale 5 REP, uma chegada sem incidentes vale 4 REP e superar a equipe rival vale 3 REP. Só a resposta escolhida conta. A entrevista é opcional.
+
+Em **Propostas**, compare o contrato padrão com a contraproposta. Ao negociar, o contrato dura uma prova a menos, o bônus por meta aumenta 6 REP e a multa aumenta 4 REP. Duas ocorrências suspendem o bônus da prova. Três ou mais geram uma multa. A APEX Motors oferece 8 REP por pódio no contrato padrão e a Pulso Racing oferece 18 REP por vitória.
 
 A carreira é salva no navegador deste dispositivo, separada por usuário ou visitante. Os contratos valem apenas na carreira. Ao ganhar a final, você inicia outra temporada mantendo reputação, vitórias e contratos.
 

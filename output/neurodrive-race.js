@@ -774,7 +774,7 @@
       get('race-recover').disabled = true;
       if (!resultsPresented) {
         resultsPresented = true;
-        if(race.journey)window.NeuroJourney.finish(race.journey,player);
+        if(race.journey)window.NeuroJourney.finish(race.journey,player,race.standings());
         if(soloReward)claimSolo();
         if(race.drag||race.rally||race.timedChallenge){clearInput();showResults();return;}
         if (!qualifying && championship) championship.score(ranking);
@@ -848,6 +848,10 @@
     race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
     if(journey){
       race.journey=journey;
+      const rival=race.cars[1+journey.profile.stage%5];
+      journey.rivalId=rival.id;
+      rival.name=journey.rival.name;
+      rival.tuning={...rival.tuning,...journey.rival.kit};
       race.cars[0].pilot={...journey.profile,sponsorName:journey.sponsor};
     }
     document.querySelectorAll('.race-shift').forEach(b=>b.hidden=!race.cars[0].manual);
