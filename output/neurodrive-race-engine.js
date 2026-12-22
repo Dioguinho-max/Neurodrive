@@ -462,7 +462,7 @@
       pickup=Math.floor(leader.progress/track.length)*track.length+track.pit.exit;
       if(pickup<leader.progress+250)pickup+=track.length;
       route=[parked,track.pointAt(garage.distance,track.pit.lane(garage.distance))];
-      for(let d=garage.distance+8;d<track.pit.exit;d+=8)route.push(track.pointAt(d,track.pit.lane(d)+24*clamp((d-track.pit.mergeStart)/(track.pit.exit-track.pit.mergeStart),0,1)));
+      for(let d=garage.distance+8;d<track.pit.exit;d+=8)route.push(track.pointAt(d,track.pit.lane(d,24)));
       route.push(track.pointAt(track.pit.exit,24));node=1;
       Object.assign(sc,parked,{angle:parked.angle-Math.PI/2,speed:0,progress:pickup-(track.pit.exit-garage.distance)});
       return true;
@@ -491,8 +491,16 @@
       const previousHeading=sc.angle;
       activeTicks++;
       if(activeTicks>9000){release();return commands;} // Recovery if the leader cannot move.
-      order=order.filter(id=>eligible().some(c=>c.id===id));
-      for(const c of eligible())if(!order.includes(c.id))order.push(c.id);
+      // A returning driver belongs in the physical gap, even when a lap down.
+      const field=eligible();
+      order=order.filter(id=>field.some(c=>c.id===id));
+      for(const car of field){
+        if(order.includes(car.id))continue;
+        const first=cars.find(c=>c.id===order[0]);
+        const gap=first?physicalGap(first,car):0;
+        const index=first?order.findIndex(id=>physicalGap(first,cars.find(c=>c.id===id))>gap):-1;
+        order.splice(index<0?order.length:index,0,car.id);
+      }
       if(!order.length){release();return commands;}
       const leader=cars.find(c=>c.id===order[0]);
       if(phase==='deploying'){
@@ -756,6 +764,12 @@
       });
     }
 
+    function inTraffic(other) {
+      if(other.done || other.cooldown || other.disconnected)return false;
+      if(other.pitExit)return false;
+      if(other.pitState==='exit')return track.pit.lane(other.pitTrackProgress)<track.halfWidth+10;
+      return !other.pitState || (other.pitState==='entry' && other.pitTrackProgress<track.pit.entryEnd);
+    }
     function aiDecision(car) {
       if(rallyStage) return window.NeuroRally.steer(track,car,cars,difficulty,qualifying);
       const personality = car.driver;
@@ -778,7 +792,7 @@
       car.defendCooldown = Math.max(0, (car.defendCooldown || 0) - 1);
       if (!car.tacticTicks) car.aiTactic = 'pace';
       let lane = car.targetLane || 0;
-      const nearby = qualifying ? [] : cars.filter((other) => other !== car && !other.done && !other.cooldown && !other.pitExit && !other.pitState && !other.disconnected)
+      const nearby = qualifying ? [] : cars.filter((other) => other !== car && inTraffic(other))
         .map((other) => {
           const dx = other.x - car.x, dy = other.y - car.y;
           return { other, ahead: dx * Math.cos(car.angle) + dy * Math.sin(car.angle),
@@ -828,6 +842,8 @@
       // Risk is paid through the normal grip/grass physics, not scripted spins.
       // A bot which overcommits must recover before attempting another attack.
       if (car.offRoad || car.wallContact) { lane = 0; car.tacticTicks = 90; car.aiTactic = 'recover'; }
+      // Pass on the track side when a driver is slowing down for the pits.
+      if(nearby.some(({other,ahead})=>other.pitState==='entry' && ahead>0 && ahead<160) && clearLane(-24))lane=-24;
       car.targetLane = lane;
       car.racingLane = (car.racingLane || 0) + clamp(lane - (car.racingLane || 0), -0.35, 0.35);
       const aheadPoint = pointAt(car.progress + 38 + car.speed * 12, car.racingLane);
@@ -854,7 +870,7 @@
       else if (car.speed > targetCornerSpeed) pedal = 0;
       // A rede lê a pista; esta assistência de tráfego mantém distância dos carros.
       for (const other of cars) {
-        if (qualifying || other === car || other.done || other.cooldown || other.pitState || other.pitExit || other.disconnected) continue;
+        if (qualifying || other === car || !inTraffic(other)) continue;
         const dx = other.x - car.x, dy = other.y - car.y;
         const ahead = dx * Math.cos(car.angle) + dy * Math.sin(car.angle);
         const lateral = Math.abs(-dx * Math.sin(car.angle) + dy * Math.cos(car.angle));
@@ -870,17 +886,42 @@
       return [steering, pedal];
     }
 
+    // Yield outside the white line. Compare distances along the straight, not
+    // race positions: a lapped driver has the same right of way as the leader.
+    function mergeBusy(car,s) {
+      const pit=track.pit;
+      if(s<pit.mergeStart)return false;
+      const margin=pit.lane(s)-track.halfWidth;
+      if(margin>18 || margin<12)return false;
+      const horizon=(pit.exit-s)/pit.limit+16;
+      for(const other of cars){
+        if(other===car || other.done || other.disconnected || other.cooldown || other.pitState || other.pitExit)continue;
+        const near=track.nearest(other.x,other.y);
+        const lane=(other.y-near.y)*near.tx-(other.x-near.x)*near.ty;
+        if(!safety.active && lane<pit.exitLane-17)continue;
+        const ahead=near.progress-s;
+        const clearance=safety.active?44:22;
+        // Include the run-up from a standing start, but never wait for a
+        // stationary car behind the merge or a faster car already clear.
+        if(ahead<0 && other.speed<=0)continue;
+        const predicted=ahead+(other.speed-pit.limit)*horizon;
+        const runUp=(pit.limit-car.speed)**2/(2*.018);
+        if(Math.min(ahead,predicted)<clearance && Math.max(ahead,predicted+runUp)>-clearance)return true;
+      }
+      const sc=safety.state;
+      return (sc.phase==='deploying'||sc.phase==='pickup') && Math.hypot(sc.car.x-car.x,sc.car.y-car.y)<120;
+    }
     function exitPit(car) {
       car.throttle = 0; car.brake = 0; car.limiter = false; car.shiftTicks = 0;
       if (car.pitWait > 0) { car.pitWait--; car.speed = 0; car.rpm = 900; return; }
       const route = pitRoutes[car.id - 1];
       const next = route[car.pitNode];
       const heading = Math.atan2(next.y - car.y, next.x - car.x);
-      const blocked = cars.some((other) => other !== car && !other.done && other.pitState !== 'service'
+      const blocked = cars.some((other) => other !== car && !other.done && !other.disconnected && !other.cooldown && other.pitState !== 'service'
         && Math.hypot(other.x - car.x, other.y - car.y) < 22
         && Math.abs(-(other.x - car.x) * Math.sin(heading) + (other.y - car.y) * Math.cos(heading)) < 13
         && (other.x - car.x) * Math.cos(heading) + (other.y - car.y) * Math.sin(heading) > 4);
-      if (blocked) { car.speed = 0; car.rpm = 900; return; }
+      if (blocked || mergeBusy(car, next.s ?? 0)) { car.speed = 0; car.rpm = 900; return; }
       car.speed = Math.min(track.pit.limit, car.speed + 0.018);
       car.throttle = 0.35; car.gear = 2; car.rpm = 1500 + car.speed * 2200;
       let remaining = car.speed;
@@ -922,12 +963,24 @@
       const lane = (car.x - nearest.x) * -nearest.ty + (car.y - nearest.y) * nearest.tx;
       const garage = track.pit.garage(car.id - 1);
       const points = [{ x: car.x, y: car.y, s: nearest.progress }];
+      // Let a car alongside on the pit side clear before turning across it.
+      const occupied=cars.some(other=>{
+        if(other===car || !inTraffic(other))return false;
+        const dx=other.x-car.x,dy=other.y-car.y;
+        const side=dy*nearest.tx-dx*nearest.ty;
+        const ahead=dx*nearest.tx+dy*nearest.ty;
+        return side>0 && side<track.halfWidth-lane+8 && ahead>-45 && ahead<18;
+      });
+      const turnStart=nearest.progress+(occupied?50:0);
       const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
       for (let s = nearest.progress + 2; s < garage.distance; s += 2) {
-        const entry = smooth((s - nearest.progress) / (track.pit.entryEnd - nearest.progress));
+        const entry = smooth((s - turnStart) / (track.pit.entryEnd - turnStart));
         // Stay in the through lane until past the previous team's service bay.
         const parking = smooth((s - (garage.distance - 18)) / 18);
-        const offset = lane + (track.pit.lane(s) - lane) * entry + 20 * parking;
+        // Clear the racing line early, then follow the painted entry into the lane.
+        const edge = Math.max(lane,track.pit.exitLane);
+        const approach = lane + (edge-lane)*smooth((s-turnStart)/120);
+        const offset = Math.max(approach, lane + (track.pit.lane(s)-lane)*entry) + 20*parking;
         points.push({ ...pointAt(s, offset), s });
       }
       points.push({ ...pointAt(garage.distance, garage.lane), s: garage.distance });
@@ -935,7 +988,7 @@
       for (let s = garage.distance + 2; s < track.pit.exit; s += 2) {
         points.push({ ...pointAt(s, track.pit.lane(s) + 20 * (1 - smooth((s - garage.distance) / 32))), s });
       }
-      points.push({ ...pointAt(track.pit.exit), s: track.pit.exit });
+      points.push({ ...pointAt(track.pit.exit, track.pit.exitLane), s: track.pit.exit });
       pitJourneys.set(car.id, { points, node: 1, stop });
       car.pitState = 'entry'; car.pitRequested = false; car.pitTrackProgress = nearest.progress;
       car.steering = 0; car.steeringStep = 0; car.bodyRoll = 0; car.sliding = false; car.offRoad = false; car.impact = 0;
@@ -970,13 +1023,13 @@
       const target = car.pitState === 'entry' ? Math.min(track.pit.limit, Math.sqrt(distanceToStop * 0.08)) : track.pit.limit;
       car.speed = clamp(car.speed + clamp(target - car.speed, -0.08, 0.018), 0, track.pit.limit);
       const heading = Math.atan2(next.y - car.y, next.x - car.x);
-      const blocked = cars.some((other) => other !== car && !other.done && other.pitState !== 'service'
+      const blocked = cars.some((other) => other !== car && !other.done && !other.disconnected && !other.cooldown && other.pitState !== 'service'
         // Ordem ao longo dos boxes evita espera circular entre quem entra e quem sai.
         && (!other.pitState || other.pitTrackProgress > car.pitTrackProgress + 0.5)
         && Math.hypot(other.x - car.x, other.y - car.y) < 22
         && (other.x - car.x) * Math.cos(heading) + (other.y - car.y) * Math.sin(heading) > 3
         && Math.abs(-(other.x - car.x) * Math.sin(heading) + (other.y - car.y) * Math.cos(heading)) < 12);
-      if (blocked) { car.speed = 0; return; }
+      if (blocked || (car.pitState === 'exit' && mergeBusy(car,car.pitTrackProgress))) { car.speed = 0; return; }
       car.gear = 2; car.rpm += car.speed * 2200;
       let remaining = car.speed;
       while (remaining > 0 && journey.node < journey.points.length) {

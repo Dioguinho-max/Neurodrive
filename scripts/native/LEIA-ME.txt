@@ -1,0 +1,15 @@
+﻿NEURODRIVE   /   Edição nativa experimental 2.0
+Windows 10/11 x64 com OpenGL 3.3 e .NET Framework 4.8
+
+Execute Instalar-NeuroDrive-Nativo-2.0-x64.exe. O instalador não tem assinatura digital.
+O aplicativo usa raylib e o motor de simulação original em Node.js incluído. Não requer navegador, WebView2, servidor ou internet.
+
+Setas ou mouse para configurar, Enter para largar.
+WASD ou setas para pilotar, Espaço para freio de mão, R para reposicionar.
+B solicita os boxes nas provas compatíveis. C olha para trás.
+F11 alterna tela cheia, M som, F contador de FPS.
+Esc pausa a partida. Na pausa, Tab volta ao menu e Enter reinicia.
+
+Versão solo com gráficos simplificados e controles por teclado. Não inclui multiplayer, sincronização com a conta, carreira, oficina, campeonatos ou todas as animações da versão web.
+Os recordes locais ficam em %LOCALAPPDATA%\NeuroDriveNative.
+A versão anterior permanece independente. Desinstale em Aplicativos instalados do Windows.

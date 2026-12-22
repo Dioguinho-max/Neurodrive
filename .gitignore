@@ -10,3 +10,6 @@ NeuroDrive-Pendrive/
 .vercel/
 .env.*
 *.pem
+
+NeuroDrive-Windows/
+NeuroDrive-Nativo/

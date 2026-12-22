@@ -154,9 +154,10 @@
   const pit = {
     limit: 60 / 54, entry: 20, entryEnd: 360, mergeStart: 640, exit: 810,
     garage: (index) => ({ distance: 400 + index * 26, lane: halfWidth + 72 }),
-    lane(distance) {
+    exitLane: halfWidth - 12,
+    lane(distance, endLane = this.exitLane) {
       const t = Math.max(0, Math.min(1, (distance - this.mergeStart) / (this.exit - this.mergeStart)));
-      return (halfWidth + 52) * (1 - t * t * (3 - 2 * t));
+      return halfWidth + 52 - (halfWidth + 52 - endLane) * t * t * (3 - 2 * t);
     },
     route(index) {
       const garage = this.garage(index), route = [];
@@ -165,8 +166,8 @@
         route.push(pointAt(garage.distance + 18 * t ** 3,
           garage.lane - 20 * (1 - (1 - t) ** 3)));
       }
-      for (let distance = garage.distance + 18; distance < this.exit; distance += 3) route.push(pointAt(distance, this.lane(distance)));
-      route.push(pointAt(this.exit, 0));
+      for (let distance = garage.distance + 18; distance < this.exit; distance += 3) route.push({ ...pointAt(distance, this.lane(distance)), s:distance });
+      route.push(pointAt(this.exit, this.exitLane));
       return route;
     },
   };

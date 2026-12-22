@@ -1,0 +1,13 @@
+﻿NeuroDrive 2.0 | Windows x64
+
+Execute Instalar-NeuroDrive-2.0-x64.exe e siga as instruções.
+Abra NeuroDrive na área de trabalho ou no menu Iniciar.
+
+Jogar neste PC usa os arquivos instalados e uma conta local. Não exige internet após a instalação dos requisitos. A porta 47962 atende apenas este PC.
+Jogar conectado usa a versão oficial do site dentro do aplicativo. Requer internet. As contas locais e do site são separadas. Feche e reabra para trocar de modo.
+
+F11 alterna a tela cheia. Alt + F4 fecha o jogo.
+Requer Windows 10/11 x64 com .NET Framework 4.8 e Microsoft Edge WebView2 Runtime. Se faltar o WebView2, instale pelo site da Microsoft https://developer.microsoft.com/microsoft-edge/webview2/
+
+O instalador não possui assinatura digital. O Windows pode exibir um aviso de editor desconhecido.
+Desinstale em Aplicativos instalados. Dados e sessões permanecem em %LOCALAPPDATA%\NeuroDrive. Encerre a sessão em computadores compartilhados.

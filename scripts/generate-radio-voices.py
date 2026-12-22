@@ -2,6 +2,7 @@
 Download pt_BR-cadu-medium, pt_BR-faber-medium and en_US-libritts_r-medium into .portable-cache/voice-models.
 Only generated WAV files and the JS manifest belong in the game build.
 """
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -26,8 +27,9 @@ for lang, model, variant in VOICES:
     provenance[folder_name] = {'model': model, 'sha256': hashlib.sha256(model_path.read_bytes()).hexdigest(), 'speaker_id': 0, 'length_scale': config.length_scale}
     for line in LINES:
         destination = folder / (line['id'] + '.wav')
-        with wave.open(str(destination), 'wb') as audio:
-            voice.synthesize_wav(line.get('spoken-' + lang, line[lang]), audio, syn_config=config)
+        if '--missing' not in sys.argv or not destination.exists():
+            with wave.open(str(destination), 'wb') as audio:
+                voice.synthesize_wav(line.get('spoken-' + lang, line[lang]), audio, syn_config=config)
         with wave.open(str(destination), 'rb') as audio:
             duration = audio.getnframes() / audio.getframerate()
         if not .3 < duration < 5.4:
