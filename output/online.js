@@ -324,7 +324,7 @@
           if (message.recordSummary) recordSummaries[message.stage === 'waiting' ? 'qualifying' : message.stage || 'race'] = message.recordSummary;
           if (message.recordNotice) receiveRecord(message.recordNotice);
           renderImprovement();
-          motion.push(message, performance.now());
+          const frameAt = motion.push(message, lastSnapshot);
           if (!renderer || trackId !== message.track) {
             try { prepareRenderer(message.track); }
             catch { renderer = null; say('Não foi possível iniciar WebGL.'); menu(); send({ type: 'leave' }); }
@@ -354,7 +354,7 @@
           get('online-recover').disabled = latest.mode==='drag' || latest.phase !== 'racing' || player.done || Boolean(player.cooldown || player.pitState);
           get('online-leave').textContent = latest.phase === 'finished' || player.done ? 'Voltar às salas' : 'Abandonar corrida';
           prediction ||= window.createOnlinePrediction(window.createNeuroTrack(trackId));
-          prediction.receive(player, latest.phase, performance.now(), rtt);
+          prediction.receive(player, latest.phase, lastSnapshot, rtt, frameAt);
           const qualifying = latest.stage === 'qualifying' || latest.stage === 'waiting';
           const ranking = window.NeuroChallenges?.names[latest.mode] ? window.NeuroChallenges.rank(latest.cars,latest.mode) : [...latest.cars].sort((a, b) => Number(Boolean(a.disconnected||a.engineFailure)) - Number(Boolean(b.disconnected||b.engineFailure)) || (qualifying
             ? (a.bestLap ?? Infinity) - (b.bestLap ?? Infinity) || a.id - b.id
@@ -568,9 +568,13 @@
         get('race-banner').textContent = ceremonyElapsed < 5000 ? 'Chegada ao pódio' : finalRanking.filter(car => !car.disconnected).slice(0, 3).map((car, i) => `${i + 1}º ${car.name}`).join(' · ');
         if (ceremonyElapsed >= 12000) { ceremonyElapsed = null; renderer.setCeremony?.(null); get('neuro-race').setAttribute('data-ceremony', 'false'); menu(); }
       }
-      const cars = motion.sample(performance.now());
+      const renderAt = performance.now();
+      const cars = motion.sample(renderAt);
       const index = cars.findIndex((car) => car.id === latest.self);
-      const player = latest.cars[index]?.flag==='red'||latest.mode==='drag'||latest.cars.find(c=>c.id===latest.self)?.safetyControlled ? cars[index] : prediction?.sample(performance.now()) || cars[index];
+      const self = latest.cars.find(c => c.id === latest.self);
+      const serverDriving = latest.mode === 'drag' || latest.phase !== 'racing' || self.flag === 'red'
+        || self.flag === 'penalty' || self.safetyControlled || self.pitState || self.pitExit || self.cooldown || self.done;
+      const player = serverDriving ? cars[index] : prediction?.sample(renderAt) || cars[index];
       cars[index] = player;
       window.updateNeuroSurvival?.(get,latest,latest.self,!get('online-lobby').open&&!intro?.active&&ceremonyElapsed===null);
       const targets=spectatorTargets;

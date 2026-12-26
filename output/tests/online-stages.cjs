@@ -57,6 +57,7 @@ function inbox(ws) {
     assert.equal(first.cars.filter(c=>c.player&&c.tuning.sportSuspension==='coilover').length,1);
     assert.deepEqual(first.cars[0].fluidLevels, {oil:81,coolant:100});
     assert.equal(first.cars[0].condition, undefined);
+    assert.equal(first.simTick, 0);
     assert.equal(first.stage, 'qualifying'); assert(first.cars.every(car => car.pitExit));
     assert(first.cars.every(car => car.weatherMode === room.weather && car.wetness === (rally?1:0)));
     if(rally){
@@ -85,6 +86,7 @@ function inbox(ws) {
     races[0].cars[0].recordLap = {lap:2,milliseconds:45000};
     races[0].endQualifying(); for (let i = 0; i < 3; i++) tick();
     const waiting = await a.next(m => m.stage === 'waiting');
+    assert.equal(waiting.simTick, 3);
     assert.equal(waiting.phase, 'waiting'); assert.equal(waiting.waiting, 10);
     assert.deepEqual(waiting.grid.map(car => car.id), [6, 5, 4, 3, 2, 1]);
     assert.equal(awards.length, 0, 'ClassificaÃ§Ã£o nunca concede moedas');

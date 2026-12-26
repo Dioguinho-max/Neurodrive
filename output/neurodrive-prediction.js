@@ -10,6 +10,7 @@
       for (let i = history.length - 1; i >= 0; i--) if (history[i].time <= time) return history[i].input;
       return history[0]?.input || {};
     };
+    let smooth = false;
     function simulate(now) {
       if (!state) return null;
       const car = simulated;
@@ -19,17 +20,26 @@
         simulatedTime += 1000 / 60;
         window.predictNeuroCar(track, car, commandAt(simulatedTime));
       }
-      return { ...car };
+      if (!smooth || car.wallContact) return { ...car };
+      // Fill the fraction of a 60 Hz step visually without advancing physics.
+      const fraction = Math.max(0, Math.min(1, (end - simulatedTime) * .06));
+      const heading = car.driftMode ? car.driftHeading ?? car.angle : car.angle - (car.rally?.slip || 0);
+      const distance = fraction * car.speed;
+      return { ...car, x: car.x + Math.cos(heading)*distance, y: car.y + Math.sin(heading)*distance };
     }
     return {
       input(input, now) {
         history.push({ input: { ...input }, time: now });
         while (history.length > 2 && history[1].time < now - 1000) history.shift();
       },
-      receive(car, nextPhase, now, rtt = 0) {
+      receive(car, nextPhase, now, rtt = 0, frameAt) {
         const reset = !state || car.safetyControlled !== state.safetyControlled || nextPhase !== phase || car.done || car.cooldown || car.pitState !== state.pitState || Math.hypot(car.x - state.x, car.y - state.y) > 40;
+        smooth = Number.isFinite(frameAt);
+        // Compare at the same instant instead of pinning the car to the last
+        // drawn frame each time a server update arrives.
+        if (smooth && !reset && visual) this.sample(now);
         state = { ...car }; phase = nextPhase; received = now;
-        baseTime = now - Math.min(120, Math.max(0, rtt / 2));
+        baseTime = (smooth ? Math.max(now - 120, Math.min(now, frameAt)) : now) - Math.min(120, Math.max(0, rtt / 2));
         simulated = { ...state, rally:state.rally ? {...state.rally} : undefined }; simulatedTime = baseTime;
         const corrected = simulate(now);
         if (!reset && visual && Math.hypot(visual.x - corrected.x, visual.y - corrected.y) < 20) {

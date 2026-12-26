@@ -154,7 +154,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     const cars = race.cars.map((car) => ({ ...car, checkpointTimes: undefined, accountId: undefined, recordLap: undefined,
       reward: room.rewards.get(car.id)?.amount, rewardPending: eligibleReward(room,car) && !room.rewards.get(car.id)?.saved }));
     // Serialize the common state once per room, not once per connected player.
-    const common = JSON.stringify({ type: 'state', cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
+    const common = JSON.stringify({ type: 'state', simTick: room.simTick, cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
       waiting: room.stage === 'waiting' ? Math.ceil(room.waitTicks / 60) : 0,
       survival:race.survival, phase: room.stage === 'waiting' ? 'waiting' : race.phase, countdown: race.countdown,
       startLights: race.startLights, mode: room.mode, elapsed: race.elapsed, laps: race.laps, track: room.track,
@@ -197,7 +197,8 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       if(car.rally) Object.assign(car.rally,engine.NeuroRally.installed(car.tuning));
     });
     persist(room);
-    let ticks = 0, snapshotDue = false;
+    room.simTick = 0;
+    let snapshotDue = false;
     const advance = createOnlineClock(() => {
       const inputs = {};
       for (const peer of room.peers) inputs[peer.carId] = Date.now() - peer.lastInput < 500 ? peer.input : { brake: true, noReverse: true };
@@ -247,7 +248,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           Object.assign(status, { amount, saved: true });
         }).catch(() => { status.retry = Date.now() + 5000; }).finally(() => { status.pending = false; });
       }
-      if (++ticks % 3 === 0) snapshotDue = true;
+      if (++room.simTick % 3 === 0) snapshotDue = true;
       if (room.stage === 'race' && room.race.phase === 'finished') {
         scoreRound(room); scoreSession(room);
         room.finishedAt ||= Date.now();
