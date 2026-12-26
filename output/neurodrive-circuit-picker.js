@@ -23,7 +23,7 @@
   const dialog=get(solo?'race-menu':'online-lobby');
   function clearTransition(){transitions.forEach(a=>a.cancel());transitions=[];outgoing?.remove();outgoing=null;}
   function capturePrevious(){
-    clearTransition();if(reduced.matches||!visible||!last)return null;
+    clearTransition();if(reduced.matches||dialog.dataset.lite==='true'||!visible||!last)return null;
     const copy=document.createElement('canvas');copy.width=canvas.width||960;copy.height=canvas.height||540;copy.className='circuit-outgoing';
     try{if(view)view.update([previewCar],previewCar,false);copy.getContext('2d').drawImage(view?canvas:photo,0,0,copy.width,copy.height);return copy;}catch{return null;}
   }
@@ -42,7 +42,9 @@
     if(now-previousFrame>=50){view.setIntro(.15);view.update([previewCar],previewCar,false);previousFrame=now;}
     if(!reduced.matches)frame=requestAnimationFrame(animate);
   }
+  if(solo)window.addEventListener('dashboard-preview',startPreview);
   function startPreview(){
+    if(solo && dialog.dataset.lite==='true'){release();return;}
     if(!visible||document.hidden||!dialog.open||!last||!window.createNeuroTrack3D)return;
     if(viewId===last&&view)return;
     release();

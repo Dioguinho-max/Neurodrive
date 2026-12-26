@@ -36,5 +36,21 @@ button(1,0); frame(176); pads=[]; frame(192); assert.equal(disconnects,1); asser
 pads=[pad]; button(7,1); frame(208); assert.deepEqual(controller.input(),{},'Reconnect requires neutral');
 button(7,0); frame(224); button(7,1); frame(240); assert.equal(controller.input().throttle,1);
 listeners.blur(); assert.deepEqual(controller.input(),{});
-hasFocus=false; frame(256); assert.deepEqual(controller.input(),{});
+hasFocus=false; frame(256);
+hasFocus=true; button(7,0);
+const tile = (x,y) => Object.assign(element(), {
+  getBoundingClientRect:()=>({x,y,width:90,height:40}),
+  getAttribute:()=>x===0?'true':'false'
+});
+const play=tile(0,0), garage=tile(110,0), mode=tile(0,80), back=element();
+scope={id:'race-menu', dataset:{page:'race',step:'0'}, append:doc.body.append,
+  querySelectorAll:s=>s==='.menu-pages button'?[play,garage]:[play,garage,mode],
+  querySelector:s=>s==='.setup-back'?back:null, contains:e=>[play,garage,mode].includes(e)};
+play.focus(); frame(272);
+button(13,1); frame(288); assert.equal(doc.activeElement,mode,'Down follows the grid, not DOM order');
+button(13,0); frame(304); button(5,1); frame(320); frame(336);
+assert.equal(garage.clicks,1,'RB moves to the next tab once');
+assert.equal(doc.activeElement,garage);
+scope.dataset.step='1'; button(5,0); button(1,1); frame(352);
+assert.equal(back.clicks,1,'B returns to mode selection'); assert.deepEqual(controller.input(),{});
 console.log('OK: gamepad analog input, dead zone, menu navigation, repeat protection, disconnect and blur.');

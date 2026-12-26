@@ -86,6 +86,7 @@
 
   function show(index, focus = false) {
     step = index;
+    menu.dataset.step = String(index);
     choose.hidden = step !== 0;
     configure.hidden = step !== 1;
     tabs.forEach((tab, i) => tab.setAttribute('aria-pressed', String(step === i)));

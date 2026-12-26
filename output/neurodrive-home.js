@@ -4,7 +4,7 @@
   const menu = get('race-menu'), canvas = get('home-car-canvas');
   if (!menu || !canvas) return;
   let factory, preview, skin, page = 'race', frame = 0, last = 0, identityName = null;
-  let travelling=false;
+  let travelling=false, panOffset=0;
   function showIdentity() {
     get('home-pilot-name').textContent = identityName || (window.NeuroI18n?.t('Piloto visitante') || 'Piloto visitante');
   }
@@ -14,6 +14,7 @@
   function stop() {
     cancelAnimationFrame(frame); frame = 0; last = 0;
     travelling=false;
+    panOffset = 0;
     preview?.dispose(); preview = null;
     canvas.hidden = true;
     get('home-car-fallback').hidden = false;
@@ -27,18 +28,35 @@
     frame = requestAnimationFrame(animate);
   }
   function sync() {
-    if (!factory || !menu.open || document.hidden || page !== 'race') { stop(); return; }
+    if (!factory || !menu.open || document.hidden || page !== 'race' || menu.dataset?.step === '1') { stop(); return; }
     if(travelling)return;
     try {
       canvas.hidden = false;
       preview ||= factory(canvas);
+      if (panOffset) { preview.rotate(-panOffset); panOffset = 0; }
       preview.setSkin(skin || { color: '#51bd91', accent: '#e1f9ee', finish: 'metallic' });
       get('home-car-fallback').hidden = true;
       cancelAnimationFrame(frame); frame = 0; last = 0;
-      if (!reduced.matches && !compact.matches) frame = requestAnimationFrame(animate);
+      if (!reduced.matches && !compact.matches && menu.dataset?.lite !== 'true') frame = requestAnimationFrame(animate);
     } catch { stop(); }
   }
   window.NeuroHome = {
+    refresh(rebuild = false) { if (rebuild && preview) stop(); sync(); },
+    pan(index) {
+      if (!preview || travelling || reduced.matches || menu.dataset?.lite === 'true') return;
+      cancelAnimationFrame(frame);
+      const initial = panOffset;
+      const start = performance.now();
+      function sweep(now) {
+        const t = Math.min(1, (now-start)/600);
+        const angle = initial*(1-t) + Math.sin(t*Math.PI)**2 * (index === 0 ? -.22 : .26);
+        preview.rotate(angle-panOffset);
+        panOffset = angle;
+        if (t < 1) frame = requestAnimationFrame(sweep);
+        else { last = 0; if (!compact.matches) frame = requestAnimationFrame(animate); }
+      }
+      frame = requestAnimationFrame(sweep);
+    },
     setFactory(value) { stop(); factory = value; sync(); },
     setPage(value) { page = value; sync(); },
     update(player, skins) {
@@ -89,7 +107,7 @@
   window.addEventListener('neurodrive:language',captions);
   for(const [key,,,open] of trips)get('tour-'+key).onclick=()=>{
     if(travelling)return;
-    if(!preview?.visit||reduced.matches){open();return;}
+    if(!preview?.visit||reduced.matches||menu.dataset?.lite==='true'){open();return;}
     cancelAnimationFrame(frame);
     travelling=true;
     const start=performance.now();

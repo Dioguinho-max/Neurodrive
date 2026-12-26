@@ -51,7 +51,26 @@
         current.dispatchEvent(new Event('change', { bubbles: true }));
         return;
       }
-      index = index < 0 ? 0 : (index + (direction === 'up' || direction === 'left' ? -1 : 1) + elements.length) % elements.length;
+      if (current && scope.id === 'race-menu' && scope.dataset.page !== 'pause' && !['next','previous'].includes(direction)) {
+        const vertical = direction === 'up' || direction === 'down';
+        const sign = direction === 'up' || direction === 'left' ? -1 : 1;
+        const origin = current.getBoundingClientRect();
+        let target, best = Infinity;
+        for (const item of elements) {
+          if (item === current) continue;
+          const rect = item.getBoundingClientRect();
+          const dx = rect.x - origin.x + (rect.width - origin.width)/2;
+          const dy = rect.y - origin.y + (rect.height - origin.height)/2;
+          const along = sign * (vertical ? dy : dx);
+          if (along < 4) continue;
+          const across = Math.abs(vertical ? dx : dy);
+          const overlap = vertical ? (origin.width+rect.width)/2 : (origin.height+rect.height)/2;
+          const score = along + across*.32 + Math.max(0, across-overlap)*3;
+          if (score < best) { best = score; target = item; }
+        }
+        if (target) { focus(target); return; }
+      }
+      index = index < 0 ? 0 : (index + (['up','left','previous'].includes(direction) ? -1 : 1) + elements.length) % elements.length;
       focus(elements[index]);
     }
     function tick(now) {
@@ -72,7 +91,12 @@
       if (hint.parentElement !== hintHost) hintHost.append(hint);
       const ps = /playstation|dualsense|dualshock|054c|sony/i.test(pad.id);
       hint.hidden = !scope;
-      hint.textContent = scope ? (ps ? 'Direcional: navegar · ✕ confirmar · ○ voltar · ← → ajustar · R2/L2: acelerar/frear · Options: menu' : 'Direcional: navegar · A confirmar · B voltar · ← → ajustar · RT/LT: acelerar/frear · Start: menu') : '';
+      const instructions = scope?.id === 'race-menu' && scope.dataset.page !== 'pause'
+        ? (window.NeuroI18n?.language === 'en-US'
+          ? (ps ? 'L1/R1 · Tabs    □/△ Focus    ✕ Select    ○ Back' : 'LB/RB · Tabs    X/Y Focus    A Select    B Back')
+          : (ps ? 'L1/R1 · Abas    □/△ Foco    ✕ Confirmar    ○ Voltar' : 'LB/RB · Abas    X/Y Foco    A Confirmar    B Voltar'))
+        : scope ? (ps ? 'Direcional: navegar · ✕ confirmar · ○ voltar · ← → ajustar · R2/L2: acelerar/frear · Options: menu' : 'Direcional: navegar · A confirmar · B voltar · ← → ajustar · RT/LT: acelerar/frear · Start: menu') : '';
+      if (hint.textContent !== instructions) hint.textContent = instructions;
       // Release controls after reconnecting or returning from another window.
       if (!armed) {
         armed = !Object.values(state).some(Boolean); previous = state; input = {}; return;
@@ -89,7 +113,20 @@
           const element = document.activeElement;
           if (element.tagName !== 'SELECT') element.click();
         }
-        if (edge('back') || edge('menu')) options.back?.(scope);
+        const dashboard = scope.id === 'race-menu' && scope.dataset.page !== 'pause';
+        if (dashboard && (edge('pit') || edge('recover'))) navigate(scope, edge('pit') ? 'previous' : 'next');
+        if (dashboard && (edge('shiftDown') || edge('shiftUp'))) {
+          const tabs = [...scope.querySelectorAll('.menu-pages button')].filter(visible);
+          const active = tabs.findIndex(tab => tab.getAttribute('aria-pressed') === 'true');
+          const tab = tabs[(active + (edge('shiftUp') ? 1 : -1) + tabs.length) % tabs.length];
+          if (tab) { tab.click(); focus(tab); }
+        }
+        if (edge('back') && dashboard && scope.dataset.page === 'race' && scope.dataset.step === '1') {
+          scope.querySelector('.setup-back').click();
+        } else if (edge('back') && dashboard && scope.dataset.page !== 'race' && scope.querySelector('#menu-back-pause').hidden) {
+          const play = scope.querySelector('#menu-page-race');
+          play.click(); focus(play);
+        } else if (edge('back') || edge('menu')) options.back?.(scope);
       } else {
         input = { steering: state.steering, throttle: state.throttle, braking: state.braking, shiftUp: state.shiftUp, shiftDown: state.shiftDown, handbrake: state.handbrake };
         if (edge('menu')) { input = {}; options.menu?.(); }

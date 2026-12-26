@@ -54,7 +54,9 @@
 <script src="neurodrive-survival.js" defer></script>
 <script src="neurodrive-solo-rewards.js" defer></script><script src="neurodrive-dyno.js" defer></script><script src="neurodrive-workshop.js" defer></script><link rel="stylesheet" href="neurodrive-workshop.css">
 <link rel="stylesheet" href="neurodrive-night.css"><link rel="stylesheet" href="neurodrive-pause.css">
-</head>
+    <link rel="stylesheet" href="neurodrive-dashboard.css">
+    <script src="neurodrive-dashboard.js" defer></script>
+  </head>
   <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">2.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><aside id="overtake-hud" hidden role="status"></aside><nav id="survival-watch" hidden aria-label="Modo espectador"><button id="survival-prev" class="btn" type="button" aria-label="Piloto anterior">←</button><span id="survival-pilot" translate="no"></span><button id="survival-next" class="btn" type="button" aria-label="Próximo piloto">→</button></nav><aside id="survival-hud" hidden><strong id="survival-title"></strong><span id="survival-clock"></span><small id="survival-notice" role="status"></small></aside><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
     <main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>

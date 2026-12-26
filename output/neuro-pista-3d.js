@@ -2266,7 +2266,7 @@
         previewScene.background = new THREE.Color('#09131d');
         previewScene.environment = getEnvironment();
         const previewRenderer = new THREE.WebGLRenderer({ canvas: previewCanvas, antialias: true });
-        previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, previewCanvas.closest?.('[data-lite=true]') ? 1 : 1.75));
         previewRenderer.outputColorSpace = THREE.SRGBColorSpace;
         previewRenderer.toneMapping = THREE.ACESFilmicToneMapping;
         const view = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
@@ -2329,6 +2329,7 @@
         const partImages=new Map();
         let enginePreview,bay,dynoView=false;
         const home=previewCanvas.id==='home-car-canvas';
+        if(home){azimuth=.94;elevation=.25;}
         let tour=null;
         const exitScenery=new THREE.Group();previewScene.add(exitScenery);
         if(home){
@@ -2494,7 +2495,7 @@
           const closeup=workshopView&&focusSlot;
           const service=workshopView&&serviceX!==undefined,z=service?5.4:0;
           const x=service?serviceX:closeup?(rear?-6:4.8):0,y=service?2.25:closeup?(rear?1.8:4.7):workshopView?4:3;
-          const radius=previewZoom*(service?Math.max(12,13/view.aspect):closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):view.aspect<1.4?44:35);
+          const radius=previewZoom*(service?Math.max(12,13/view.aspect):closeup?Math.max(15,15/view.aspect):dynoView||workshopView?Math.max(27,34/view.aspect):home?Math.max(26,32/view.aspect):view.aspect<1.4?44:35);
           view.position.set(x+Math.cos(azimuth)*radius*Math.cos(elevation),y+Math.sin(elevation)*radius,z+Math.sin(azimuth)*radius*Math.cos(elevation));
           if(tour){
             const {start,pose,t}=tour;
