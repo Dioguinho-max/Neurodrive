@@ -165,7 +165,7 @@
       ["S2    −0.325 s", t("Tempos por setor","Sector times"),
         t("O tempo negativo indica que você foi mais rápido que a referência naquele trecho.","A negative time means you were faster than the reference through that sector.")],
       ["Seco  32%   →   Chuva|Dry  32%   →   Wet", t("Pneus e boxes","Tires and pit stops"),
-        t("Escolha o próximo pneu e chame os boxes com B ou pelo painel. Entre pela faixa dos boxes.","Pick the next tire and request a stop with B or the pit panel. Take the pit lane entrance.")],
+        t("Em 3 voltas, o rádio sugere a parada. Aceite com B ou toque em Aceitar. Nas provas longas, use também o painel.","In 3-lap races, press B or tap Accept when the team suggests a stop. Longer races also have a pit panel.")],
       ["PIT    •    60 km/h", t("Parada estratégica","Pit strategy"),
         t("A equipe troca pneus e cuida de reparos e abastecimento quando disponíveis. Quebras graves podem encerrar a corrida.","The crew changes tires and handles repairs and fuel where available. Serious failures can end your race.")],
       ["🟡    SAFETY CAR    🟢", t("Bandeira amarela","Yellow flag"),

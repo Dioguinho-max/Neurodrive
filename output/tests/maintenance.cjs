@@ -49,6 +49,12 @@ const hud = host.createRaceHUD(id => gauges[id] ||= {
 const driver = car({oil:25,coolant:35});
 const draw = () => hud(driver,1,6,3,10);
 draw();
+assert.equal(gauges['race-pit-panel'].hidden,true,'Maintenance alone must not open the old three-lap card');
+hud(driver,1,6,5,10);
+assert.equal(gauges['race-pit-panel'].hidden,false,'Keep manual strategy for long races');
+hud(driver,1,6,3,10,'racing',true);
+assert.equal(gauges['race-pit-panel'].hidden,false,'Qualifying has its own pit controls');
+draw();
 assert.equal(gauges['race-fluids'].hidden,false);
 assert.equal(gauges['race-oil']['data-level'],'normal');
 assert.equal(gauges['race-coolant']['data-level'],'normal');

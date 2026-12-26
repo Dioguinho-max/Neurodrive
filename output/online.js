@@ -371,7 +371,7 @@
           spectatorTargets=social?.candidates(latest)||[];
           if(!spectatorTargets.some(car=>car.id===spectatorId))spectatorId=spectatorTargets[0]?.id??null;
           const watched=latest.cars.find(car=>car.id===spectatorId)||player;
-          updateHUD(watched, positions.get(watched.id)||playerPosition, ranking.length, latest.laps, latest.elapsed, latest.phase);
+          updateHUD(watched, positions.get(watched.id)||playerPosition, ranking.length, latest.laps, latest.elapsed, latest.phase, latest.stage === 'qualifying');
           get('race-banner').textContent = latest.stage === 'waiting' ? `Largada em ${latest.waiting} s`
             : qualifying && player.done ? 'Aguardando os tempos dos adversários…'
             : player.pitExit ? 'Saída automática dos boxes · classificação'
@@ -580,10 +580,10 @@
       const targets=spectatorTargets;
       const spectator = cars.find(c=>c.id===spectatorId) || player;
       if (now - lastHudUpdate >= 50) {
-        updateHUD(spectator, positions.get(spectator.id)||playerPosition, cars.length, latest.laps, latest.elapsed, latest.phase);
+        updateHUD(spectator, positions.get(spectator.id)||playerPosition, cars.length, latest.laps, latest.elapsed, latest.phase, latest.stage === 'qualifying');
         lastHudUpdate = now;
       }
-      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, track:radioTrack, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='survival'||latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
+      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, track:radioTrack, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='drag'||latest.mode==='survival'||latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
       get('online-spectator').hidden=!targets.length||get('online-lobby').open||Boolean(intro?.active)||ceremonyElapsed!==null;
       get('online-spectator-name').textContent=`${translated('Acompanhando')}: ${spectator.name}`;
       get('online-spectator-prev').disabled=get('online-spectator-next').disabled=targets.length<2;

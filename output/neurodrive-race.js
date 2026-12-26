@@ -682,7 +682,7 @@
     renderer?.update(race.cars, player, false, spectator, race.phase === 'finished', race.safetyCar);
     window.updateNeuroSafetyHUD?.(get('neuro-race'),race.safetyCar,started&&!paused&&!intro?.active&&!finale&&!get('race-menu').open&&race.phase==='racing',player);
     drivingReviewUI?.update(race.drift || race.survival ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
-    updateHUD(watching?spectator:player, ranking.indexOf(watching?spectator:player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
+    updateHUD(watching?spectator:player, ranking.indexOf(watching?spectator:player) + 1, ranking.length, race.laps, race.elapsed, race.phase, race.qualifying);
     minimap?.update(track, race.cars.filter(c=>!c.eliminated), watching?spectator.id:player.id, started && !paused && !intro?.active && !finale && !get('race-menu').open && !get('race-results').open && race.phase !== 'finished');
     teamRadio?.update(player, { key:race, track, phase:race.phase, laps:race.laps, qualifying:race.qualifying, drift:race.drag||race.drift||!!race.survival, elapsed:race.elapsed }, started && !paused && !intro?.active && !document.hidden);
     get('race-laps').disabled = started && !race.qualifying && race.phase !== 'finished';

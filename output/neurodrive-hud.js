@@ -152,7 +152,7 @@
       if (!choice || choice.disabled) return;
       choice.value = value; syncTyres();
     };
-    return (car, position, total, laps, elapsed, phase = 'racing') => {
+    return (car, position, total, laps, elapsed, phase = 'racing', qualifying = false) => {
     updateFluids(car.condition ?? car.fluidLevels ?? fullLevels);
     if(fuelNode){
       const active=Number.isFinite(car.fuelLevel);
@@ -161,7 +161,7 @@
     }
     const panel = get('race-pit-panel');
     if (panel) {
-      const hidden = Boolean((!car.tyreWearEnabled && !car.condition && !(car.fuelLevel<.28)) || car.done || phase === 'finished');
+      const hidden = Boolean((laps === 3 && !qualifying) || (!car.tyreWearEnabled && !car.condition && !(car.fuelLevel<.28)) || car.done || phase === 'finished');
       if (panel.hidden !== hidden) panel.hidden = hidden;
       attr(panel, 'data-pit-active', String(Boolean(car.pitState || car.pitRequested)));
       const life = Math.ceil((car.tyreLife ?? 1) * 100);

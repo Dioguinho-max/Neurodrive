@@ -1,5 +1,22 @@
 /* Team messages: one at a time, based on actual session/player state. */
 (() => {
+  const openings = {
+    "boreal": "Pico Boreal. Cuidado nas descidas.",
+    "canion": "Cânion Rubro. Freie antes de entrar na curva.",
+    "costa": "Costa Aurora. Boa corrida, estamos com você!",
+    "urbano": "Distrito Neon. Atenção na saída do túnel.",
+    "serra": "Serra Verde. Cuidado com as mudanças de relevo.",
+    "veloz": "Autódromo Veloz. Aproveite o vácuo na reta.",
+    "tecnico": "Vale Técnico. Capriche na saída das curvas.",
+    "rally": "Mata Alta. Solte o acelerador antes dos saltos."
+  };
+  const calls = {
+    "fuel": "Pouco combustível. Vamos parar nesta volta?",
+    "service": "Precisamos de reparos. Vamos parar nesta volta?",
+    "tyres": "Vamos trocar os pneus nesta volta?",
+    "wet": "Vamos colocar pneus de chuva nesta volta?",
+    "dry": "Vamos colocar pneus de pista seca nesta volta?"
+  };
   // Distance is in simulation units. Use the maximum approach speed so a
   // driver accelerating out of a bend still has time to make the decision.
   window.neuroPitCall=(car,state)=>{
@@ -23,12 +40,13 @@
     const wet=car.wetness||0;
     const compound=wet>.35 || (wet>.2 && car.rainIntensity>.5)?'wet':
       wet<.12 && !(car.rainIntensity>.1)?'dry':car.tyreCompound;
-    const critical=window.NeuroMaintenance?.criticalLevel??20;
-    const service=car.engineFault || car.temperature>=110 || car.condition &&
-      (car.condition.oil<critical || car.condition.coolant<critical);
+    const critical=window.NeuroMaintenance?.criticalLevel??15;
+    const fluids=car.condition || car.fluidLevels;
+    const service=car.engineFault || car.temperature>=110 || fluids &&
+      (fluids.oil<critical || fluids.coolant<critical);
     const reason=service?'service':car.tyreBurst?'tyres':fuelRisk?'fuel':tyreRisk?'tyres':
       car.tyreWearEnabled && compound!==car.tyreCompound?'weather':null;
-    if(!reason || !(car.tyreWearEnabled || car.condition || car.fuelLevel<.28))return null;
+    if(!reason || !(car.tyreWearEnabled || fluids || car.fuelLevel<.28))return null;
     return {reason,compound,key:'call:'+lap+':'+(car.pitStops||0),seconds};
   };
   window.createNeuroRadio = (host) => {
@@ -41,7 +59,17 @@
     const label = document.createElement('strong'), text = document.createElement('span');
     label.textContent = 'RÁDIO DA EQUIPE'; panel.append(label, text); host.append(panel);
     let session, seen = new Set(), until = 0, next = 0, active = null;
-    let offer=null;
+    let offer=null, confirmed=false;
+    function hideConfirmation(){
+      if(!confirmed)return;
+      confirmed=false;
+      skip.hidden=panel.hidden=true;
+    }
+    function decline(){
+      if(!confirmed)return closeOffer();
+      hideConfirmation();
+      document.getElementById('race-pit-request').click();
+    }
     const accept=document.createElement('button'),skip=document.createElement('button');
     accept.type=skip.type='button';
     accept.hidden=skip.hidden=true;
@@ -60,9 +88,11 @@
       request.click();
       return true;
     }
-    for(const [button,fn] of [[accept,confirm],[skip,closeOffer]]){
+    for(const [button,fn] of [[accept,confirm],[skip,decline]]){
       button.onpointerdown=e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){e.preventDefault();fn();}};
-      button.onclick=fn;
+      button.onclick=e=>{
+        if(e?.pointerType!=='touch' && e?.pointerType!=='pen')fn();
+      };
     }
     function suggest(car,state,now){
       const call=window.neuroPitCall(car,state);
@@ -70,7 +100,7 @@
       if(!call || (!offer && (seen.has(call.key) || call.seconds<5)))return false;
       if(!offer){
         seen.add(call.key);active=null;next=now+12000;
-        audio?.play('Entre nos boxes nesta volta. Confirme a parada.');
+        audio?.play(calls[call.reason==='weather'?call.compound:call.reason]);
       }
       const en=window.NeuroI18n?.language==='en-US';
       if(!offer || offer.reason!==call.reason || offer.compound!==call.compound || offer.en!==en){
@@ -88,32 +118,51 @@
     return {
       accept:confirm,
       update(car, state, visible = true, now = performance.now()) {
-        if (session !== state.key) { closeOffer(); audio?.stop(); session = state.key; seen = new Set(); until = 0; next = 0; active = null; }
-        if (!car || state.phase !== 'racing' || car.done || state.drift || !visible) { closeOffer();if(active)audio?.stop(); panel.hidden = true; active = null; return; }
+        if (session !== state.key) { hideConfirmation();closeOffer(); audio?.stop(); session = state.key; seen = new Set(); until = 0; next = 0; active = null; }
+        if (!car || state.phase !== 'racing' || car.done || state.drift || !visible) { if(offer && !visible)seen.delete(offer.key); hideConfirmation();closeOffer();if(active)audio?.stop(); panel.hidden = true; active = null; return; }
+        if (state.laps===3 && !state.qualifying && car.pitRequested && !car.pitState) {
+          if(!confirmed){
+            closeOffer();active=null;audio?.stop();
+            const en=window.NeuroI18n?.language==='en-US';
+            text.textContent=en?'Pit stop confirmed':'Parada confirmada';
+            skip.textContent=en?'Cancel (B)':'Cancelar (B)';
+            confirmed=true;skip.hidden=panel.hidden=false;
+          }
+          return;
+        }
+        hideConfirmation();
         if(suggest(car,state,now))return;
         const tyres = `:${car.pitStops || 0}`;
-        const critical = window.NeuroMaintenance?.criticalLevel;
-        const canWarn = car.condition && !car.pitState && !car.engineFailure;
+        const critical = window.NeuroMaintenance?.criticalLevel ?? 15;
+        const fluids = car.condition || car.fluidLevels;
+        const canWarn = fluids && !car.pitState && !car.pitRequested && !car.engineFailure;
+        const opening = openings[state.track?.id];
+        const onTrack = !car.pitState && !car.pitExit && !car.pitRequested && !car.cooldown;
         const candidates = [
-          ['puncture' + tyres, car.tyreBurst, 'Pneu furado. Reduza e entre nos boxes.', 3],
-          ['oil' + tyres, canWarn && car.condition.oil < critical, 'Óleo em nível crítico. Entre nos boxes.', 3],
-          ['coolant' + tyres, canWarn && car.condition.coolant < critical, 'Líquido de arrefecimento em nível crítico. Entre nos boxes.', 3],
+          ['puncture' + tyres, onTrack && car.tyreBurst, 'Pneu furado. Reduza e entre nos boxes.', 3],
+          ['oil' + tyres, canWarn && fluids.oil < critical, 'Óleo em nível crítico. Entre nos boxes.', 3],
+          ['coolant' + tyres, canWarn && fluids.coolant < critical, 'Líquido de arrefecimento em nível crítico. Entre nos boxes.', 3],
           ['worn' + tyres, car.tyreWearEnabled && car.tyreLife <= .25 && !car.pitState && !car.pitRequested, 'Pneus no limite. Planeje uma parada.', 2],
           ['wet', car.tyreCompound === 'dry' && car.wetness > .35 && !car.pitState && !car.pitRequested, 'Pista molhada. Considere pneus de chuva.', 2],
+          ['opening', opening && onTrack && !car.completedLaps && state.elapsed>=2 && state.elapsed<15, opening, 1],
           ['last-lap', !state.qualifying && state.laps > 1 && car.completedLaps === state.laps - 1, 'Última volta. Mantenha o ritmo!', 1],
           ['forecast', car.weatherMode === 'changing' && state.elapsed >= 20 && state.elapsed < 35 && car.rainIntensity < .01, 'Chuva prevista em breve. Prepare sua estratégia.', 1],
           ['rain', car.rainIntensity > .15 && car.rainIntensity < .65 && car.weatherMode === 'changing' && state.elapsed < 90, 'A chuva começou. Cuidado nas frenagens.', 1],
         ];
         const candidate = candidates.find(([key, condition]) => condition && !seen.has(key));
-        if (candidate && (now >= next || candidate[3] === 3 && active?.priority !== 3)) {
+        if (candidate && (now >= next || candidate[3] === 3 && active?.priority !== 3 || candidate[0] === 'last-lap' && !active)) {
           seen.add(candidate[0]); text.textContent = candidate[2];
           audio?.play(candidate[2]);
-          active = { key:candidate[0], priority:candidate[3] }; until = now + 5500; next = now + 16000;
+          active = { key:candidate[0], priority:candidate[3] }; until = now + 5500; next = now + (candidate[0]==='opening' ? 6500 : 12000);
         }
-        if (active && (!candidates.some(([key, condition]) => key === active.key && condition) || now >= until)) { audio?.stop(); active = null; }
+        // A short trigger window should not cut a spoken announcement in half.
+        if (active && (now >= until || active.priority > 1 &&
+            !candidates.some(([key, condition]) => key === active.key && condition))) {
+          audio?.stop(); active = null;
+        }
         panel.hidden = !active;
       },
-      hide() { closeOffer(); audio?.stop(); panel.hidden = true; active = null; },
+      hide() { hideConfirmation();closeOffer(); audio?.stop(); panel.hidden = true; active = null; },
     };
   };
 })();

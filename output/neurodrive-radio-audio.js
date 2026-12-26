@@ -50,7 +50,7 @@
     function speak(message, level) {
       if (useClips()) {
         const pack = voiceSelect.value === 'neural:faber' ? window.NeuroRadioVariants?.faber : window.NeuroRadioClips;
-        const url = pack?.[message]?.[language()];
+        const url = pack?.[message]?.[language()] || window.NeuroRadioClips[message]?.[language()];
         if (!url) return;
         const token = generation;
         const audio = new window.Audio(url); clip = audio; audio.volume = level; audio.preload = 'auto';
@@ -95,7 +95,11 @@
     document.addEventListener('pointerdown', unlock);
     document.addEventListener('keydown', unlock);
     document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-    new MutationObserver(() => { stop(); }).observe(document.documentElement, {subtree:true,attributes:true,attributeFilter:['open']});
+    new MutationObserver(records => {
+      // Closing the voice preview must stop it, but toggling <details>
+      // anywhere else on the page should not cut a race announcement.
+      if (blocked() || records?.some(record => record.target.tagName === 'DIALOG')) stop();
+    }).observe(document.documentElement, {subtree:true,attributes:true,attributeFilter:['open']});
     window.addEventListener('neurodrive:language', () => { stop(); refreshVoices(); });
     window.addEventListener('pagehide', () => { stop(); context?.close(); context = null; });
     return {

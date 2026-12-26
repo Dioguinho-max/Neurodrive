@@ -6,5 +6,20 @@
   {"id":"wet","pt-BR":"Pista molhada. Considere pneus de chuva.","spoken-pt-BR":"Há água na pista. Considere usar pneus de chuva.","en-US":"Wet track. Consider rain tires."},
   {"id":"last-lap","pt-BR":"Última volta. Mantenha o ritmo!","spoken-pt-BR":"Última volta. Continue assim!","en-US":"Final lap. Keep up the pace!"},
   {"id":"forecast","pt-BR":"Chuva prevista em breve. Prepare sua estratégia.","en-US":"Rain expected soon. Plan your strategy."},
-  {"id":"rain","pt-BR":"A chuva começou. Cuidado nas frenagens.","spoken-pt-BR":"Começou a chover. Tenha cuidado ao frear.","en-US":"The rain has started. Watch your braking."}
+  {"id":"rain","pt-BR":"A chuva começou. Cuidado nas frenagens.","spoken-pt-BR":"Começou a chover. Tenha cuidado ao frear.","en-US":"The rain has started. Watch your braking."},
+  {"id":"oil","pt-BR":"Óleo em nível crítico. Entre nos boxes.","en-US":"Oil level critical. Pit now.","spoken-pt-BR":"Nível de óleo muito baixo. Precisamos parar."},
+  {"id":"coolant","pt-BR":"Líquido de arrefecimento em nível crítico. Entre nos boxes.","en-US":"Coolant level critical. Pit now.","spoken-pt-BR":"Pouco líquido no radiador. Precisamos parar."},
+  {"id":"pit-fuel","pt-BR":"Pouco combustível. Vamos parar nesta volta?","en-US":"Low fuel. Shall we pit this lap?"},
+  {"id":"pit-service","pt-BR":"Precisamos de reparos. Vamos parar nesta volta?","en-US":"We need repairs. Shall we pit this lap?"},
+  {"id":"pit-tyres","pt-BR":"Vamos trocar os pneus nesta volta?","en-US":"Shall we change tires this lap?"},
+  {"id":"pit-wet","pt-BR":"Vamos colocar pneus de chuva nesta volta?","en-US":"Shall we fit wet tires this lap?"},
+  {"id":"pit-dry","pt-BR":"Vamos colocar pneus de pista seca nesta volta?","en-US":"Shall we fit dry tires this lap?"},
+  {"id":"start-boreal","pt-BR":"Pico Boreal. Cuidado nas descidas.","en-US":"Pico Boreal. Take care on the descents."},
+  {"id":"start-canion","pt-BR":"Cânion Rubro. Freie antes de entrar na curva.","en-US":"Cânion Rubro. Brake before turning in."},
+  {"id":"start-costa","pt-BR":"Costa Aurora. Boa corrida, estamos com você!","en-US":"Costa Aurora. Have a great race. We’re with you!"},
+  {"id":"start-urbano","pt-BR":"Distrito Neon. Atenção na saída do túnel.","en-US":"Distrito Neon. Watch the tunnel exit."},
+  {"id":"start-serra","pt-BR":"Serra Verde. Cuidado com as mudanças de relevo.","en-US":"Serra Verde. Watch the elevation changes."},
+  {"id":"start-veloz","pt-BR":"Autódromo Veloz. Aproveite o vácuo na reta.","en-US":"Autódromo Veloz. Use the slipstream on the straight."},
+  {"id":"start-tecnico","pt-BR":"Vale Técnico. Capriche na saída das curvas.","en-US":"Vale Técnico. Focus on your corner exits."},
+  {"id":"start-rally","pt-BR":"Mata Alta. Solte o acelerador antes dos saltos.","en-US":"Mata Alta. Lift off before the jumps."}
 ]
