@@ -36,5 +36,5 @@ for(const clips of [...Object.values(window.NeuroRadioClips),...Object.values(wi
  assert(data.length>20000&&data.length<450000);let peak=0;for(let i=44;i+1<data.length;i+=2)peak=Math.max(peak,Math.abs(data.readInt16LE(i)));
  assert(peak>500&&peak<32767,'Audible signal without full-scale clipping');
 }
-assert.equal(Object.keys(window.NeuroRadioClips).length,7);assert.equal(files,21);
-console.log(`OK: 21 neural clips (${(bytes/1024/1024).toFixed(2)} MiB), PT/EN, voice choice, default, preview, cancellation, stale events, errors, mute and engine ducking flag.`);
+assert.equal(Object.keys(window.NeuroRadioClips).length,8);assert.equal(files,24);
+console.log(`OK: 24 neural clips (${(bytes/1024/1024).toFixed(2)} MiB), PT/EN, voice choice, default, preview, cancellation, stale events, errors, mute and engine ducking flag.`);

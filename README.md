@@ -393,6 +393,7 @@ Em **Garagem → Manutenção**, confira a vida útil das peças e o nível dos 
 
 - Na puxada, freie com **S** ou **Frear**. Com os rolos parados, segure freio e acelerador para ouvir o corte em 8.000 rpm.
 - Água comum custa 5 moedas e exige mais paradas. O aditivo custa 25. A junta desgastada acelera a perda de fluido e os anéis gastos produzem fumaça e aumentam o consumo de óleo.
+- **Rádio da equipe** · Na corrida solo ou online, a equipe estima se os pneus e o combustível aguentam até a próxima oportunidade de parada. Ela também avalia a chuva e os reparos. Aperte **B**, use o comando de boxes do controle ou toque em **Aceitar** para chamar os boxes com o pneu sugerido. **Agora não** dispensa a sugestão desta volta.
 - Chame os boxes com **B** ou pelo celular. A equipe instala pneus novos e restaura **todos os itens reparáveis a 100%**, mesmo com pouco desgaste. Isso inclui óleo, líquido de arrefecimento, filtros de ar, óleo e combustível, velas, cabos, bomba de água e correia. O atendimento leva de 8 a 12 segundos.
 - Quebras de pistão, anéis, virabrequim, cabeçote ou junta levam o carro de volta à garagem e encerram a prova sem prêmio. Troque a peça na oficina antes de correr de novo.
 

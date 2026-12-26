@@ -11,3 +11,16 @@ body:has(dialog[open]) .team-radio { display:none; }
 @media (orientation:portrait) and (max-width:600px) {
   .team-radio { bottom:220px; width:70%; }
 }
+
+.team-radio button:not([hidden]) {
+  pointer-events:auto; touch-action:manipulation; cursor:pointer;
+  font:inherit; font-size:13px; font-weight:700; color:#eaf5ff;
+  background:#1c3548; border:1px solid #526d80; border-radius:6px;
+  min-height:44px; width:48%; margin-top:7px; padding:3px;
+}
+.team-radio button:first-of-type:not([hidden]) { background:#99f0c8; color:#071d1b; border-color:#99f0c8; margin-right:3%; }
+.team-radio button:focus-visible { outline:2px solid white; }
+@media(max-height:500px) {
+  .team-radio:has(button:not([hidden])) {width:min(38%,275px);bottom:max(6px,env(safe-area-inset-bottom))}
+  .team-radio:has(button:not([hidden])) strong {display:none}
+}

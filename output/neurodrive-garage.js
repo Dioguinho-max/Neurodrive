@@ -369,7 +369,8 @@
       method: data ? 'POST' : 'GET', credentials: 'same-origin',
       ...(data ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}),
     });
-    const result = await response.json();
+    const result = await response.json().catch(()=>null);
+    if(!result || typeof result!=='object')throw Error('Servidor indisponível. Tente novamente.');
     if (!response.ok) throw Object.assign(new Error(result.error || 'Não foi possível completar o pedido.'), { status: response.status });
     return result;
   }

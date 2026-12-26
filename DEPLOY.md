@@ -69,6 +69,8 @@ Build command: node scripts/build-frontend.cjs
 Output directory: dist
 ```
 
+As rotas de dois níveis em `api/solo`, `api/drift`, `api/tutorial` e `api/races` usam arquivos explícitos que compartilham o mesmo proxy. Depois de publicar, teste `GET /api/drift/board?track=arena` sem sessão. A resposta esperada é 401 em JSON. Um 404 em texto indica que a função da Vercel não foi encontrada. O catálogo é local ao frontend e não comprova a conexão com o backend.
+
 Configure **`BACKEND_ORIGIN`** na Vercel com a URL HTTPS do novo serviço Render. A função `api/[...path].js` encaminha HTTP para ele, mantendo os cookies na origem do frontend. O navegador usa WebSocket diretamente no Render, com um ticket de acesso de uso único e duração de 60 segundos. Não coloque `DATABASE_URL` na Vercel.
 
 Defina `FRONTEND_ORIGIN=https://neurodrive-chi.vercel.app` no Render. URLs de preview não são autorizadas automaticamente. Publique novamente quando alterar variáveis. A conta e o cookie pertencem à origem de produção; trocar domínio exige login novamente.

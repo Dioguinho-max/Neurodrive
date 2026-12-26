@@ -1,5 +1,9 @@
 /* Generated neural speech; see assets/radio/CREDITS.md. */
 window.NeuroRadioClips = {
+  "Entre nos boxes nesta volta. Confirme a parada.": {
+    "pt-BR": "assets/radio/pt-BR/box-call.wav",
+    "en-US": "assets/radio/en-US/box-call.wav"
+  },
   "Rádio funcionando. Boa corrida! Cuidado nas frenagens.": {
     "pt-BR": "assets/radio/pt-BR/preview.wav",
     "en-US": "assets/radio/en-US/preview.wav"
@@ -31,6 +35,9 @@ window.NeuroRadioClips = {
 };
 window.NeuroRadioVariants = {
   "faber": {
+    "Entre nos boxes nesta volta. Confirme a parada.": {
+      "pt-BR": "assets/radio/pt-BR-faber/box-call.wav"
+    },
     "Rádio funcionando. Boa corrida! Cuidado nas frenagens.": {
       "pt-BR": "assets/radio/pt-BR-faber/preview.wav"
     },

@@ -352,6 +352,7 @@
     'Líquido de arrefecimento em nível crítico. Entre nos boxes.':'Coolant level critical. Pit now.',
     'RÁDIO DA EQUIPE':'TEAM RADIO', 'Pneu furado. Reduza e entre nos boxes.':'Puncture. Slow down and pit.',
     'Chuva prevista em breve. Prepare sua estratégia.':'Rain expected soon. Plan your strategy.',
+    'Entre nos boxes nesta volta. Confirme a parada.':'Box this lap. Confirm your stop.',
     'Pneus no limite. Planeje uma parada.':'Tires are worn. Plan a pit stop.',
     'Pista molhada. Considere pneus de chuva.':'Wet track. Consider wet tires.',
     'Última volta. Mantenha o ritmo!':'Final lap. Keep up the pace!',

@@ -39,7 +39,7 @@
     if (message.summary) recordSummaries[message.stage] = message.summary;
     renderImprovement();
   }
-  let socket, self, room, latest, renderer, trackId, ready = false;
+  let socket, self, room, latest, renderer, radioTrack, trackId, ready = false;
   const intro = window.createNeuroIntro?.(get, progress => renderer?.setIntro?.(progress), () => { keys.clear(); pointers.clear(); }, () => audio);
   let introSession = '', introPrevious = null;
   let prediction, rtt = 0, playerPosition = 1;
@@ -207,7 +207,7 @@
     if (renderer && trackId === id) return;
     renderer?.dispose(); renderer = null;
     try {
-      renderer = window.createNeuroTrack3D((key) => get('np-' + key), { track: window.createNeuroTrack(id), racePresentation: true, showNames: false, quality: get('online-quality').value || 'performance', speedEffects: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      renderer = window.createNeuroTrack3D((key) => get('np-' + key), { track: (radioTrack=window.createNeuroTrack(id)), racePresentation: true, showNames: false, quality: get('online-quality').value || 'performance', speedEffects: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
       const preview = window.createNeuroRace(window.createNeuroTrack(id), 'normal', { session: 'qualifying', pitStart: true });
       renderer.update(preview.cars, preview.cars[0], false, preview.cars[0], false);
       trackId = id;
@@ -495,7 +495,7 @@
     if(social?.candidates(latest).length && ['BracketLeft','BracketRight'].includes(event.code)){event.preventDefault();switchSpectator(event.code==='BracketLeft'?-1:1);return;}
     if (actions[event.code]) { event.preventDefault(); keys.add(event.code); }
     if (event.code === 'Escape') menu();
-    if (event.code === 'KeyB' && !event.repeat) send({ type: 'pit', compound: get('race-pit-compound').value });
+    if (event.code === 'KeyB' && !event.repeat && !teamRadio?.accept?.()) send({ type: 'pit', compound: get('race-pit-compound').value });
     if (event.code === 'KeyR' && !event.repeat) send({ type: 'recover' });
   });
   window.addEventListener('keyup', (event) => keys.delete(event.code));
@@ -510,7 +510,7 @@
   const gamepad = window.createNeuroGamepad?.({
     menu,
     back: () => { if (intro?.active) intro.finish(); else if (latest && latest.stage !== 'waiting') get('online-lobby').close(); },
-    pit: () => { if (latest && !get('race-pit-request').disabled) send({ type: 'pit', compound: get('race-pit-compound').value }); },
+    pit: () => { if (latest && !teamRadio?.accept?.() && !get('race-pit-request').disabled) send({ type: 'pit', compound: get('race-pit-compound').value }); },
     recover: () => { if (!get('online-recover').disabled) send({ type: 'recover' }); },
     disconnect: menu,
   });
@@ -571,7 +571,7 @@
         updateHUD(spectator, positions.get(spectator.id)||playerPosition, cars.length, latest.laps, latest.elapsed, latest.phase);
         lastHudUpdate = now;
       }
-      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='survival'||latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
+      teamRadio?.update(player, { key:`${latest.raceId}:${latest.stage}`, track:radioTrack, phase:latest.phase, laps:latest.laps, qualifying:latest.stage !== 'race', drift:latest.mode==='survival'||latest.mode==='drift-challenge'||latest.mode==='lap-challenge', elapsed:latest.elapsed }, !get('online-lobby').open && !intro?.active && !document.hidden);
       get('online-spectator').hidden=!targets.length||get('online-lobby').open||Boolean(intro?.active)||ceremonyElapsed!==null;
       get('online-spectator-name').textContent=`${translated('Acompanhando')}: ${spectator.name}`;
       get('online-spectator-prev').disabled=get('online-spectator-next').disabled=targets.length<2;

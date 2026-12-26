@@ -78,7 +78,7 @@
     get("race-reward").textContent="Validando recompensa…";
     get("race-reward-retry").hidden=true;
     try{const result=await attempt.finish();if(attempt!==soloReward)return;get("race-reward").textContent=result.reward?"+"+result.reward+" moedas!":result.reason||"Limite diário de moedas atingido.";}
-    catch(error){if(attempt!==soloReward)return;get("race-reward").textContent=error.message;get("race-reward-retry").hidden=false;}
+    catch(error){if(attempt!==soloReward)return;get("race-reward").textContent=error.message;get("race-reward-retry").hidden=error.retryable===false;}
   }
   function cycleSurvivor(direction){
     const cars=race.standings().filter(c=>!c.done&&!c.eliminated);
@@ -679,7 +679,7 @@
     drivingReviewUI?.update(race.drift || race.survival ? null : player, race.cars, race.qualifying, started && !paused && !intro?.active && !finale && !get('race-menu').open && race.phase === 'racing', race.phase === 'finished', ranking);
     updateHUD(watching?spectator:player, ranking.indexOf(watching?spectator:player) + 1, ranking.length, race.laps, race.elapsed, race.phase);
     minimap?.update(track, race.cars.filter(c=>!c.eliminated), watching?spectator.id:player.id, started && !paused && !intro?.active && !finale && !get('race-menu').open && !get('race-results').open && race.phase !== 'finished');
-    teamRadio?.update(player, { key:race, phase:race.phase, laps:race.laps, qualifying:race.qualifying, drift:race.drag||race.drift||!!race.survival, elapsed:race.elapsed }, started && !paused && !intro?.active && !document.hidden);
+    teamRadio?.update(player, { key:race, track, phase:race.phase, laps:race.laps, qualifying:race.qualifying, drift:race.drag||race.drift||!!race.survival, elapsed:race.elapsed }, started && !paused && !intro?.active && !document.hidden);
     get('race-laps').disabled = started && !race.qualifying && race.phase !== 'finished';
     audio?.update(watching?spectator:player, race, started && !paused);
     get('neuro-race').classList?.toggle('rally-mode',Boolean(race.rallyStage));
@@ -944,7 +944,7 @@
     }
     if (event.repeat) return;
     if (event.code === 'KeyP') get('race-pause').onclick();
-    if (event.code === 'KeyB' && !event.repeat && started && !paused) race.requestPit(1, get('race-pit-compound').value);
+    if (event.code === 'KeyB' && !event.repeat && started && !paused && !teamRadio?.accept?.()) race.requestPit(1, get('race-pit-compound').value);
     if (event.code === 'KeyR' && started && !paused) race.recoverPlayer();
   });
   window.addEventListener('keyup', (event) => heldKeys.delete(event.code));
@@ -999,7 +999,7 @@
       if (dialog === get('race-menu') && !back.hidden) back.click();
       else dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
     },
-    pit: () => get('race-pit-request').click(),
+    pit: () => teamRadio?.accept?.() || get('race-pit-request').click(),
     recover: () => get('menu-recover').click(),
     disconnect: () => { if (started) openMenu(); },
   });

@@ -3,8 +3,13 @@
  window.createNeuroSoloReward=(race,config)=>{
   if(!window.NeuroGarage?.getPlayer?.())return null;
   const owner=window.NeuroGarage.getPlayer().username;
-  const request=async(route,data)=>{const r=await fetch('/api/solo/'+route,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const value=await r.json();if(!r.ok)throw Error(value.error||'Recompensa indisponível.');return value;};
-  const ready=request('start',config).catch(error=>({error:error.message}));
+  const request=async(route,data)=>{
+    const r=await fetch('/api/solo/'+route,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const value=await r.json().catch(()=>null);
+    if(!r.ok || !value || typeof value!=='object')throw Error(value?.error||'Recompensa indisponível. Tente novamente.');
+    return value;
+  };
+  const ready=request('start',config).catch(()=>null);
   const bytes=new Uint8Array(1080000);let length=0,extra=false,recover=false,pit=0;
   const step=race.step,originalRecover=race.recoverPlayer,originalPit=race.requestPit;
   race.recoverPlayer=()=>{recover=true;};
@@ -25,7 +30,9 @@
    pending=(async()=>{
     if(extra)throw Error('Disputa longa demais para validar a recompensa.');
     if(window.NeuroGarage?.getPlayer?.()?.username!==owner)throw Error('Entre na conta usada na largada.');
-    const session=await ready;if(session.error)throw Error(session.error);
+    const session=await ready;if(!session?.ticket)throw Object.assign(Error(window.NeuroI18n?.language==='en-US'
+      ? 'The server could not register the start. No reward for this race.'
+      : 'O servidor não registrou a largada. Esta prova ficou sem recompensa.'),{retryable:false});
     let binary='';for(let i=0;i<length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(length,i+8192)));
     let response=await request('finish',{ticket:session.ticket,frames:btoa(binary)});
     for(let i=0;response.pending&&i<35;i++){await new Promise(resolve=>setTimeout(resolve,2000));response=await request('result',{ticket:session.ticket});}

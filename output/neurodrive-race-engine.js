@@ -704,7 +704,7 @@
         pitExit: pitStart, pitWait: id * 120, pitNode: 1,
         throttle: 0, brake: 0, manual: human && options.transmission === 'manual', limiter: false, cutTicks: 0, launchTicks: 0,
         gripUsage: 0, sliding: false, offRoad: false, bodyRoll: 0,
-        fuelLevel:fuelEnabled?1:undefined,
+        fuelLevel:fuelEnabled?1:undefined, tankLaps:fuelEnabled?tankLaps:undefined,
         progress: distance - startDistance, checkpoint: 0,
         finishTime: null, place: null, cooldown: 0, stalled: 0, wallContact: false, wallCooldown: 0,
         tyreCompound: weatherMode === 'rain' ? 'wet' : 'dry', pitCompound: weatherMode === 'rain' ? 'wet' : 'dry', wetness, rainIntensity, weatherMode, tyreWearRate, tyreWearEnabled: !rally && (rallyStage || !survival && !timedChallenge && !drift && (['reduced','normal','intense'].includes(options.tyreWear) || weatherMode !== 'dry' || !qualifying && laps >= 5)), tyreLife: 1, tyreBurst: false, burstWheel: -1, tyreDistance: 0, pitRequested: false, pitState: null, pitTimer: 0, pitStops: 0,
