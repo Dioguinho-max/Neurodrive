@@ -27,7 +27,7 @@
     frame = requestAnimationFrame(animate);
   }
   function sync() {
-    if (!factory || !menu.open || document.hidden || !['race', 'pause'].includes(page)) { stop(); return; }
+    if (!factory || !menu.open || document.hidden || page !== 'race') { stop(); return; }
     if(travelling)return;
     try {
       canvas.hidden = false;

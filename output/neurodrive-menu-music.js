@@ -40,7 +40,7 @@
   }
   function stop() { if (source) { source.stop(); source.disconnect(); source = null; } }
   function sync() {
-    if (!enabled || !context || document.hidden || !menu.open) { stop(); return; }
+    if (!enabled || !context || document.hidden || !menu.open || menu.dataset?.page==='pause') { stop(); return; }
     if (source) return;
     buffer ||= compose();
     source = context.createBufferSource(); source.buffer = buffer; source.loop = true;
@@ -49,7 +49,7 @@
     source.start();
   }
   async function unlock() {
-    if (!enabled || document.hidden || !menu.open) return;
+    if (!enabled || document.hidden || !menu.open || menu.dataset?.page==='pause') return;
     try {
         context ||= new (window.AudioContext || window.webkitAudioContext)();
         if (!gain) { gain = context.createGain(); gain.connect(context.destination); }
@@ -75,7 +75,7 @@
     if (gain) gain.gain.setTargetAtTime(Number(volume.value) / 100, context.currentTime, .08);
     try { localStorage.setItem('neurodrive-menu-volume', volume.value); } catch {}
   };
-  new MutationObserver(sync).observe(menu, { attributes:true, attributeFilter:['open'] });
+  new MutationObserver(sync).observe(menu, { attributes:true, attributeFilter:['open','data-page'] });
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pagehide', () => { stop(); context?.close(); context = null; gain = null; });
 })();

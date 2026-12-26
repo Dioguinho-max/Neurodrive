@@ -33,7 +33,8 @@
 <script src="neurodrive-circuit-picker.js" defer></script>
 <link rel="stylesheet" href="neurodrive-legal.css">
 <script src="neurodrive-survival.js" defer></script>
-<link rel="stylesheet" href="neurodrive-night.css"></head>
+<link rel="stylesheet" href="neurodrive-night.css"><link rel="stylesheet" href="neurodrive-pause.css">
+</head>
 <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">2.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><aside id="survival-hud" hidden><strong id="survival-title"></strong><span id="survival-clock"></span><small id="survival-notice" role="status"></small></aside><div id="weather-rain" class="weather-rain" aria-hidden="true"></div><main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>
   <aside id="record-celebration" class="record-celebration" role="status" aria-live="polite" hidden><strong id="record-celebration-title"></strong><span id="record-celebration-detail"></span></aside>
@@ -91,6 +92,15 @@
   <aside id="online-challenge-hud" hidden><span id="online-challenge-title"></span><strong id="online-challenge-value"></strong></aside><aside id="online-health" role="status" hidden></aside>
   <aside id="online-spectator" hidden aria-label="Modo espectador"><span id="online-spectator-name"></span><div><button class="btn" type="button" id="online-spectator-prev" aria-label="Piloto anterior">←</button><button class="btn" type="button" id="online-spectator-next" aria-label="Próximo piloto">→</button></div></aside>
   <dialog id="online-lobby" class="race-results" aria-labelledby="online-title">
+    <section class="quick-session">
+      <h2 id="quick-title">Online</h2>
+      <p>A sessão continua enquanto este menu está aberto.</p>
+      <div class="quick-actions">
+        <button class="btn btn-primary" id="quick-resume">Voltar à pista</button>
+        <button class="btn" id="quick-settings">Configurações</button>
+        <button class="btn" id="quick-room">Sala e disputa</button>
+      </div>
+    </section>
     <aside class="online-menu-hero">
       <p class="online-kicker">SEU GRID. SEUS AMIGOS.</p>
       <div class="online-brand" aria-label="NeuroDrive" translate="no">NEURO<span>DRIVE</span></div>

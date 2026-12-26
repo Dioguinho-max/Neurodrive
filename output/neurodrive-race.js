@@ -508,7 +508,8 @@
     for (const name of ['track', 'difficulty', 'laps']) get(`menu-${name}`).value = get(`race-${name}`).value;
     updateDriftGoals();
     get('race-menu-resume').hidden = !started;
-    window.NeuroGarage?.showPage(started ? 'pause' : 'race');
+    get('pause-title').textContent = race.phase === 'finished' ? 'Sessão encerrada' : 'Pausado';
+    window.NeuroGarage?.showPage(started && race.phase !== 'finished' ? 'pause' : 'race');
     get('race-menu-resume').textContent = race.phase === 'finished' ? 'Voltar aos resultados' : 'Continuar sessão';
     get('race-menu-restart-note').hidden = !started;
     get('race-menu-status').textContent = !renderer ? 'Não foi possível iniciar o 3D. Use um navegador com WebGL ou explore o Laboratório de IA.'
@@ -517,7 +518,7 @@
     get('menu-records').textContent = 'Recordes deste navegador: ' + window.NeuroTracks.filter(circuit => !circuit.driftOnly).map((circuit) =>
       `${circuit.name}: ${career.records[circuit.id] ? timeLabel(career.records[circuit.id]) : 'sem volta registrada'}`).join(' · ');
     get('menu-end-qualifying').hidden = !started || !race.qualifying || race.phase === 'finished';
-    get('menu-recover').hidden = !started || race.phase !== 'racing' || race.cars[0].pitExit || Boolean(race.cars[0].pitState);
+    get('menu-recover').hidden = !started || race.drag || race.phase !== 'racing' || race.cars[0].done || race.cars[0].pitExit || Boolean(race.cars[0].pitState);
     if (!get('race-menu').open) get('race-menu').showModal();
     get(started ? 'race-menu-resume' : 'menu-page-race').focus({ preventScroll: true });
     get('race-menu').scrollTop = 0;
@@ -595,7 +596,11 @@
       get('menu-mode').onchange();
     };
   }
-  get('race-menu').oncancel = (event) => { event.preventDefault(); resumeFromMenu(); };
+  get('race-menu').oncancel = (event) => {
+    event.preventDefault();
+    if(started && paused && get('race-menu').dataset.page==='settings')openMenu();
+    else resumeFromMenu();
+  };
   get('race-menu-play').onclick = () => {
     if (!renderer) return;
     for (const name of ['track', 'difficulty', 'laps']) get(`race-${name}`).value = get(`menu-${name}`).value;
@@ -933,6 +938,9 @@
     if(playback){if(event.code==='Escape'){event.preventDefault();exitReplay();}return;}
     easterEgg?.keydown(event);
     if (intro?.active) return;
+    if (get('race-menu').open && get('race-menu').dataset.page==='pause' && event.code==='KeyP' && !event.repeat) {
+      event.preventDefault(); resumeFromMenu(); return;
+    }
     if (get('race-menu').open || get('race-results').open) return;
     if (event.code === 'Escape' && !event.repeat) { event.preventDefault(); openMenu(); return; }
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(event.target?.tagName)) return;
@@ -943,7 +951,7 @@
       if (!event.repeat) unlockAudio();
     }
     if (event.repeat) return;
-    if (event.code === 'KeyP') get('race-pause').onclick();
+    if (event.code === 'KeyP' && !event.repeat) get('race-pause').onclick();
     if (event.code === 'KeyB' && !event.repeat && started && !paused && !teamRadio?.accept?.()) race.requestPit(1, get('race-pit-compound').value);
     if (event.code === 'KeyR' && started && !paused) race.recoverPlayer();
   });

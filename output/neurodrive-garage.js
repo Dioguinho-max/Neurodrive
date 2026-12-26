@@ -302,6 +302,7 @@
     get('menu-driving-settings').hidden = page !== 'settings';
     get('garage-panel').hidden = !['account', 'store'].includes(page);
     get('race-menu').setAttribute('data-page', page);
+    get('race-menu').setAttribute('aria-labelledby',page==='pause'?'pause-title':'race-menu-title');
     get('race-menu').setAttribute('data-state', page === 'pause' ? 'pause' : 'home');
     get('menu-state-title').textContent = ({ pause: 'PAUSA · RESPIRE. VOLTE MAIS FORTE.', race: 'ESCOLHA SEU PRÓXIMO DESAFIO', settings: 'AJUSTE SUA EXPERIÊNCIA', account: 'SEU PERFIL DE PILOTO', records: 'CADA MILÉSIMO CONTA', store: 'SUA PRÓXIMA PINTURA' })[page];
     get('menu-back-pause').hidden = page === 'pause' || get('race-menu-resume').hidden;

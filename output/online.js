@@ -217,7 +217,11 @@
     }
   }
   function clear() { keys.clear(); pointers.clear(); document.querySelectorAll('[data-drive]').forEach((button) => button.setAttribute('aria-pressed', 'false')); prediction?.input({ brake: true, noReverse: true }, performance.now()); send({ type: 'input', brake: true, noReverse: true }); }
-  function menu() {
+  function menu(quick=false) {
+    const compact=quick===true && !!latest && latest.stage!=='waiting' && latest.phase!=='finished';
+    const lobby=get('online-lobby');
+    lobby.dataset.quick=String(compact);
+    lobby.setAttribute('aria-labelledby',compact?'quick-title':'online-title');
     if(room)window.updateNeuroRoomGuide?.(room,self,latest);
     minimap?.hide();
     menuPage(false);
@@ -228,6 +232,7 @@
       get('online-lobby').showModal();
       get('online-lobby').scrollTop = 0;
     }
+    if(compact)get('quick-resume').focus();
   }
   function resetRoom() {
     window.updateNeuroSurvival?.(get,null,null,false);
@@ -482,7 +487,10 @@
   get('online-leave').onclick = () => send({ type: 'leave' });
   get('race-pit-request').onclick = () => send({ type: 'pit', compound: get('race-pit-compound').value });
   get('online-recover').onclick = () => send({ type: 'recover' });
-  get('online-menu').onclick = menu;
+  get('online-menu').onclick = () => menu(true);
+  get('quick-resume').onclick = () => get('online-lobby').close();
+  get('quick-settings').onclick = () => {menu();menuPage(true);get('online-tab-settings').focus();};
+  get('quick-room').onclick = () => {menu();get('online-tab-session').focus();};
   get('online-back').onclick = () => get('online-lobby').close();
   get('online-lobby').oncancel = (event) => { event.preventDefault(); if (latest) get('online-lobby').close(); };
   get('online-sound').onchange = () => audio?.setEnabled(get('online-sound').checked);
@@ -494,7 +502,7 @@
     if(event.ctrlKey&&event.code==='KeyD'&&latest?.phase==='racing'){event.preventDefault();if(!event.repeat)send({type:'safety-test'});return;}
     if(social?.candidates(latest).length && ['BracketLeft','BracketRight'].includes(event.code)){event.preventDefault();switchSpectator(event.code==='BracketLeft'?-1:1);return;}
     if (actions[event.code]) { event.preventDefault(); keys.add(event.code); }
-    if (event.code === 'Escape') menu();
+    if (event.code === 'Escape' && !event.repeat) { event.preventDefault(); menu(true); }
     if (event.code === 'KeyB' && !event.repeat && !teamRadio?.accept?.()) send({ type: 'pit', compound: get('race-pit-compound').value });
     if (event.code === 'KeyR' && !event.repeat) send({ type: 'recover' });
   });
@@ -508,7 +516,7 @@
     for (const name of ['onpointerup', 'onpointercancel', 'onlostpointercapture']) button[name] = (event) => { pointers.delete(event.pointerId); button.setAttribute('aria-pressed', String([...pointers.values()].includes(button.dataset.drive))); };
   });
   const gamepad = window.createNeuroGamepad?.({
-    menu,
+    menu:()=>menu(true),
     back: () => { if (intro?.active) intro.finish(); else if (latest && latest.stage !== 'waiting') get('online-lobby').close(); },
     pit: () => { if (latest && !teamRadio?.accept?.() && !get('race-pit-request').disabled) send({ type: 'pit', compound: get('race-pit-compound').value }); },
     recover: () => { if (!get('online-recover').disabled) send({ type: 'recover' }); },

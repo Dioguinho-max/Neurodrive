@@ -112,9 +112,10 @@ new Function('window', 'document', 'WebSocket', 'fetch', 'performance', 'setInte
   now = 120; receive({ type: 'pong', time: 0 });
   assert.match(nodes['online-connection'].textContent, /120 ms/);
   listeners.blur(); now = 140; frame(); assert(drawn[0].brake > 0);
-  nodes['online-menu'].onclick(); now = 260; intervals.get(16)();
+  nodes['online-menu'].onclick(); assert.equal(nodes['online-lobby'].dataset.quick,'true'); now = 260; intervals.get(16)();
   assert.equal(socket.sent.at(-1).noReverse, true, 'Repeated menu braking must not engage reverse');
-  nodes['online-back'].onclick();
+  nodes['quick-resume'].onclick();
+  assert.equal(nodes['online-lobby'].open,false);
   const qualifying = windowMock.createNeuroRace(windowMock.createNeuroTrack('serra'), 'normal', { session: 'qualifying', pitStart: true });
   receive({ type: 'state', stage: 'qualifying', cars: qualifying.cars, self: 1, track: 'serra', phase: 'racing', laps: 3, elapsed: 3 });
   assert.match(nodes['race-banner'].textContent, /boxes/);

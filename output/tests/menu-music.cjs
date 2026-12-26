@@ -23,7 +23,8 @@ new Function('window','document','localStorage','MutationObserver',fs.readFileSy
   assert.equal(starts,0,'Pointer on the toggle is handled only by its click');
   await button.onclick(); assert.equal(starts,1,'First click starts default-enabled music'); assert.equal(buffers,1);
   menu.open=false;observe();assert.equal(stops,1,'Racing stops the menu music');
-  menu.open=true;observe();assert.equal(starts,2);assert.equal(buffers,1,'Reuse the generated track');
+  menu.dataset={page:'pause'};menu.open=true;observe();assert.equal(starts,1,'No showroom music in pause');
+  menu.dataset.page='race';observe();assert.equal(starts,2);assert.equal(buffers,1,'Reuse the generated track');
   document.hidden=true;events.visibilitychange();assert.equal(stops,2);
   document.hidden=false;events.visibilitychange();assert.equal(starts,3);
   volume.value='12';volume.oninput();assert.equal(storage.get('neurodrive-menu-volume'),'12');
