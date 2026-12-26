@@ -28,6 +28,27 @@
   bottom.className = 'dash-bottom';
   bottom.append(footer.querySelector('.version-notice'), hero.querySelector('.legal-links'));
   menu.append(bottom);
+  // Keep the original translated help node and its visibility state on rotation.
+  const driftHelp = get('drift-help');
+  const instructions = document.createElement('details');
+  instructions.className = 'drift-instructions';
+  const heading = document.createElement('summary');
+  heading.translate = false;
+  const labelHelp = () => heading.textContent = window.NeuroI18n?.language === 'en-US' ? 'Drift controls' : 'Como fazer Drift';
+  instructions.append(heading);
+  labelHelp();
+  window.addEventListener('neurodrive:language', labelHelp);
+  const phone = matchMedia('(max-width:720px), (max-width:1000px) and (max-height:500px), (max-width:1000px) and (pointer:coarse)');
+  function fitInstructions() {
+    if (phone.matches) {
+      driftHelp.before(instructions);
+      instructions.append(driftHelp);
+    } else if (instructions.isConnected) {
+      instructions.replaceWith(driftHelp);
+    }
+  }
+  fitInstructions();
+  phone.addEventListener('change', fitInstructions);
   const quality = get('race-quality');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function setting(id, pt, en, fallback) {
