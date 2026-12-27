@@ -11,11 +11,10 @@ const files = [...html.matchAll(/class="download" href="([^"]+)"/g)].map(([,url]
 });
 const workflow = read('../.github/workflows/desktop.yml');
 const windows = read('../scripts/windows/Setup.nsi');
-assert.equal(files.length, 4);
-assert.equal(new Set(files).size, files.length);
+assert.deepEqual(files.sort(), ['Instalar-NeuroDrive-2.0-x64.exe', 'NeuroDrive-Linux-x64.tar.gz']);
 for (const name of files) assert((name.endsWith('.exe') ? windows : workflow).includes(name),name);
 assert(read('neurodrive-dashboard.js').includes("download.href = 'download.html'"));
 for (const file of ['assets/download.jpg','download.js','download.css']) {
   assert(fs.statSync(path.join(root,file)).size > 0);
 }
-console.log('OK: página, recursos e nomes dos quatro downloads');
+console.log('OK: página, recursos e nomes dos downloads de Windows e Linux');

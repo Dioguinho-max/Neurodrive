@@ -1,6 +1,6 @@
 const platform = navigator.userAgentData?.platform || navigator.platform;
 if (!/Android|iPhone|iPad/i.test(navigator.userAgent)) {
-  const id = /Win/i.test(platform) ? 'windows' : /Mac/i.test(platform) ? 'mac' : /Linux/i.test(platform) ? 'linux' : '';
+  const id = /Win/i.test(platform) ? 'windows' : /Linux/i.test(platform) ? 'linux' : '';
   document.getElementById(id)?.classList.add('current');
 }
 const toggle = document.getElementById('language');

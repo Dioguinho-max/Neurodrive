@@ -12,4 +12,4 @@ for(const f of fs.readdirSync('server')){
   if(f.endsWith('.cjs')&&!f.startsWith('cloud'))fs.copyFileSync('server/'+f,dir+'/server/'+f);
 }
 await packager({dir,out:'packages',name:'NeuroDrive',appBundleId:'app.neurodrive.game',electronVersion:'45.8.2',
-  prune:false,asar:false,icon:process.platform==='darwin'?path.resolve('ND.icns'):undefined,osxSign:false});
+  prune:false,asar:false});
