@@ -434,7 +434,7 @@
     'Seu progresso permanece salvo na conta.':'Your progress stays saved to your account.',
     'Jogar':'Play', 'Piloto':'Driver', 'Garagem':'Garage', 'Ajustes':'Settings', 'Recordes':'Records',
     'Idioma':'Language', 'Configurações':'Settings', 'DO SEU JEITO':'YOUR WAY', 'Menu (Esc)':'Menu (Esc)', 'Pausa (Esc)':'Pause (Esc)', 'A sessão continua enquanto este menu está aberto.':'The session continues while this menu is open.',
-    'Reposicionar carro':'Reset car position', 'Continuar sessão':'Resume session', 'Nova disputa':'New event', 'Voltar aos resultados':'Back to results',
+    'Reposicionar carro':'Reset car position', 'Continuar sessão':'Resume session', 'Nova disputa':'New event', 'Histórico':'History',
     '← Voltar à pausa':'← Back to pause', '← Menu principal':'← Main menu', 'SUA SESSÃO':'YOUR SESSION',
     'Pausar (P)':'Pause (P)', 'Retomar (P)':'Resume (P)', 'Pausado':'Paused', 'PAUSADO':'PAUSED',
     'Sua próxima largada começa aqui.':'Your next race starts here.', 'Seu próximo grid começa aqui.':'Your next grid starts here.',

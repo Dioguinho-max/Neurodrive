@@ -10,7 +10,9 @@ let frame;
 let lastCars;
 let clock = 0;
 let sceneFrames = 0;
+const history = [];
 const host = {
+  NeuroHistory:{record: data => history.push({mode:data.mode,track:data.track,count:data.ranking.length})},
   addEventListener(type, handler) { events[type] = handler; },
   createNeuroTrack3D: () => ({ update(cars) { sceneFrames++; lastCars = cars; } }),
 };
@@ -140,11 +142,14 @@ frame(520 * 17);
 assert.equal(nodes['race-results'].open, false, 'Resultados fechados não devem reabrir automaticamente');
 nodes['race-menu-open'].onclick();
 assert.equal(nodes['race-menu'].open, true);
-assert.equal(nodes['race-menu-resume'].textContent, 'Voltar aos resultados');
+assert.equal(nodes['race-menu-resume'].hidden, true);
+assert.equal(nodes['race-menu-status'].textContent, '');
+assert.equal(nodes['race-next'].hidden, true);
+assert.equal(nodes['menu-back-pause'].hidden,true);
 nodes['race-menu-resume'].onclick();
-assert.equal(nodes['race-results'].open, true);
-nodes['race-show-results'].onclick();
-assert.equal(nodes['race-results'].open, true);
+assert.equal(nodes['race-results'].open, false);
+assert.equal(history.length,1);
+assert.equal(history[0].count,6);
 nodes['race-track'].value = 'veloz';
 nodes['race-track'].onchange();
 assert.equal(nodes['race-next'].disabled, true);
@@ -182,7 +187,7 @@ for (const [index, name] of calendarNames.entries()) {
   nodes['finale-skip'].onclick();
   assert.equal(nodes['championship-results'].hidden, false);
   assert(nodes['championship-results'].innerHTML.includes(`${25 * (index + 1)} pontos`));
-  nodes['race-show-results'].onclick();
+  assert.equal(nodes['race-next'].hidden,true);
   assert(nodes['championship-results'].innerHTML.includes(`${25 * (index + 1)} pontos`));
   if (index < calendarNames.length-1) {
     assert.equal(nodes['championship-next'].hidden, false);
@@ -221,6 +226,7 @@ assert.equal(nodes['race-finale'].hidden, true);
 nodes['race-results-close'].onclick();
 frame(championshipTime += 100);
 assert.equal(nodes['race-results'].open, false, 'Não repete a apresentação');
+assert.equal(nodes['race-next'].hidden,false,'Permite seguir do grid para a corrida');
 nodes['race-start'].onclick();
 assert.equal(nodes['race-finale'].hidden, true, 'Reinício limpa a apresentação anterior');
 console.log('OK: acompanhamento da classificação, transição de seis segundos, pular e reiniciar.');
@@ -240,7 +246,8 @@ assert.equal(nodes['race-results'].open, false);
 assert.equal(nodes['race-menu'].open, true, 'Volta automaticamente ao menu após a corrida');
 nodes['race-menu-resume'].onclick();
 for (let i = 0; i < 110; i++) frame(championshipTime += 100);
-assert.equal(nodes['race-results'].open, true, 'Rever resultados não expulsa o jogador após dez segundos');
+assert.equal(nodes['race-results'].open, false, 'Menu não reabre uma corrida encerrada');
+assert.equal(nodes['race-menu-resume'].hidden,true);
 console.log('OK: retorno automático ao menu, classificação preservada e resultados disponíveis para revisão.');
 nodes['race-results-close'].onclick();
 nodes['menu-mode'].value = 'drift';
@@ -267,8 +274,9 @@ assert.equal(nodes['drift-result-medal'].hidden, false);
 const medalResult = nodes['drift-result-medal'].innerHTML;
 assert(medalResult.includes('drift-result-targets'));
 assert.equal(nodes['race-results-improvement'].hidden, true);
-nodes['race-show-results'].onclick();
-assert.equal(nodes['drift-result-medal'].innerHTML, medalResult);
+assert.equal(nodes['race-next'].hidden,true);
+assert.equal(history.at(-1).mode,'drift');
+assert.equal(history.filter(event=>event.mode==='drift').length,1);
 nodes['race-results-close'].onclick();
 nodes['mode-shortcut-race'].onclick();
 assert.equal(nodes['menu-mode'].value, 'single');

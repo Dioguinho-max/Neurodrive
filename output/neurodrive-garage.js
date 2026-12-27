@@ -296,6 +296,7 @@
     page = value;
     window.NeuroHome?.setPage(page);
     get('menu-race-screen').hidden = page !== 'race';
+    get('menu-history-screen').hidden = page !== 'history';
     get('menu-records-screen').hidden = page !== 'records';
     if (page === 'records') recordsPanel?.load();
     get('menu-pause-screen').hidden = page !== 'pause';
@@ -304,12 +305,12 @@
     get('race-menu').setAttribute('data-page', page);
     get('race-menu').setAttribute('aria-labelledby',page==='pause'?'pause-title':'race-menu-title');
     get('race-menu').setAttribute('data-state', page === 'pause' ? 'pause' : 'home');
-    get('menu-state-title').textContent = ({ pause: 'PAUSA · RESPIRE. VOLTE MAIS FORTE.', race: 'ESCOLHA SEU PRÓXIMO DESAFIO', settings: 'AJUSTE SUA EXPERIÊNCIA', account: 'SEU PERFIL DE PILOTO', records: 'CADA MILÉSIMO CONTA', store: 'SUA PRÓXIMA PINTURA' })[page];
+    get('menu-state-title').textContent = ({ pause: 'PAUSA · RESPIRE. VOLTE MAIS FORTE.', race: 'ESCOLHA SEU PRÓXIMO DESAFIO', settings: 'AJUSTE SUA EXPERIÊNCIA', account: 'SEU PERFIL DE PILOTO', history: 'Histórico', records: 'CADA MILÉSIMO CONTA', store: 'SUA PRÓXIMA PINTURA' })[page];
     get('menu-back-pause').hidden = page === 'pause' || get('race-menu-resume').hidden;
     get('garage-login-screen').hidden = page !== 'account';
     get('garage-store-screen').hidden = page !== 'store';
     get('garage-title').textContent = page === 'store' ? 'Garagem e oficina' : 'Sua conta de piloto';
-    for (const tab of ['race', 'account', 'store', 'settings', 'records']) get(`menu-page-${tab}`).setAttribute('aria-pressed', String(page === tab));
+    for (const tab of ['race', 'account', 'store', 'settings', 'records', 'history']) get(`menu-page-${tab}`).setAttribute('aria-pressed', String(page === tab));
     render();
     if (page === 'store') {
       const selected=skins.find(skin=>skin.id===(previewSkin?.id||player?.equipped));
@@ -376,6 +377,7 @@
     return result;
   }
   function render() {
+    if (page === 'history') window.NeuroHistory?.show(player?.username);
     window.NeuroPresentation?.sync?.(player);
     window.NeuroWorkshop?.render(player,act,busy);
     syncCustomization();
@@ -503,7 +505,7 @@
   get('garage-retry').onclick = connect;
   get('garage-panel').ontoggle = () => { if (!busy) render(); };
   get('garage-filter').onchange = render;
-  for (const tab of ['race', 'account', 'store', 'settings', 'records']) get(`menu-page-${tab}`).onclick = () => showPage(tab);
+  for (const tab of ['race', 'account', 'store', 'settings', 'records', 'history']) get(`menu-page-${tab}`).onclick = () => showPage(tab);
   get('garage-store-login').onclick = () => showPage('account');
   get('auth-login-mode').onclick = () => setAuthMode('login');
   get('auth-register-mode').onclick = () => setAuthMode('register');

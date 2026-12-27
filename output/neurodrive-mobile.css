@@ -12,7 +12,7 @@
   .race-tower, #online-ranking { display: none; }
   #neuro-race .game-toolbar { right: calc(max(10px, env(safe-area-inset-right)) + 154px); padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 0 max(10px, env(safe-area-inset-left)); gap: 6px; justify-content: flex-start; flex-wrap: wrap; background: none; }
   #race-menu-open, #online-menu { order: 0; }
-  #race-show-results { order: 1; }
+  #race-next { order: 1; }
   .game-toolbar .btn { min-height: 44px; padding: 8px 10px; font-size: 11px; }
   .drive-hud { top: calc(env(safe-area-inset-top, 0px) + 10px); bottom: auto; right: max(10px, env(safe-area-inset-right)); width: 144px; }
   .drive-dial { height: 110px; }

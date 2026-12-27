@@ -98,6 +98,11 @@
   let lastTimingUpdate = -1;
   let lastTimingPhase = '';
   let resultsPresented = false;
+  let historySession;
+  function saveHistory(ranking) {
+    if (!started || race.qualifying) return;
+    window.NeuroHistory?.record({...historySession, track:track.name, player:race.cars[0], ranking, race});
+  }
   let driftVisualMultiplier = 1;
   let driftVisualTotal = 0;
   const returnLabel = seconds => (window.NeuroI18n?.language==='en-US'?'Menu in ':'Menu em ')+seconds+' s';
@@ -318,7 +323,7 @@
   }
 
   function showResults() {
-    if (race.phase !== 'finished') return;
+    if (!started || race.phase !== 'finished') return;
     get('race-menu').close();
     clearFinale();
     clearInput();
@@ -450,7 +455,6 @@
   }
 
   get('overtake-retry').onclick=()=>startSession(false);
-  get('race-show-results').onclick = showResults;
   get('championship-next').onclick = () => {
     if (!championship || race.qualifying || race.phase !== 'finished' || championship.stage >= championship.tracks.length - 1) return;
     const series = championship;
@@ -494,6 +498,11 @@
   }
 
   function openMenu() {
+    if (race.phase === 'finished' && !race.qualifying) {
+      started = false;
+      paused = false;
+      clearFinale();
+    }
     minimap?.hide();
     intro?.finish();
     resultsReturnRemaining = null;
@@ -508,12 +517,13 @@
     for (const name of ['track', 'difficulty', 'laps']) get(`menu-${name}`).value = get(`race-${name}`).value;
     updateDriftGoals();
     get('race-menu-resume').hidden = !started;
-    get('pause-title').textContent = race.phase === 'finished' ? 'Sessão encerrada' : 'Pausado';
+    get('pause-title').textContent = 'Pausado';
     window.NeuroGarage?.showPage(started && race.phase !== 'finished' ? 'pause' : 'race');
-    get('race-menu-resume').textContent = race.phase === 'finished' ? 'Voltar aos resultados' : 'Continuar sessão';
+    if (race.phase === 'finished') get('menu-back-pause').hidden = true;
+    get('race-menu-resume').textContent = race.phase === 'finished' && race.qualifying ? 'Ir para a corrida' : 'Continuar sessão';
     get('race-menu-restart-note').hidden = !started;
     get('race-menu-status').textContent = !renderer ? 'Não foi possível iniciar o 3D. Use um navegador com WebGL ou explore o Laboratório de IA.'
-      : started ? `${track.name} · ${race.phase === 'finished' ? 'Sessão encerrada' : 'Sessão pausada — seu progresso está salvo nesta página'}` : '';
+      : started && race.phase !== 'finished' ? `${track.name} · Sessão pausada — seu progresso está salvo nesta página` : '';
     get('race-menu-play').disabled = !renderer;
     get('menu-records').textContent = 'Recordes deste navegador: ' + window.NeuroTracks.filter(circuit => !circuit.driftOnly).map((circuit) =>
       `${circuit.name}: ${career.records[circuit.id] ? timeLabel(career.records[circuit.id]) : 'sem volta registrada'}`).join(' · ');
@@ -526,11 +536,11 @@
 
   function resumeFromMenu() {
     if (!started) return;
+    if (race.qualifying && race.phase === 'finished') return startSession(false);
     get('race-menu').close();
     setPause(false);
     refresh();
-    if (race.phase === 'finished') showResults();
-    else get('race-menu-open').focus();
+    get('race-menu-open').focus();
   }
   get('race-menu-open').onclick = openMenu;
   get('menu-new-event').onclick = () => {
@@ -732,9 +742,11 @@
       get('race-banner').textContent = paused ? 'Pausado' : race.phase === 'countdown' ? String(race.countdown) : '';
       get('race-next').disabled = true; get('race-end-qualifying').disabled = true;
       get('race-recover').disabled = race.drag||!started || race.phase === 'finished';
-      get('race-show-results').hidden = race.phase !== 'finished';
+      get('race-next').hidden = true;
       if (race.phase === 'finished' && !resultsPresented) {
-        resultsPresented = true; clearInput(); showResults();
+        resultsPresented = true;
+        saveHistory(ranking);
+        clearInput(); showResults();
       }
       return;
     }
@@ -773,12 +785,13 @@
     get('race-recover').disabled = race.drag || !started || player.eliminated || player.pitExit || player.pitState || race.phase === 'finished';
     get('race-next').disabled = !qualifying || race.phase !== 'finished';
     if (qualifying && race.phase === 'finished') qualifyingGrid = race.gridOrder();
-    get('race-show-results').hidden = race.phase !== 'finished';
+    get('race-next').hidden = !started || get('race-next').disabled || !resultsPresented || !!finale;
     if (race.phase === 'finished') {
       get('race-pause').disabled = true;
       get('race-recover').disabled = true;
       if (!resultsPresented) {
         resultsPresented = true;
+        saveHistory(ranking);
         if(race.journey)window.NeuroJourney.finish(race.journey,player,race.standings());
         if(soloReward)claimSolo();
         if(race.drag||race.rally||race.timedChallenge){clearInput();showResults();return;}
@@ -851,6 +864,7 @@
     if(endurance)Object.assign(raceOptions,{endurance:true,night:false});
     replay?.reset();
     race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
+    historySession = {owner:window.NeuroGarage?.getPlayer?.()?.username, mode:eventMode};
     if(journey){
       race.journey=journey;
       const rival=race.cars[1+journey.profile.stage%5];
@@ -902,7 +916,7 @@
     refresh();
   };
   get('race-next').onclick = () => {
-    if (race.qualifying && race.phase === 'finished') startSession(false);
+    if (started && race.qualifying && race.phase === 'finished') startSession(false);
   };
   get('race-track').onchange = () => {
     resultsReturnRemaining = null;

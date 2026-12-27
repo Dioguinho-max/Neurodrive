@@ -21,7 +21,7 @@
     <script src="neurodrive-achievements.js" defer></script><link rel="stylesheet" href="neurodrive-achievements.css">
     <script src="neurodrive-records.js" defer></script>
     <link rel="stylesheet" href="neurodrive-records.css">
-    <script src="neurodrive-home.js" defer></script><script src="neurodrive-menu-music.js" defer></script><script src="neurodrive-garage.js" defer></script>
+    <script src="neurodrive-home.js" defer></script><script src="neurodrive-menu-music.js" defer></script><script src="neurodrive-history.js" defer></script><script src="neurodrive-garage.js" defer></script>
     <link rel="stylesheet" href="neurodrive-profile.css">
     <link rel="stylesheet" href="neurodrive-hud.css">
     <script src="neurodrive-weather.js" defer></script><script src="neurodrive-fps.js" defer></script><link rel="stylesheet" href="neurodrive-driver-assist.css"><script src="neurodrive-driver-assist.js" defer></script><script src="neurodrive-hud.js" defer></script><script src="neurodrive-gamepad.js" defer></script><link rel="stylesheet" href="neurodrive-gamepad.css">
@@ -56,13 +56,14 @@
 <link rel="stylesheet" href="neurodrive-night.css"><link rel="stylesheet" href="neurodrive-pause.css">
     <link rel="stylesheet" href="neurodrive-dashboard.css">
     <script src="neurodrive-dashboard.js" defer></script>
+  <link rel="stylesheet" href="neurodrive-history.css">
   </head>
   <body><dialog id="game-boot" open aria-labelledby="boot-title" aria-describedby="boot-status"><div class="boot-content"><p class="boot-caption">2.0 OFICIAL &middot; RACING WITH FRIENDS</p><h1 id="boot-title" class="boot-logo">NEURO<span>DRIVE</span></h1><div class="boot-line" aria-hidden="true"></div><p id="boot-status" role="status">Preparando sua garagem...</p><button id="boot-enter" type="button" hidden>Entrar no jogo</button><button id="boot-browser" type="button" hidden>Continuar no navegador</button><button id="boot-retry" type="button" hidden>Recarregar</button></div></dialog><aside id="overtake-hud" hidden role="status"></aside><nav id="survival-watch" hidden aria-label="Modo espectador"><button id="survival-prev" class="btn" type="button" aria-label="Piloto anterior">←</button><span id="survival-pilot" translate="no"></span><button id="survival-next" class="btn" type="button" aria-label="Próximo piloto">→</button></nav><aside id="survival-hud" hidden><strong id="survival-title"></strong><span id="survival-clock"></span><small id="survival-notice" role="status"></small></aside><div id="weather-rain" class="weather-rain" aria-hidden="true"></div>
     <main id="neuro-race">
       <output id="game-fps" class="game-fps" aria-label="Desempenho gr&#225;fico" hidden>FPS &mdash;</output>
       <header class="viz-row game-toolbar">
         <button class="btn" id="race-menu-open">Pausa (Esc)</button>
-      <button class="btn" id="race-show-results" hidden>Ver resultados</button>
+      <button class="btn btn-primary" id="race-next" hidden disabled>Ir para a corrida</button>
       </header>
       <p class="sr-only" id="race-session" role="status">Classificação: uma volta de aquecimento e duas tentativas cronometradas. Limite de 5 minutos.</p>
       <aside class="drive-hud" aria-label="Painel de pilotagem">
@@ -167,6 +168,7 @@
             <button class="btn" id="menu-page-store" aria-pressed="false">Garagem</button>
             <button class="btn" id="menu-page-settings" aria-pressed="false">Ajustes</button>
             <button class="btn" id="menu-page-records" aria-pressed="false">Recordes</button>
+            <button class="btn" id="menu-page-history" aria-pressed="false">Histórico</button>
           </nav>
           <button id="menu-service-alert" type="button" hidden><span aria-live="polite"><small>Manutenção necessária</small><strong></strong></span><b>Revisar carro →</b></button>
           <p id="race-menu-status" role="status"></p>
@@ -184,6 +186,7 @@
               <button class="btn pause-action" id="menu-new-event">← Menu principal</button>
             </div>
           </section>
+          <section id="menu-history-screen" class="menu-section" translate="no" hidden></section>
           <section id="menu-records-screen" class="menu-section" hidden>
             <p class="menu-eyebrow">CADA MILÉSIMO CONTA</p><h3>Mural de recordes</h3>
             <div class="records-filters"><label class="form-label">Circuito<select id="records-track" class="form-select"><option value="serra">Serra Verde</option><option value="veloz">Autódromo Veloz</option><option value="tecnico">Vale Técnico</option><option value="urbano">Distrito Neon</option><option value="costa">Costa Aurora</option><option value="canion">Cânion Rubro</option><option value="boreal">Pico Boreal</option></select></label><label class="form-label">Temporada<select id="records-season" class="form-select"><option value="">Temporada atual</option><option value="all">Histórico completo</option></select></label></div>
@@ -567,7 +570,6 @@
         </label>
         <button class="btn btn-primary" id="race-start">Iniciar classificação</button>
         <button class="btn" id="race-end-qualifying" disabled>Encerrar classificação</button>
-        <button class="btn btn-primary" id="race-next" disabled>Ir para a corrida</button>
         <label class="form-label">Voltas da corrida
           <select class="form-select" id="race-laps">
             <option value="1">1 volta</option><option value="3" selected>3 voltas</option>

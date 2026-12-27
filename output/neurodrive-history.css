@@ -1,0 +1,36 @@
+#menu-history-screen {max-width:1000px;margin:16px auto 40px}
+#menu-history-screen h2 {font-size:clamp(24px,3vw,34px);margin:0}
+#menu-history-screen p {color:#b3c8d5;font-size:15px;margin:6px 0 18px}
+.history-list {display:grid;gap:10px;margin-bottom:14px}
+.history-list details {background:#11222f;border:1px solid #304a57;border-radius:12px;min-width:0}
+.history-list details[open] {border-color:#74d4b0}
+.history-list summary {cursor:pointer;display:grid;grid-template-columns:minmax(76px,auto) 1fr auto 18px;align-items:center;gap:18px;padding:16px;list-style:none}
+.history-list summary::-webkit-details-marker {display:none}
+.history-list summary::after {content:'+';font-size:24px;color:#98f1ce}
+.history-list details[open] summary::after {content:'−'}
+.history-list strong,.history-list small {display:block}
+.history-list strong {font-size:18px}
+.history-list small {font-size:13px;color:#b2c7d5}
+.history-list b,.history-table {font-variant-numeric:tabular-nums}
+.history-place {background:#183e39;color:#9bf5cd;padding:9px;border-radius:7px;text-align:center}
+.history-stat {text-align:right}
+.history-list details p {margin:0 16px 12px!important}
+.history-table {overflow:auto;padding:0 12px 12px}
+.history-table table {width:100%;font-size:14px;border-collapse:collapse}
+.history-table :is(th,td) {text-align:left;padding:9px 5px;border-top:1px solid #304a57;white-space:nowrap}
+.history-table th {color:#adc4d4}
+.history-self {color:#9bf5cd;background:#163635;font-weight:700}
+@media(max-width:1150px){
+ #race-menu[open]:not([data-page=pause]) .dash-top{gap:6px}
+ #race-menu[open]:not([data-page=pause]) .menu-pages button{padding-inline:5px;min-width:0}
+}
+@media(max-width:720px){
+ #race-menu[open]:not([data-page=pause]) .menu-pages{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+ #race-menu[open]:not([data-page=pause]) .menu-pages button{min-height:36px;font-size:12px;padding:0}
+ .history-list summary{grid-template-columns:auto 1fr 14px;padding:12px 10px;gap:10px}
+ .history-stat{display:none}
+ .history-list small{font-size:12px}
+ .history-place{font-size:14px;padding:6px}
+ .history-table table{font-size:12px}
+ .history-table :is(th,td):nth-child(3){display:none}
+}

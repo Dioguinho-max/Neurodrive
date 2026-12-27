@@ -47,6 +47,7 @@
   const motion = window.createOnlineBuffer();
   let rankingKey = '', lastInput = '', lastInputAt = 0;
   let displayedFinish = false;
+  let historyOwner;
   let ceremonyElapsed = null, ceremonyPrevious = null;
   let finalRanking = [];
   const lapTime = value => Number.isFinite(value) ? `${Math.floor(value / 60)}:${(value % 60).toFixed(3).padStart(6, '0')}` : 'Sem tempo';
@@ -284,6 +285,7 @@
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data);
         if (message.type === 'auth') {
+          historyOwner = message.username || message.name;
           self = message.id; send({type:'championships'}); accountLink.hidden = true; get('online-connect').hidden = true; resetRoom(); say(`Conectado como ${message.name}. Crie uma sala ou informe o código.`);
         } else if(message.type==='championships'){showSavedChampionships(message.items||[]);
         } else if (message.type === 'record') { receiveRecord(message);
@@ -392,6 +394,7 @@
             if (stageChanged) menu();
           }
           if (!qualifying && latest.phase === 'finished' && !displayedFinish) {
+            window.NeuroHistory?.record({online:true,owner:historyOwner,mode:latest.mode,track:window.NeuroTracks?.find(t=>t.id===latest.track)?.name || latest.track,player,ranking,race:latest});
             finalRanking = ranking.filter(c=>!c.engineFailure); displayedFinish = true; get('online-lobby').close(); get('online-back').hidden = true;
             ceremonyElapsed = 0; ceremonyPrevious = null;
             get('neuro-race').setAttribute('data-ceremony', 'true');

@@ -131,7 +131,7 @@ body { overflow: hidden; }
 .menu-help .form-label, .menu-help .form-check { margin: 14px 0; }
 .menu-help select { min-height: 44px; }
 .race-developer { position: absolute; z-index: 5; top: 100px; left: 12px; right: 12px; max-height: calc(100% - 120px); overflow: auto; padding: 16px; background: #101923fa; border: 1px solid #8bf0ba; }
-.race-developer[hidden], #race-show-results[hidden] { display: none; }
+.race-developer[hidden], #race-next[hidden] { display: none; }
 .race-developer summary { cursor: pointer; }
 .garage-panel fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .garage-panel input { min-height: 42px; width: 100%; border: 1px solid #485767; border-radius: 6px; background: #1c2a38; color: #fff; padding: 8px 10px; }
