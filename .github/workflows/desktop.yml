@@ -1,8 +1,6 @@
 name: NeuroDrive desktop
 on:
   workflow_dispatch:
-  push:
-    branches: [desktop-2.0]
 permissions:
   contents: read
 jobs:
@@ -35,6 +33,7 @@ jobs:
           npm ci --ignore-scripts --no-audit
           npm ci --prefix scripts/desktop --ignore-scripts --no-audit
           npm run build
+          node output/tests/downloads.cjs
       - name: Ícone do Mac
         if: runner.os == 'macOS'
         run: |

@@ -6,7 +6,7 @@
 
 Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
-**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente)
+**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows, Linux e macOS](https://neurodrive-chi.vercel.app/download.html) · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente)
 
 **VERSÃO 2.0 OFICIAL — um projeto independente para correr com os amigos.**
 

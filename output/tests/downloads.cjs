@@ -1,0 +1,21 @@
+'use strict';
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = name => fs.readFileSync(path.join(root, name), 'utf8');
+const html = read('download.html');
+const files = [...html.matchAll(/class="download" href="([^"]+)"/g)].map(([,url]) => {
+  assert(url.startsWith('https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/'));
+  return url.split('/').pop();
+});
+const workflow = read('../.github/workflows/desktop.yml');
+const windows = read('../scripts/windows/Setup.nsi');
+assert.equal(files.length, 4);
+assert.equal(new Set(files).size, files.length);
+for (const name of files) assert((name.endsWith('.exe') ? windows : workflow).includes(name),name);
+assert(read('neurodrive-dashboard.js').includes("download.href = 'download.html'"));
+for (const file of ['assets/download.jpg','download.js','download.css']) {
+  assert(fs.statSync(path.join(root,file)).size > 0);
+}
+console.log('OK: página, recursos e nomes dos quatro downloads');

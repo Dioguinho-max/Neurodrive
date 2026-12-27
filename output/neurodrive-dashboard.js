@@ -28,6 +28,17 @@
   bottom.className = 'dash-bottom';
   bottom.append(footer.querySelector('.version-notice'), hero.querySelector('.legal-links'));
   menu.append(bottom);
+  const download = document.createElement('a');
+  download.className = 'nd-download';
+  download.href = 'download.html';
+  download.translate = false;
+  const labelDownload = () => {
+    download.textContent = window.NeuroI18n?.language === 'en-US' ? '↓ Download game' : '↓ Baixar jogo';
+  };
+  labelDownload();
+  window.addEventListener('neurodrive:language', labelDownload);
+  if (!window.chrome?.webview && !navigator.userAgent.includes('Electron/')) footer.append(download);
+
   // Keep the original translated help node and its visibility state on rotation.
   const driftHelp = get('drift-help');
   const instructions = document.createElement('details');

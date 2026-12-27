@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Download • NeuroDrive 2.0</title>
+  <link rel="icon" href="assets/neurodrive-favicon.svg">
+  <link rel="stylesheet" href="download.css">
+  <script defer src="download.js"></script>
+</head>
+<body>
+  <header>
+    <a href="corrida.html" class="logo">NEURO<span>DRIVE</span></a>
+    <nav><button id="language" type="button">English</button><a href="corrida.html" data-en="Play in browser →">Jogar no navegador →</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <small>NEURODRIVE &nbsp; / &nbsp; 2.0</small>
+      <h1 data-en="Race on your computer.">Corra no seu computador.</h1>
+      <p data-en="Play with friends using your website account, or practice offline with separate local progress.">Use sua conta do site para correr com amigos ou treine offline com progresso separado no computador.</p>
+    </section>
+    <section class="grid" aria-label="Downloads">
+      <article id="windows">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4l9-1.3V11H1zm10.5-1.5L23 1v10H11.5zM1 12.5h9V21l-9-1.3zm10.5 0H23V23l-11.5-1.7z"/></svg>
+        <h2>Windows</h2>
+        <p>Windows 10 / 11 · x64</p>
+        <a class="download" href="https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/Instalar-NeuroDrive-2.0-x64.exe" data-en="↓ Download .exe">↓ Baixar .exe</a>
+        <details><summary data-en="How to install">Como instalar</summary>
+        <p data-en="Run the installer. Requires WebView2 and .NET Framework 4.8. For offline play, use NeuroDrive Offline in the Start menu.">Execute o instalador. Requer WebView2 e .NET Framework 4.8. Para jogar sem internet, abra NeuroDrive Offline no menu Iniciar.</p></details>
+      </article>
+      <article id="linux">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 4h20v16H2zM5 8l4 4-4 4m6 0h7"/></svg>
+        <h2>Linux</h2>
+        <p data-en="Tested on Ubuntu 22.04 · x64">Testado no Ubuntu 22.04 · x64</p>
+        <a class="download" href="https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/NeuroDrive-Linux-x64.tar.gz" data-en="↓ Download .tar.gz">↓ Baixar .tar.gz</a>
+        <details><summary data-en="How to run">Como executar</summary>
+        <p data-en="Extract the entire folder. Open a terminal in the NeuroDrive folder and run">Extraia a pasta inteira. Abra o terminal na pasta NeuroDrive e execute</p><code>./NeuroDrive</code>
+        <p data-en="To play offline">Para jogar offline</p><code>./NeuroDrive --offline</code></details>
+      </article>
+      <article id="mac">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M2 3h20v14H2zM12 17v4m-6 0h12M2 14h20"/></svg>
+        <h2>macOS</h2>
+        <p data-en="Choose your Mac’s chip · .zip">Escolha o chip do Mac · .zip</p>
+        <div class="mac"><a class="download" href="https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/NeuroDrive-macOS-arm64.zip">↓ Apple Silicon</a><a class="download" href="https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/NeuroDrive-macOS-x64.zip">↓ Intel</a></div>
+        <details><summary data-en="Which version do I need?">Qual versão escolher?</summary>
+        <p data-en="Check About This Mac. Choose Apple Silicon for M-series chips or Intel for Intel processors. Unzip and move NeuroDrive to Applications.">Veja em “Sobre Este Mac”. Para chips da série M, escolha Apple Silicon. Para processadores Intel, escolha Intel. Descompacte e mova o NeuroDrive para Aplicativos.</p>
+        <p data-en="Offline launch in Terminal">Modo offline pelo Terminal</p><code>open -a NeuroDrive --args --offline</code></details>
+      </article>
+    </section>
+    <footer>
+      <p data-en="These builds have no verified publisher signature. macOS may block the app because it is not notarized. You can also play in the browser.">Os aplicativos não têm assinatura de editor verificado. O macOS pode bloquear o app por falta de notarização. Você também pode jogar pelo navegador.</p>
+      <a href="https://github.com/Dioguinho-max/Neurodrive/releases/tag/desktop-v2.0.0" data-en="Files and checksums on GitHub ↗">Arquivos e verificações no GitHub ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

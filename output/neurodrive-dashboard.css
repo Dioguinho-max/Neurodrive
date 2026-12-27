@@ -304,3 +304,15 @@
   #race-menu[open]:not([data-page=pause]) #championship-setup .championship-stage{margin:4px 0}
   #race-menu[open]:not([data-page=pause]) #setup-stage-0 #circuit-preview:not([hidden]){min-height:118px}
 }
+
+#race-menu .menu-garage-footer .nd-download {
+  display:inline-flex;align-items:center;justify-content:center;min-height:32px;
+  padding:6px 12px;border-radius:7px;border:1px solid #65d6b0;
+  color:#a1f6d3;background:#092221ed;text-decoration:none;
+  font-size:13px;font-weight:700;box-sizing:border-box;
+}
+#race-menu .nd-download:is(:hover,:focus-visible){background:#a1f6d3;color:#08151b}
+@media(max-width:720px),(max-height:500px){
+  #race-menu .menu-garage-footer{max-width:calc(100% - 28px)}
+  #race-menu .menu-garage-footer .nd-download{font-size:12px;padding:5px 8px}
+}
