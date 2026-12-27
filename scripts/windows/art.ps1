@@ -25,6 +25,12 @@ function Logo {
     Label 'NEURO' 144 71 67 'F3FCFF' 3
     Label 'DRIVE' 144 71 202 '97F3CD' 3
 }
+# Draw the 192 px PNG directly, avoiding GDI's legacy ICO scaling.
+$bytes=[IO.File]::ReadAllBytes("$PSScriptRoot\NeuroDrive.ico")
+$entry=6
+while($entry -lt 6+16*[BitConverter]::ToUInt16($bytes,4) -and $bytes[$entry] -ne 192){$entry+=16}
+$stream=[IO.MemoryStream]::new($bytes,[BitConverter]::ToInt32($bytes,$entry+12),[BitConverter]::ToInt32($bytes,$entry+8))
+$badge=[Drawing.Bitmap]::new($stream)
 Canvas 656 1256
 $g.FillEllipse((Brush '102D38'),10,427,750,750)
 $g.FillEllipse((Brush '17414B'),96,510,585,585)
@@ -33,7 +39,8 @@ foreach($x in 0..5){
     $g.FillPolygon((Brush '91ADAF'),[Drawing.Point[]]@([Drawing.Point]::new(($x*132), (1065-$x*55)),[Drawing.Point]::new(($x*132+80),(1032-$x*55)),[Drawing.Point]::new(($x*132+80),(1042-$x*55)),[Drawing.Point]::new(($x*132),(1075-$x*55))))
 }
 Logo
-Label '2.0   /   WINDOWS   X64' 33 95 406 'BAD4DD'
+$g.DrawImage($badge,[Drawing.Rectangle]::new(92,392,92,92))
+Label '2.0   /   WINDOWS   X64' 30 201 413 'BAD4DD'
 $g.TranslateTransform(325,836);$g.RotateTransform(-23)
 $g.FillRectangle((Brush '071720'),-238,-109,492,248)
 foreach($x in -185,114){foreach($y in -133,87){$g.FillRectangle((Brush '070F18'),$x,$y,82,46)}}
@@ -45,16 +52,16 @@ $g.FillRectangle((Brush '193D48'),-97,-15,124,30)
 $g.FillRectangle((Brush '10222C'),-239,-122,22,244)
 foreach($y in -74,31){$g.FillRectangle((Brush 'FFFFFF'),207,$y,21,43);$g.FillRectangle((Brush 'FA7353'),-216,$y,16,43)}
 $g.ResetTransform()
-Label 'EDIÇÃO NATIVA' 33 90 1136 '95F4C9'
+for($i=0;$i -lt 4;$i++){
+    for($j=0;$j -lt 2;$j++){
+        if(($i+$j)%2 -eq 0){$g.FillRectangle((Brush '97F3CD'),(478+30*$i),(1131+30*$j),30,30)}
+    }
+}
+Label 'ONLINE   +   OFFLINE' 30 54 1136 '95F4C9'
 Save-Art 'start'
 Canvas 600 228
 $g.ScaleTransform(.55,.55);$g.TranslateTransform(45,-10);Logo
 $g.ResetTransform()
-for($i=0;$i -lt 3;$i++){Poly '97F3CD' @((405+60*$i),49,(438+60*$i),49,(398+60*$i),179,(365+60*$i),179)}
+$g.DrawImage($badge,[Drawing.Rectangle]::new(382,22,184,184))
+$badge.Dispose();$stream.Dispose()
 Save-Art 'header'
-Canvas 128 128
-Label 'ND' 74 0 7 '97F3CD' 3
-$g.FillRectangle((Brush '97F3CD'),12,105,104,5)
-$ico=[Drawing.Icon]::FromHandle($bmp.GetHicon())
-$file=[IO.File]::Create("$payload\NeuroDrive.ico")
-$ico.Save($file);$file.Close();$g.Dispose();$bmp.Dispose()

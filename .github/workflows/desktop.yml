@@ -1,0 +1,67 @@
+name: NeuroDrive desktop
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-2.0]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            arch: x64
+            file: NeuroDrive-Linux-x64.tar.gz
+          - os: macos-15
+            arch: arm64
+            file: NeuroDrive-macOS-arm64.zip
+          - os: macos-15-intel
+            arch: x64
+            file: NeuroDrive-macOS-x64.zip
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Preparar arquivos do jogo
+        run: |
+          test "$(node -p process.arch)" = "${{ matrix.arch }}"
+          npm ci --ignore-scripts --no-audit
+          npm ci --prefix scripts/desktop --ignore-scripts --no-audit
+          npm run build
+      - name: Ícone do Mac
+        if: runner.os == 'macOS'
+        run: |
+          mkdir ND.iconset
+          for size in 16 32 128 256 512; do
+            sips -z "$size" "$size" scripts/desktop/icon.png --out "ND.iconset/icon_${size}x${size}.png"
+            sips -z "$((2*size))" "$((2*size))" scripts/desktop/icon.png --out "ND.iconset/icon_${size}x${size}@2x.png"
+          done
+          iconutil -c icns ND.iconset
+      - run: node scripts/desktop/build.mjs
+      - name: Testar e compactar Linux
+        if: runner.os == 'Linux'
+        run: |
+          mv packages/NeuroDrive-linux-x64 NeuroDrive
+          timeout 90 xvfb-run -a ./NeuroDrive/NeuroDrive --smoke
+          tar czf "${{ matrix.file }}" NeuroDrive
+      - name: Testar e compactar Mac
+        if: runner.os == 'macOS'
+        run: |
+          mv packages/NeuroDrive-darwin-${{ matrix.arch }}/NeuroDrive.app .
+          codesign --force --deep --sign - NeuroDrive.app
+          codesign --verify --deep NeuroDrive.app
+          ./NeuroDrive.app/Contents/MacOS/NeuroDrive --smoke
+          ditto -c -k --keepParent NeuroDrive.app "${{ matrix.file }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.file }}
+          path: ${{ matrix.file }}
+          compression-level: 0
+          retention-days: 5
