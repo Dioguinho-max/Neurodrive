@@ -12,6 +12,7 @@ permissions:
   contents: write
 jobs:
   transfer:
+    timeout-minutes: 8
     runs-on: ubuntu-latest
     steps:
       - name: Verificar origem e destino
@@ -37,5 +38,5 @@ jobs:
             test -f "$f" || continue
             if gh api "repos/$GITHUB_REPOSITORY/releases/499716167/assets" --jq '.[].name' | grep -Fx "$f"; then continue; fi
             hash=$(sha256sum "$f" | cut -d' ' -f1)
-            gh api -X POST -H 'Content-Type: application/octet-stream' --input "$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/499716167/assets?name=$f" --jq .digest | grep -Fx "sha256:$hash"
+            curl --fail-with-body --max-time 240 -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' --data-binary "@$f" "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/499716167/assets?name=$f" | jq -r .digest | grep -Fx "sha256:$hash"
           done
