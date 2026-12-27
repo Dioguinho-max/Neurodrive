@@ -10,6 +10,7 @@ for (const file of ['neuro-pista-track.js', 'neurodrive-rally.js', 'neurodrive-t
 
 function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
+  const pendingAuth = new Set();
   const tickets = new Map(), rooms = new Map(), users = new Map();
   const recordQueue = new Map();
   function flushRecords() {
@@ -291,14 +292,23 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           if (msg.type !== 'auth' || !auth || auth.expires < Date.now()) { ws.close(1008, 'Acesso expirado'); return; }
           tickets.delete(msg.ticket);
           peer.authenticating = true;
-          try { peer.profile = await store.profile(auth.id); }
+          pendingAuth.add(auth);
+          try {
+            if (auth.sessionHash && String(await store.session(auth.sessionHash)) !== String(auth.id)) {
+              ws.close(1008, 'Acesso expirado');
+              return;
+            }
+            peer.profile = await store.profile(auth.id);
+          }
           catch { send(peer, { type: 'error', message: 'Não foi possível carregar sua conta.' }); ws.close(); return; }
+          finally { pendingAuth.delete(auth); }
           if (ws.readyState !== WebSocket.OPEN) return;
+          if (auth.revoked || auth.expires <= Date.now()) { ws.close(1008, 'Acesso expirado'); return; }
           peer.id = String(auth.id);
           users.get(peer.id)?.ws.close(1000, 'Conta aberta em outra conexão');
           users.set(peer.id, peer);
           clearTimeout(timeout);
-          send(peer, { type: 'auth', id: peer.id, name: (peer.profile.nickname || peer.profile.username) });
+          send(peer, { type: 'auth', id: peer.id, username: peer.profile.username, name: (peer.profile.nickname || peer.profile.username) });
           return;
         }
         if(msg.type==='championships'){
@@ -399,14 +409,19 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     ws.on('close', () => { clearTimeout(timeout); clearTimeout(lifetime); leave(peer); if (users.get(peer.id) === peer) users.delete(peer.id); });
   });
   return {
-    issue(id) {
+    issue(id, sessionHash) {
       for (const [key, ticket] of tickets) if (ticket.expires < Date.now() || String(ticket.id) === String(id)) tickets.delete(key);
       if (tickets.size >= 1000) throw new Error('Servidor ocupado.');
       const ticket = crypto.randomBytes(32).toString('hex');
-      tickets.set(ticket, { id, expires: Date.now() + 60000 });
+      tickets.set(ticket, { id, sessionHash, expires: Date.now() + 60000 });
       return ticket;
     },
-    disconnect(id) { users.get(String(id))?.ws.close(1000, 'Conta desconectada'); },
+    disconnect(id) {
+      const owner = String(id);
+      for (const [key, auth] of tickets) if (String(auth.id) === owner) tickets.delete(key);
+      for (const auth of pendingAuth) if (String(auth.id) === owner) auth.revoked = true;
+      users.get(owner)?.ws.close(1000, 'Conta desconectada');
+    },
     close() { clearInterval(recordTimer); clearInterval(heartbeat); rooms.forEach((room) => clearInterval(room.timer)); wss.clients.forEach((ws) => ws.terminate()); wss.close(); },
   };
 }

@@ -37,8 +37,24 @@ function messages(ws) {
   const pool = new TestPool(); const store = new CloudStore(pool);
   let server, a, b, inputs;
   try {
-    await store.init(); await store.init();
+    await store.init();
+    await pool.query(`CREATE ROLE anon; CREATE ROLE authenticated;
+      GRANT USAGE ON SCHEMA neurodrive TO anon, authenticated;
+      GRANT SELECT ON ALL TABLES IN SCHEMA neurodrive TO anon, authenticated;
+      GRANT USAGE ON ALL SEQUENCES IN SCHEMA neurodrive TO anon, authenticated`);
+    await store.init();
+    assert.deepEqual((await pool.query("SELECT tablename FROM pg_tables WHERE schemaname='neurodrive' AND NOT rowsecurity")).rows, []);
+    for (const role of ['anon','authenticated']) {
+      const check = await pool.query(`SELECT has_schema_privilege($1::name,'neurodrive','USAGE') AS access,
+        has_table_privilege($1::name,'neurodrive.players','SELECT') AS readable,
+        has_sequence_privilege($1::name,'neurodrive.players_id_seq','USAGE') AS sequence_access`, [role]);
+      assert.deepEqual(check.rows[0], {access:false, readable:false, sequence_access:false});
+    }
     const legacy = await store.create('legacy_pilot', 'hash', 'salt');
+    assert.deepEqual(Object.keys(await store.find('legacy_pilot')), ['id']);
+    await pool.query('INSERT INTO neurodrive.sessions VALUES($1,$2,0)', ['expired',legacy.id]);
+    await assert.rejects(store.changePassword(legacy.id,'new','new-salt','salt','expired','next'), {status:401});
+    assert.equal((await store.passwordCredentials(legacy.id)).salt, 'salt');
     await store.saveDrift(legacy.id, {track:'arena',score:800,combo:400,setup:'stable'});
     await store.saveDrift(legacy.id, {track:'arena',score:600,combo:400,setup:'loose'});
     assert.equal((await store.driftBoard(legacy.id,'arena')).me.score,800);
@@ -164,11 +180,28 @@ function messages(ws) {
     b.close(); await once(b, 'close');
     await ma((m) => m.type === 'state' && m.cars[1].disconnected);
     clearInterval(inputs); inputs = null;
+    const unused = (await api('online-ticket', {}, ca)).data.ticket;
+    assert.ok(unused);
+    const oldSalt = (await store.passwordCredentials(id)).salt;
     const changed = await api('password', { currentPassword: 'SenhaSegura_123', password: 'SenhaNova_45678' }, ca);
     assert.equal(changed.status, 200);
+    await assert.rejects(store.newSession('late',id,'old',oldSalt), {status:401});
+    b = new WebSocket(base.replace('http', 'ws') + '/online', { origin: 'https://game.example' });
+    await once(b, 'open');
+    const closed = once(b, 'close', {signal:AbortSignal.timeout(3000)});
+    b.send(JSON.stringify({type:'auth',ticket:unused}));
+    assert.equal((await closed)[0], 1008);
     assert.equal((await api('me', null, ca)).status, 401);
     assert.equal((await api('me', null, changed.cookie)).status, 200);
     assert.equal((await api('login', { username: 'player_one', password: 'SenhaSegura_123' })).status, 401);
+    const revoked = (await api('online-ticket', {}, changed.cookie)).data.ticket;
+    assert.ok(revoked);
+    await pool.query('DELETE FROM neurodrive.sessions WHERE player_id=$1', [id]);
+    b = new WebSocket(base.replace('http', 'ws') + '/online', { origin: 'https://game.example' });
+    await once(b, 'open');
+    const denied = once(b, 'close', {signal:AbortSignal.timeout(3000)});
+    b.send(JSON.stringify({type:'auth',ticket:revoked}));
+    assert.equal((await denied)[0], 1008);
     await pool.query('CREATE ROLE anonymous_test; SET ROLE anonymous_test');
     await assert.rejects(pool.query('SELECT * FROM neurodrive.players'), /permission denied/);
     await pool.query('RESET ROLE');

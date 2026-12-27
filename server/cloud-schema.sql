@@ -78,16 +78,12 @@ ALTER TABLE neurodrive.inventory ENABLE ROW LEVEL SECURITY;
 ALTER TABLE neurodrive.sessions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE neurodrive.results ENABLE ROW LEVEL SECURITY;
 ALTER TABLE neurodrive.auth_limits ENABLE ROW LEVEL SECURITY;
--- Sem políticas públicas: acesso somente pelo backend via conexão PostgreSQL.
-REVOKE ALL ON ALL TABLES IN SCHEMA neurodrive FROM PUBLIC;
-REVOKE ALL ON ALL SEQUENCES IN SCHEMA neurodrive FROM PUBLIC;
 CREATE TABLE IF NOT EXISTS neurodrive.progression (
   player_id BIGINT NOT NULL REFERENCES neurodrive.players(id) ON DELETE CASCADE,
   code TEXT NOT NULL, progress INTEGER NOT NULL DEFAULT 0, achieved BIGINT,
   PRIMARY KEY(player_id,code)
 );
 ALTER TABLE neurodrive.progression ENABLE ROW LEVEL SECURITY;
-REVOKE ALL ON neurodrive.progression FROM PUBLIC;
 
 -- Expand circuit checks on existing installations without touching saved records.
 ALTER TABLE neurodrive.drift_records DROP CONSTRAINT IF EXISTS drift_records_track_check;
@@ -101,3 +97,24 @@ CREATE INDEX IF NOT EXISTS championships_owner_idx ON neurodrive.championships(o
 -- Unknown creation dates belong to pre-existing accounts: do not restart onboarding.
 ALTER TABLE neurodrive.players ADD COLUMN IF NOT EXISTS created_at BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE neurodrive.players ADD COLUMN IF NOT EXISTS workshop JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+-- Apply grants after all tables have been created. The backend connects directly.
+ALTER TABLE neurodrive.drift_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE neurodrive.championships ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON ALL TABLES IN SCHEMA neurodrive FROM PUBLIC;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA neurodrive FROM PUBLIC;
+DO $permissions$
+DECLARE
+  api_role text;
+BEGIN
+  FOR api_role IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated')
+  LOOP
+    EXECUTE format('REVOKE ALL ON SCHEMA neurodrive FROM %I', api_role);
+    EXECUTE format('REVOKE ALL ON ALL TABLES IN SCHEMA neurodrive FROM %I', api_role);
+    EXECUTE format('REVOKE ALL ON ALL SEQUENCES IN SCHEMA neurodrive FROM %I', api_role);
+  END LOOP;
+END
+$permissions$;
+CREATE INDEX IF NOT EXISTS sessions_by_player ON neurodrive.sessions(player_id);
+CREATE INDEX IF NOT EXISTS sessions_by_expiry ON neurodrive.sessions(expires);
+CREATE INDEX IF NOT EXISTS auth_limits_by_expiry ON neurodrive.auth_limits(expires);

@@ -29,9 +29,9 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
     res.setHeader('Referrer-Policy', 'same-origin');
     const json = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(data)); };
     const token = /(?:^|;\s*)nd_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1] || '';
-    async function session(id) {
+    async function session(id, verifiedSalt) {
       const value = crypto.randomBytes(32).toString('hex');
-      await store.newSession(hash(value), id, hash(token));
+      await store.newSession(hash(value), id, hash(token), verifiedSalt);
       res.setHeader('Set-Cookie', cookie(value, 604800));
     }
     try {
@@ -72,20 +72,22 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         if (authBusy >= 8) throw fail(503, 'Servidor ocupado. Tente novamente.');
         const username = typeof data.username === 'string' ? data.username.trim() : '';
         if (!/^[a-zA-Z0-9_]{3,20}$/.test(username) || !validPassword(data.password)) throw fail(400, 'Nome de 3–20 letras, números ou _; senha de 10–128 caracteres.');
-        await store.limit(hash(username.toLowerCase()));
         authBusy++;
-        let player;
+        let player, verifiedSalt;
         try {
+          await store.limit(hash(username.toLowerCase()));
           if (url.pathname === '/api/register') {
             const salt = crypto.randomBytes(16).toString('hex');
+            verifiedSalt = salt;
             player = await store.create(username, (await derive(data.password, salt)).toString('hex'), salt, data.driverDesign === undefined ? null : pilot.design(data.driverDesign));
           } else {
-            player = await store.find(username);
+            player = await store.loginCredentials(username);
+            verifiedSalt = player?.salt;
             const candidate = await derive(data.password, player?.salt || 'unknown-user-padding');
             if (!crypto.timingSafeEqual(candidate, Buffer.from(player?.password_hash || '00'.repeat(64), 'hex')) || !player) throw fail(401, 'Nome ou senha incorretos.');
           }
         } finally { authBusy--; }
-        await session(player.id);
+        await session(player.id, verifiedSalt);
         return json(200, { player: await store.profile(player.id) });
       }
       const id = await store.session(hash(token));
@@ -110,7 +112,7 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         return json(200, { pilot: pilot.publicPilot(await store.profile(target.id)) });
       }
       if (req.method !== 'POST') throw fail(404, 'Rota não encontrada.');
-      if (url.pathname === '/api/online-ticket') return json(200, { ticket: online.issue(id) });
+      if (url.pathname === '/api/online-ticket') return json(200, { ticket: online.issue(id, hash(token)) });
       if (url.pathname === '/api/logout') {
         await store.logout(hash(token)); online.disconnect(id); res.setHeader('Set-Cookie', cookie('', 0)); return json(200, { ok: true });
       }
@@ -134,13 +136,18 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         else { await avatarStorage.remove(id); await store.updateAvatar(id, null); }
       } else if (url.pathname === '/api/password') {
         if (!validPassword(data.password) || !validPassword(data.currentPassword)) throw fail(400, 'Senhas devem ter de 10 a 128 caracteres.');
-        await store.limit(hash('password:' + id));
-        const profile = await store.profile(id);
-        const user = await store.find(profile.username);
-        if (!crypto.timingSafeEqual(await derive(data.currentPassword, user.salt), Buffer.from(user.password_hash, 'hex'))) throw fail(401, 'Senha atual incorreta.');
-        const salt = crypto.randomBytes(16).toString('hex');
-        await store.changePassword(id, (await derive(data.password, salt)).toString('hex'), salt);
-        online.disconnect(id); await session(id);
+        if (authBusy >= 8) throw fail(503, 'Servidor ocupado. Tente novamente.');
+        authBusy++;
+        try {
+          await store.limit(hash('password:' + id));
+          const user = await store.passwordCredentials(id);
+          if (!user || !crypto.timingSafeEqual(await derive(data.currentPassword, user.salt), Buffer.from(user.password_hash, 'hex'))) throw fail(401, 'Senha atual incorreta.');
+          const salt = crypto.randomBytes(16).toString('hex');
+          const value = crypto.randomBytes(32).toString('hex');
+          await store.changePassword(id, (await derive(data.password, salt)).toString('hex'), salt, user.salt, hash(token), hash(value));
+          online.disconnect(id);
+          res.setHeader('Set-Cookie', cookie(value, 604800));
+        } finally { authBusy--; }
       } else if (url.pathname === '/api/bonus') await store.bonus(id);
       else if (['/api/buy', '/api/equip'].includes(url.pathname)) await store.buy(id, data.skin, url.pathname === '/api/buy');
       else if (url.pathname.startsWith('/api/races/')) throw fail(409, 'Na versão online, somente corridas calculadas pelo servidor concedem moedas.');

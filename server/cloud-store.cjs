@@ -49,7 +49,13 @@ class CloudStore {
     catch (error) { await client.query('ROLLBACK'); throw error; }
     finally { client.release(); }
   }
-  async find(username) { return (await this.pool.query('SELECT * FROM neurodrive.players WHERE lower(username)=lower($1)', [username])).rows[0]; }
+  async find(username) { return (await this.pool.query('SELECT id FROM neurodrive.players WHERE lower(username)=lower($1)', [username])).rows[0]; }
+  async loginCredentials(username) {
+    return (await this.pool.query('SELECT id,password_hash,salt FROM neurodrive.players WHERE lower(username)=lower($1)', [username])).rows[0];
+  }
+  async passwordCredentials(id) {
+    return (await this.pool.query('SELECT password_hash,salt FROM neurodrive.players WHERE id=$1', [id])).rows[0];
+  }
   async create(username, passwordHash, salt, look = null) {
     try {
       return await this.transaction(async (db) => {
@@ -95,17 +101,26 @@ class CloudStore {
   async completeTutorial(id) { await this.pool.query('UPDATE neurodrive.players SET tutorial_complete=TRUE WHERE id=$1', [id]); }
   async updateAvatar(id, url) { await this.pool.query('UPDATE neurodrive.players SET avatar=$1 WHERE id=$2', [url, id]); }
   async session(tokenHash) { return (await this.pool.query('SELECT player_id FROM neurodrive.sessions WHERE token_hash=$1 AND expires>$2', [tokenHash, Date.now()])).rows[0]?.player_id; }
-  async newSession(tokenHash, id, oldHash) {
+  async newSession(tokenHash, id, oldHash, verifiedSalt) {
     await this.transaction(async (db) => {
+      // Serialize session creation with password changes after the asynchronous password check.
+      const match = await db.query('SELECT id FROM neurodrive.players WHERE id=$1 AND salt=$2 FOR UPDATE', [id, verifiedSalt]);
+      if (!match.rows.length) throw fail(401, 'Entre novamente.');
       await db.query('DELETE FROM neurodrive.sessions WHERE token_hash=$1 OR expires<=$2', [oldHash, Date.now()]);
       await db.query('INSERT INTO neurodrive.sessions VALUES($1,$2,$3)', [tokenHash, id, Date.now() + 604800000]);
     });
   }
   async logout(tokenHash) { await this.pool.query('DELETE FROM neurodrive.sessions WHERE token_hash=$1', [tokenHash]); }
-  async changePassword(id, passwordHash, salt) {
+  async changePassword(id, passwordHash, salt, verifiedSalt, currentTokenHash, nextTokenHash) {
     await this.transaction(async (db) => {
-      await db.query('UPDATE neurodrive.players SET password_hash=$1,salt=$2 WHERE id=$3', [passwordHash, salt, id]);
+      const changed = await db.query('UPDATE neurodrive.players SET password_hash=$1,salt=$2 WHERE id=$3 AND salt=$4 RETURNING id',
+        [passwordHash, salt, id, verifiedSalt]);
+      if (!changed.rows.length) throw fail(401, 'Entre novamente.');
+      const current = await db.query('SELECT player_id FROM neurodrive.sessions WHERE token_hash=$1 AND player_id=$2 AND expires>$3 FOR UPDATE',
+        [currentTokenHash, id, Date.now()]);
+      if (!current.rows.length) throw fail(401, 'Entre novamente.');
       await db.query('DELETE FROM neurodrive.sessions WHERE player_id=$1', [id]);
+      await db.query('INSERT INTO neurodrive.sessions VALUES($1,$2,$3)', [nextTokenHash, id, Date.now() + 604800000]);
     });
   }
   async limit(key) {

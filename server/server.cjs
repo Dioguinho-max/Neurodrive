@@ -79,9 +79,11 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     return session.player_id;
   }
   function session(req, res, id, allowedOrigin) {
-    run('DELETE FROM sessions WHERE expires <= ? OR token_hash=?', Date.now(), hash(token(req)));
     const value = crypto.randomBytes(32).toString('hex');
-    run('INSERT INTO sessions VALUES (?, ?, ?)', hash(value), id, Date.now() + 7 * DAY);
+    transaction(() => {
+      run('DELETE FROM sessions WHERE expires <= ? OR token_hash=?', Date.now(), hash(token(req)));
+      run('INSERT INTO sessions VALUES (?, ?, ?)', hash(value), id, Date.now() + 7 * DAY);
+    });
     res.setHeader('Set-Cookie', `nd_session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800${allowedOrigin.startsWith('https:') ? '; Secure' : ''}`);
   }
   async function body(req, maximum = 4096) {

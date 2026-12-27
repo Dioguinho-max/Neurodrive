@@ -33,6 +33,22 @@ Na primeira inicialização, `server/cloud-schema.sql` cria o esquema e suas tab
 
 Se aparecer `SELF_SIGNED_CERT_IN_CHAIN`, abra **Database → Settings → SSL Configuration → Download Certificate** no projeto Supabase. Abra o certificado baixado em um editor de texto e copie seu conteúdo completo, incluindo `-----BEGIN CERTIFICATE-----` e `-----END CERTIFICATE-----`, para a variável `DATABASE_CA` no Render. Cole o conteúdo, não o nome ou caminho do arquivo, sem aspas externas. Quebras de linha reais e sequências literais `\n` são aceitas. Salve e faça novo deploy.
 
+### Conferência das permissões do jogo
+
+Antes de atualizar o backend, confirme que existe um backup recuperável. Ao iniciar, o backend reaplica `server/cloud-schema.sql` e retira os privilégios diretos de `PUBLIC`, `anon` e `authenticated` no esquema privado do jogo, nas tabelas e nas sequências. Publicar apenas o frontend não aplica essas mudanças.
+
+No editor SQL do Supabase, confira os metadados sem consultar contas. A primeira consulta deve listar todas as tabelas do jogo com `rowsecurity = true`. A segunda deve mostrar `false` para os dois papéis da API. Se aparecer `true`, revise as permissões herdadas e mantenha o esquema fora da Data API.
+
+```sql
+SELECT tablename, rowsecurity FROM pg_tables
+WHERE schemaname = 'neurodrive' ORDER BY tablename;
+
+SELECT rolname, has_schema_privilege(rolname, 'neurodrive', 'USAGE') AS acesso
+FROM pg_roles WHERE rolname IN ('anon', 'authenticated');
+```
+
+Para trocar a senha, prefira a opção dentro do jogo. Ela substitui a sessão atual e invalida as anteriores. Uma edição manual da senha no banco não executa essa rotina.
+
 ## 2. Render: serviço novo
 
 Crie um **Web Service** do repositório `Dioguinho-max/neurodrive`, com nome novo, por exemplo `neurodrive-api`. Não selecione o serviço `tech-ia-blog`.
