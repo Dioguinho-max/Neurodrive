@@ -3,7 +3,11 @@
   window.createNeuroPilot = ({ request, updated, preview }) => {
     const get = id => document.getElementById(id);
     const tracks = { serra: 'Serra Verde', veloz: 'Autódromo Veloz', tecnico: 'Vale Técnico', urbano: 'Distrito Neon', costa: 'Costa Aurora', boreal: 'Pico Boreal', canion: 'Cânion Rubro' };
-    const lap = value => Number.isFinite(value) && value > 0 ? `${Math.floor(value / 60)}:${(value % 60).toFixed(3).padStart(6, '0')}` : 'Sem volta registrada';
+    const lap = value => {
+      if (!Number.isFinite(value) || value <= 0) return 'Sem volta registrada';
+      const ms=Math.round(value*1000);
+      return Math.floor(ms/60000)+':'+((ms%60000)/1000).toFixed(3).padStart(6,'0');
+    };
     let player, editingIdentity, photo, busy = false, generation = 0;
     const say = text => { get('pilot-status').textContent = text; };
     const resetPhoto = () => { photo?.close?.(); photo = null; get('pilot-crop').hidden = true; get('pilot-file').value = ''; };
@@ -41,30 +45,100 @@
     get('pilot-upload').onclick = () => { if (photo) save('avatar', { avatar: get('pilot-canvas').toDataURL('image/jpeg', .85) }); };
     get('pilot-cancel-photo').onclick = () => { generation++; resetPhoto(); say('Alteração de foto cancelada.'); };
     get('pilot-remove-photo').onclick = () => save('avatar', { avatar: null });
-    get('pilot-search-form').onsubmit = async event => {
-      event.preventDefault(); if (busy) return;
-      const current = generation; lock(true); get('pilot-visitor').hidden=true;
-      try {
-        const { pilot } = await request('pilot?name='+encodeURIComponent(get('pilot-search-name').value.trim()));
-        if (current !== generation) return;
-        const box=get('pilot-visitor'); box.replaceChildren();
-        if (pilot.avatar) { const img=document.createElement('img'); img.src=pilot.avatar; img.alt='Foto de '+pilot.nickname; box.append(img); }
-        const title=document.createElement('h4'); title.textContent=`#${String(pilot.number).padStart(2,'0')} · ${pilot.nickname}`;
-        const info=document.createElement('p'); info.textContent=`@${pilot.username} · ${pilot.stats.races} corridas · ${pilot.stats.wins} vitórias · ${pilot.stats.podiums ?? 0} pódios · ${pilot.stats.poles ?? '—'} poles`;
-        box.append(title,info);
-        if (window.NeuroAchievements) {
-          const medals=document.createElement('div'),history=document.createElement('ul');
-          medals.className='pilot-medals';history.className='pilot-achievement-history';
-          window.NeuroAchievements.render(medals,history,pilot.achievements||[]);box.append(medals,history);
-        }
-        const car = preview(pilot.equipped); if (car) box.append(car);
-        for (const [id,name] of Object.entries(tracks)) { const row=document.createElement('p'); row.textContent=`${name}: ${lap(pilot.bestLaps.find(item=>item.track===id)?.time)}`; box.append(row); }
-        box.hidden=false; say('Perfil carregado.');
-      } catch (error) { say(error.message); } finally { lock(false); }
+    const field=get('pilot-search-name'), box=get('pilot-visitor'), status=get('pilot-search-status');
+    const t=text=>window.NeuroI18n?.t(text)||text;
+    const node=(tag,cls,text)=>{
+      const el=document.createElement(tag);
+      el.className=cls;
+      if(text!==undefined) el.textContent=text;
+      return el;
+    };
+    let searchId=0, paints=[];
+    function clearVisit(){
+      searchId++;
+      box.hidden=true;
+      box.replaceChildren();
+      status.textContent='';
+      status.className='';
+      box.setAttribute('aria-busy','false');
+    }
+    function showPilot(pilot){
+      const name=pilot.nickname||pilot.username;
+      const header=node('div','visitor-head');
+      const portrait=node('span','visitor-avatar',name.slice(0,2).toUpperCase());
+      if(pilot.avatar){
+        const img=node('img','');
+        img.alt='';
+        img.onerror=()=>img.remove();
+        img.src=pilot.avatar;
+        portrait.append(img);
+      }
+      const identity=node('div','visitor-name');
+      identity.append(node('strong','',name),node('span','','@'+pilot.username));
+      header.append(portrait,identity,node('span','visitor-number','#'+String(pilot.number??0).padStart(2,'0')));
+      const stats=node('dl','visitor-stats');
+      for(const [key,label] of Object.entries({races:'Corridas',wins:'Vitórias',podiums:'Pódios',poles:'Poles'})){
+        const stat=node('div','');
+        stat.append(node('dt','',t(label)),node('dd','',pilot.stats?.[key]??'—'));
+        stats.append(stat);
+      }
+      const body=node('div','visitor-body');
+      const car=preview(pilot.equipped);
+      if(car){
+        const paint=node('div','visitor-paint');
+        paint.append(node('span','visitor-label',t('Pintura equipada')),node('strong','',paints.find(s=>s.id===pilot.equipped)?.name||'Original'),car);
+        body.append(paint);
+      }
+      const times=node('div','visitor-times');
+      times.append(node('span','visitor-label',t('Melhores voltas')));
+      let count=0;
+      for(const [id,track] of Object.entries(tracks)){
+        const value=pilot.bestLaps?.find(item=>item.track===id)?.time;
+        if(!Number.isFinite(value)||value<=0)continue;
+        const row=node('div','visitor-lap');
+        row.append(node('span','',track),node('strong','',lap(value)));
+        times.append(row);count++;
+      }
+      if(!count)times.append(node('p','',t('Sem volta registrada')));
+      body.append(times);
+      box.replaceChildren(header,stats,body);
+      if(window.NeuroAchievements){
+        const details=node('details','visitor-awards'),medals=node('div','pilot-medals'),history=node('ul','pilot-achievement-history');
+        window.NeuroAchievements.render(medals,history,pilot.achievements||[]);
+        details.append(node('summary','',t('Conquistas')),medals,history);
+        box.append(details);
+      }
+      box.hidden=false;
+    }
+    field.oninput=clearVisit;
+    get('pilot-search-form').onsubmit=async event=>{
+      event.preventDefault();
+      clearVisit();
+      const current=searchId;
+      const name=field.value.trim().replace(/^@/,'');
+      if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){
+        status.className='search-error';
+        status.textContent=t('Use de 3 a 20 letras, números ou _.');
+        return;
+      }
+      box.setAttribute('aria-busy','true');
+      status.textContent=t('Buscando piloto…');
+      try{
+        const {pilot}=await request('pilot?name='+encodeURIComponent(name));
+        if(current!==searchId)return;
+        showPilot(pilot);
+        status.textContent=t('Perfil carregado.');
+      }catch(error){
+        if(current!==searchId)return;
+        status.className='search-error';
+        status.textContent=t(error.status===404?'Piloto não encontrado. Confira o nome da conta.':error.status===401?'Entre novamente para buscar pilotos.':'Não foi possível buscar o piloto. Tente novamente.');
+      }finally{
+        if(current===searchId)box.setAttribute('aria-busy','false');
+      }
     };
     return { render(next, skins) {
-      player=next;
-      if (editingIdentity !== next?.username) { generation++; resetPhoto(); get('pilot-visitor').hidden=true; say(''); }
+      player=next; paints=skins;
+      if (editingIdentity !== next?.username) { generation++; resetPhoto(); clearVisit(); field.value=''; say(''); }
       editingIdentity=next?.username;
       if (!next) return;
       get('pilot-title').textContent=next.nickname || next.username;

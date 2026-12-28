@@ -37,11 +37,51 @@
 .account-times .pilot-laps strong { white-space: nowrap; font-variant-numeric: tabular-nums; color: #b6edce; }
 .account-help { color: #9fb7c2; font-size: 12px; }
 .account-help summary, .account-history summary { cursor: pointer; padding: 8px 0; }
-#garage-account .pilot-search { margin-top: 16px; border: 1px solid #8ba5b02b; padding: 0 18px; border-radius: 12px; }
-#garage-account .pilot-search summary { display: list-item; padding: 14px 0; min-height: 44px; box-sizing: border-box; font-size: 13px; }
-#pilot-search-form { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 16px; }
-#pilot-search-form .form-label { flex: 1; margin: 8px 0 0; }
-#pilot-visitor { margin-bottom: 16px; }
+#garage-account .pilot-search {margin:0 0 16px;padding:0 clamp(12px,2vw,20px);border:1px solid #49746f;border-radius:12px;background:linear-gradient(110deg,#153436,#101e29 65%);min-width:0}
+#garage-account .pilot-search>summary {display:flex;align-items:center;gap:10px;color:#a0f5cd;font-size:16px;min-height:54px;padding:0}
+.pilot-search>summary::-webkit-details-marker {display:none}
+.pilot-search>summary::after {content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pilot-search[open]>summary::after {transform:rotate(225deg)}
+#garage-account #pilot-search-form {display:flex;flex-flow:row wrap;align-items:flex-end;gap:10px;padding-bottom:14px}
+#pilot-search-form .form-label {flex:1 1 180px;min-width:0;margin:0}
+#garage-account #pilot-search-name {box-sizing:border-box;width:100%;margin-bottom:0;min-height:46px;font-size:16px}
+#garage-account #pilot-search-button {flex:1 0 108px;max-width:166px;min-height:46px;background:#99edc7;color:#092028;font-weight:800}
+#pilot-search-status:not(:empty) {padding-bottom:12px;color:#b4d7dc;font-size:14px}
+#pilot-search-status.search-error {color:#ffc08f}
+#garage-account #pilot-visitor {margin:0 0 16px;padding:0;border:1px solid #38505e;background:#0a1721;overflow:hidden;border-radius:10px;container-type:inline-size}
+.visitor-head {display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(100deg,#213847 30%,transparent),repeating-linear-gradient(115deg,#173739 0 18px,#143032 18px 35px)}
+.visitor-avatar {position:relative;display:grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;width:54px;height:54px;background:#091821;color:#98f1cb;border:2px solid;font-weight:900}
+#pilot-visitor .visitor-avatar img {position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:cover}
+.visitor-name {display:grid;min-width:0;overflow-wrap:anywhere;gap:2px}
+.visitor-name strong {font-size:21px}
+.visitor-name span,.visitor-stats dt,.visitor-times p {color:#bfd1dc;font-size:14px}
+.visitor-number {margin-left:auto;color:#9bf4c9;font-size:34px;line-height:1;font-style:italic;font-weight:900}
+.visitor-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:14px 0;border-block:1px solid #283f4e;text-align:center;row-gap:12px}
+.visitor-stats div+div {border-left:1px solid #294350}
+.visitor-stats dd {margin:2px 0 0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.visitor-body {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;padding:16px}
+.visitor-label {display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#91edc4;margin-bottom:6px}
+#pilot-visitor .garage-preview {margin:8px auto 0;max-width:290px;min-height:0}
+#pilot-visitor .garage-preview-palette {display:none}
+.visitor-lap {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 0;font-size:14px;border-bottom:1px solid #253a48}
+.visitor-lap strong {font-variant-numeric:tabular-nums}
+.visitor-awards {padding:0 16px;border-top:1px solid #2a404e}
+#garage-account .visitor-awards summary {padding:12px 0;color:#9bf4c9;font-size:15px}
+@container (max-width:510px) {
+ .visitor-body {grid-template-columns:100%;gap:16px;padding:12px}
+ .visitor-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .visitor-stats div:nth-child(3) {border-left:0}
+ .visitor-head {gap:8px;padding:12px}
+ .visitor-avatar {width:38px;height:38px}
+ .visitor-name strong {font-size:17px}
+ .visitor-number {font-size:23px}
+ .visitor-lap {flex-wrap:wrap}
+ #pilot-visitor .pilot-medals {grid-template-columns:100%}
+}
+@media(max-width:540px) {
+ #garage-account #pilot-search-button {max-width:none}
+ #pilot-search-form .form-label {flex-basis:100%}
+}
 #garage-account .pilot-medals { margin: 0 0 18px; }
 .account-history { padding: 12px 18px; background: #12202b; border: 1px solid #8ba5b02b; border-radius: 12px; margin-bottom: 14px; }
 .account-history .pilot-achievement-history { margin: 0; }

@@ -1108,14 +1108,46 @@
         arm.quaternion.setFromUnitVectors(suspensionUp, span.normalize());
       });
     }
-    const wheelGeometry = new THREE.CylinderGeometry(wheelRadius, wheelRadius, 1.2, 16);
-    wheelGeometry.rotateX(Math.PI / 2);
-    const ultraWheelGeometry = new THREE.CylinderGeometry(wheelRadius, wheelRadius, 1.2, 32);
-    ultraWheelGeometry.rotateX(Math.PI / 2);
+    function buildTire(segments) {
+      const core = new THREE.CylinderGeometry(rallyRoad ? wheelRadius - .14 : wheelRadius, rallyRoad ? wheelRadius - .14 : wheelRadius, 1.2, segments);
+      core.rotateX(Math.PI / 2);
+      if (!rallyRoad) return core;
+
+      // Staggered chevrons and shoulder blocks share one indexed mesh per quality.
+      // Keep the tips inside the original contact radius, including their corners.
+      const positions = [...core.attributes.position.array], uv = [...core.attributes.uv.array];
+      const indices = [...core.index.array];
+      const rows = segments === 32 ? 20 : 16;
+      const block = new THREE.BoxGeometry(1,1,1);
+      const point = new THREE.Vector3();
+      for (let i = 0; i < rows; i++) for (const side of [-1,1]) {
+        const angle = (i + (side > 0 ? .42 : 0)) * Math.PI * 2 / rows;
+        const base = positions.length / 3;
+        for (let v = 0; v < block.attributes.position.count; v++) {
+          point.fromBufferAttribute(block.attributes.position, v);
+          const x = point.x * (4.9 / rows) + side * point.z * .18;
+          const y = Math.sqrt(wheelRadius * wheelRadius - x * x) + (point.y - .5) * .20;
+          positions.push(x*Math.cos(angle)-y*Math.sin(angle), x*Math.sin(angle)+y*Math.cos(angle), side*.34+point.z*.60);
+          uv.push(.5 + point.x*.025, .52 + point.z*.08);
+        }
+        for (const index of block.index.array) indices.push(base + index);
+      }
+      block.dispose();
+      core.dispose();
+      const tread = new THREE.BufferGeometry();
+      tread.name = 'rally-knobby-tire';
+      tread.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      tread.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      tread.setIndex(indices);
+      tread.computeVertexNormals();
+      return tread;
+    }
+    const wheelGeometry = buildTire(16);
+    const ultraWheelGeometry = buildTire(32);
     const treadPixels = new Uint8Array(128 * 64 * 4);
     for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) {
-      const groove = y % 16 < 2 || (x + Math.floor(y / 4)) % 16 < 2;
-      const shade = groove ? 65 : 155 + random() * 15;
+      const groove = rallyRoad ? (Math.abs(y-32)<3 || (x+Math.floor(Math.abs(y-32)/5))%8<2) : y % 16 < 2 || (x + Math.floor(y / 4)) % 16 < 2;
+      const shade = groove ? 65 : (rallyRoad ? 210 : 155) + random() * 15;
       treadPixels.set([shade, shade, shade, 255], (y * 128 + x) * 4);
     }
     const treadMap = new THREE.DataTexture(treadPixels, 128, 64);

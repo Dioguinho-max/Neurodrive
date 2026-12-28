@@ -107,8 +107,8 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
       if (req.method === 'POST' && url.pathname === '/api/drift/finish') return json(200, await drift.finish(id, data));
       if (req.method === 'GET' && url.pathname === '/api/me') return json(200, { player: await store.profile(id) });
       if (req.method === 'GET' && url.pathname === '/api/pilot') {
-        const target = await store.find((url.searchParams.get('name') || '').slice(0, 20));
-        if (!target) throw fail(404, 'Piloto nao encontrado.');
+        const target = await store.find(pilot.accountName(url.searchParams.get('name')));
+        if (!target) throw fail(404, 'Piloto não encontrado.');
         return json(200, { pilot: pilot.publicPilot(await store.profile(target.id)) });
       }
       if (req.method !== 'POST') throw fail(404, 'Rota não encontrada.');

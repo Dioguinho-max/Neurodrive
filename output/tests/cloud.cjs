@@ -126,6 +126,9 @@ function messages(ws) {
     assert.equal((await api('profile', { nickname: 'Novo Piloto', number: -1 }, ca)).status, 400);
     assert.equal((await api('profile', { nickname: 'Novo Piloto', number: 1 })).status, 401);
     assert.equal((await api('avatar', { avatar: 'https://external.example/photo.jpg' }, ca)).status, 400);
+    assert.equal((await api('pilot?name=%40PLAYER_ONE', undefined, ca)).data.pilot.username.toLowerCase(),'player_one');
+    assert.equal((await api('pilot?name=123456789012345678901', undefined, ca)).status,400);
+    assert.equal((await api('pilot?name=absent_name', undefined, ca)).status,404);
     const publicProfile = (await api('pilot?name=player_one', undefined, ca)).data.pilot;
     assert.equal(publicProfile.nickname, 'Novo Piloto');
     assert.equal(publicProfile.owned, undefined);

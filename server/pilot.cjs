@@ -1,4 +1,9 @@
 const fail = (status, message) => Object.assign(new Error(message), { status });
+function accountName(value) {
+  const name = (value || '').trim().replace(/^@/, '');
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(name)) throw fail(400, 'Nome de conta inválido.');
+  return name;
+}
 function details(data) {
   const nickname = typeof data.nickname === 'string' ? data.nickname.trim().normalize('NFC') : '';
   if (!/^[\p{L}\p{N}_ .-]{3,24}$/u.test(nickname)) throw fail(400, 'Nick: use 3 a 24 letras, números, espaços, ponto, traço ou _.');
@@ -69,4 +74,4 @@ function design(data) {
   }
   return result;
 }
-module.exports = { design, details, avatar, publicPilot, storage };
+module.exports = { accountName, design, details, avatar, publicPilot, storage };

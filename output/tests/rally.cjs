@@ -164,6 +164,15 @@ function render(wetness){
  view.update(session.cars,driver,false);
 }
 render(0);
+const rallyWheels=[];
+scene.traverse(mesh=>{if(mesh.userData.raceWheel)rallyWheels.push(mesh);});
+assert(rallyWheels.length>=4);
+for(const wheel of rallyWheels){
+ assert.equal(wheel.geometry.name,'rally-knobby-tire');
+ const p=wheel.geometry.attributes.position;
+ assert(p.count>700);
+ for(let i=0;i<p.count;i++)assert(Math.hypot(p.getX(i),p.getY(i))<=1.65001);
+}
 const signs=scene.getObjectByName('rally-mud-signs'),dust=scene.getObjectByName('rally-dirt-dust');
 const road=scene.children.find(m=>m.geometry?.attributes.color && m.geometry.attributes.position.count>track.points.length*6);
 const dryColors=road.geometry.attributes.color.array.slice();

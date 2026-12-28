@@ -147,8 +147,8 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
         if (req.method === 'GET' && url.pathname === '/api/me') return json(200, { player: profile(user(req)) });
         if (req.method === 'GET' && url.pathname === '/api/pilot') {
           user(req);
-          const target = statement('SELECT id FROM players WHERE username=?', (url.searchParams.get('name') || '').slice(0, 20));
-          if (!target) throw fail(404, 'Piloto nao encontrado.');
+          const target = statement('SELECT id FROM players WHERE username=?', pilot.accountName(url.searchParams.get('name')));
+          if (!target) throw fail(404, 'Piloto não encontrado.');
           return json(200, { pilot: pilot.publicPilot(profile(target.id)) });
         }
         if (req.method !== 'POST') throw fail(404, 'Rota não encontrada.');

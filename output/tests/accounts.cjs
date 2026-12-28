@@ -82,6 +82,9 @@ async function api(route, data, cookie = '', extra = {}) {
     assert.equal((await api('profile', { nickname: '<script>', number: 27 }, cookie)).status, 400);
     assert.equal((await api('profile', { nickname: 'Diogo', number: 100 }, cookie)).status, 400);
     assert.equal((await api('avatar', { avatar: 'data:image/svg+xml;base64,AAA=' }, cookie)).status, 400);
+    assert.equal((await api('pilot?name=%40PILOTO', undefined, cookie)).data.pilot.username.toLowerCase(),'piloto');
+    assert.equal((await api('pilot?name=123456789012345678901', undefined, cookie)).status,400);
+    assert.equal((await api('pilot?name=absent_name', undefined, cookie)).status,404);
     const publicPilot = (await api('pilot?name=piloto', undefined, cookie)).data.pilot;
     assert.equal(publicPilot.nickname, 'Diogo Racing');
     assert.equal(publicPilot.coins, undefined);
