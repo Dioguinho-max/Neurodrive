@@ -183,9 +183,12 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     if (room.championship && !room.championship.scores.size) {
       peers.forEach(p => room.championship.scores.set(p.id, { id:p.id, name:p.profile.nickname || p.profile.username, points:0, wins:0 }));
     }
+    const coachOwner = peers.find(p=>p.id===room.owner);
+    const coachKey = room.track+'-'+(room.difficulty||'normal');
+    const botSeed = room.botPace?.[coachKey] ?? coachOwner?.profile.workshop?.botPaceV1?.[coachKey];
     const challenge=challengeModes.includes(room.mode);
     room.stage = challenge?'race':'qualifying';
-    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, night:room.night,weather: room.weather, tyreWear:room.tyreWear });
+    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { botSeed, online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, night:room.night,weather: room.weather, tyreWear:room.tyreWear });
     if(challenge){
       room.race=createChallenge(engine,engine.createNeuroTrack(room.track),room.mode,peers);
       for(const car of room.race.cars){car.night=room.night;car.lights=room.night?2:0;}
@@ -211,7 +214,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         if (--room.waitTicks <= 0) {
           const qualifiers = room.race.cars;
           room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', {
-            online: true, humans: qualifiers.filter(car => car.player).map(car => car.id),
+            botSeed, online: true, humans: qualifiers.filter(car => car.player).map(car => car.id),
             laps: room.laps, grid: room.grid.map(car => car.id), night:room.night,weather: room.weather, tyreWear:room.tyreWear,
           });
           for (const car of room.race.cars) {
@@ -255,6 +258,16 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
       }
       if (++room.simTick % 3 === 0) snapshotDue = true;
       if (room.stage === 'race' && room.race.phase === 'finished') {
+        if (!room.finishedAt) {
+          const training = room.race.botTraining?.();
+          if (training && training.key === coachKey) {
+            room.botPace ||= {};
+            room.botPace[coachKey] = training.values;
+            if (coachOwner && store.saveBotTraining) {
+              store.saveBotTraining(coachOwner.id,training).catch(()=>console.warn('Bot training save failed'));
+            }
+          }
+        }
         scoreRound(room); scoreSession(room);
         room.finishedAt ||= Date.now();
         if (Date.now() - room.finishedAt > 300000) {

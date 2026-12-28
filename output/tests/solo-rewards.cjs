@@ -2,12 +2,14 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'..',file),'utf8'))(api);
 (async()=>{
- let saved,lastFrames;
+ let saved,lastFrames,training;
  let now=100000,awards=0,last,submitted,refresh=0;
- const service=require('../../server/solo.cjs')({saveCondition:async(id,value)=>{saved=value;},award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
+ const service=require('../../server/solo.cjs')({saveCondition:async(id,value,learned)=>{saved=value;training=learned;},award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
  const player={username:'tester',workshop:{equipped:{induction:'turbo',ecu:'ecu-stock',exhaust:'exhaust-stock'}}};
+ player.workshop.botPaceV1={'veloz-hard':'q'.repeat(64)};
  const host={NeuroGarage:{getPlayer:()=>player,refresh:async()=>refresh++}};
  const fetch=async(url,options)=>{
+  assert(!options.body.includes('botSeed')&&!options.body.includes('botPaceV1'));
   submitted=JSON.parse(options.body);if(submitted.frames)lastFrames=submitted.frames;
   try{const data=url.endsWith('/start')?service.start(1,submitted,player):url.endsWith('/result')?service.result(1,submitted):service.submit(1,submitted);return {ok:true,json:async()=>data};}
   catch(e){return {ok:false,json:async()=>({error:e.message})};}
@@ -15,7 +17,7 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
  new Function('window','fetch','btoa',fs.readFileSync(path.join(__dirname,'../neurodrive-solo-rewards.js'),'utf8'))(host,fetch,btoa);
  for(const mode of ['survival','overtake','defense','race']){
   const config={track:'veloz',difficulty:'hard',mode,laps:1,weather:'dry',vehicle:'balanced',tuning:player.workshop.equipped};
-  const track=api.createNeuroTrack('veloz'),race=api.createNeuroRace(track,'hard',config);
+  const track=api.createNeuroTrack('veloz'),race=api.createNeuroRace(track,'hard',{...config,botSeed:player.workshop.botPaceV1['veloz-hard']});
   const recorder=host.createNeuroSoloReward(race,config);
   let ticks=0;
   while(race.phase!=='finished'&&ticks<15000){
@@ -23,7 +25,13 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
    else race.step({accelerate:ticks<1500,steering:0});ticks++;
   }
   assert.equal(race.phase,'finished');now+=ticks/60*1000;
+  if(mode==='race')assert(!training,'training must wait for the finish');
   const result=await recorder.finish();assert.equal(result.reward,180);
+  if(mode==='race'){
+   assert(training?.updates>0);
+   assert.deepEqual(training,race.botTraining());
+   assert(!('botSeed' in submitted));
+  }
   assert.equal(last[5].difficulty,'hard');assert.equal(last[3],race.cars[0].place);
   assert.deepEqual(await recorder.finish(),result);assert.deepEqual(await service.finish(1,submitted),result);
   await assert.rejects(service.finish(2,submitted),/expirada/);

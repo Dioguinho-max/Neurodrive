@@ -78,6 +78,9 @@ function messages(ws) {
     }
     const mechanic=await store.create('mechanic','hash','salt');
     assert((await store.profile(mechanic.id)).createdAt>0);
+    const summary={key:'serra-easy',updates:8,values:'n'.repeat(64)};
+    await store.saveBotTraining(mechanic.id,summary);
+    assert.equal((await store.profile(mechanic.id)).workshop.botPaceV1[summary.key],summary.values);
     await Promise.all([store.workshop(mechanic.id,{part:'ecu-sport'}),store.workshop(mechanic.id,{part:'ecu-sport'})]);
     assert.equal((await store.profile(mechanic.id)).coins,50);
     await store.workshop(mechanic.id,{part:'ecu-stock'});
@@ -89,6 +92,7 @@ function messages(ws) {
     assert.equal(changes.find(x=>x.status==='rejected').reason.status,409);
     await assert.rejects(store.workshop(mechanic.id,{service:'mix',revision:0}),{status:409});
     assert.equal((await store.profile(mechanic.id)).coins,45);
+    assert.equal((await store.profile(mechanic.id)).workshop.botPaceV1[summary.key],summary.values);
     const shopper=await store.create('paint_test','hash','salt');
     await Promise.all([store.buy(shopper.id,'rubi',true),store.buy(shopper.id,'rubi',true)]);
     await assert.rejects(store.buy(shopper.id,'drift-gold-exclusive',true),{status:403});

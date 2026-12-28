@@ -623,6 +623,52 @@
     return {nx,ny,depth};
   }
 
+  // One bounded policy per circuit and difficulty. Both the client and
+  // the verification worker learn in simulation ticks, never in wall time.
+  function cornerCoach(track, difficulty, seed, readOnly) {
+    const key = track.id + '-' + difficulty;
+    const pace = new Int8Array(64); // 32 sections, dry and wet, 0.25% per step
+    const drivers = Array.from({length:7}, () => ({section:-1, bend:false, failed:false, samples:0, factor:1}));
+    if (typeof seed === 'string' && /^[a-y]{64}$/.test(seed)) {
+      for (let i=0; i<64; i++) pace[i] = clamp(seed.charCodeAt(i)-97-12,-12,12);
+    }
+    let updates = 0;
+    function observe(car, bend, neutralized) {
+      const d = drivers[car.id];
+      if (neutralized || car.pitRequested || car.pitExit || car.tyreBurst || car.rally?.air || car.impact > .1) {
+        d.section = -1;
+        d.factor = 1;
+        return 1;
+      }
+      const bin = Math.floor(car.progress * 32 / track.length) & 31;
+      const section = bin + (car.wetness >= .45 ? 32 : 0);
+      if (section !== d.section) {
+        // Credit a single outcome per passage, ignoring resets and changes of grip.
+        if (!readOnly && d.section >= 0 && d.bend && d.samples >= 2 &&
+            section === ((d.section+1)&31) + (d.section&32)) {
+          const old = pace[d.section];
+          pace[d.section] = clamp(old + (d.failed ? -3 : 1), -12, 12);
+          updates++;
+        }
+        d.section = section;
+        d.samples = 0;
+        d.bend = d.failed = false;
+      }
+      d.samples++;
+      d.bend ||= bend > .18 && car.speed > 1;
+      d.failed ||= car.offRoad || car.wallContact || car.gripUsage > 1.35;
+      d.factor += (1 + pace[section] * .0025 - d.factor) * .35;
+      return d.factor;
+    }
+    return {
+      observe,
+      snapshot() {
+        if (!updates) return null;
+        return {key, seed, updates, values:Array.from(pace, p=>String.fromCharCode(97+p+12)).join('')};
+      }
+    };
+  }
+
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
     const drag=options.mode==='drag';
     const endurance=options.endurance===true && options.session!=='qualifying';
@@ -770,8 +816,18 @@
       if(other.pitState==='exit')return track.pit.lane(other.pitTrackProgress)<track.halfWidth+10;
       return !other.pitState || (other.pitState==='entry' && other.pitTrackProgress<track.pit.entryEnd);
     }
+    const coach = !drag && !drift && !survival && !timedChallenge && !rally && options.botLearning !== false
+      ? cornerCoach(track, difficulty, options.botSeed, qualifying) : null;
+    const factors = new Float64Array(7).fill(1);
+    let learningTick = 0;
+    function learnedPace(car,bend) {
+      if (!coach) return 1;
+      // Stagger the five drivers across physics ticks (5 observations/sec each).
+      if (learningTick === car.id) factors[car.id] = coach.observe(car,bend,safety.active);
+      return factors[car.id];
+    }
     function aiDecision(car) {
-      if(rallyStage) return window.NeuroRally.steer(track,car,cars,difficulty,qualifying);
+      if(rallyStage) return window.NeuroRally.steer(track,car,cars,difficulty,qualifying,learnedPace);
       const personality = car.driver;
       // Push on timed qualifying laps, keeping the out-lap and pit limiter unchanged.
       const timedAttempt = qualifying && (rallyStage || car.completedLaps >= 1);
@@ -863,7 +919,7 @@
         * tyreGripFactor(car) * vehicle(car).grip * (1 - .26 * clamp((previewBend - .45) / .75, 0, 1))
         * (1 - .12 * clamp(Math.abs(car.racingLane) / 26, 0, 1));
       const safeSpeed = Math.sqrt(9.81 * cornerGrip * 0.25 / Math.max(curvature, 0.0001)) / 15;
-      const targetCornerSpeed = Math.min(aiSpeed * driverPace * vehicle(car).speed/205 + (car.slipstream||0)*6/54, Math.max(0.7, safeSpeed * (1 + commitment)));
+      const targetCornerSpeed = Math.min(aiSpeed * driverPace * vehicle(car).speed/205 + (car.slipstream||0)*6/54, Math.max(0.7, safeSpeed * (1 + commitment) * learnedPace(car,bend)));
       pedal = Math.max(pedal, clamp((targetCornerSpeed - car.speed) * 1.8, -1, 1));
       // Coast through small overspeed instead of repeatedly stabbing the brakes.
       if (car.speed > targetCornerSpeed + .2 + commitment) pedal = -clamp((car.speed - targetCornerSpeed - .1) * (1.8 - care * .3), 0.08, 1);
@@ -1309,6 +1365,7 @@
         }
       }
 
+      learningTick = (learningTick + 1) % 12;
       safety.constrain(before);
       for (const [index, car] of cars.entries()) {
         if (!car.done && !qualifying && !drift) {
@@ -1418,6 +1475,7 @@
 
     return {
       cars, laps, drag, endurance, rally, rallyStage, pointAt, step, standings, qualifying, requestPit, drift, driftScore, overtake, defense, timedChallenge, survival,
+      botTraining: () => coach?.snapshot() || null,
       safety, get safetyCar(){return safety.state;},
       setTransmission: (mode) => { cars[0].manual = mode === 'manual'; previousShifts.clear(); },
       recoverCar: (id) => { const car = cars.find((item) => item.id === id); if (car && !drag) recover(car); },

@@ -112,7 +112,7 @@
     r.notice=210;
     Object.assign(car,track.pointAt(n.progress),{speed:0,steering:0,gear:1,brake:0});
   }
-  function steer(track,car,cars,difficulty,qualifying){
+  function steer(track,car,cars,difficulty,qualifying,learnedPace){
     const n=track.nearest(car.x,car.y), s=n.progress;
     const zone=mudLevel(car.wetness)>0 && course(track).mud.find(z=>s>=z.start-105 && s<=z.end-20);
     let lane=zone ? -zone.side*13 : (car.id%2 ? -6 : 6);
@@ -130,7 +130,7 @@
     const curve=track.pointAt(s+135).angle-Math.atan2(n.ty,n.tx);
     const bend=Math.abs(Math.atan2(Math.sin(curve),Math.cos(curve)));
     const pace=({easy:.80,normal:.94,hard:1.05}[difficulty]||.94)*car.driver.pace;
-    const speed=pace*Math.min(3,Math.sqrt(2.8/Math.max(.1,bend)))*(1-.23*car.wetness);
+    const speed=pace*Math.min(3,Math.sqrt(2.8/Math.max(.1,bend))*(learnedPace?.(car,bend) ?? 1))*(1-.23*car.wetness);
     const pedal=Math.max(-1,Math.min(1,(speed-car.speed)*5));
     car.activations=[car.inputs,[],[steering,pedal]];
     return [steering,pedal];

@@ -863,7 +863,9 @@
     if(journey)Object.assign(raceOptions,{tuning:journey.tuning,laps:journey.laps,maintenance:null});
     if(endurance)Object.assign(raceOptions,{endurance:true,night:false});
     replay?.reset();
-    race = window.createNeuroRace(track,sessionDifficulty,raceOptions);
+    // The policy stays out of the start request. The server reads its own copy.
+    const botSeed = workshop?.botPaceV1?.[track.id + '-' + sessionDifficulty];
+    race = window.createNeuroRace(track,sessionDifficulty,{...raceOptions,botSeed});
     historySession = {owner:window.NeuroGarage?.getPlayer?.()?.username, mode:eventMode};
     if(journey){
       race.journey=journey;

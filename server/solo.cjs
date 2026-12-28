@@ -17,6 +17,8 @@ module.exports=function createSolo(store,clock=Date.now){
   const config={maintenance:data.mode==='race'?(profile?.workshop?.condition||{}):null,mode:data.mode,track:data.track,difficulty:data.difficulty,laps:data.laps,vehicle:data.vehicle,
    weather:data.mode==='survival'?'dry':data.weather,tuning,transmission:data.transmission==='manual'?'manual':'automatic',
    grid:Array.isArray(data.grid)?[...new Set(data.grid.filter(n=>Number.isInteger(n)&&n>=1&&n<=6))]:[]};
+  // Only the server profile can seed the authoritative replay.
+  config.botSeed=profile?.workshop?.botPaceV1?.[config.track+'-'+config.difficulty];
   const attempt={token:crypto.randomBytes(24).toString('hex'),at:clock(),config};
   sessions.set(String(id),attempt);return {ticket:attempt.token};
  },
@@ -54,7 +56,7 @@ module.exports=function createSolo(store,clock=Date.now){
    // A storage retry must use the same verified finish, even if different inputs arrive.
    s.validated=result;
    if(result.condition&&!s.conditionSaved){
-    await store.saveCondition?.(id,result.condition);
+    await store.saveCondition?.(id,result.condition,result.participated&&!result.engineFailure?result.training:null);
     s.conditionSaved=true;
    }
    if(result.engineFailure)return s.result={reward:0,reason:'Abandono por falha mecânica.'};

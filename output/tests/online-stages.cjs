@@ -24,9 +24,10 @@ function inbox(ws) {
 }
 (async () => {
   const server = http.createServer(), awards = [], records = [];
-  const conditions=[];
+  const conditions=[],training=[];
   let releaseAward;
   const online = attachOnline(server, { origin: 'http://test', store: {
+    saveBotTraining:async(id,summary)=>training.push([id,summary]),
     saveCondition:async(id,s)=>conditions.push([id,s]),
     profile: async id => ({ workshop:{condition:{oil:81},equipped:id==='a'?{rallyTyres:'rally-tyres',sportSuspension:'coilover',induction:'turbo'}:{}},username: `Pilot_${id}`, equipped: 'original', customization:{number:27,rim:'#aabbcc',decal:'apex'} }),
     award: async (...args) => { awards.push(args); return new Promise(resolve => { releaseAward = resolve; }); },
@@ -116,12 +117,16 @@ function inbox(ws) {
     assert.equal(neutralized.cars.length,6,'Safety Car is not a seventh competitor');
     assert.ok(neutralized.cars.find(c=>c.id===1).safetyControlled);
     assert.equal(neutralized.safetyCar.car.safetyVehicle,true);
+    assert.equal(training.length,0);
     Object.assign(races[1].cars[0], { done: true, finishTime: 120, place: 1 });
     for (let i = 0; i < 185; i++) { tick(); if (i % 15 === 0) await new Promise(resolve => setImmediate(resolve)); }
     await a.next(m => m.stage === 'race' && m.phase === 'finished');
     a.send({ type: 'rematch' }); assert.match((await a.next(m => m.type === 'error')).message, /recompensas/);
     releaseAward(70);
     await new Promise(resolve => setImmediate(resolve)); tick();
+    assert.equal(training.length,1);
+    assert.equal(training[0][0],'a');
+    assert.deepEqual(training[0][1],live.botTraining());
     assert.equal(conditions.length,1);assert.equal(conditions[0][0],'a');
     assert.equal(awards.length, 1); assert.equal(awards[0][0], 'a'); assert.equal(awards[0][2], 5);
     a.send({ type: 'rematch', track: 'invalid' }); assert.match((await a.next(m => m.type === 'error')).message, /inválido/);

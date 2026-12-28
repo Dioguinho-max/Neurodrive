@@ -15,6 +15,6 @@ try{
  }
  const c=race.cars[0];
  if(race.phase!=='finished'||!c.done||!Number.isInteger(c.place))throw Error('unfinished');
- parentPort.postMessage({condition:c.condition,engineFailure:c.engineFailure,participated:c.progress>100&&c.driveTicks>120,place:c.place,elapsed:race.elapsed,clean:c.progressionTicks>0&&!c.progressionIncident,
+ parentPort.postMessage({training:race.botTraining(),condition:c.condition,engineFailure:c.engineFailure,participated:c.progress>100&&c.driveTicks>120,place:c.place,elapsed:race.elapsed,clean:c.progressionTicks>0&&!c.progressionIncident,
   rain:c.progressionTicks>0&&(c.progressionRainTicks||0)/c.progressionTicks>=.25});
 }catch{parentPort.postMessage({error:true});}

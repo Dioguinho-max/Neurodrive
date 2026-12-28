@@ -3,7 +3,13 @@ const fs=require('node:fs'),path=require('node:path'),api={};
 new Function('window',fs.readFileSync(path.join(__dirname,'../output/neurodrive-tuning.js'),'utf8'))(api);
 new Function('window',fs.readFileSync(path.join(__dirname,'../output/neurodrive-maintenance.js'),'utf8'))(api);
 const tuning=api.NeuroTuning;
-function record(state,condition){
+function record(state,condition,training){
+ // Generated only by solo-worker or the authoritative room. Never take a client policy.
+ if(training && training.updates>0 && /^[a-z0-9-]{1,40}-(easy|normal|hard)$/.test(training.key)
+    && /^[a-y]{64}$/.test(training.values) && state.botPaceV1?.[training.key]===training.seed){
+   state={...state,botPaceV1:{...state.botPaceV1,[training.key]:training.values}};
+ }
+ if(!condition)return state;
  if((state.condition?.revision||0)!==condition.revision)return state;
  return {...state,condition:{...api.NeuroMaintenance.state(condition),revision:condition.revision+1}};
 }
