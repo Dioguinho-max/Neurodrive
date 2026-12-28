@@ -75,7 +75,16 @@ sealed class Game : Form {
         if(test){ShowInTaskbar=false;Opacity=0;}
         Full(true);
         Shown+=delegate{
-            if(offline || test)Launch(!offline);
+            if(test){
+                foreach(Control child in home.Controls){
+                    var button=child as Button;
+                    if(button!=null && button.Text==(offline?"Jogar offline":"Jogar online")){
+                        button.PerformClick();return;
+                    }
+                }
+                Report("Opção de jogo ausente",6);
+            }
+            else if(offline)Launch(false);
             else home.SelectNextControl(null,true,true,true,false);
         };
     }
@@ -198,7 +207,7 @@ sealed class Game : Form {
             if(test){
                 for(int i=0;i<90;i++){
                     await Task.Delay(500);
-                    if(await web.ExecuteScriptAsync("!!(document.querySelector('#race-menu[open]') && !document.querySelector('#game-boot') && window.THREE && document.querySelector('#home-car-canvas:not([hidden])') && document.querySelector('#home-car-fallback[hidden]'))")=="true"){
+                    if(await web.ExecuteScriptAsync("!!(document.readyState==='complete' && document.querySelector('#race-menu[open]') && !document.querySelector('#game-boot') && window.THREE && document.querySelector('#home-car-canvas:not([hidden])') && document.querySelector('#home-car-fallback[hidden]'))")=="true"){
                         if(!fullscreen || FormBorderStyle!=FormBorderStyle.None || Bounds!=Screen.FromControl(this).Bounds){
                             Report("Tela cheia incorreta: "+Bounds+" / "+Screen.FromControl(this).Bounds,3);return;
                         }
