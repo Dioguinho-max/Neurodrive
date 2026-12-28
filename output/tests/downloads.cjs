@@ -6,11 +6,16 @@ const root = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const html = read('download.html');
 const files = [...html.matchAll(/class="download" href="([^"]+)"/g)].map(([,url]) => {
-  assert(url.startsWith('https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.0/'));
+  assert(url.startsWith('https://github.com/Dioguinho-max/Neurodrive/releases/download/desktop-v2.0.1/'));
   return url.split('/').pop();
 });
 const workflow = read('../.github/workflows/desktop.yml');
 const windows = read('../scripts/windows/Setup.nsi');
+assert.doesNotMatch(html, /--offline|NeuroDrive Offline/);
+assert.doesNotMatch(windows, /CreateShortcut.*Offline/i);
+for (const source of [html, read('../scripts/windows/Game.cs'), read('../scripts/desktop/modes.html')]) {
+  assert(source.includes('Jogar online') && source.includes('Jogar offline'));
+}
 assert.deepEqual(files.sort(), ['Instalar-NeuroDrive-2.0-x64.exe', 'NeuroDrive-Linux-x64.tar.gz']);
 for (const name of files) assert((name.endsWith('.exe') ? windows : workflow).includes(name),name);
 assert(read('neurodrive-dashboard.js').includes("download.href = 'download.html'"));
