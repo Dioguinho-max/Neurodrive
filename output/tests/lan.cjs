@@ -38,7 +38,7 @@ function client(url) {
     await start();
     const config = (await api('config')).body;
     assert.deepEqual(config.lanOrigins,[`http://192.168.1.20:${server.address().port}`]);
-    assert.equal(config.online, true); assert.equal(config.localRewards, true);
+    assert.equal(config.online, true); assert.equal(config.localRewards, false);
     const invalidHostStatus = await new Promise((resolve, reject) => {
       require('node:http').get(base + '/api/config', { headers: { Host: 'untrusted.example' } }, response => {
         response.resume(); resolve(response.statusCode);

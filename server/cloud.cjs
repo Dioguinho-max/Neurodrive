@@ -150,7 +150,7 @@ function createCloudServer({ store, frontendOrigin, backendOrigin, avatarStorage
         } finally { authBusy--; }
       } else if (url.pathname === '/api/bonus') await store.bonus(id);
       else if (['/api/buy', '/api/equip'].includes(url.pathname)) await store.buy(id, data.skin, url.pathname === '/api/buy');
-      else if (url.pathname.startsWith('/api/races/')) throw fail(409, 'Na versão online, somente corridas calculadas pelo servidor concedem moedas.');
+      else if (url.pathname.startsWith('/api/races/')) throw fail(409, 'Atualize o jogo para validar a corrida pelo servidor.');
       else throw fail(404, 'Rota não encontrada.');
       return json(200, { player: await store.profile(id) });
     } catch (error) {

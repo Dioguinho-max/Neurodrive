@@ -33,6 +33,10 @@ class TestPool {
  await store.award(id,'two',1,2,'race',{progression:true});
  await store.award(id,'three',1,3,'race',{progression:true});
  p=await store.profile(id);assert(p.progression.every(g=>g.achieved));assert(p.owned.includes('podium-exclusive'));
+ for(let i=0;i<5;i++)await store.award(id,'cap-'+i,20,1,'race',{difficulty:'hard'});
+ p=await store.profile(id);
+ assert.equal(p.coins,500+3000+600,'One-time achievements do not consume the daily allowance');
+ assert.equal(await store.award(id,'after-cap',20,1),0);
  const before=p.coins;await store.award(id,'three',1,1,'race',event);assert.equal((await store.profile(id)).coins,before);
  await store.buy(id,'podium-exclusive',false);assert.equal((await store.profile(id)).equipped,'podium-exclusive');
  await store.init();assert((await store.profile(id)).progression.every(g=>g.achieved));

@@ -14,25 +14,37 @@ const server = createApp({ database: ':memory:', clock: () => now });
   }
   try {
     cookie = (await post('register', { username: 'reward_test', password: 'SenhaTeste_12345' })).cookie;
-    assert.equal((await post('races/start', { track: 'fake', laps: 10 })).status, 400);
-    let ticket = (await post('races/start', { track: 'serra', laps: 10 })).data.ticket;
-    const finish = () => ({ ticket, elapsed: 900, completedLaps: 10, place: 2 });
-    assert.equal((await post('races/finish', finish())).status, 400, 'Recibo antes do tempo mínimo deve falhar');
-    now += 1000000;
-    assert.equal((await post('races/finish', { ...finish(), completedLaps: 1 })).status, 400);
-    const claimed = await Promise.all([post('races/finish', finish()), post('races/finish', finish())]);
-    assert(claimed.every((result) => result.data.reward === 399 && result.data.player.coins === 899));
-    const another = await post('register', { username: 'other_test', password: 'SenhaTeste_12345' }, '');
-    assert.equal((await post('races/finish', finish(), another.cookie)).status, 404);
-    for (const expected of [399,399,399,399,399,399,207,0]) {
-      ticket = (await post('races/start', { track: 'serra', laps: 10 })).data.ticket;
-      now += 1000000;
-      const result = await post('races/finish', finish());
-      assert.equal(result.data.reward, expected);
+    for (const route of ['races/start', 'races/finish']) {
+      assert.equal((await post(route, { track:'serra', laps:10, place:1 })).status, 409);
     }
-    const old = (await post('races/start', { track: 'serra', laps: 1 })).data.ticket;
-    await post('races/start', { track: 'veloz', laps: 1 });
-    assert.equal((await post('races/finish', { ...finish(), ticket: old })).status, 404);
-    console.log('OK: recompensas, resgate único, tempo mínimo, isolamento de conta e teto diário.');
+    const config = {track:'serra',mode:'race',vehicle:'balanced',laps:1,difficulty:'normal',weather:'dry'};
+    const {ticket} = (await post('solo/start',config)).data;
+    assert.ok(ticket);
+    const another = await post('register', {username:'other_test',password:'SenhaTeste_12345'}, '');
+    assert.equal((await post('solo/finish',{ticket},another.cookie)).status,409);
+    await post('solo/finish',{ticket,place:1,elapsed:900,completedLaps:1});
+    assert.equal((await post('solo/result',{ticket})).status,400);
+    now += 7200001;
+    assert.equal((await post('solo/finish',{ticket})).status,409);
+
+    const db = new (require('node:sqlite').DatabaseSync)(':memory:');
+    db.exec('CREATE TABLE players(id INTEGER PRIMARY KEY,coins INTEGER); INSERT INTO players VALUES(1,0),(2,0); CREATE TABLE inventory(player_id INTEGER,skin TEXT,PRIMARY KEY(player_id,skin))');
+    const ledger = require('../../server/rewards.cjs')(db,()=>now);
+    const pay = (key,id=1) => ledger.award(id,key,20,1,'race',{track:'serra',difficulty:'hard',progression:true,clean:true,rain:true});
+    assert.equal(pay('first'),950);
+    assert.equal(pay('first'),950);
+    assert.equal(pay('first',2),950);
+    assert.equal(pay('second'),600);
+    assert.equal(pay('third'),850);
+    assert.equal(pay('fourth'),600);
+    assert.equal(pay('fifth'),600);
+    assert.equal(pay('sixth'),0);
+    assert.equal(db.prepare('SELECT coins FROM players WHERE id=1').get().coins,3600);
+    now += 86400000;
+    assert.equal(pay('first'),950);
+    assert.equal(pay('next-day'),600);
+    assert.equal(db.prepare('SELECT coins FROM players WHERE id=1').get().coins,4200);
+    db.close();
+    console.log('OK: verified results only, account isolation, single payout, daily limit and separate bonuses.');
   } finally { await new Promise((resolve) => server.close(resolve)); }
 })().catch((error) => { console.error(error); process.exitCode = 1; });

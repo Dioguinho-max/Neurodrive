@@ -2,13 +2,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync(path.join(__dirname,'..',file),'utf8'))(api);
 (async()=>{
- let saved;
+ let saved,lastFrames;
  let now=100000,awards=0,last,submitted,refresh=0;
  const service=require('../../server/solo.cjs')({saveCondition:async(id,value)=>{saved=value;},award:async(...args)=>{awards++;last=args;return 180;}},()=>now);
  const player={username:'tester',workshop:{equipped:{induction:'turbo',ecu:'ecu-stock',exhaust:'exhaust-stock'}}};
  const host={NeuroGarage:{getPlayer:()=>player,refresh:async()=>refresh++}};
  const fetch=async(url,options)=>{
-  submitted=JSON.parse(options.body);
+  submitted=JSON.parse(options.body);if(submitted.frames)lastFrames=submitted.frames;
   try{const data=url.endsWith('/start')?service.start(1,submitted,player):url.endsWith('/result')?service.result(1,submitted):service.submit(1,submitted);return {ok:true,json:async()=>data};}
   catch(e){return {ok:false,json:async()=>({error:e.message})};}
  };
@@ -29,6 +29,18 @@ const api={};for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','n
   await assert.rejects(service.finish(2,submitted),/expirada/);
  }
  assert.equal(awards,4);assert.equal(refresh,4);
+ // A transient write failure must not charge wear twice or change the verified result.
+ let writes=0,payments=0;
+ const retry=require('../../server/solo.cjs')({
+  saveCondition:async()=>{writes++;},
+  award:async(...args)=>{assert.equal(args[3],last[3]);if(++payments===1)throw Error('temporary');return 180;}
+ },()=>now);
+ const replay=retry.start(1,{mode:'race',track:'veloz',difficulty:'hard',laps:1,vehicle:'balanced',weather:'dry',tuning:player.workshop.equipped},player);
+ now+=600000;
+ await assert.rejects(retry.finish(1,{...replay,frames:lastFrames}),/temporary/);
+ assert.equal((await retry.finish(1,{...replay,frames:Buffer.alloc(905).toString('base64')})).reward,180);
+ assert.equal(writes,1);
+ assert.equal(payments,2);
  assert(saved.oil<100&&saved.piston<100);
  const broken={...player,workshop:{...player.workshop,condition:{piston:0}}};
  const failure=service.start(1,{mode:'race',track:'veloz',difficulty:'normal',laps:1,vehicle:'balanced',weather:'dry',tuning:player.workshop.equipped},broken);

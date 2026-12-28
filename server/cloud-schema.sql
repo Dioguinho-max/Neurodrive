@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS neurodrive.results (
 CREATE TABLE IF NOT EXISTS neurodrive.auth_limits (
   key TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires BIGINT NOT NULL
 );
+-- Keep the full payout for retries and exclude one-time bonuses from daily earnings.
+ALTER TABLE neurodrive.results ADD COLUMN IF NOT EXISTS bonus INTEGER NOT NULL DEFAULT 0 CHECK(bonus BETWEEN 0 AND reward);
 ALTER TABLE neurodrive.results ADD COLUMN IF NOT EXISTS track TEXT;
 ALTER TABLE neurodrive.results ADD COLUMN IF NOT EXISTS best_lap DOUBLE PRECISION;
 ALTER TABLE neurodrive.results ADD COLUMN IF NOT EXISTS pole BOOLEAN NOT NULL DEFAULT FALSE;

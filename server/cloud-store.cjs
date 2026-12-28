@@ -157,8 +157,7 @@ class CloudStore {
       const existing = (await db.query('SELECT reward FROM neurodrive.results WHERE id=$1 AND player_id=$2', [raceId, id])).rows[0];
       if (existing) return existing.reward;
       const now = Date.now();
-      const paid = (await db.query('SELECT COALESCE(sum(reward),0)::int AS total FROM neurodrive.results WHERE player_id=$1 AND finished>=$2', [id, Math.floor(now / 86400000) * 86400000])).rows[0].total;
-      const podiumBonus = mode === 'tournament' ? ({ 1: 90, 2: 60, 3: 30 }[place] || 0) : 0;
+      const paid = (await db.query('SELECT COALESCE(sum(reward-bonus),0)::int AS total FROM neurodrive.results WHERE player_id=$1 AND finished>=$2', [id, Math.floor(now / 86400000) * 86400000])).rows[0].total;
       const economy=require('./economy.cjs');
       const reward=Math.max(0,Math.min(economy.DAILY_LIMIT-paid,economy.reward({mode,laps,place,difficulty:performance.difficulty,score:performance.score})));
       await db.query('INSERT INTO neurodrive.results(id,player_id,reward,place,finished,track,best_lap,pole) VALUES($1,$2,$3,$4,$5,$6,$7,$8)', [raceId, id, reward, place, now, performance.track || null, Number.isFinite(performance.bestLap) && performance.bestLap > 0 ? performance.bestLap : null, performance.pole === true]);
@@ -176,7 +175,7 @@ class CloudStore {
       }
       if (bonus) {
         await db.query('UPDATE neurodrive.players SET coins=coins+$1 WHERE id=$2', [bonus,id]);
-        await db.query('UPDATE neurodrive.results SET reward=reward+$1 WHERE id=$2 AND player_id=$3', [bonus,raceId,id]);
+        await db.query('UPDATE neurodrive.results SET reward=reward+$1,bonus=$1 WHERE id=$2 AND player_id=$3', [bonus,raceId,id]);
       }
       return reward + bonus;
     });

@@ -33,7 +33,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     if (!db.prepare('PRAGMA table_info(players)').all().some(column => column.name === name)) db.exec(`ALTER TABLE players ADD COLUMN ${name} ${type}`);
   }
   const rewards = require('./rewards.cjs')(db, clock);
-  const progression = require('./progression.cjs').local(db);
+  const { progression } = rewards;
   const championships = require('./championship.cjs').local(db);
   const publicRoot = fs.realpathSync(path.join(__dirname, '..', 'output'));
   const attempts = new Map();
@@ -136,7 +136,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
           const filters = require('./records.cjs').filters(url.searchParams);
           return json(200, { available: false, ...filters, seasons: [], entries: [], own: null, leader: null, total: 0 });
         }
-        if (req.method === 'GET' && url.pathname === '/api/config') return json(200, { online: multiplayer, localRewards: true, ...(multiplayer ? {
+        if (req.method === 'GET' && url.pathname === '/api/config') return json(200, { online: multiplayer, localRewards: false, ...(multiplayer ? {
           websocketUrl: allowedOrigin.replace(/^http/, 'ws') + '/online',
           lanOrigins: lanHosts.filter(host=>/^\d+\.\d+\.\d+\.\d+$/.test(host)&&!host.startsWith('127.')).map(host=>`http://${host}:${req.socket.localPort}`),
         } : {}) });
@@ -193,11 +193,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
       if(req.method==='POST'&&url.pathname==='/api/solo/result')return json(200,solo.result(id,data));
         if (url.pathname === '/api/drift/start') return json(200, drift.start(id, data,profile(id)));
         if (url.pathname === '/api/drift/finish') return json(200, await drift.finish(id, data));
-        if (url.pathname === '/api/races/start') return json(200, { ticket: rewards.start(id, data) });
-        if (url.pathname === '/api/races/finish') {
-          const reward = rewards.finish(id, data);
-          return json(200, { reward, player: profile(id) });
-        }
+        if (url.pathname.startsWith('/api/races/')) throw fail(409, 'Atualize o jogo para validar a corrida pelo servidor.');
         if (url.pathname === '/api/tutorial/complete') {
           run('UPDATE players SET tutorial_complete=1 WHERE id=?', id);
         } else if (url.pathname === '/api/workshop') {
@@ -259,20 +255,7 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
     const lanHost = lanHosts.find(host => req.headers.host === `${host}:${port}`);
     return lanHost ? `http://${lanHost}:${port}` : origin || `http://127.0.0.1:${port}`;
   }
-  async function awardLocal(id,raceId,laps,place,mode,performance={}) { return transaction(() => {
-        const ticket = `lan:${raceId}:${id}`;
-        const prior = statement('SELECT reward FROM races WHERE id=?', ticket);
-        if (prior) return prior.reward;
-        const economy=require('./economy.cjs');
-        const paid=statement('SELECT COALESCE(SUM(reward),0) AS total FROM races WHERE player_id=? AND claimed>=?',id,Math.floor(clock()/86400000)*86400000).total;
-        const reward=Math.max(0,Math.min(economy.DAILY_LIMIT-paid,economy.reward({mode,laps,place,difficulty:performance.difficulty,score:performance.score})));
-        run('INSERT INTO races(id,player_id,track,laps,started,claimed,reward,place) VALUES(?,?,?,?,?,?,?,?)',
-          ticket, id, performance.track, laps, clock(), clock(), reward, place);
-        run('UPDATE players SET coins=coins+? WHERE id=?', reward, id);
-        const bonus = progression.award(id, place, performance, clock());
-        if (bonus) run('UPDATE races SET reward=reward+? WHERE id=?', bonus, ticket);
-        return reward + bonus;
-      }); }
+  async function awardLocal(...args) { return rewards.award(...args); }
   const online = multiplayer ? require('./online.cjs').attachOnline(server, {
     origin: req => req.headers.origin === requestOrigin(req) && req.headers.host === new URL(requestOrigin(req)).host,
     store: {

@@ -21,7 +21,7 @@ module.exports=function createSolo(store,clock=Date.now){
   sessions.set(String(id),attempt);return {ticket:attempt.token};
  },
  submit(id,data){
-  const s=sessions.get(String(id));if(!s||s.token!==data?.ticket)throw fail(409,'Tentativa expirada.');
+  const s=sessions.get(String(id));if(!s||s.token!==data?.ticket||clock()-s.at>7200000)throw fail(409,'Tentativa expirada.');
   if(s.result)return s.result;
   if(!s.pending){s.failure=null;this.finish(id,data).catch(error=>{s.failure={status:error.status||500,message:error.status?error.message:'Falha ao salvar. Tente novamente.'};});}
   return {pending:true};
@@ -40,17 +40,23 @@ module.exports=function createSolo(store,clock=Date.now){
   if(typeof data.frames!=='string'||data.frames.length>1440000||!/^[A-Za-z0-9+/]*={0,2}$/.test(data.frames))throw fail(400,'Comandos inválidos.');
   const bytes=Buffer.from(data.frames,'base64'),ticks=bytes.length/5;
   if(!Number.isInteger(ticks)||ticks<181||ticks>216000||ticks/60>(clock()-s.at)/1000+5)throw fail(400,'Duração inválida.');
-  if((s.attempts||0)>=3)throw fail(409,'Tentativa inválida. Inicie outra disputa.');
+  if(!s.validated&&(s.attempts||0)>=3)throw fail(409,'Tentativa inválida. Inicie outra disputa.');
   s.attempts=(s.attempts||0)+1;s.pending=true;busy++;
   try{
-   const result=await new Promise((resolve,reject)=>{
+   const result=s.validated||await new Promise((resolve,reject)=>{
     const w=new Worker(path.join(__dirname,'solo-worker.cjs'),{workerData:{config:s.config,bytes},resourceLimits:{maxOldGenerationSizeMb:128}});
     const timeout=setTimeout(()=>{w.terminate();reject(fail(503,'Validação demorou. Tente novamente.'));},60000);
     w.once('message',r=>{clearTimeout(timeout);resolve(r);});w.once('error',()=>{clearTimeout(timeout);reject(fail(400,'Falha na validação.'));});
     w.once('exit',code=>{clearTimeout(timeout);if(code!==0)reject(fail(400,'Validação interrompida.'));});
    });
    if(result.error)throw fail(400,'A disputa não foi concluída com comandos válidos.');
-   if(result.condition)await store.saveCondition?.(id,result.condition);
+   if(clock()-s.at>7200000)throw fail(409,'Tentativa expirada.');
+   // A storage retry must use the same verified finish, even if different inputs arrive.
+   s.validated=result;
+   if(result.condition&&!s.conditionSaved){
+    await store.saveCondition?.(id,result.condition);
+    s.conditionSaved=true;
+   }
    if(result.engineFailure)return s.result={reward:0,reason:'Abandono por falha mecânica.'};
    if(!result.participated)return s.result={reward:0,reason:'Participe ativamente para ganhar moedas.'};
    const reward=await store.award(id,'solo:'+s.token,s.config.mode==='race'?s.config.laps:1,result.place,s.config.mode,

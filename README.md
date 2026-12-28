@@ -385,7 +385,7 @@ Para sair melhor de curvas lentas, experimente o turbo compacto (700 moedas). O 
 - Frenagens fortes seguidas aquecem os discos, que ficam vermelhos e perdem eficiência. Os freios ventilados dissipam calor mais rápido. A parada nos boxes restaura os freios.
 - A chuva pode trazer neblina e relâmpagos. Ao atravessar poças em alta velocidade, o carro perde aderência por alguns instantes. Reduza antes da poça e use pneus de chuva.
 
-Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Conquistas concedem bônus adicionais uma única vez. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
+Disputas solo e online concedem moedas por conclusão/participação válida, com bônus de posição ou pontuação. A premiação comum usa multiplicadores Fácil ×1, Normal ×1,4 e Difícil ×1,8; partidas online e Drift usam Normal. Teto comum de 600 por evento e 3.000 por dia UTC. Os bônus de conquistas são pagos uma única vez e ficam fora do teto diário. O servidor local e o do pendrive também exigem a validação dos comandos da corrida solo. Classificação, demonstração, abandono e inatividade não concedem moedas. No solo, o backend reproduz os comandos antes de pagar; uma partida pode continuar sendo validada por alguns segundos no resultado.
 
 ### Manutenção e testes de motor
 
