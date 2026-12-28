@@ -1,144 +1,95 @@
-# Publicação do NeuroDrive — beta online
+# Publicação do NeuroDrive 2.0
 
-Esta versão contém frontend para Vercel, backend para Render e persistência PostgreSQL para Supabase. O NeuroDrive utiliza projetos próprios, separados do blog.
+Este guia cobre o jogo web. Para hospedar uma partida na rede local, consulte [Jogar no pendrive](JOGAR-NO-PENDRIVE.md). Os instaladores de Windows e Linux têm um ciclo de publicação separado.
 
-| Serviço | Projeto de produção |
-| --- | --- |
-| Supabase | `https://wryrfqagknlrghwobopo.supabase.co` |
-| Vercel | `https://neurodrive-chi.vercel.app` |
-| Render | URL do novo serviço ainda pendente |
+## Atualizar uma instalação existente
 
-No projeto Supabase novo, as tabelas do jogo serão criadas no esquema privado **`neurodrive`**. As URLs acima identificam os projetos; não comprovam que as tabelas, variáveis ou o deploy já estejam configurados.
+1. Escolha o mesmo commit para o frontend e o backend. Confira se há um backup recuperável do PostgreSQL antes de aplicar mudanças no banco.
+2. Execute os testes abaixo. Se mudar a física, a IA ou as recompensas, valide também uma corrida completa em um ambiente de teste.
+3. Combine uma janela sem corridas ou recompensas pendentes. O servidor mantém as salas e as validações em andamento na memória. Reiniciá-lo interrompe essas operações.
+4. Publique o backend e confira `GET /health` no serviço. O [Blueprint](render.yaml) desativa o deploy automático. Confira a revisão efetivamente publicada no painel.
+5. Publique o frontend com as funções de `api/`. Se a Vercel estiver configurada para publicar a cada push, coordene essa etapa antes de enviar a mudança. Confirme que as duas revisões coincidem.
+6. Faça as verificações de produção e peça aos jogadores com abas antigas que recarreguem o jogo.
 
-## Migrar o backend para Virginia
+### Testes locais
 
-O `render.yaml` de produção cria `neurodrive-api-virginia`, na região `virginia`, com `node server/cloud.cjs`. O plano Starter configurado é pago. Os arquivos e as contas temporárias do repositório de teste não são necessários.
+Use Node.js 22 a partir de 22.13.0, conforme [package.json](package.json). Execute na raiz do repositório. No PowerShell, use `npm.cmd` se a execução de scripts estiver bloqueada.
 
-1. Mantenha o backend atual disponível até validar o novo. No Render, crie um novo Web Service do repositório `Dioguinho-max/neurodrive`, branch `main`, região **Virginia**. Use `npm ci`, start `node server/cloud.cjs`, health check `/health`, Node 22 e uma única instância.
-2. No painel privado do novo serviço, copie do backend atual `DATABASE_URL`, `DATABASE_CA` e `FRONTEND_ORIGIN`. Continue usando o mesmo projeto e esquema Supabase: não importe contas nem recrie o banco.
-3. Configure `BACKEND_ORIGIN` no novo Render com a URL HTTPS do próprio serviço, sem barra final. Aguarde o deploy e confirme `/health`. Se o Supabase tiver restrições de rede, permita os endereços de saída do novo serviço.
-4. Anote o valor anterior de `BACKEND_ORIGIN` da Vercel. Quando não houver corridas em andamento, substitua-o pela nova URL de Virginia no ambiente Production e publique novamente o frontend.
-5. Pelo site da Vercel, teste login com uma conta existente, saldo, inventário, loja e uma corrida com dois jogadores. Confira a recompensa ao terminar e o ping. Não espere que as salas em andamento migrem: elas ficam na memória do backend antigo.
-6. Se houver problemas, restaure `BACKEND_ORIGIN` anterior na Vercel e publique novamente. Após validar Virginia, remova o serviço antigo pelo painel. Encerre também os serviços de teste que não pretende usar, conferindo seus nomes antes de excluir.
+```sh
+npm ci
+npm run test:cloud
+node output/tests/solo-rewards.cjs
+node output/tests/bot-learning.cjs
+node output/tests/online-stages.cjs
+node output/tests/online-stages.cjs --rally
+node output/tests/downloads.cjs
+npm run build
+```
 
-Apenas publicar no GitHub não muda a região do serviço existente nem a variável da Vercel. O Blueprint mantém deploy automático desativado. A mudança de região exige outro serviço, conforme a [documentação do Render](https://render.com/docs/regions).
+O teste de nuvem usa PostgreSQL local via PGlite. Ele não acessa o banco de produção. Para jogar localmente com SQLite, use `npm start`. Para iniciar o servidor PostgreSQL com as variáveis configuradas, use `npm run start:cloud`.
 
-## 1. Supabase: conexão privada
+## Configurar um ambiente novo
 
-No painel do projeto `wryrfqagknlrghwobopo`, clique em **Connect → Session pooler** e copie a conexão PostgreSQL para o backend. A URL pública `https://wryrfqagknlrghwobopo.supabase.co` não é a conexão do banco. Não coloque a senha no repositório, no frontend ou no chat.
+### Banco de dados
 
-O backend utiliza as contas próprias do NeuroDrive, com senhas scrypt e cookies HttpOnly. **Não utiliza Supabase Auth**: isso preserva a compatibilidade com as contas locais. O banco guarda contas, inventário, sessões, limites de login e resultados. Acesso ao esquema é feito somente pelo backend, com RLS ativado e sem políticas públicas. Não adicione `neurodrive` aos schemas expostos na Data API.
+O backend usa PostgreSQL e contas próprias do jogo. A inicialização aplica [cloud-schema.sql](server/cloud-schema.sql) no esquema privado `neurodrive`. A conexão precisa das permissões para criar e atualizar os objetos desse esquema. Mantenha-o fora dos esquemas expostos pela Data API.
 
-Na primeira inicialização, `server/cloud-schema.sql` cria o esquema e suas tabelas, sem alterar as tabelas do blog. A conexão deve ter permissão para criar o esquema. O TLS valida o certificado do banco; se a cadeia não for reconhecida, obtenha o certificado CA no Supabase e configure `DATABASE_CA` com seu conteúdo PEM. Não desabilite a validação TLS.
-
-Se aparecer `SELF_SIGNED_CERT_IN_CHAIN`, abra **Database → Settings → SSL Configuration → Download Certificate** no projeto Supabase. Abra o certificado baixado em um editor de texto e copie seu conteúdo completo, incluindo `-----BEGIN CERTIFICATE-----` e `-----END CERTIFICATE-----`, para a variável `DATABASE_CA` no Render. Cole o conteúdo, não o nome ou caminho do arquivo, sem aspas externas. Quebras de linha reais e sequências literais `\n` são aceitas. Salve e faça novo deploy.
-
-### Conferência das permissões do jogo
-
-Antes de atualizar o backend, confirme que existe um backup recuperável. Ao iniciar, o backend reaplica `server/cloud-schema.sql` e retira os privilégios diretos de `PUBLIC`, `anon` e `authenticated` no esquema privado do jogo, nas tabelas e nas sequências. Publicar apenas o frontend não aplica essas mudanças.
-
-No editor SQL do Supabase, confira os metadados sem consultar contas. A primeira consulta deve listar todas as tabelas do jogo com `rowsecurity = true`. A segunda deve mostrar `false` para os dois papéis da API. Se aparecer `true`, revise as permissões herdadas e mantenha o esquema fora da Data API.
+Confira as permissões em um console privado. As consultas abaixo leem somente metadados. Espere uma linha por tabela com `rowsecurity` verdadeiro e acesso ao esquema falso para os dois papéis da API, quando existirem.
 
 ```sql
-SELECT tablename, rowsecurity FROM pg_tables
-WHERE schemaname = 'neurodrive' ORDER BY tablename;
+SELECT tablename, rowsecurity
+FROM pg_tables
+WHERE schemaname = 'neurodrive'
+ORDER BY tablename;
 
 SELECT rolname, has_schema_privilege(rolname, 'neurodrive', 'USAGE') AS acesso
-FROM pg_roles WHERE rolname IN ('anon', 'authenticated');
+FROM pg_roles
+WHERE rolname IN ('anon', 'authenticated');
 ```
 
-Para trocar a senha, prefira a opção dentro do jogo. Ela substitui a sessão atual e invalida as anteriores. Uma edição manual da senha no banco não executa essa rotina.
+A publicação não importa contas SQLite. A importação é uma operação separada para um destino vazio. Consulte [o script de migração](scripts/migrate-accounts.cjs) antes de planejar uma transferência.
 
-## 2. Render: serviço novo
+### Backend no Render
 
-Crie um **Web Service** do repositório `Dioguinho-max/neurodrive`, com nome novo, por exemplo `neurodrive-api`. Não selecione o serviço `tech-ia-blog`.
+Use o diretório raiz, uma instância, build `npm ci`, inicialização `node server/cloud.cjs` e verificação de saúde em `/health`. Confira o plano e a região no painel antes de provisionar. O servidor usa a porta fornecida em `PORT`.
 
-| Configuração | Valor |
-| --- | --- |
-| Runtime | Node |
-| Build command | `npm ci` |
-| Start command | `node server/cloud.cjs` |
-| Health check | `/health` |
-| Instâncias | **1** |
-| Node | Linha 22 (`.node-version` e `engines` no repositório) |
-
-O `render.yaml` também oferece essa configuração. O Blueprint propõe o plano **Starter, pago**; confira o plano antes de criar o serviço. Nenhum plano foi contratado por este código. As salas vivem em memória: múltiplas instâncias precisam de uma etapa adicional de coordenação. Reiniciar ou publicar o backend encerra as salas ativas.
-
-Configure as variáveis **apenas no Render**:
-
-| Variável | Conteúdo |
+| Variável | Configuração no backend |
 | --- | --- |
 | `NODE_ENV` | `production` |
-| `DATABASE_URL` | Conexão do Session pooler com usuário e senha |
-| `DATABASE_CA` | CA PEM, se necessário para validar o certificado |
-| `FRONTEND_ORIGIN` | `https://neurodrive-chi.vercel.app` |
-| `BACKEND_ORIGIN` | URL HTTPS exata do novo serviço Render, sem `/` final |
+| `FRONTEND_ORIGIN` | Origem HTTPS do site que enviará os pedidos e abrirá o WebSocket. |
+| `BACKEND_ORIGIN` | Origem HTTPS pública do serviço do jogo. |
+| `DATABASE_URL` | Conexão PostgreSQL privada com usuário, senha, host e banco. No Supabase, use o Session pooler. |
+| `DATABASE_CA` | Certificado da autoridade em PEM, se necessário para validar a cadeia TLS. |
+| `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` | Opcionais para fotos dos pilotos. Configure ambas no backend e o bucket `neurodrive-avatars` com leitura pública dos avatares. |
 
-O servidor escuta em `0.0.0.0` e usa `PORT`, fornecido pelo Render. Não configure segredos como variáveis públicas. Os logs não imprimem a conexão ou as senhas. `/health` fica disponível após a inicialização do esquema.
+Use apenas protocolo e domínio nas origens, sem caminho, parâmetros ou credenciais. Uma URL de prévia é uma origem diferente. As validações estão em [startup-config.cjs](server/startup-config.cjs).
 
-## 3. Vercel: frontend novo
+### Frontend na Vercel
 
-No projeto da Vercel publicado em **https://neurodrive-chi.vercel.app**, conecte o repositório `Dioguinho-max/neurodrive`. Escolha framework **Other**, diretório raiz do repositório. O `vercel.json` configura o build e a saída `dist`:
+Use a raiz do repositório e o [vercel.json](vercel.json). O build executa `node scripts/build-frontend.cjs` e gera `dist/`. Configure `BACKEND_ORIGIN` com a mesma origem HTTPS do backend. Publique novamente ao alterar essa variável.
 
-```text
-Build command: node scripts/build-frontend.cjs
-Output directory: dist
-```
+O navegador chama a API HTTP na origem do site. O [proxy](api/%5B...path%5D.js) encaminha as requisições e preserva parâmetros e cookies. Conserve os arquivos das rotas aninhadas em `api/solo/`, `api/drift/`, `api/races/` e `api/tutorial/`. O WebSocket conecta diretamente ao backend em `/online`.
 
-As rotas de dois níveis em `api/solo`, `api/drift`, `api/tutorial` e `api/races` usam arquivos explícitos que compartilham o mesmo proxy. Depois de publicar, teste `GET /api/drift/board?track=arena` sem sessão. A resposta esperada é 401 em JSON. Um 404 em texto indica que a função da Vercel não foi encontrada. O catálogo é local ao frontend e não comprova a conexão com o backend.
+**Credenciais ficam no ambiente privado do backend.** Não coloque a conexão do banco ou a chave de serviço no frontend, nos instaladores, em exemplos, capturas de tela ou logs. Consulte as [orientações do Supabase sobre chaves](https://supabase.com/docs/guides/getting-started/api-keys). Se uma credencial real for publicada, [revogue ou substitua a credencial exposta](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) antes de avaliar a limpeza do histórico.
 
-Configure **`BACKEND_ORIGIN`** na Vercel com a URL HTTPS do novo serviço Render. A função `api/[...path].js` encaminha HTTP para ele, mantendo os cookies na origem do frontend. O navegador usa WebSocket diretamente no Render, com um ticket de acesso de uso único e duração de 60 segundos. Não coloque `DATABASE_URL` na Vercel.
+## Conferir a publicação
 
-Defina `FRONTEND_ORIGIN=https://neurodrive-chi.vercel.app` no Render. URLs de preview não são autorizadas automaticamente. Publique novamente quando alterar variáveis. A conta e o cookie pertencem à origem de produção; trocar domínio exige login novamente.
+| Verificação | Resultado esperado |
+| --- | --- |
+| Backend, `GET /health` | HTTP 200 e `{"ok":true}`. Indica que o processo iniciou, sem testar cada consulta ao banco. |
+| Site, `GET /api/config` | JSON com `online` verdadeiro e endereço WebSocket seguro terminado em `/online`. |
+| Site, `GET /api/drift/board?track=arena` sem sessão | HTTP 401 em JSON. Uma página HTML ou texto com 404 sugere que a rota aninhada não chegou ao backend. |
+| Site, `GET /api/catalog` | Catálogo em JSON. O proxy atende essa rota localmente, por isso ela sozinha não valida o backend. |
+| Conta de teste | Entrar, recarregar e conferir saldo, garagem e perfil. |
+| Corrida solo com conta | Verificar início, chegada e consulta da recompensa em `/api/solo/start`, `/api/solo/finish` e `/api/solo/result`. Confirmar o resultado após recarregar. |
+| Online | Com duas contas de teste, criar sala, entrar, classificar, correr e verificar o resultado e a revanche. |
 
-## 4. Preservar as contas locais (opcional)
+O servidor reproduz a corrida solo para validar os comandos. O aprendizado dos bots usa essa mesma simulação. Nas provas elegíveis, o resumo fica em `workshop.botPaceV1` após a corrida. No online com bots, o servidor tenta salvar o resumo na conta do anfitrião ao encerrar a prova. Essa mudança usa o campo existente e dispensa um serviço de treinamento separado.
 
-Faça backup de `server/data` e pare o servidor SQLite. A importação é **manual**, não acontece no deploy. Ela exige destino sem contas e mantém os identificadores, hashes de senha, saldo, skins e histórico já pago. Sessões não são importadas: os jogadores precisam entrar novamente. O arquivo SQLite original fica intacto.
+## Diagnóstico e retorno à versão anterior
 
-Configure `DATABASE_URL` e, se necessário, `DATABASE_CA` no ambiente privado da máquina de migração. Com o destino ainda vazio:
-
-```powershell
-node scripts/migrate-accounts.cjs --confirm
-```
-
-Outro caminho de banco pode ser passado como argumento depois de `--confirm`. A transação cancela a importação se o destino já contém contas; não existe mesclagem automática com contas criadas no site.
-
-## 5. Conferência antes de anunciar
-
-1. Acesse `/health` no Render e `/api/config` na Vercel.
-2. Cadastre uma conta na Vercel, saia, entre novamente e compre uma pintura.
-3. Altere a senha em **Conta** e confirme que a anterior deixa de funcionar.
-4. Use **Jogar online** em dois navegadores ou dispositivos, com contas diferentes. Crie uma sala, compartilhe o código, marque Pronto em ambos e largue pelo dono.
-5. Complete uma prova e confira a recompensa na conta. Abra uma sala nova para a próxima corrida.
-6. Desconecte um jogador e confirme que ele abandona a prova. Reinicie o Render e confirme que contas e skins continuam salvas no Supabase.
-
-As salas comportam 2–6 humanos; a IA completa seis carros. A física roda no servidor a 60 passos por segundo, com snapshots a 20 Hz. O cliente envia apenas comandos; não pode informar posição, chegada ou quantidade de moedas. O menu não pausa uma sala. Sem comandos recentes, o servidor freia o carro. Desconectar abandona a prova, sem retomar aquela vaga. A corrida tem limite de 15 minutos; uma conexão tem duração máxima de uma hora. Salas encerradas são liberadas após cinco minutos.
-
-O backend também valida recompensas solo por replay dos comandos em worker, sem aceitar posição ou pontuação declarada pelo cliente. Atualize backend e frontend juntos. As rotas /api/solo/start, /api/solo/finish e /api/solo/result iniciam, enviam e consultam a validação sem bloquear o proxy HTTP. São aceitas partidas de até uma hora, com limite de dois workers simultâneos. Corrida, campeonatos, Sobrevivência, Ultrapassagem e Drift premiam participação válida; no online, Melhor Volta e Duelo de Drift exigem uma marca válida. Fácil ×1, Normal ×1,4, Difícil ×1,8; online e Drift usam Normal. Limites da premiação comum: 600 por evento e 3.000 por dia UTC, compartilhados entre modos. Bônus de conquistas são adicionais e concedidos uma única vez. Partidas interrompidas não pagam. Recibos solo ainda em validação são temporários: reiniciar o servidor pode exigir outra partida.
-
-Esta é uma **beta**, sem matchmaking público, recuperação de senha por e-mail, reconexão à corrida, compensação avançada de latência ou salas distribuídas. Troca de senha exige a senha atual. Não há pagamentos reais. Os testes locais não substituem os passos acima nos serviços reais; a publicação só está confirmada depois desse teste integrado.
-
-## Testes locais
-
-```powershell
-npm.cmd ci
-node output/tests/cloud.cjs
-node output/tests/powertrain.cjs
-node output/tests/race-ui.cjs
-node output/tests/garage-ui.cjs
-node output/tests/skins.cjs
-npm.cmd run build
-```
-
-`cloud.cjs` usa PostgreSQL em WASM (PGlite) e dois clientes WebSocket reais. Verifica transações, isolamento, sessões, troca de senha, salas, controles independentes e rejeição de posições enviadas pelo cliente. Não acessa o Supabase real. A versão local existente continua com `npm.cmd start` e SQLite; o backend cloud usa `npm.cmd run start:cloud`.
-
-Referências: [Render WebSocket](https://render.com/docs/websocket), [Supabase PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres), [Vercel configuração](https://vercel.com/docs/project-configuration).
-# Fotos e perfis de pilotos
-
-A atualização de perfil inclui migração automática das contas existentes. Para habilitar fotos no site, configure o bucket `neurodrive-avatars` e as variáveis privadas do Render conforme [PERFIL-PILOTO.md](PERFIL-PILOTO.md). Publique backend e frontend juntos. Sem Storage configurado, a edição de nick e número continua disponível.
-
-# Ranking de Drift
-
-Esta atualização exige publicar backend e frontend juntos. O backend cria a tabela `neurodrive.drift_records` automaticamente com o esquema existente durante a inicialização; não há novas variáveis de ambiente. A pontuação é recalculada em `server/drift-worker.cjs` usando os mesmos arquivos de física do frontend. Reinicie tentativas em andamento após atualizar a física. O proxy da Vercel deve incluir os parâmetros da URL para preservar o filtro de circuito.
-
-A inicialização migra automaticamente created_at e workshop no PostgreSQL. Contas existentes sem data conhecida ficam fora da demonstração; apenas novos cadastros recebem a janela de 30 minutos. A oficina salva peças compradas e equipamento em transações com bloqueio da conta.
+- **503 no proxy** — Confira se a origem do backend está definida no ambiente correto da Vercel e começa com HTTPS.
+- **502 ou resposta inválida** — Verifique a saúde do serviço, a revisão publicada e os logs privados. O proxy espera JSON e limita a espera a 15 segundos.
+- **403 ao enviar dados** — Compare a origem da página aberta com `FRONTEND_ORIGIN`. Confira também a origem usada pelo WebSocket.
+- **Erro de certificado** — Confira o host e a CA do banco. Mantenha a validação TLS habilitada.
+- **Regressão** — Interrompa novas partidas, confira a compatibilidade do esquema e restaure as revisões compatíveis do backend e frontend. Se houve troca de serviço, restaure a origem anterior na Vercel e publique novamente. Repita as verificações acima. Reverter o código não desfaz alterações no banco.

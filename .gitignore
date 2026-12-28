@@ -12,3 +12,14 @@ NeuroDrive-Pendrive/
 *.pem
 
 NeuroDrive-Windows/
+
+# Chaves privadas e bancos locais
+*.key
+*.p12
+*.pfx
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-wal
+*.db-shm
+*.dump

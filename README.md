@@ -93,9 +93,9 @@ A pilotagem tem estilo **arcade**, com câmbio, aderência, desgaste de pneus e 
 
 ## IA competitiva
 
-**[Como a inteligência artificial pilota](NeuroDrive-IA-15-paginas.pdf)** · PDF ilustrado, 15 páginas
+**[Como a inteligência artificial pilota](NeuroDrive-IA-18-paginas.pdf)** · PDF ilustrado, 18 páginas
 
-Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo.
+Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo. Nas páginas 16 a 18, veja como os bots ajustam a velocidade nas curvas e compare os 32 trechos de Serra Verde em uma simulação.
 
 Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem a posição com intervalo entre manobras. A personalidade de cada piloto influencia a insistência no ataque, a distância de seguimento e o cuidado com pneus. Ao exagerar, a IA pode sair da pista e precisa frear para recuperar o controle.
 
@@ -173,7 +173,7 @@ Os dados são da sessão atual, sem moedas adicionais ou gravação no perfil. N
 | Modo | O que você encontra |
 | --- | --- |
 | **Corrida solo** | Classificação para definir o grid, cinco adversários de IA, dificuldades selecionáveis e provas curtas ou longas. |
-| **Campeonato** | No solo, calendário personalizado de 2 a 7 etapas, com escolha e ordem dos circuitos. No online, votação da próxima pista e anúncio do campeão. |
+| **Campeonato** | No solo, calendário personalizado de 2 a 7 etapas, com escolha e ordem dos circuitos. No online, três etapas definidas pelo criador e progresso salvo entre as provas. |
 | **Multiplayer** | Salas por código para até seis jogadores, convites por link ou QR code e revanche na mesma sala. |
 | **Desafio Drift** | Dois minutos para conectar derrapagens, multiplicar pontos e buscar medalhas e recordes. Freio de mão e acertos Estável/Solto. |
 | **Desafios entre amigos** | Corrida de uma volta, melhor volta e duelo de drift, com placar da sessão. |
@@ -182,7 +182,11 @@ Os dados são da sessão atual, sem moedas adicionais ou gravação no perfil. N
 
 [Modelo dos carros em Python](modelo-python/README.md) · Treine e teste a rede na Serra Verde pelo terminal.
 
-Os bots da corrida usam um controlador próprio para curvas, ultrapassagens e paradas. Eles são independentes das redes que aprendem no laboratório.
+Os bots combinam a rede neural de pilotagem com um ajuste automático de velocidade nas curvas. A pista tem 32 trechos. O grupo aprende com passagens válidas em curvas. Uma curva limpa aumenta a velocidade-alvo em 0,25 ponto percentual. Uma saída de pista, um toque no muro ou uso de aderência acima de 1,35 reduz o alvo em 0,75 ponto. O ajuste acumulado fica entre −3% e +3%. A classificação consulta o aprendizado sem alterá-lo.
+
+O jogo separa os ajustes por pista, dificuldade e pista seca ou molhada. Cada bot é observado cinco vezes por segundo, em instantes diferentes. O treino acontece em memória, sem transmitir amostras durante a prova. Nas corridas solo validadas, o servidor reproduz a prova e salva o resumo com a manutenção. No online com bots, a sala usa o perfil do anfitrião e grava o resumo ao terminar a corrida. Cada combinação de pista e dificuldade ocupa 64 caracteres de ajustes na conta. Sem conta, o aprendizado vale para a prova atual.
+
+O laboratório de IA continua independente. O treino em corrida ajusta o ritmo sem recalcular os pesos da rede neural.
 
 Os rivais têm estilos distintos: Luna se destaca na chuva, Rafa busca ultrapassagens, Bia preserva pneus, Caio prioriza velocidade, Nico mantém mais margem e Dani equilibra ritmo e estratégia. Esses comportamentos também valem para os bots das salas online.
 
@@ -217,7 +221,7 @@ Os sete circuitos de corrida estão disponíveis no solo e no online, incluindo 
 
 - **Abertura e menu mobile:** tela de carregamento até o menu estar pronto, navegação por toque e layout para celular em pé ou deitado. No celular, toque em “Entrar no jogo” para solicitar tela cheia já no menu; navegadores sem suporte oferecem a opção de continuar normalmente.
 
-- **[Desafios de progressão](PROGRESSAO.md):** corrida limpa, três pódios e vitória na chuva, com moedas e pinturas exclusivas. Progresso salvo na conta, disponível em Piloto → Conquistas, para corridas online e LAN validadas pelo servidor.
+- **[Desafios de progressão](PROGRESSAO.md):** corrida limpa, três pódios e vitória na chuva, com moedas e pinturas exclusivas. Progresso salvo na conta, disponível em Piloto → Conquistas, para corridas solo, online e LAN elegíveis validadas pelo servidor.
 
 - **Pilotagem:** quatro opções de carro com características diferentes, seis marchas, marcha ré, câmbio automático/manual, freio progressivo e vácuo nas corridas.
 - **Clima e estratégia:** tempo seco, chuva ou clima variável; pista molhando gradualmente, pneus de seco e de chuva, desgaste e risco de furo.

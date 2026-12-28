@@ -54,17 +54,17 @@ Após a corrida, **Destaques da corrida** mostra a melhor volta, posição de la
 
 ### Campeonato e votação
 
-Ao criar a sala, escolha **Campeonato · 3 etapas**. A primeira pista é escolhida pelo dono. Cada etapa tem classificação e corrida; todos confirmam **Estou pronto** antes de iniciar.
+Ao criar a sala, escolha **Campeonato · 3 etapas**. O dono define o calendário das três pistas. Cada etapa tem classificação e corrida. Todos confirmam **Estou pronto** antes de iniciar.
 
-Após cada corrida, os jogadores votam na próxima pista pelos cartões com miniaturas. Cada conta tem um voto e pode alterá-lo. O dono confirma uma das pistas com mais votos; em caso de empate, escolhe entre as empatadas. Se ninguém votar, pode escolher livremente. A votação também funciona nas revanches de corridas avulsas.
+Nas revanches de corridas avulsas, os jogadores votam na próxima pista pelos cartões com miniaturas. Cada conta tem um voto e pode alterá-lo. O dono confirma uma das pistas com mais votos; em caso de empate, escolhe entre as empatadas. Se ninguém votar, pode escolher livremente. O campeonato segue o calendário definido na criação da sala.
 
 Os seis primeiros lugares de chegada valem **25, 18, 15, 12, 10 e 8 pontos**. A posição considera também os carros de IA, mas somente jogadores participam do campeonato. Abandono ou ausência de chegada válida não pontuam. Empates na soma são decididos pelo número de vitórias; persistindo o empate, o título é compartilhado. Sem chegadas válidas, não há campeão.
 
-O placar acompanha as contas entre etapas, mesmo se o dono sair. Depois da primeira largada, novas contas não podem entrar no campeonato; participantes anteriores podem retornar entre etapas. As recompensas normais são salvas por corrida, sem bônus adicional pelo título. O campeonato fica apenas na memória do hospedeiro: desligar o servidor ou esvaziar a sala encerra a disputa. Ao final da terceira etapa, o painel anuncia o campeão; para outro campeonato, criem uma nova sala.
+O placar acompanha as contas entre etapas, mesmo se o dono sair. Depois da primeira largada, novas contas não podem entrar no campeonato; participantes anteriores podem retornar entre etapas. As recompensas normais são salvas por corrida, sem bônus adicional pelo título. Aguarde a confirmação do salvamento antes de desligar o servidor. O criador pode [retomar as etapas já salvas](#continuar-um-campeonato-em-outro-dia) com a mesma conta local. Uma etapa interrompida recomeça na classificação. Ao final da terceira etapa, o painel anuncia o campeão; para outro campeonato, criem uma nova sala.
 
 A lista de jogadores mostra quem está preparando a pista, quem está pronto e o ping medido pelo hospedeiro. Ao clicar em **Estou pronto**, o jogo prepara o cenário antes de confirmar.
 
-Depois da corrida, o dono pode escolher **Repetir circuito** ou selecionar o **Próximo circuito** e clicar em **Preparar outra pista**. As recompensas anteriores precisam terminar de salvar. O código e os jogadores permanecem na sala; todos confirmam novamente para uma nova classificação e corrida. Se o dono sair, outro jogador assume a sala.
+Depois de uma corrida avulsa, o dono pode escolher **Repetir circuito** ou selecionar o **Próximo circuito** e clicar em **Preparar outra pista**. As recompensas anteriores precisam terminar de salvar. O código e os jogadores permanecem na sala; todos confirmam novamente para uma nova classificação e corrida. Se o dono sair, outro jogador assume a sala.
 
 ## Convite, conexão e espectador
 
@@ -108,7 +108,7 @@ O gerador inclui o executável Node usado para rodar esse comando, os arquivos d
 
 ## Desafios rápidos na mesma rede
 
-Ao criar a sala, escolha **Corrida curta**, **Melhor volta** ou **Duelo de Drift**. Todos entram pelo mesmo endereço do hospedeiro, selecionam seus carros e confirmam **Pronto**. Melhor volta e Drift duram dois minutos e não têm colisão entre os jogadores. Os desafios premiam participação válida em moedas; o placar da sessão acumula pontos nas revanches e permanece enquanto a sala existir.
+Ao criar a sala, escolha **Corrida curta**, **Melhor volta** ou **Duelo de Drift**. Todos entram pelo mesmo endereço do hospedeiro e confirmam **Pronto**. Melhor volta e Drift duram dois minutos e não têm colisão entre os jogadores. Os desafios premiam participação válida em moedas; o placar da sessão acumula pontos nas revanches e permanece enquanto a sala existir.
 
 O Drift aceita Espaço, A / ✕ no controle ou o botão de freio de mão no celular. Câmera, som de passagem e vibração opcional ficam em **Ajustes → Sensação de pilotagem**. Reinicie o servidor do pendrive e recarregue as páginas dos amigos depois de atualizar os arquivos.
 

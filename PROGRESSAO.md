@@ -12,7 +12,7 @@ As recompensas são automáticas. As pinturas desbloqueadas ficam na garagem par
 
 ## Corridas que contam
 
-Contam corridas online concluídas e calculadas pelo servidor, inclusive na rede local do pendrive. Classificação, Drift, desafios rápidos entre amigos, provas abandonadas e Distrito Neon experimental não contam. O modo solo não envia evidências suficientes para validar esses desafios no backend público.
+Contam corridas solo em circuito validadas pelo servidor e corridas online elegíveis, inclusive na rede local. O Distrito Neon segue as mesmas regras dos outros circuitos. Classificação, Drift, desafios rápidos e abandonos não contam. Para o solo, entre na conta antes da largada e aguarde a validação na chegada.
 
 Na chuva, o servidor verifica intensidade de pelo menos 0,3 e pista molhada em pelo menos 0,55 durante um quarto dos passos da corrida do piloto. Uma breve chuva perto da chegada não basta. Incidentes persistem até o final da prova, mesmo após trocar os pneus ou completar uma volta.
 

@@ -4,9 +4,9 @@
 
 O NeuroDrive começou como um experimento de carros aprendendo a dirigir com redes neurais. Hoje reúne corridas contra IA, salas online, classificação para formar o grid, garagem com skins e pit stops animados. O laboratório de neuroevolução continua disponível para acompanhar o aprendizado dos carros.
 
-O projeto está em **beta**, com física de estilo arcade e melhorias contínuas de visual, pilotagem e multiplayer. Não é um simulador profissional de automobilismo.
+O **NeuroDrive 2.0** tem pilotagem arcade e pode ser jogado no navegador ou pelo aplicativo para Windows e Linux. Ao abrir o aplicativo, escolha o modo online ou offline. O progresso local fica separado da conta do site.
 
-**Campeonato online:** três etapas na mesma sala, classificação acumulada por conta e anúncio do campeão. Entre corridas, os jogadores votam na próxima pista; o dono confirma uma das mais votadas. Funciona no servidor hospedado e no pendrive, com interface PT/EN e adaptação para celular. As regras e os limites de persistência estão em [Jogar no pendrive](JOGAR-NO-PENDRIVE.md#campeonato-e-votação). Atualize frontend e backend juntos; não exige migração de banco.
+**Campeonato online** — O criador escolhe três pistas antes da largada. O jogo salva a classificação e as etapas concluídas na conta do criador. Consulte [como retomar a disputa](JOGAR-NO-PENDRIVE.md#continuar-um-campeonato-em-outro-dia).
 
 **Salas personalizadas e destaques:** o dono configura clima, voltas, dificuldade da IA e intensidade do desgaste antes da classificação. Mudanças exigem nova confirmação de todos. Os resultados mostram melhor volta, posições ganhas e diferença para o vencedor; o campeonato detalha a pontuação por etapa. Disponível também no pendrive.
 
@@ -30,14 +30,14 @@ As salas online mostram a preparação da pista, a confirmação e o ping de cad
 - **Apresentação online sincronizada:** câmera de abertura durante a saída automática dos boxes ou o início da contagem. Pode ser pulada e termina antes do controle manual ou no último segundo da contagem, sem pausar o servidor. Tetos dos boxes permanecem visíveis; a câmera acompanha pela frente aberta da garagem.
 - **Apresentação da sessão:** panorâmica do circuito seguida de um sobrevoo por um trecho escolhido aleatoriamente, com previsão do tempo em uma faixa de transmissão. Dura 8 segundos e pode ser pulada com o botão, Esc ou controle. No solo, não consome tempo de prova; no online, aproveita a saída automática dos boxes e a espera antes da corrida, liberando os controles antes da largada. Respeita a preferência de movimento reduzido.
 - **Vitrine ampliada:** gire o carro por arraste, toque, teclado ou botões acessíveis pelo controle. Compare a seleção com a pintura equipada no mesmo ângulo e compre/equipe diretamente na prévia, com confirmação visual após o servidor salvar.
-- **Menu com garagem 3D:** carro equipado em destaque, iluminação de garagem, resumo do piloto, moedas e medalhas. Abas organizam corrida, perfil, garagem, ajustes e recordes. A câmera se move suavemente no desktop; no celular e com movimento reduzido, a prévia fica estática. O menu libera a prévia ao entrar na corrida.
+- **Menu com garagem 3D:** carro equipado em destaque, iluminação de garagem, resumo do piloto, moedas e medalhas. As abas organizam corrida, perfil, garagem, ajustes, recordes e histórico. A câmera se move suavemente no desktop; no celular e com movimento reduzido, a prévia fica estática. O menu libera a prévia ao entrar na corrida.
 - **Corrida solo:** cinco adversários de IA, dificuldades selecionáveis e provas de 1, 3, 5, 10, 20 ou 50 voltas.
 - **IA competitiva:** menos freadas corretivas, mais disputa nas curvas abertas e ultrapassagens. Os três níveis têm ritmo reforçado. O difícil usa um bônus arcade de força de aceleração de até 40%, reduzido conforme a pista molha, mantendo o teto de 205 km/h. Esse bônus só vale para bots; a física dos jogadores e as regras de validação de voltas permanecem iguais.
 - **Classificação:** saída dos boxes, volta de aquecimento e duas tentativas cronometradas. A melhor volta válida define o grid.
-- **Três circuitos:** Serra Verde, Autódromo Veloz e Vale Técnico, com relevos, arquibancadas, garagens e patrocinadores fictícios.
+- **Sete circuitos de corrida** — Serra Verde, Autódromo Veloz, Vale Técnico, Distrito Neon, Costa Aurora, Cânion Rubro e Pico Boreal. O jogo também inclui a Arena Drift e a Trilha da Mata Alta para rali.
 - **Online:** salas por código para 2–6 jogadores, com IA preenchendo as vagas. Corridas comuns de 1, 3, 5 ou 10 voltas e Copa Neuro de 3 voltas, valendo moedas do jogo.
 - **Campeonato solo:** etapas, pontuação e classificação geral.
-- **Garagem e loja:** conta de piloto, moedas, 14 pinturas e prévia 3D. As skins são cosméticas e não mudam o desempenho.
+- **Garagem e loja:** conta de piloto, moedas, pinturas e prévia 3D. As skins são cosméticas e não mudam o desempenho.
 - **Pilotagem:** seis marchas, câmbio automático ou manual, freio progressivo, aderência e som de motor sintetizado.
 - **Apresentação:** câmera em terceira pessoa, tabela de posições, conta-giros, encerramento da sessão, pódio e notificações de recorde pessoal.
 - **Qualidade gráfica salva:** desempenho, mais detalhes ou super alto.
@@ -51,13 +51,13 @@ A classificação não concede moedas. Na chegada, os modos solo e online exibem
 
 ## Jogar na rede local com pendrive
 
-Os resultados do solo mostram uma visão compacta dos tempos, com **Mais detalhes** para expandir os dados e **Continuar vendo** para cancelar o retorno automático ao menu. No celular, a tabela vira uma lista de pilotos, com rótulos nos tempos e ações acessíveis durante a rolagem. O painel do pódio usa os mesmos logotipos dos patrocinadores da pista.
+Para rever uma corrida encerrada, abra **Histórico** no menu. O jogo guarda os resultados neste navegador. Consultar uma prova salva não recalcula pontos nem concede moedas novamente.
 
 O online reaproveita os passos já calculados da previsão local do carro, serializa o estado comum uma vez por sala e evita acumular posições antigas em conexões congestionadas. O painel atualiza a 20 Hz, independentemente da renderização. Essas otimizações valem para o backend publicado e para o servidor do pendrive; não reduzem a latência física da rede.
 
 As consultas dos sensores usam um teste direto de distância, sem criar os objetos de ponto mais próximo a cada leitura. O servidor mantém os passos fixos pelo tempo transcorrido, com recuperação limitada após atrasos. No online, o modo Desempenho limita o desenho a 60 FPS e o cenário atrás do menu a 15 FPS, deixando mais recursos disponíveis quando o hospedeiro também joga. Validação reproduzível: `npm.cmd run test:online-performance`.
 
-O pacote **NeuroDrive-Pendrive** inclui Node.js portátil para Windows x64, contas locais e servidor multiplayer. Execute `INICIAR-JOGO.cmd` no hospedeiro; os amigos abrem o endereço mostrado no navegador, na mesma rede. Não depende do Render ou Supabase. Até seis jogadores por sala, com classificação e corrida. As contas ficam na pasta do pacote e são separadas das contas públicas.
+O pacote **NeuroDrive-Pendrive** inclui contas locais e servidor multiplayer. No hospedeiro, execute `INICIAR-JOGO.cmd` no Windows x64 ou `INICIAR-JOGO-LINUX.sh` no pacote com Linux x64. Os amigos abrem o mesmo endereço no navegador pela rede local. Não depende do Render ou Supabase. Até seis jogadores por sala, com classificação e corrida. As contas ficam na pasta do pacote e são separadas das contas públicas.
 
 Gere a pasta com `npm.cmd run build:portable`, ou `npm.cmd run build:portable:linux` para incluir também o Node portátil para Linux x64. No Linux, use `INICIAR-JOGO-LINUX.sh` na sua pasta pessoal, sem instalar pacotes nem usar `sudo`. Veja [o passo a passo e as orientações de backup](JOGAR-NO-PENDRIVE.md).
 
@@ -67,11 +67,11 @@ Em corridas de **5 voltas ou mais**, a durabilidade acompanha a distância da pr
 
 Pneus desgastados dificultam as curvas e recebem alertas no painel. Ao atingir **0%**, um pneu estoura: o carro puxa para um lado, perde aderência e velocidade. A troca nos boxes repara o dano; reposicionar o carro não restaura os pneus. Derrapagens, frenagens e grama aceleram o desgaste.
 
-Pressione **B** ou use **Chamar boxes** para solicitar a parada. Na próxima entrada, logo após a linha de largada, o piloto automático assume e conduz até o atendimento com limite de **60 km/h**. É possível cancelar o pedido antes de entrar.
+Pressione **B** ou use **Chamar boxes** para solicitar a parada. Na próxima entrada dos boxes, o piloto automático assume e conduz até o atendimento com limite de **60 km/h**. É possível cancelar o pedido antes de entrar.
 
-A troca dura **8 segundos**: o carro é levantado, quatro mecânicos trabalham nas rodas e quatro auxiliares entregam pneus novos e recolhem os usados. O tempo da corrida continua contando. Após sair dos boxes, o jogador retoma o controle. A IA também faz paradas quando precisa.
+O atendimento padrão leva **8 segundos**. Com temperatura a partir de 100 °C, leva **10 segundos**. Quando há falha de motor atendida nos boxes, são **12 segundos** no total. Durante a troca, o carro é levantado, quatro mecânicos trabalham nas rodas e quatro auxiliares entregam pneus novos e recolhem os usados. O tempo da corrida continua contando. Após sair dos boxes, o jogador retoma o controle. A IA também faz paradas quando precisa.
 
-A câmera acompanha a entrada, o atendimento e a saída pelo lado aberto dos boxes, com transições suaves. As rodas dos mecânicos usam o mesmo modelo das rodas do carro. O composto escolhido aparece visualmente quando a roda nova é montada, ainda durante o serviço; os auxiliares recolhem o pneu com a faixa do composto antigo. A liberação do carro e a renovação física dos pneus continuam ao final dos oito segundos, no solo e no online.
+A câmera acompanha a entrada, o atendimento e a saída pelo lado aberto dos boxes, com transições suaves. As rodas dos mecânicos usam o mesmo modelo das rodas do carro. O composto escolhido aparece visualmente quando a roda nova é montada, ainda durante o serviço; os auxiliares recolhem o pneu com a faixa do composto antigo. A liberação do carro e a renovação física dos pneus continuam ao final do atendimento, no solo e no online.
 
 O acesso tem uma curva gradual, piso asfaltado até o fundo das garagens e marcações de circulação. As rodas possuem aros detalhados, caixas de roda fechadas e freios visíveis durante a troca. No online, o servidor controla desgaste e troca.
 
@@ -104,7 +104,7 @@ Créditos e fontes dos modelos: [assets/radio/CREDITS.md](output/assets/radio/CR
 
 A apresentação de pista e clima usa o estilo eletrônico da música da garagem, com 108 BPM, baixo suave e arpejos em seno. Pular a apresentação cancela as notas agendadas no solo e online.
 
-O menu usa uma apresentação de garagem com carro equipado em destaque, navegação numerada e atalhos para multiplayer e Copa Neuro. **♫ Música da garagem** controla uma trilha eletrônica original, gerada uma vez no navegador. Ela para ao fechar o menu ou ocultar a aba; o volume independente fica em **Ajustes** e é salvo neste dispositivo. A música vem ligada por padrão e começa na primeira interação com o jogo. Desligá-la pelo botão salva essa preferência no navegador.
+O menu usa uma apresentação de garagem com carro equipado em destaque, atalhos para o computador do piloto, a oficina e a seleção de pista. **♫ Música da garagem** controla uma trilha eletrônica original, gerada uma vez no navegador. Ela para ao fechar o menu ou ocultar a aba; o volume independente fica em **Ajustes** e é salvo neste dispositivo. A música vem ligada por padrão e começa na primeira interação com o jogo. Desligá-la pelo botão salva essa preferência no navegador.
 
 **Arena Drift** é um circuito largo com curvas conectadas e relevo suave, disponível no seletor de pista do Drift. Escolha **Estável** para recuperar aderência mais rápido ou **Solto** para sustentar a derrapagem com mais contravolante. O acerto fica salvo neste navegador e não altera as corridas normais.
 
@@ -196,7 +196,7 @@ Cada carro possui uma rede neural que recebe sensores de distância e velocidade
 
 O treinamento usa **neuroevolução**: as redes dos carros que dirigem melhor são selecionadas e geram novas versões com alterações nos pesos. A população pode ser ajustada de 1 a 100 carros. Os pesos iniciais favorecem procurar espaço livre, portanto o comportamento não começa inteiramente do zero. O treinamento fica em memória e reinicia ao recarregar a página.
 
-Os adversários do modo Corrida usam um controlador próprio, com planejamento de curvas, ultrapassagens e paradas. Eles não são uma população treinada ao vivo pelo laboratório.
+Na corrida, os bots usam uma rede com pesos fixos e ajustam a velocidade nas curvas a partir das passagens anteriores. Eles compartilham os ajustes por trecho e separam pista seca de molhada. O treino ocorre em memória. Nas corridas elegíveis, o servidor salva o resumo após a prova. O [guia da IA](NeuroDrive-IA-18-paginas.pdf) mostra as fórmulas e uma simulação em Serra Verde nas páginas 16 a 18.
 
 ## Tecnologias e publicação
 
@@ -280,30 +280,21 @@ O gerador de QR Code usa [qrcode-generator, de Kazuhiko Arase](https://github.co
 
 ### Carros e vácuo
 
-Antes da disputa, escolha um carro gratuito nos cartões do menu solo ou da sala online. A escolha fica salva neste navegador e vale para a próxima disputa; no online, mudar o carro exige confirmar **Pronto** novamente. O carro é mantido da classificação para a corrida. As pinturas continuam apenas visuais.
-
-| Carro | Velocidade final sem vácuo | Característica |
-| --- | --- | --- |
-| Equilibrado | 205 km/h | Referência de controle e velocidade |
-| Ágil | 195 km/h | Melhor aceleração, aderência e frenagem |
-| Velocista | 215 km/h | Mais velocidade final, menor aderência e frenagem |
-| Drift | 200 km/h | Traseira mais solta no modo Drift, menor aderência |
-
-Esses limites são para jogadores, com pneus saudáveis e condições favoráveis. A dificuldade continua ajustando o ritmo dos adversários. O acerto Estável/Solto do Drift se combina com o carro escolhido; a validação de pontos no servidor reproduz essa mesma escolha.
+O jogo usa um modelo de carro comum. Na **Garagem**, escolha as peças que alteram o desempenho e use o dinamômetro para comparar os acertos. As pinturas mudam a aparência. No Drift, escolha o acerto Estável ou Solto.
 
 Nas corridas, seguir outro carro alinhado acima de 80 km/h reduz gradualmente o arrasto aerodinâmico. O indicador **Vácuo** aparece no painel; o ganho desaparece progressivamente ao sair da trajetória. A velocidade máxima pode aumentar em até 6 km/h no vácuo completo. Não funciona no Drift, em boxes, fora da pista, atrás de carros parados ou no sentido contrário. A IA pode se aproximar pelo vácuo antes de sair para ultrapassar e mantém a defesa antecipada, sem fechar sobre um carro ao lado.
 
 A física é compartilhada entre solo, servidor online e previsão local. Os recordes existentes são preservados; nesta versão, os rankings ainda são gerais por circuito, sem separação por carro.
 
-### Setores e circuito urbano experimental
+### Setores e circuito urbano
 
 Classificação e corrida usam três setores (S1, S2 e S3), no solo e no online. Ao completar um setor válido, uma faixa compacta aparece acima do carro por 3,5 segundos, com o tempo e a diferença para sua melhor marca válida naquele setor. Verde indica ganho, vermelho indica perda e roxo destaca a melhor marca disponível da sessão. Voltas de aquecimento, atalhos, saídas da pista e reposicionamentos não criam referências. Os dados do online são calculados pelo servidor. A notificação não aparece durante apresentações, menus e Drift, nem reaparece ao receber o mesmo resultado pela rede.
 
-Selecione **Distrito Neon (experimental)** na lista de circuitos, no solo ou na sala online. O traçado tem uma reta longa, curvas fechadas, túnel iluminado e prédios com fachadas texturizadas. O cenário inclui calçadas, guias, postes, bancos, canteiros, marcações de rua, placas do circuito, bases comerciais e equipamentos nos telhados. O túnel tem portais reforçados, faixas de sinalização e detalhes luminosos nas paredes. As fachadas variam de cor e usam filtragem de textura para reduzir a cintilação à distância.
+Selecione **Distrito Neon** na lista de circuitos, no solo ou na sala online. O traçado tem uma reta longa, curvas fechadas, túnel iluminado e prédios com fachadas texturizadas. O cenário inclui calçadas, guias, postes, bancos, canteiros, marcações de rua, placas do circuito, bases comerciais e equipamentos nos telhados. O túnel tem portais reforçados, faixas de sinalização e detalhes luminosos nas paredes. As fachadas variam de cor e usam filtragem de textura para reduzir a cintilação à distância.
 
 Prédios, túnel e detalhes repetidos usam lotes instanciados, sem luzes dinâmicas adicionais. Desempenho reduz os prédios de maneira distribuída pelo circuito, acompanha essa redução nos telhados e lojas e omite os canteiros decorativos. Os detalhes não alteram a física, o traçado nem os tempos de referência.
 
-Durante o teste, o circuito urbano não concede moedas nem envia marcas aos rankings competitivos. Os campeonatos existentes continuam com suas três pistas. Ainda é necessário avaliar o desempenho em computadores fracos reais; a verificação visual automatizada não substitui esse teste.
+O Distrito Neon participa dos rankings de circuito e das corridas com recompensas. O campeonato solo aceita de duas a sete etapas.
 
 ### Disputas rápidas e sensação de pilotagem
 

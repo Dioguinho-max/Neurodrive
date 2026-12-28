@@ -1,4 +1,16 @@
-# Revisão de qualidade — 26/10/2026
+# Revisão de qualidade do NeuroDrive
+
+## NeuroDrive 2.0 — 28/12/2026
+
+A execução local de `npm test` no Windows com Node.js 26.15.0 aprovou os 106 arquivos de teste permanentes. O build web também terminou com sucesso. A produção usa a linha 22 indicada em [DEPLOY.md](DEPLOY.md), que não foi exercitada nesta execução.
+
+- **IA** — O teste de Serra Verde verificou a reprodução dos ajustes, a separação entre seco e molhado e o efeito na corrida seguinte. O teste online conferiu o salvamento após o fim da corrida.
+- **Persistência** — Os testes usaram bancos locais, incluindo PostgreSQL via PGlite. A bateria não valida a configuração dos serviços de produção.
+- **Documentação** — Foram conferidos os destinos locais dos links Markdown e o guia de IA de 18 páginas. A busca por padrões de credenciais nos arquivos de texto revisados não identificou segredos reais. Essa verificação não cobre todo o histórico Git.
+
+As seções abaixo são registros históricos das versões anteriores.
+
+## Revisão de 26/10/2026
 
 ## Correções
 
