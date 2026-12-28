@@ -19,6 +19,9 @@ await assert.rejects(store.saveChampionship(b.id,{...saved,owner:String(b.id)}))
 assert(!(await store.profile(a.id)).owned.includes('champion-exclusive'));
 await store.saveChampionship(a.id,{...saved,round:3});await store.saveChampionship(a.id,{...saved,round:3});
 assert.equal((await store.profile(a.id)).owned.filter(s=>s==='champion-exclusive').length,1);assert(!(await store.profile(b.id)).owned.includes('champion-exclusive'));
+await assert.rejects(store.saveDrift(a.id,{track:'serra',score:gold.serra,combo:gold.serra+1,setup:'stable'}));
+assert(!(await store.profile(a.id)).owned.includes('drift-gold-exclusive'));
+assert.equal((await store.driftBoard(a.id,'serra')).me,null);
 await store.saveDrift(a.id,{track:'serra',score:gold.serra-1,combo:10,setup:'stable'});assert(!(await store.profile(a.id)).owned.includes('drift-gold-exclusive'));
 await store.saveDrift(a.id,{track:'serra',score:gold.serra,combo:10,setup:'stable'});assert((await store.profile(a.id)).owned.includes('drift-gold-exclusive'));
 await assert.rejects(store.buy(b.id,'champion-exclusive',true),e=>e.status===403);

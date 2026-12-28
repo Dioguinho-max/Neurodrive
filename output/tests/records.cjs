@@ -10,6 +10,11 @@ const records=require('../../server/records.cjs');
   await db.exec(fs.readFileSync(path.join(__dirname,'../../server/cloud-schema.sql'),'utf8'));
   for(let i=1;i<=23;i++)await db.query("INSERT INTO neurodrive.players(id,username,password_hash,salt) VALUES($1,$2,'hidden','hidden')",[i,'pilot_'+i]);
   const mark=(id,time,achieved=1000)=>records.save(db,id,{track:'veloz',milliseconds:time,achieved,skin:'original'});
+  for(const track of ['serra','veloz','tecnico','urbano','costa','canion','boreal']){
+    await assert.rejects(records.save(db,1,{track,milliseconds:1500,achieved:1000,skin:'original'}),{status:400});
+  }
+  await assert.rejects(mark(1,30100,0),{status:400});
+  await assert.rejects(records.save(db,1,{track:'veloz',milliseconds:30100,achieved:1000,skin:'unknown'}),{status:400});
   const first=await mark(1,30100);
   assert.equal(first.circuit,true);assert.equal(first.previous,null);
   for(let i=2;i<=23;i++)assert.equal((await mark(i,30000+i*100)).circuit,false);

@@ -53,10 +53,13 @@ function createApp({ database = path.join(__dirname, 'data', 'neurodrive.sqlite'
   const drift = require('./drift.cjs').createDriftService({
     award:awardLocal,
     saveDrift(id, result) {
-      if(result.score>=require('./championship.cjs').gold[result.track])run("INSERT OR IGNORE INTO inventory VALUES(?,'drift-gold-exclusive')",id);
-      if (result.score > 0) run(`INSERT INTO drift_records VALUES(?,?,?,?,?,?) ON CONFLICT(player_id,track)
-        DO UPDATE SET score=excluded.score,combo=excluded.combo,setup=excluded.setup,achieved=excluded.achieved
-        WHERE excluded.score>drift_records.score`, id, result.track, result.score, result.combo, result.setup, Date.now());
+      if (result.score <= 0) return;
+      transaction(() => {
+        run(`INSERT INTO drift_records VALUES(?,?,?,?,?,?) ON CONFLICT(player_id,track)
+          DO UPDATE SET score=excluded.score,combo=excluded.combo,setup=excluded.setup,achieved=excluded.achieved
+          WHERE excluded.score>drift_records.score`, id, result.track, result.score, result.combo, result.setup, Date.now());
+        if(result.score>=require('./championship.cjs').gold[result.track])run("INSERT OR IGNORE INTO inventory VALUES(?,'drift-gold-exclusive')",id);
+      });
     },
   });
   function transaction(fn) {

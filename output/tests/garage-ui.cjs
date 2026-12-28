@@ -36,6 +36,10 @@ const tick = () => new Promise((resolve) => setImmediate(resolve));
     if (route === 'buy') {
       player = { ...player, coins: 300, owned: ['original', 'rubi'], equipped: data.skin };
     }
+    if (route === 'workshop') {
+      player = {...player,coins:365,workshop:{condition:{fluid:'water',revision:1}}};
+      return {ok:false,status:409,json:async()=>({error:'Este serviço já está em dia.'})};
+    }
     if (route === 'logout') player = null;
     if ((route === 'me' && !player) || expired) status = 401;
     return { ok: status === 200, status, json: async () => status !== 200 ? { error: 'Sessão expirada' }
@@ -106,6 +110,12 @@ const tick = () => new Promise((resolve) => setImmediate(resolve));
   await host.NeuroGarage.finishRace({ elapsed: 60, completedLaps: 1, place: 2 });
   assert(ui['race-reward'].textContent.includes('+70 moedas'));
   assert.equal(ui['garage-balance'].textContent, 370);
+  let act;
+  host.NeuroWorkshop = {render(profile, action){ act = action; }};
+  await host.NeuroGarage.refresh();
+  assert.equal(await act('workshop',{service:'water',revision:0}),false);
+  assert.equal(ui['garage-balance'].textContent,365);
+  assert.equal(host.NeuroGarage.getPlayer().workshop.condition.revision,1);
   expired = true;
   ui['garage-bonus'].onclick();
   await tick();

@@ -108,7 +108,12 @@ for(const mode of ['race','survival','overtake','drift','lap-challenge','drift-c
   assert(pair.every(r=>r.status===200&&r.player.coins===50),'Concurrent purchases charge once');
   assert.equal((await request('workshop',{part:'ecu-stock'})).player.coins,50);
   assert.equal((await request('workshop',{part:'ecu-sport'})).player.workshop.equipped.ecu,'ecu-sport');
-  const water=await request('workshop',{service:'water'});
+  assert.equal((await request('workshop',{service:'oil'})).status,409);
+  assert.equal((await request('workshop',{service:'water',part:'turbo'})).status,400);
+  const water=await request('workshop',{service:'water',revision:0});
+  assert.equal((await request('workshop',{service:'water'})).status,409);
+  assert.equal((await request('workshop',{service:'mix',revision:0})).status,409);
+  assert.equal((await request('me')).player.coins,45);
   assert.equal(water.player.coins,45);assert.equal(water.player.workshop.condition.fluid,'water');
   assert.equal((await request('workshop',{part:'ecu-stock'})).player.workshop.condition.fluid,'water');
   assert.equal((await request('workshop',{service:'mix'})).player.coins,20);

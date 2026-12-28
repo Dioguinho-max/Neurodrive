@@ -594,6 +594,8 @@
     'Resultado ao encerrar a prova do jogador. Quem ainda estava em pista é ordenado pelo progresso e não recebe um tempo de chegada.':'Results at the end of the player’s race. Drivers still on track are ordered by progress and have no finish time.',
     'Cada disputa conta. A próxima largada espera por você':'Every race counts. Your next start awaits',
     'Cancelar confirmação':'Cancel ready', 'Estou pronto':'I’m ready', 'Compartilhe o código com seus amigos.':'Share the code with your friends.',
+    'Este serviço já está em dia.':'This service is already up to date.',
+    'A manutenção mudou. Atualize a garagem.':'Maintenance changed. Refresh the garage.',
     'Conta criada! Você recebeu 500 moedas.':'Account created! You received 500 coins.', 'De cima':'Top view',
     'Modo online disponível no backend cloud.':'Online mode is available on the cloud backend.',
     'Modo visitante. Para usar contas e loja, inicie o servidor e abra http://127.0.0.1:3000. A corrida continua disponível sem conta.':'Guest mode. To use accounts and the shop, start the server and open http://127.0.0.1:3000. Racing is still available without an account.',

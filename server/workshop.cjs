@@ -9,8 +9,14 @@ function record(state,condition){
 }
 const fail=(status,message)=>Object.assign(new Error(message),{status});
 function select(state,data,coins){
- if(typeof data?.service==='string'){
-   const job=api.NeuroMaintenance.service(state?.condition,data.service);
+ if(data?.service!==undefined){
+   if(typeof data.service!=='string'||data.part!==undefined)throw fail(400,'Serviço inválido.');
+   const before=api.NeuroMaintenance.state(state?.condition);
+   const job=api.NeuroMaintenance.service(before,data.service);
+   const fluid=data.service==='water'||data.service==='mix';
+   const complete=fluid?before.fluid===data.service&&before.coolant===100:before[data.service]===100;
+   if(complete)throw fail(409,'Este serviço já está em dia.');
+   if(data.revision!==undefined&&data.revision!==before.revision)throw fail(409,'A manutenção mudou. Atualize a garagem.');
    if(job.price>coins)throw fail(409,'Moedas insuficientes.');
    return {price:job.price,workshop:{...state,condition:job.state}};
  }

@@ -30,7 +30,11 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
           send(peer,{type:'record',...notice,summary});
         }
         if (entry.record === record) recordQueue.delete(key);
-      }).catch(() => { entry.retryAt = Date.now() + 5000; }).finally(() => { entry.pending = false; });
+      }).catch(error => {
+        if (entry.record !== record) return;
+        if (error.status === 400) recordQueue.delete(key);
+        else entry.retryAt = Date.now() + 5000;
+      }).finally(() => { entry.pending = false; });
     }
   }
   const recordTimer = setInterval(flushRecords, 5000);

@@ -29,11 +29,13 @@ class CloudStore {
   async listChampionships(owner){return (await this.pool.query('SELECT state FROM neurodrive.championships WHERE owner=$1 ORDER BY updated DESC LIMIT 20',[String(owner)])).rows.map(r=>r.state);}
   async loadChampionship(owner,id){return (await this.pool.query('SELECT state FROM neurodrive.championships WHERE id=$1 AND owner=$2',[id,String(owner)])).rows[0]?.state||null;}
   async saveDrift(id, result) {
-    if(result.score>=require('./championship.cjs').gold[result.track])await this.pool.query("INSERT INTO neurodrive.inventory VALUES($1,'drift-gold-exclusive') ON CONFLICT DO NOTHING",[id]);
     if (result.score <= 0) return;
-    await this.pool.query(`INSERT INTO neurodrive.drift_records(player_id,track,score,combo,setup,achieved) VALUES($1,$2,$3,$4,$5,$6)
-      ON CONFLICT(player_id,track) DO UPDATE SET score=EXCLUDED.score,combo=EXCLUDED.combo,setup=EXCLUDED.setup,achieved=EXCLUDED.achieved
-      WHERE EXCLUDED.score > neurodrive.drift_records.score`, [id, result.track, result.score, result.combo, result.setup, Date.now()]);
+    return this.transaction(async db => {
+      await db.query(`INSERT INTO neurodrive.drift_records(player_id,track,score,combo,setup,achieved) VALUES($1,$2,$3,$4,$5,$6)
+        ON CONFLICT(player_id,track) DO UPDATE SET score=EXCLUDED.score,combo=EXCLUDED.combo,setup=EXCLUDED.setup,achieved=EXCLUDED.achieved
+        WHERE EXCLUDED.score > neurodrive.drift_records.score`, [id, result.track, result.score, result.combo, result.setup, Date.now()]);
+      if(result.score>=require('./championship.cjs').gold[result.track])await db.query("INSERT INTO neurodrive.inventory VALUES($1,'drift-gold-exclusive') ON CONFLICT DO NOTHING",[id]);
+    });
   }
   async driftBoard(id, track) {
     const rows = (await this.pool.query(`WITH ranked AS (SELECT r.player_id,COALESCE(NULLIF(p.nickname,''),p.username) AS name,r.score,r.setup,

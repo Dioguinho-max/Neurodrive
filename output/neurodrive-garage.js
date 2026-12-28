@@ -459,8 +459,13 @@
       get('garage-status').textContent = message;
       saved=true;
     } catch (error) {
+      if (route === 'workshop' && error.status === 409) {
+        // Refresh the displayed balance and wear without resubmitting the purchase.
+        try { player = (await request('me')).player; }
+        catch (refreshError) { if (refreshError.status === 401) player = null; }
+      }
       if (error.status === 401 && !['login', 'register', 'password'].includes(route)) player = null;
-      get('garage-status').textContent = error.status ? error.message : 'Conexão interrompida. Tente novamente; uma compra repetida não cobra duas vezes.';
+      get('garage-status').textContent = error.status ? (window.NeuroI18n?.t(error.message) || error.message) : 'Conexão interrompida. Tente novamente; uma compra repetida não cobra duas vezes.';
     } finally { busy = false; render(); }
     if (saved && route==='register') window.NeuroAccount?.show('career');
     return saved;

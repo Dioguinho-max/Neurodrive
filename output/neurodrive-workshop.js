@@ -80,7 +80,7 @@
       const button=create('button',label+' · '+job.price);
       button.disabled=busy||!player||player.coins<job.price||
         (key==='mix'||key==='water'?state.fluid===key&&state.coolant>=100:state[key]>=100);
-      button.onclick=()=>act('workshop',{service:key},en?'Service complete.':'Serviço concluído.');
+      button.onclick=()=>act('workshop',{service:key,revision:state.revision},en?'Service complete.':'Serviço concluído.');
       return button;
     }
     function coolant(){

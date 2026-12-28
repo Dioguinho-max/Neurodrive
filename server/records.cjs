@@ -7,8 +7,22 @@ function filters(params) {
   if (!tracks.includes(track) || !/^[a-z0-9-]{1,40}$/.test(season) || !Number.isInteger(offset) || offset<0 || offset>100000) throw fail(400,'Filtro de recordes inválido.');
   return {track,season,offset};
 }
+// One track unit is 0.25 m. Allow a generous 360 km/h lap average,
+// well beyond current upgrades, slipstream and a shorter inside line.
+// Chords give a conservative lower bound without building a 3D circuit during a save.
+const geometry = {};
+const source = require('node:path').join(__dirname, '../output/neuro-pista-track.js');
+new Function('window', require('node:fs').readFileSync(source, 'utf8'))(geometry);
+const minimumTimes = new Map(geometry.NeuroTracks.map(({id, controls}) => {
+  const length = controls.reduce((sum, [x,y], index) => {
+    const [nx,ny] = controls[(index + 1) % controls.length];
+    return sum + Math.hypot(nx - x, ny - y);
+  }, 0);
+  return [id, Math.max(1000, Math.floor(length * 0.25 * 3600 / 360))];
+}));
 async function save(pool,id,record) {
-  if (!tracks.includes(record.track) || !Number.isInteger(record.milliseconds) || record.milliseconds<1000 || record.milliseconds>1800000) throw new Error('Invalid server lap');
+  if (!tracks.includes(record.track) || !Number.isInteger(record.milliseconds) || record.milliseconds<minimumTimes.get(record.track) || record.milliseconds>1800000 ||
+      !Number.isSafeInteger(record.achieved) || record.achieved<=0 || !require('./catalog.cjs').some(s=>s.id===record.skin)) throw fail(400,'Invalid server lap');
   // Caller holds a transaction. Serialize leader comparison and save within this season.
   await pool.query('SELECT id FROM neurodrive.record_seasons WHERE id=$1 FOR UPDATE',[CURRENT]);
   const previous=(await pool.query('SELECT milliseconds FROM neurodrive.lap_records WHERE season=$1 AND track=$2 AND player_id=$3',[CURRENT,record.track,id])).rows[0]?.milliseconds ?? null;
