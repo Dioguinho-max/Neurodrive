@@ -1,6 +1,11 @@
 name: NeuroDrive Linux
 on:
   workflow_dispatch:
+    inputs:
+      draft_id:
+        description: ID do rascunho de release para receber o pacote Linux (opcional)
+        required: false
+        type: string
 permissions:
   contents: read
 jobs:
@@ -33,3 +38,27 @@ jobs:
           path: NeuroDrive-Linux-x64.tar.gz
           compression-level: 0
           retention-days: 5
+  upload:
+    if: inputs.draft_id != '' && github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: NeuroDrive-Linux-x64.tar.gz
+      - name: Enviar somente para rascunho
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.draft_id }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT" =~ ^[0-9]+$ ]]
+          release="repos/$GITHUB_REPOSITORY/releases/$DRAFT"
+          gh api "$release" | jq -e '.draft and (.tag_name | startswith("desktop-v"))'
+          file=NeuroDrive-Linux-x64.tar.gz
+          sha=$(sha256sum "$file" | cut -d' ' -f1)
+          gh api -X POST "https://uploads.github.com/$release/assets?name=$file" \
+            -H 'Content-Type: application/gzip' --input "$file" | jq -e --arg sha "sha256:$sha" '.digest == $sha'
