@@ -91,6 +91,10 @@ A pilotagem tem estilo **arcade**, com câmbio, aderência, desgaste de pneus e 
 
 ## IA competitiva
 
+**[Como a inteligência artificial pilota](NeuroDrive-IA-15-paginas.pdf)** · PDF ilustrado, 15 páginas
+
+Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo.
+
 Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem a posição com intervalo entre manobras. A personalidade de cada piloto influencia a insistência no ataque, a distância de seguimento e o cuidado com pneus. Ao exagerar, a IA pode sair da pista e precisa frear para recuperar o controle.
 
 O Difícil aumenta a potência e o ritmo dos bots, com alvo de velocidade de 225 km/h antes dos fatores de veículo, vácuo e classificação. É uma vantagem arcade explícita dos adversários; o carro do jogador conserva sua física. Fácil e Normal também receberam ajustes menores. As regras são compartilhadas pelo solo e pelo servidor online; para jogar pela internet, atualize o backend junto com o frontend.
