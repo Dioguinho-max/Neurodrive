@@ -3,9 +3,9 @@
 Execute Instalar-NeuroDrive-2.0-x64.exe e siga as instruções.
 Abra NeuroDrive na área de trabalho ou no menu Iniciar.
 
-O atalho principal abre https://neurodrive-chi.vercel.app/corrida.html em uma janela do jogo. Requer internet e recebe as atualizações do site. Entre com sua conta do site na primeira vez. A sessão é separada do navegador.
+Abra o NeuroDrive e escolha um modo. Jogar online abre https://neurodrive-chi.vercel.app/corrida.html em uma janela do jogo. Requer internet e recebe as atualizações do site. Entre com sua conta do site na primeira vez. A sessão é separada do navegador.
 
-Para jogar sem internet, use NeuroDrive Offline no menu Iniciar. Essa opção usa a cópia instalada, conta e progresso locais, sem sincronização com o site. A porta 47962 atende apenas este PC. Se o site estiver indisponível, também é possível escolher Jogar offline na tela de conexão.
+Para jogar sem internet, escolha Jogar offline na mesma tela. Essa opção usa a cópia instalada, conta e progresso locais, sem sincronização com o site. A porta 47962 atende apenas este PC. Se o site estiver indisponível, também é possível escolher Jogar offline na tela de conexão.
 
 O jogo inicia em tela cheia. Pressione F11 para alternar entre janela e tela cheia. Alt + F4 fecha o jogo.
 Requer Windows 10/11 x64 com .NET Framework 4.8 e Microsoft Edge WebView2 Runtime. Se faltar o WebView2, instale pelo site da Microsoft https://developer.microsoft.com/microsoft-edge/webview2/

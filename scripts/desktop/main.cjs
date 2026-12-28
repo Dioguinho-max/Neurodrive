@@ -1,6 +1,7 @@
 'use strict';
 const {app,BrowserWindow,Menu,dialog,shell}=require('electron');
 const path=require('node:path');
+const modes=require('node:url').pathToFileURL(path.join(__dirname,'modes.html')).href;
 const site='https://neurodrive-chi.vercel.app';
 const smoke=process.argv.includes('--smoke');
 let win,server,origin=site,exiting=false;
@@ -38,12 +39,20 @@ app.whenReady().then(async()=>{
   });
   wc.setWindowOpenHandler(({url})=>{
     const u=new URL(url);
-    if(u.origin===origin)win.loadURL(url).catch(fail);
+    if(origin && u.origin===origin)win.loadURL(url).catch(fail);
     else if(u.origin==='https://github.com'&&u.pathname.startsWith('/Dioguinho-max/neurodrive/'))shell.openExternal(url);
     return {action:'deny'};
   });
   function guard(e,url){
     const u=new URL(url);
+    if(origin===null){
+      e.preventDefault();
+      if(url==='https://mode.invalid/online'||url==='https://mode.invalid/offline'){
+        origin=site;
+        openGame(u.pathname==='/offline').catch(fail);
+      }
+      return;
+    }
     if(u.origin!==origin){e.preventDefault();return}
     if(origin!==site&&u.pathname==='/online.html'){
       e.preventDefault();
@@ -53,7 +62,7 @@ app.whenReady().then(async()=>{
   }
   wc.on('will-navigate',guard);wc.on('will-redirect',guard);
   wc.on('did-finish-load',()=>{
-    if(new URL(wc.getURL()).origin!==origin)return;
+    if(!origin||new URL(wc.getURL()).origin!==origin)return;
     wc.executeJavaScript(`(()=>{
       for(const host of document.querySelectorAll('.dash-profile,.pause-actions,.online-home-link')){
         const b=document.createElement('button');
@@ -70,7 +79,12 @@ app.whenReady().then(async()=>{
     if(dialog.showMessageBoxSync(win,{message:'Sair do NeuroDrive?',detail:'Uma corrida em andamento será perdida.',buttons:['Continuar','Sair'],cancelId:0})!==1)e.preventDefault();
     else exiting=true;
   });
-  await openGame(smoke||process.argv.includes('--offline'));
+  if(process.argv.includes('--offline'))await openGame(true);
+  else {
+    origin=null;
+    await win.loadURL(modes);
+    if(smoke)await wc.executeJavaScript("document.links[1].click()");
+  }
   if(smoke){
     for(let i=0;i<40;i++){
       if(await wc.executeJavaScript("!!(window.THREE && document.querySelector('#race-menu .nd-exit') && document.querySelector('#home-car-canvas'))")){

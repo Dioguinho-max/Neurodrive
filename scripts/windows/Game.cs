@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
-[assembly:System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly:System.Reflection.AssemblyVersion("2.0.1.0")]
 [assembly:System.Reflection.AssemblyProduct("NeuroDrive")]
 [assembly:System.Reflection.AssemblyTitle("NeuroDrive")]
 
@@ -61,7 +61,7 @@ sealed class Game : Form {
         Line("NEURO",0,57,Color.White,FontStyle.Bold|FontStyle.Italic);
         Line("DRIVE",53,57,Mint,FontStyle.Bold|FontStyle.Italic);
         Line("2.0    /    WINDOWS",137,14,Mint,FontStyle.Bold);
-        Choice("Abrir o site oficial",186,true);
+        Choice("Jogar online",186,true);
         Line("Conta do site · multiplayer e recordes",245,15,Color.White,FontStyle.Regular);
         Choice("Jogar offline",282,false);
         Line("Conta e progresso separados neste PC",341,15,Color.White,FontStyle.Regular);
@@ -74,7 +74,10 @@ sealed class Game : Form {
         FormClosed+=delegate {web.Dispose(); StopServer();};
         if(test){ShowInTaskbar=false;Opacity=0;}
         Full(true);
-        Shown+=delegate{Launch(!offline);};
+        Shown+=delegate{
+            if(offline || test)Launch(!offline);
+            else home.SelectNextControl(null,true,true,true,false);
+        };
     }
     void Retry(string reason){
         web.Visible=false;home.Visible=true;starting=false;StopServer();
