@@ -321,9 +321,9 @@ Enable the optional **solo ghost** in Settings. It starts off, never collides an
 
 ## Racing AI
 
-[Read the English AI appendix, pages 33–50](NeuroDrive-Manual-2.0-EN.pdf#page=33) · [Illustrated AI guide in Portuguese, 18 pages](NeuroDrive-IA-18-paginas.pdf)
+**[How artificial intelligence drives](NeuroDrive-AI-18-pages-EN.pdf)** · Illustrated PDF, 18 pages · [Portuguese edition](NeuroDrive-IA-18-paginas.pdf)
 
-Why does Luna Costa brake when the front sensor still sees 40 meters of open road? Follow a simulated lap at Serra Verde to see how the network, racing line and tire grip shape steering and pedal inputs. Pages 43–47 of the English manual work through the trajectory calculations. Pages 48–50 compare learning across 32 sections.
+Why does Luna Costa brake when the front sensor still sees 40 meters of open road? Follow a simulated lap at Serra Verde to see how the network, racing line and tire grip shape steering and pedal inputs. Pages 11–15 walk through the racing line calculations step by step. Pages 16–18 show how bots adjust their corner speeds and compare what they learned across all 32 sections of Serra Verde.
 
 Bots draft, attack the inside of open bends and wait between defensive moves. They can overcommit, run wide and brake to regain control. Driver personalities affect attack persistence, following distance and tire management. Luna excels in rain, Rafa looks for passes, Bia saves tires, Caio favors speed, Nico leaves more room and Dani balances pace with strategy. These styles also apply online.
 

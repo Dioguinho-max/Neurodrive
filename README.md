@@ -98,7 +98,7 @@ A pilotagem tem estilo **arcade**, com câmbio, aderência, desgaste de pneus e 
 
 ## IA competitiva
 
-**[Como a inteligência artificial pilota](NeuroDrive-IA-18-paginas.pdf)** · PDF ilustrado, 18 páginas
+**[Como a inteligência artificial pilota](NeuroDrive-IA-18-paginas.pdf)** · PDF ilustrado, 18 páginas · [Versão em inglês](NeuroDrive-AI-18-pages-EN.pdf)
 
 Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo. Nas páginas 16 a 18, veja como os bots ajustam a velocidade nas curvas e compare os 32 trechos de Serra Verde em uma simulação.
 
