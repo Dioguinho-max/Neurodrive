@@ -6,7 +6,7 @@
 
 Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
-**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 50 páginas)](NeuroDrive-Manual-2.0.pdf)
+**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 50 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf)
 
 No Windows e no Linux, abra o **NeuroDrive** e escolha **Jogar online** ou **Jogar offline**. A conta do site e o progresso local ficam separados.
 
@@ -364,7 +364,7 @@ O salvamento e as novas pinturas exigem atualizar frontend e backend juntos. A t
 
 ### Termos e privacidade
 
-Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/privacidade.html) ficam disponíveis no menu, no cadastro, no online e no laboratório. Responsável: Diogo; contato público: cooldeamis@gmail.com. Os documentos distinguem o serviço publicado da instalação local e acompanham os builds web e pendrive.
+Os [Termos de Uso](output/termos.html) e a [Política de Privacidade](output/privacidade.html), com versões em inglês ([Terms of Use](output/terms.html) e [Privacy Policy](output/privacy.html)), ficam disponíveis no menu, no cadastro, no online e no laboratório. Responsável: Diogo; contato público: cooldeamis@gmail.com. Os documentos distinguem o serviço publicado da instalação local e acompanham os builds web e pendrive.
 
 Antes de publicar alterações no tratamento de dados, revise estes textos e a data da versão. Regiões e retenção dos provedores, atendimento aos titulares e requisitos para menores precisam ser mantidos de acordo com a operação real. Esta documentação inicial não substitui revisão jurídica; sua inclusão não implementa verificação de idade, autorização parental ou exclusão automática de contas.
 

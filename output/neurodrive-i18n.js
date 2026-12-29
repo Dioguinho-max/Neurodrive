@@ -148,8 +148,8 @@
 "Voc\u00ea est\u00e1 em risco!":"You are at risk!",
 "Seis carros. 15 segundos de prepara\u00e7\u00e3o e elimina\u00e7\u00f5es a cada 30 segundos (primeira aos 45 s). O \u00faltimo vence. Bots completam a sala. Pista seca, sem desgaste e sem moedas.":"Six cars. 15 seconds to prepare, then an elimination every 30 seconds (first at 45 s). Last car wins. Bots fill the room. Dry track, no tire wear or coins.",
 
-    "Termos de Uso":"Terms of Use (Portuguese)",
-    "Política de Privacidade":"Privacy Policy (Portuguese)",
+    "Termos de Uso":"Terms of Use",
+    "Política de Privacidade":"Privacy Policy",
     "Informações legais":"Legal information",
     "Antes de criar sua conta, leia os termos e saiba como seus dados são utilizados.":"Before creating your account, read the terms and learn how your data is used.",
     "Para derrapar, vire e dê um toque no freio de mão (Espaço, A / ✕ ou botão acima das setas). Solte e use o contravolante.":"Turn and tap the handbrake (Space, A / ✕ or the button above the arrows). Release and countersteer.",
@@ -768,6 +768,11 @@
     if (persist) try { localStorage.setItem(key, language); } catch { /* A seleção ainda funciona nesta sessão. */ }
     observer.disconnect(); document.documentElement.lang = language; scan(document.documentElement);
     document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
+    for (const [pt, en] of [['termos.html', 'terms.html'], ['privacidade.html', 'privacy.html']]) {
+      document.querySelectorAll('a[href="' + pt + '"], a[href="' + en + '"]').forEach(link => {
+        link.setAttribute('href', language === 'en-US' ? en : pt);
+      });
+    }
     observe();
     window.dispatchEvent(new CustomEvent('neurodrive:language', { detail: language }));
   }
