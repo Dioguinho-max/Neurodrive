@@ -50,3 +50,15 @@ for(const vehicle of Object.keys(kits)){
  }
 }
 console.log('OK: workshop setups, drafting geometry, progressive gain/loss and identical prediction.',results);
+
+function turn(tuning,brake=false){
+ const c=Object.assign(car(),{speed:2.8,steering:.36,tuning});
+ api.predictNeuroCar(straight,c,{right:true,brake});
+ return c;
+}
+const plain=turn({}),quick=turn({rack:'quick-rack'});
+assert(Math.abs((quick.steering-.36)/(plain.steering-.36)-1.15)<1e-6);
+assert(Math.abs(plain.gripUsage/turn({antiRoll:'sport-bar'}).gripUsage-1.04)<1e-6);
+const controller={brakeControl:'trail-brake'};
+assert.equal(turn(controller).gripUsage,plain.gripUsage);
+assert(turn(controller,true).gripUsage<turn({},true).gripUsage);

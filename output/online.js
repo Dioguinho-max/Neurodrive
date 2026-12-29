@@ -208,7 +208,7 @@
     if (renderer && trackId === id) return;
     renderer?.dispose(); renderer = null;
     try {
-      renderer = window.createNeuroTrack3D((key) => get('np-' + key), { track: (radioTrack=window.createNeuroTrack(id)), racePresentation: true, showNames: false, quality: get('online-quality').value || 'performance', speedEffects: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
+      renderer = window.createNeuroTrack3D((key) => get('np-' + key), { track: (radioTrack=window.createNeuroTrack(id)), racePresentation: true, showNames: false, resolution: Number(get('online-resolution').value), quality: get('online-quality').value || 'performance', speedEffects: !window.matchMedia('(prefers-reduced-motion: reduce)').matches });
       const preview = window.createNeuroRace(window.createNeuroTrack(id), 'normal', { session: 'qualifying', pitStart: true });
       renderer.update(preview.cars, preview.cars[0], false, preview.cars[0], false);
       trackId = id;
@@ -497,7 +497,7 @@
   get('online-back').onclick = () => get('online-lobby').close();
   get('online-lobby').oncancel = (event) => { event.preventDefault(); if (latest) get('online-lobby').close(); };
   get('online-sound').onchange = () => audio?.setEnabled(get('online-sound').checked);
-  window.bindNeuroQuality(get('online-quality'), (quality) => renderer?.setQuality(quality));
+  window.bindNeuroQuality(get('online-quality'), (quality) => renderer?.setQuality(quality), get('online-resolution'), value => renderer?.setResolution(value));
   window.addEventListener('keydown', (event) => {
     easterEgg?.keydown(event);
     if (intro?.active) return;
@@ -558,7 +558,7 @@
     intro?.tick(introPrevious === null ? 0 : Math.min(100, Math.max(0, now - introPrevious)));
     introPrevious = now;
     if (now - measuredAt >= 1000) { fps = Math.round(frames * 1000 / (now - measuredAt)); frames = 0; measuredAt = now; }
-    const budget = get('online-lobby').open ? 1000 / 15 : get('online-quality').value === 'performance' ? 1000 / 60 : 0;
+    const budget = get('online-lobby').open ? 1000 / 15 : ['minimal','performance'].includes(get('online-quality').value) ? 1000 / 60 : 0;
     const renderFrame = latest && renderer && !document.hidden && now - lastRender >= budget - .5;
     if (renderFrame) {
       // Retain the fractional frame interval on 75/144 Hz displays.

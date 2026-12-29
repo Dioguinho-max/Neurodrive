@@ -126,6 +126,8 @@
    disc(parent,r*.42,.34,z,dark,x,y);disc(parent,r*.23,.42,z,metal,x,y);
   }
   for(const [slot,stock,upgrade,axle] of [
+   ['rack','rack-stock','quick-rack',5],['antiRoll','bar-stock','sport-bar',5],
+   ['brakeControl','controller-stock','trail-brake',5],
    ['sportSuspension','sportSuspension-stock','coilover',5],['brakes','brakes-stock','vented',5],
    ['flywheel','flywheel-stock','light',1.8],['gears','gears-stock','long',0],['diff','diff-stock','lsd',-5],
    ['rallySuspension','road-suspension','rally-suspension',5],['rallyTyres','road-tyres','rally-tyres',5],['rallyGears','road-gears','rally-short',0]
@@ -136,7 +138,30 @@
     group.add(p);
     p.position.set(axle,axle===5?1.65:1,axle===5?4:0);
     const color=sport?(slot.startsWith('rally')?gold:red):dark;
-    if(slot.endsWith('Suspension')){
+    if(slot==='rack'){
+     box(p,[1.9,.48,.53],[0,0,0],sport?blue:dark);
+     box(p,[3.2,.13,.13],[0,0,0],metal);
+     gear(p,0,.27,.29,.35,color);
+     for(const side of [-1,1]){
+      disc(p,.15,.2,0,metal,side*1.57,0);
+      for(let j=0;j<5;j++)box(p,[.07,.42-j*.045,.42-j*.045],[side*(.98+j*.1),0,0],dark);
+     }
+    }else if(slot==='antiRoll'){
+     pipe(p,[[-1.42,.65,.3],[-1.35,-.28,0],[-.95,-.47,0],[.95,-.47,0],[1.35,-.28,0],[1.42,.65,.3]],sport?.14:.09,color);
+     for(const side of [-1,1]){
+      box(p,[.26,.48,.46],[side*.8,-.49,0],metal);
+      disc(p,.16,.23,.3,metal,side*1.42,.65);
+      disc(p,.07,.25,.3,dark,side*1.42,.65);
+     }
+    }else if(slot==='brakeControl'){
+     box(p,[1.55,1.1,.8],[0,0,0],metal);
+     box(p,[1.22,.82,.3],[0,0,.47],dark);
+     disc(p,.33,.22,.68,sport?gold:metal);
+     for(const x of [-.55,-.18,.18,.55]){
+      box(p,[.2,.3,.22],[x,.66,0],dark);
+      pipe(p,[[x,.77,0],[x,1,.22],[x,1.02,.6]],.055,sport?red:metal);
+     }
+    }else if(slot.endsWith('Suspension')){
      const length=slot==='rallySuspension'&&sport?1.22:1;
      for(const [radius,h,y,mat] of [[.2,1.15,-.55,color],[.1,1.23,.48,metal],[.52,.14,.99,dark],[.48,.13,-.52,metal],[.3,.15,1.12,metal]]){
       mesh(p,new THREE.CylinderGeometry(radius,radius,h*length,24),mat,[0,y*length,0]);

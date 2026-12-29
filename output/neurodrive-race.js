@@ -89,7 +89,7 @@
   get('survival-prev').onclick=()=>cycleSurvivor(-1);
   get('survival-next').onclick=()=>cycleSurvivor(1);
   const intro = window.createNeuroIntro?.(get, progress => renderer?.setIntro?.(progress), () => { clearInput(); accumulator = 0; }, () => audio);
-  window.bindNeuroQuality(get('race-quality'), (quality) => renderer?.setQuality(quality));
+  window.bindNeuroQuality(get('race-quality'), (quality) => renderer?.setQuality(quality), get('race-resolution'), value => renderer?.setResolution(value));
   let started = false;
   let paused = false;
   const easterEgg = window.createNeuroEasterEgg?.(get('neuro-race'), () => started && !paused && !intro?.active && race.phase === 'racing' && !race.cars[0].done && race.cars[0].pitState !== 'service');
@@ -1003,7 +1003,7 @@
     renderer = window.createNeuroTrack3D((id) => get(`np-${id}`), {
       track,
       racePresentation: true,
-      quality: get('race-quality').value,
+      resolution: Number(get('race-resolution').value), quality: get('race-quality').value,
       speedEffects: !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
     });
     get('race-start').disabled = false;

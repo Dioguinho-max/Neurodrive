@@ -73,19 +73,32 @@
     };
   };
   // Preferência do dispositivo compartilhada pelos modos local e online.
-  window.bindNeuroQuality = (select, apply) => {
-    let quality = 'performance';
-    try {
-      const saved = window.localStorage?.getItem('neurodrive-graphics');
-      if (['ultra', 'high', 'performance'].includes(saved)) quality = saved;
-    } catch {}
-    select.value = quality;
-    select.onchange = () => {
-      const value = ['ultra', 'high'].includes(select.value) ? select.value : 'performance';
-      select.value = value;
-      try { window.localStorage?.setItem('neurodrive-graphics', value); } catch {}
-      apply(value);
+  window.bindNeuroQuality = (select, apply, resolution, resize) => {
+    const levels = ['minimal','performance','high','ultra'];
+    const sizes = ['540','720','1080','1440'];
+    const read = (key, allowed, fallback) => {
+      try {
+        const value = window.localStorage?.getItem(key);
+        if (allowed.includes(value)) return value;
+      } catch {}
+      return fallback;
     };
+    function bind(node, key, allowed, fallback, update) {
+      node.value = read(key, allowed, fallback);
+      node.onchange = () => {
+        if (!allowed.includes(node.value)) node.value = fallback;
+        try { window.localStorage?.setItem(key, node.value); } catch {}
+        update(node.value);
+      };
+    }
+    bind(select, 'neurodrive-graphics', levels, 'performance', value => {
+      if (resolution) {
+        try { window.localStorage?.setItem('neurodrive-resolution',resolution.value); } catch {}
+      }
+      apply(value);
+    });
+    if (resolution) bind(resolution, 'neurodrive-resolution', sizes,
+      sizes[levels.indexOf(select.value)], value => resize(Number(value)));
   };
   window.createRaceSignals = (get) => (car, race, active = true) => {
     if (!active) return;

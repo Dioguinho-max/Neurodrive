@@ -211,8 +211,10 @@
     // Menos curso em alta velocidade, entrada gradual e retorno mais rápido.
     const requestedSteering = (car.player || car.safetyControlled) ? steering * (0.78 - 0.34 * Math.abs(car.speed) / MAX_RACE_SPEED) : steering;
     const counterSteering = steering * car.steering < 0;
-    const steeringRate = (car.player || car.safetyControlled) ? (steering === 0 ? 0.055 : car.driftMode ? 0.04 :
+    const baseSteeringRate = (car.player || car.safetyControlled) ? (steering === 0 ? 0.055 : car.driftMode ? 0.04 :
       counterSteering ? 0.045 : 0.034 - 0.01 * clamp(Math.abs(car.speed) / MAX_RACE_SPEED, 0, 1)) : 0.06;
+    const steeringRate = car.tuning?.rack==='quick-rack' && steering && !car.safetyControlled
+      ? baseSteeringRate * 1.15 : baseSteeringRate;
     const steeringError = requestedSteering - car.steering;
     if (car.player && car.driftMode && !car.rally && !car.safetyControlled) {
       // Suaviza o início e o fim do giro sem continuar virando contra o comando.
@@ -243,8 +245,9 @@
     const pressure=car.tuning?.pressure, stiffness=car.tuning?.stiffness;
     const uneven=car.offRoad||car.rally;
     const suspension=stiffness==='stiffness2'?(uneven?.94:1.035):stiffness==='stiffness0'?(uneven?1.06:.98):1;
-    const grip = suspension * (pressure==='pressure0'?1.035:pressure==='pressure2'?.97:1) * (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
-    const brakeLoad = Math.min(0.6, car.brake * (car.tuning?.balance==='balance2'?.71:car.tuning?.balance==='balance0'?.51:.6));
+    const bar = car.tuning?.antiRoll === 'sport-bar' ? (uneven ? .97 : 1.04) : 1;
+    const grip = bar * suspension * (pressure==='pressure0'?1.035:pressure==='pressure2'?.97:1) * (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
+    const brakeLoad = (car.tuning?.brakeControl === 'trail-brake' ? .85 : 1) * Math.min(0.6, car.brake * (car.tuning?.balance==='balance2'?.71:car.tuning?.balance==='balance0'?.51:.6));
     const lateralGrip = grip * Math.sqrt(1 - brakeLoad * brakeLoad);
     car.gripUsage = lateralDemand / lateralGrip;
     car.sliding = !car.rally?.air && car.gripUsage > (car.rally ? 1.6 : 1.15) && car.speed > 0.4;

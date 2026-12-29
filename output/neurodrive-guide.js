@@ -113,7 +113,7 @@
       ["#race-transmission", t("Câmbio","Transmission"),
         t("Comece no automático. No manual, E sobe a marcha e Q reduz. No celular, use os botões + e −.","Start with automatic gears. In manual, E shifts up and Q down. On mobile use + and −.")],
       ["#race-quality", t("Gráficos e FPS","Graphics and FPS"),
-        t("Se a imagem travar, escolha Desempenho. Ative o contador de FPS para comparar.","If the game stutters, select Performance. Enable the FPS counter to compare.")],
+        t("Se a imagem travar, teste Muito leve e 960 × 540. Ative o contador de FPS para comparar.","If the game stutters, try Very low and 960 × 540. Enable the FPS counter to compare.")],
       ["#show-minimap", t("Leia a pista","Read the course"),
         t("O minimapa ajuda a antecipar curvas. No solo, ative o fantasma para comparar sua melhor volta limpa.","Use the minimap to anticipate turns. Enable the solo ghost to compare with your best clean lap.")],
       ["#radio-test", t("Rádio da equipe","Team radio"),

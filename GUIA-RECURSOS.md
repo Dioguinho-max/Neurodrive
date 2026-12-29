@@ -41,7 +41,7 @@ As salas online mostram a preparação da pista, a confirmação e o ping de cad
 - **Pilotagem:** seis marchas, câmbio automático ou manual, freio progressivo, aderência e som de motor sintetizado.
 - **Apresentação:** câmera em terceira pessoa, tabela de posições, conta-giros, encerramento da sessão, pódio e notificações de recorde pessoal.
 - **Qualidade gráfica salva:** desempenho, mais detalhes ou super alto.
-- **Desempenho para máquinas mais simples:** cenário 3D limitado a 1280×720 internamente, árvores simplificadas, menos detalhes internos das rodas e suspensão detalhada apenas no atendimento do jogador nos boxes. Preserva interface na resolução da tela, skins e física; vale para solo e online.
+- **Gráficos e resolução** — Muito leve reduz a vegetação e os detalhes do cenário. Leve simplifica as rodas e a iluminação. Médio ativa reflexos e sombras. Ultra melhora as sombras, rodas e textura do asfalto. Escolha separadamente o limite da cena 3D em 960 × 540, 1280 × 720, 1920 × 1080 ou 2560 × 1440. O jogo preserva a proporção da tela e a nitidez dos instrumentos.
 
 ## Etapas online e cerimônia de chegada
 
@@ -55,7 +55,7 @@ Para rever uma corrida encerrada, abra **Histórico** no menu. O jogo guarda os 
 
 O online reaproveita os passos já calculados da previsão local do carro, serializa o estado comum uma vez por sala e evita acumular posições antigas em conexões congestionadas. O painel atualiza a 20 Hz, independentemente da renderização. Essas otimizações valem para o backend publicado e para o servidor do pendrive; não reduzem a latência física da rede.
 
-As consultas dos sensores usam um teste direto de distância, sem criar os objetos de ponto mais próximo a cada leitura. O servidor mantém os passos fixos pelo tempo transcorrido, com recuperação limitada após atrasos. No online, o modo Desempenho limita o desenho a 60 FPS e o cenário atrás do menu a 15 FPS, deixando mais recursos disponíveis quando o hospedeiro também joga. Validação reproduzível: `npm.cmd run test:online-performance`.
+As consultas dos sensores usam um teste direto de distância, sem criar os objetos de ponto mais próximo a cada leitura. O servidor mantém os passos fixos pelo tempo transcorrido, com recuperação limitada após atrasos. No online, os modos Muito leve e Leve limitam o desenho a 60 FPS e o cenário atrás do menu a 15 FPS, deixando mais recursos disponíveis quando o hospedeiro também joga. Validação reproduzível: `npm.cmd run test:online-performance`.
 
 O pacote **NeuroDrive-Pendrive** inclui contas locais e servidor multiplayer. No hospedeiro, execute `INICIAR-JOGO.cmd` no Windows x64 ou `INICIAR-JOGO-LINUX.sh` no pacote com Linux x64. Os amigos abrem o mesmo endereço no navegador pela rede local. Não depende do Render ou Supabase. Até seis jogadores por sala, com classificação e corrida. As contas ficam na pasta do pacote e são separadas das contas públicas.
 
@@ -292,7 +292,7 @@ Classificação e corrida usam três setores (S1, S2 e S3), no solo e no online.
 
 Selecione **Distrito Neon** na lista de circuitos, no solo ou na sala online. O traçado tem uma reta longa, curvas fechadas, túnel iluminado e prédios com fachadas texturizadas. O cenário inclui calçadas, guias, postes, bancos, canteiros, marcações de rua, placas do circuito, bases comerciais e equipamentos nos telhados. O túnel tem portais reforçados, faixas de sinalização e detalhes luminosos nas paredes. As fachadas variam de cor e usam filtragem de textura para reduzir a cintilação à distância.
 
-Prédios, túnel e detalhes repetidos usam lotes instanciados, sem luzes dinâmicas adicionais. Desempenho reduz os prédios de maneira distribuída pelo circuito, acompanha essa redução nos telhados e lojas e omite os canteiros decorativos. Os detalhes não alteram a física, o traçado nem os tempos de referência.
+Prédios, túnel e detalhes repetidos usam lotes instanciados, sem luzes dinâmicas adicionais. O modo Leve reduz os prédios de maneira distribuída pelo circuito, acompanha essa redução nos telhados e lojas e omite os canteiros decorativos. Os detalhes não alteram a física, o traçado nem os tempos de referência.
 
 O Distrito Neon participa dos rankings de circuito e das corridas com recompensas. O campeonato solo aceita de duas a sete etapas.
 

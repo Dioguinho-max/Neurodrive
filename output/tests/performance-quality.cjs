@@ -43,8 +43,21 @@ assert(pixelRatio <= 2 / 3, 'Full HD 3D is capped at 720p');
 assert(light.meshes < high.meshes * .85, 'Meaningfully fewer visible meshes');
 assert(light.triangles < high.triangles * .85, 'Meaningfully fewer triangles');
 assert.equal(JSON.stringify(race.cars), state, 'Quality never changes authoritative physics');
+view.setQuality('minimal');draw();
+assert(budget().triangles<light.triangles);
+view.setQuality('performance');draw();
+assert.deepEqual(budget(),light);
 get('track-3d').clientWidth = 960; get('track-3d').clientHeight = 540;
 draw(); assert.equal(pixelRatio, 1, 'Small viewports keep native resolution');
 view.setQuality('high'); draw();
 assert.deepEqual(budget(), high, 'Detailed graphics restore without reloading');
 console.log('OK: quality switching, physics unchanged, resolution cap; scene budgets:', { high, performance: light });
+
+for(const [width,height] of [[1920,1080],[1080,1920],[2560,1080]]){
+  get('track-3d').clientWidth=width;get('track-3d').clientHeight=height;
+  for(const size of [540,720,1080,1440]){
+    view.setResolution(size);draw();
+    assert(Math.abs(pixelRatio*Math.max(width,height)-size*16/9)<.01);
+  }
+}
+assert.equal(JSON.stringify(race.cars),state);

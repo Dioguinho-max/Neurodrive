@@ -36,7 +36,7 @@
       canvas.addEventListener(type, handler, settings);
       listeners.push([type, handler, settings]);
     }
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.menuPreview || options.quality !== 'performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: options.menuPreview || !['minimal','performance'].includes(options.quality) });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -407,13 +407,16 @@
     lightFoliageGeometry.scale(1, 1.35, 0.9);
     const crowns = new THREE.InstancedMesh(foliageGeometry, material('#3f6536', { roughness: 1 }), treeSites.length);
     const treeTransform = new THREE.Object3D();
+    // Interleave both sides around the lap so a smaller instance count still covers the circuit.
+    let nearIndex = 0, extraIndex = Math.ceil(treeSites.length / 4) + Math.floor(treeSites.length / 4);
     treeSites.forEach((point, i) => {
+      const index = i % 4 === 0 || i % 4 === 3 ? nearIndex++ : extraIndex++;
       const scale = 0.8 + (i * 13 % 9) / 15;
       treeTransform.scale.setScalar(scale);
       treeTransform.position.set(point.x, track.heightAt(point.x, point.y) + 6 * scale, point.y);
-      treeTransform.updateMatrix(); trunks.setMatrixAt(i, treeTransform.matrix);
+      treeTransform.updateMatrix(); trunks.setMatrixAt(index, treeTransform.matrix);
       treeTransform.position.y += 17 * scale;
-      treeTransform.updateMatrix(); crowns.setMatrixAt(i, treeTransform.matrix);
+      treeTransform.updateMatrix(); crowns.setMatrixAt(index, treeTransform.matrix);
     });
     scene.add(trunks, crowns);
 
@@ -1909,6 +1912,11 @@
         // Keep HUD at native resolution; cap only the expensive 3D framebuffer.
         if (options.menuPreview) renderer.setPixelRatio(Math.min(
           Math.max(window.devicePixelRatio || 1, 1.5), 2, 1920 / width, 1080 / height));
+        else if (options.resolution) {
+          // Fit the chosen pixel budget in landscape or portrait without stretching the camera.
+          const long = Math.max(width,height), short = Math.min(width,height);
+          renderer.setPixelRatio(Math.min(2.5, options.resolution / short, options.resolution * 16 / 9 / long));
+        }
         else if (options.quality === 'performance') renderer.setPixelRatio(Math.min(
           window.devicePixelRatio || 1, 1, 1280 / width, 720 / height));
         renderer.setSize(width, height, false);
@@ -2199,13 +2207,17 @@
       render();
     };
 
+    let minimal = false;
     function setQuality(quality) {
-      if(urbanBuildings)urbanBuildings.count=quality==='performance'?Math.ceil(urbanBuildings.userData.fullCount*.55):urbanBuildings.userData.fullCount;
+      minimal = quality === 'minimal';
+      if (minimal) quality = 'performance';
+      trunks.count = crowns.count = minimal ? Math.ceil(treeSites.length / 2) : treeSites.length;
+      if(urbanBuildings)urbanBuildings.count=quality==='performance'?Math.ceil(urbanBuildings.userData.fullCount*(minimal ? .30 : .55)):urbanBuildings.userData.fullCount;
       for(const mesh of urbanDetails){
         const kind=mesh.userData.cityKind;
         const buildingParts={roof:2,plinth:1,'shop-light':1}[kind];
         mesh.count=buildingParts?urbanBuildings.count*buildingParts:mesh.userData.fullCount;
-        mesh.visible=quality!=='performance'||!['planters','greenery'].includes(kind);
+        mesh.visible=(!minimal || !buildingParts) && (quality!=='performance'||!['planters','greenery'].includes(kind));
       }
       for(const mesh of themeDetails) mesh.visible = quality !== 'performance' || !['coast-surf','coast-parasol-poles','coast-parasols','desert-rock-caps','desert-scree'].includes(mesh.name);
       options.quality = quality;
@@ -2237,7 +2249,7 @@
       grandstandDetails.visible = !light;
       if (smoke) smoke.visible = !light && options.speedEffects !== false;
       if (spray) spray.visible = options.speedEffects !== false;
-      renderer.setPixelRatio(ultra ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, light ? 1 : 2));
+      if (!options.resolution) renderer.setPixelRatio(ultra ? Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2.5) : Math.min(window.devicePixelRatio || 1, light ? 1 : 2));
       viewportWidth = 0; viewportHeight = 0;
       renderer.shadowMap.enabled = !light;
       sun.castShadow = !light;
@@ -2262,6 +2274,12 @@
         ghostModel.visible=true;ghostModel.position.set(pose.x,track.heightAt(pose.x,pose.y)+.2,pose.y);ghostModel.rotation.y=-pose.angle;
       },
       setQuality,
+      setResolution(height) {
+        if (![540,720,1080,1440].includes(height) || height === options.resolution) return;
+        options.resolution = height;
+        viewportWidth = 0;
+        render();
+      },
       setCockpit(active) { cockpit = Boolean(active); },
       setFinishCamera(active) { finishCameraAt = active ? Date.now() : null; },
       setIntro(progress) {
@@ -2673,7 +2691,7 @@
         const engineerTime = Date.now();
         for (const engineer of pitEngineers) {
           // Não anima nem redesenha monitores fora do alcance da câmera.
-          const engineerRange = options.quality === 'performance' ? 75 : 175;
+          const engineerRange = minimal ? 40 : options.quality === 'performance' ? 75 : 175;
           engineer.station.visible = engineer.station.position.distanceToSquared(camera.position) < engineerRange * engineerRange;
           if (!engineer.station.visible) continue;
           const teamCar = population.find(car => car.id === engineer.bay + 1);
@@ -2749,7 +2767,7 @@
           model.group.visible = true;
           // Visual work only. Never delay the followed car or the simulation.
           const inBox = car.pitState === 'service';
-          const range = lightweight ? 110 : 210;
+          const range = minimal ? 65 : lightweight ? 110 : 210;
           const nearBox = (camera.position.x-car.x)**2+(camera.position.z-car.y)**2 < range*range;
           const service = inBox && (original===target || (nearBox && (model.crew || !builtCrew)));
           if(service && !model.crew) builtCrew=true;
@@ -2798,7 +2816,7 @@
             && !car.cooldown && car.rpm > 0 && !service && !ceremony
             && (!lightweight || original === target)
             && (original === target || camera.position.distanceToSquared(model.group.position) < 160 * 160)
-            && suspensionTime - (model.lastExhaustAt ?? -Infinity) >= (car.smoking ? 58 : lightweight ? 340 : 190)) {
+            && suspensionTime - (model.lastExhaustAt ?? -Infinity) >= (car.smoking ? 58 : minimal ? 680 : lightweight ? 340 : 190)) {
             model.lastExhaustAt = suspensionTime;
             for (const side of [-1, 1]) {
               const outlet = contactPoint.set(-8.9, 1.9, side * 2.5).applyMatrix4(model.group.matrixWorld);

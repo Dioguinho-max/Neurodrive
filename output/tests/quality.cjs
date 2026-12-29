@@ -22,6 +22,21 @@ single.value = 'ultra'; single.onchange();
 assert.equal(applied, 'ultra');
 host.bindNeuroQuality(reopened, () => {});
 assert.equal(reopened.value, 'ultra', 'Super alto permanece salvo ao reabrir o jogo');
+const resolution = {}, onlineSize = {};
+let pixels;
+host.bindNeuroQuality(single, () => {}, resolution, n => {pixels=n;});
+assert.equal(resolution.value,'1440');
+single.value='minimal'; single.onchange();
+for(const size of [1440,1080,720,540]){
+ resolution.value=String(size);resolution.onchange();
+ assert.equal(pixels,size);
+ host.bindNeuroQuality(online,()=>{},onlineSize,()=>{});
+ assert.equal(onlineSize.value,String(size));
+ assert.equal(online.value,'minimal');
+}
+storage.set('neurodrive-resolution','invalid');
+host.bindNeuroQuality(online,()=>{},onlineSize,()=>{});
+assert.equal(onlineSize.value,'540');
 storage.set('neurodrive-graphics', 'invalid');
 host.bindNeuroQuality(reopened, () => {});
 assert.equal(reopened.value, 'performance');

@@ -232,7 +232,8 @@ Os sete circuitos de corrida estão disponíveis no solo e no online, incluindo 
 - **Recordes:** melhores voltas por circuito, temporadas e histórico; marcas pessoais do solo separadas dos resultados competitivos validados pelo servidor.
 - **Áudio:** motor sintetizado, música original da garagem, chuva e vozes de rádio pré-geradas, disponíveis também no pacote offline.
 - **Ajustes:** português/inglês, controles de toque, navegação por controle, movimento reduzido, vibração opcional e qualidade gráfica salva.
-- **Desempenho:** presets Desempenho, Mais detalhes e Super alto, além de marcador de FPS para acompanhar a fluidez.
+- **Gráficos** — Em Ajustes, combine Muito leve, Leve, Médio ou Ultra com uma resolução 3D de 540p, 720p, 1080p ou 1440p. O solo e o online compartilham a preferência neste dispositivo. Para computadores mais fracos, comece com Muito leve e 540p.
+- **Oficina → Pilotagem** — Direção rápida para virar e contraesterçar, barra estabilizadora para ganhar aderência no asfalto e modulador de freio para manter a trajetória ao frear em curva. A barra reduz a aderência na terra.
 - **Uma surpresa escondida:** existe um easter egg. A descoberta fica por sua conta.
 
 Consulte o [guia completo de recursos e regras](GUIA-RECURSOS.md) para detalhes de pneus, pontuação, recompensas, validação de recordes e persistência.

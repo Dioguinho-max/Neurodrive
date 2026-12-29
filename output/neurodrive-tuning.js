@@ -1,6 +1,12 @@
 /* Shared workshop definitions. No client-provided numeric performance values. */
 (() => {
  const parts=[
+ {id:'rack-stock',slot:'rack',name:'Original',price:0},
+ {category:'handling',id:'quick-rack',slot:'rack',name:'Direção rápida',price:400,detail:'Resposta 15% mais rápida ao virar e contraesterçar.'},
+ {id:'bar-stock',slot:'antiRoll',name:'Original',price:0},
+ {category:'handling',id:'sport-bar',slot:'antiRoll',name:'Barra estabilizadora',price:500,detail:'+4% de aderência lateral no asfalto e −3% na terra.'},
+ {id:'controller-stock',slot:'brakeControl',name:'Original',price:0},
+ {category:'handling',id:'trail-brake',slot:'brakeControl',name:'Modulador de freio',price:550,detail:'Reduz em 15% a carga de frenagem no cálculo da aderência lateral.'},
  {id:'sportSuspension-stock',slot:'sportSuspension',name:'Original',price:0},
  {category:'handling', id:'coilover', slot:'sportSuspension', name:'Suspensão de pista', price:600, detail:'+10% de aderência nas curvas de asfalto.'},
  {id:'brakes-stock',slot:'brakes',name:'Original',price:0},
@@ -45,7 +51,7 @@
   {id:'turbo-large',slot:'induction',name:'Turbo grande',price:1300,detail:'Enche mais tarde. Até +32% de força e +20 km/h.'},
   {id:'headers',slot:'exhaust',name:'Escapamento dimensionado',price:600,detail:'+5% de força e +3 km/h.'}
  );
- const defaults={pressure:'pressure1',stiffness:'stiffness1',finalDrive:'finalDrive1',balance:'balance1',sportSuspension:'sportSuspension-stock',brakes:'brakes-stock',flywheel:'flywheel-stock',gears:'gears-stock',diff:'diff-stock',rallySuspension:'road-suspension',rallyTyres:'road-tyres',rallyGears:'road-gears',induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
+ const defaults={rack:'rack-stock',antiRoll:'bar-stock',brakeControl:'controller-stock',pressure:'pressure1',stiffness:'stiffness1',finalDrive:'finalDrive1',balance:'balance1',sportSuspension:'sportSuspension-stock',brakes:'brakes-stock',flywheel:'flywheel-stock',gears:'gears-stock',diff:'diff-stock',rallySuspension:'road-suspension',rallyTyres:'road-tyres',rallyGears:'road-gears',induction:'stock',ecu:'ecu-stock',exhaust:'exhaust-stock',cooling:'cooling-stock',cam:'cam-stock',fuel:'fuel-stock'};
  const normalize=value=>Object.fromEntries(Object.entries(defaults).map(([slot,id])=>[slot,parts.some(p=>p.slot===slot&&p.id===value?.[slot])?value[slot]:id]));
  const cache=new WeakMap();
  window.NeuroTuning={adjustments,parts,defaults,normalize,
