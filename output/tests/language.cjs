@@ -13,9 +13,12 @@ function boot(saved, blocked = false) {
   return { api: window.NeuroI18n, document, storage, events };
 }
 const game = boot(null);
+const rights = "© 2026 NeuroDrive — Todos os direitos reservados.";
+assert.equal(game.api.t(rights), rights);
 assert.equal(game.api.language, 'pt-BR');
 assert.equal(game.api.t('Troca de pneus · 4 s'), 'Troca de pneus · 4 s');
 game.api.setLanguage('en-US');
+assert.equal(game.api.t(rights), '© 2026 NeuroDrive — All rights reserved.');
 assert.equal(game.api.t('Desafio de ultrapassagem'),'Overtaking challenge');
 assert.equal(game.api.t('Serra Verde · Desafio de ultrapassagem · 90 segundos'),'Serra Verde · Overtaking challenge · 90 seconds');
 assert.equal(game.api.t('Campeonato salvo na conta do criador.'),'Championship saved to the host account.');

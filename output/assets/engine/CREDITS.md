@@ -12,3 +12,7 @@ Low: 0,12–3,80 s; mid: 12,00–19,80 s; high: 20,00–24,70 s;
 coast: 30,00–35,30 s, com agudos suavizados; release: 25,70–26,40 s,
 com filtro passa-altas. A estabilização modifica a duração dos trechos.
 As faixas de RPM são uma adaptação sonora ao jogo, não medições do veículo gravado.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados. Este aviso abrange apenas o material original do NeuroDrive.

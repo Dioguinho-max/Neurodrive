@@ -12,3 +12,5 @@ Requer Windows 10/11 x64 com .NET Framework 4.8 e Microsoft Edge WebView2 Runtim
 
 O instalador não possui assinatura digital. O Windows pode exibir um aviso de editor desconhecido.
 Desinstale em Aplicativos instalados. Dados e sessões permanecem em %LOCALAPPDATA%\NeuroDrive. Encerre a sessão em computadores compartilhados.
+
+© 2026 NeuroDrive — Todos os direitos reservados.

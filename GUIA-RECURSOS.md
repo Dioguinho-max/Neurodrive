@@ -317,3 +317,7 @@ Em **Ajustes → Sensação de pilotagem**, tanto no solo quanto no online:
 - Vibração opcional, desligada por padrão, com pulsos curtos nas trocas, frenagens fortes e impactos. Depende do controle, navegador e conexão; falhas de suporte não impedem jogar. Desativada ao pausar, abrir menus ou perder foco.
 
 Essas preferências ficam salvas no navegador. A implementação usa detecção de suporte à [API de vibração do controle](https://developer.mozilla.org/en-US/docs/Web/API/GamepadHapticActuator).
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

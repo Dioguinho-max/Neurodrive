@@ -160,3 +160,7 @@ Exportado em `.portable-cache/trailer-v3/NeuroDrive-Trailer-1080p60.mp4` (aproxi
 - MP4 decodificado integralmente: 3.720 quadros, duração de 62 segundos. As cenas de pilotagem e panorâmicas não apresentaram quadros integralmente repetidos; a tomada fixa da chegada e a tela final têm momentos intencionalmente estáticos.
 
 Os ajustes desta montagem ficam nos scripts de captura; não alteram o jogo publicado.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

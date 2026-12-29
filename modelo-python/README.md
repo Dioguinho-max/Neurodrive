@@ -31,3 +31,7 @@ Informe as cinco distâncias até a borda, da esquerda para a direita, divididas
 - exemplo.json contém os pesos obtidos após três gerações com oito carros e a semente 73819. A rede completou a volta na simulação. O treino parte de pesos que já favorecem espaço livre e frenagem, por isso pode completar a volta na primeira geração.
 
 O modelo corresponde ao laboratório em output/neuro-pista.js. Os adversários das corridas usam um controlador separado. O jogo não importa automaticamente os pesos salvos aqui.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

@@ -417,3 +417,7 @@ Created by **[Diogo](https://github.com/Dioguinho-max)** to learn, experiment an
 Copyright © 2026 Diogo. All rights reserved. The [proprietary license](LICENSE) allows free personal play, local builds of the unmodified game, private LAN matches and educational demonstrations for noncommercial purposes. For other uses, including modifications, redistribution and commercial use, request written permission at cooldeamis@gmail.com. See the license for exceptions.
 
 Third-party terms and credits · [Three.js](output/vendor/THREE-LICENSE.txt) · [QR Code](output/vendor/QRCODE-LICENSE.txt) · [Radio voices](output/assets/radio/CREDITS.md) · [Engine recording](output/assets/engine/CREDITS.md)
+
+---
+
+© 2026 NeuroDrive — All rights reserved.

@@ -148,6 +148,7 @@
 "Voc\u00ea est\u00e1 em risco!":"You are at risk!",
 "Seis carros. 15 segundos de prepara\u00e7\u00e3o e elimina\u00e7\u00f5es a cada 30 segundos (primeira aos 45 s). O \u00faltimo vence. Bots completam a sala. Pista seca, sem desgaste e sem moedas.":"Six cars. 15 seconds to prepare, then an elimination every 30 seconds (first at 45 s). Last car wins. Bots fill the room. Dry track, no tire wear or coins.",
 
+    "© 2026 NeuroDrive — Todos os direitos reservados.":"© 2026 NeuroDrive — All rights reserved.",
     "Termos de Uso":"Terms of Use",
     "Política de Privacidade":"Privacy Policy",
     "Informações legais":"Legal information",

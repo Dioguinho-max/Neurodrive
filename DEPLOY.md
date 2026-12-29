@@ -93,3 +93,7 @@ O servidor reproduz a corrida solo para validar os comandos. O aprendizado dos b
 - **403 ao enviar dados** — Compare a origem da página aberta com `FRONTEND_ORIGIN`. Confira também a origem usada pelo WebSocket.
 - **Erro de certificado** — Confira o host e a CA do banco. Mantenha a validação TLS habilitada.
 - **Regressão** — Interrompa novas partidas, confira a compatibilidade do esquema e restaure as revisões compatíveis do backend e frontend. Se houve troca de serviço, restaure a origem anterior na Vercel e publique novamente. Repita as verificações acima. Reverter o código não desfaz alterações no banco.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

@@ -34,3 +34,7 @@ node experiments/safety-car/test.cjs
 ```
 
 Verifica os seis circuitos de corrida, ciclo completo, distância entre os carros na fila formada, limite do Safety Car, retorno do controle original e novo acionamento. Não importa este protótipo no frontend de produção.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

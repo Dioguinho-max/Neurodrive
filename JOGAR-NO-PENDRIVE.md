@@ -126,3 +126,7 @@ No solo, o **Desafio de ultrapassagem** oferece partidas de até 90 segundos, la
 Na criação da sala, escolha **Sobrevivência**. Até seis amigos podem participar; bots preenchem as vagas restantes. Todos usam o mesmo endereço do hospedeiro. A primeira eliminação acontece aos 45 segundos de corrida e as seguintes a cada 30 segundos. O último sobrevivente vence. Quem sair pode assistir; o dono da sala pode pedir revanche e manter o placar da sessão. Também existe a opção solo no menu Jogar.
 
 A oficina (Garagem → Motor) e as recompensas solo/online também funcionam no pendrive. Copie a pasta completa atualizada e preserve server/data, onde estão as contas. A validação solo usa um worker depois da partida; o resultado pode levar alguns segundos para ser confirmado.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

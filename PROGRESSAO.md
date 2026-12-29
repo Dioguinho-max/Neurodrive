@@ -25,3 +25,7 @@ Publique frontend e backend juntos. O backend cria a tabela `neurodrive.progress
 O servidor grava progresso, pinturas, moedas e resultado na mesma transação. Repetições do mesmo resultado retornam a recompensa já registrada. A tabela pública usa RLS sem políticas de acesso direto; o navegador consulta o próprio perfil pelo backend.
 
 Validação: `node output/tests/progression.cjs` e `node output/tests/progression-driving.cjs`.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.

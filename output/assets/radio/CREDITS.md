@@ -24,3 +24,7 @@ Transformation: neural synthesis of original game dialogue, with volume and synt
 
 The model cards describe fine-tuning from English Lessac medium. The game ships only these generated WAV clips, not the models or the Piper runtime.
 Model checksums and speaker IDs are recorded in generation.json. Text and generation code are in scripts/radio-lines.json and scripts/generate-radio-voices.py.
+
+---
+
+© 2026 NeuroDrive — All rights reserved. This notice covers original NeuroDrive material only.

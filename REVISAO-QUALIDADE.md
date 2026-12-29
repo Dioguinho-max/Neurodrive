@@ -60,3 +60,7 @@ Nenhum deploy, alteração de versão ou migração de produção foi realizado 
 ## Identificação oficial — 05/12/2026
 
 Por solicitação do autor, o jogo passa a exibir a versão 1.0 oficial. Pacote: 1.0.0. Os limites de validação descritos acima continuam registrados; a mudança do selo não representa testes adicionais em dispositivos físicos. O identificador interno da temporada permanece para preservar recordes; apenas seu nome de apresentação foi atualizado.
+
+---
+
+© 2026 NeuroDrive — Todos os direitos reservados.
