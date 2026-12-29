@@ -1,5 +1,10 @@
 <div align="center">
 
+<a href="README.md"><img src="docs/media/tab-pt-active.svg" alt="Português (selecionado)" width="132" height="38"></a>
+<a href="README.en.md"><img src="docs/media/tab-en.svg" alt="English" width="132" height="38"></a>
+
+[Modos](#escolha-sua-disputa) · [Pistas](#sete-circuitos-de-corrida-e-uma-arena-de-drift) · [Controles](#controles) · [Oficina](#garagem-oficina-e-recompensas) · [IA](#ia-competitiva) · [Documentação](#documentação-e-qualidade)
+
 # NEURO<br>DRIVE
 
 **Seu carro. Sua disputa. Seus amigos.**
@@ -28,7 +33,7 @@ Crie seu piloto, prepare o motor no dinamômetro e dispute a pole. O trailer pas
 
 - **Carreira** · Enfrente uma equipe rival por etapa, responda à imprensa e negocie bônus e multas com os patrocinadores. [Veja como funcionam os contratos](#contratos-da-carreira).
 - **Pilotagem** · As colisões acompanham o formato e a direção dos carros. A suspensão reage à aceleração e à frenagem, e pneus gastos exigem mais espaço para parar, principalmente na chuva.
-- **Modo Desempenho** · Os carros distantes usam rodas mais simples e menos cálculos de suspensão. O carro que você acompanha mantém os detalhes.
+- **Gráficos leves** · Os carros distantes usam rodas mais simples e menos cálculos de suspensão. O carro que você acompanha mantém os detalhes.
 
 ## Rali na Trilha da Mata Alta · Entre poeira e chuva
 
@@ -154,7 +159,7 @@ A carreira é salva no navegador deste dispositivo, separada por usuário ou vis
 
 Depois de uma corrida solo, escolha **Replay** nos resultados. Arraste a barra para rever uma disputa, pause e alterne entre três ângulos de câmera com o botão **TV**. A câmera de pista acompanha a passagem do carro de posições fixas. Alterne para a vista frontal ou aérea e toque no nome do piloto para seguir outro carro. O botão de velocidade alterna entre 1×, 0,5× e 0,25×. Use **Resultados** ou **Esc** para voltar. A gravação fica em memória até a próxima sessão e não altera os tempos ou prêmios.
 
-Na reta de largada, procure as bandeiras e ouça a torcida. O modo Desempenho reduz os detalhes das arquibancadas.
+Na reta de largada, procure as bandeiras e ouça a torcida. Os perfis mais leves reduzem os detalhes das arquibancadas.
 
 ## Estratégia de boxes
 
@@ -223,7 +228,7 @@ Os sete circuitos de corrida estão disponíveis no solo e no online, incluindo 
 
 - **[Desafios de progressão](PROGRESSAO.md):** corrida limpa, três pódios e vitória na chuva, com moedas e pinturas exclusivas. Progresso salvo na conta, disponível em Piloto → Conquistas, para corridas solo, online e LAN elegíveis validadas pelo servidor.
 
-- **Pilotagem:** quatro opções de carro com características diferentes, seis marchas, marcha ré, câmbio automático/manual, freio progressivo e vácuo nas corridas.
+- **Pilotagem:** carro de série com peças e acertos de pilotagem, seis marchas, marcha ré, câmbio automático/manual, freio progressivo e vácuo nas corridas.
 - **Clima e estratégia:** tempo seco, chuva ou clima variável; pista molhando gradualmente, pneus de seco e de chuva, desgaste e risco de furo.
 - **Pit stops animados:** entrada automática, limite de velocidade, carro levantado e mecânicos trocando os pneus. A IA também planeja paradas.
 - **Apresentação:** panorâmicas, previsão do tempo, painel de velocidade/RPM, tempos por setor, rádio da equipe e cerimônia de pódio dentro do autódromo.
@@ -244,7 +249,7 @@ Consulte o [guia completo de recursos e regras](GUIA-RECURSOS.md) para detalhes 
 
 Abra **[neurodrive-chi.vercel.app](https://neurodrive-chi.vercel.app/)**. É possível experimentar o solo como visitante; use uma conta para os recursos de perfil, loja e multiplayer.
 
-No celular, use os pedais e as setas na tela. Em computadores mais simples, comece pela qualidade **Desempenho**. No online, abrir o menu não pausa a corrida.
+No celular, use os pedais e as setas na tela. Em computadores mais simples, comece com **Muito leve** e **540p**. No online, abrir o menu não pausa a corrida.
 
 ### Com amigos na mesma rede
 
@@ -266,7 +271,7 @@ O pacote preparado inclui Node.js portátil e funciona sem internet. Contas e mo
 | Acelerar / frear | W / S ou ↑ / ↓ | RT / LT · R2 / L2 |
 | Virar | A / D ou ← / → | Analógico esquerdo |
 | Subir / reduzir marcha | E / Q | RB / LB · R1 / L1 |
-| Freio de mão no Drift | Espaço | A / ✕ |
+| Freio de mão no Drift e no Rali | Espaço | A / ✕ |
 | Chamar / cancelar boxes | B | X / □ |
 | Recuperar carro | R | Y / △ |
 | Menu | Esc | Start / Options |

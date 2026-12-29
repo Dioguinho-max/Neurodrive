@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="38" viewBox="0 0 132 38" role="img" aria-label="English">
+  <rect x=".5" y=".5" width="131" height="37" rx="6" fill="#93f2c8" stroke="#45c797"/>
+  <text x="66" y="24" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="14" font-weight="700" fill="#081d24">English</text>
+  <path d="M43 33h46" stroke="#0b6455" stroke-width="3" stroke-linecap="round"/>
+</svg>
