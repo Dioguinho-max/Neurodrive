@@ -1,5 +1,9 @@
 # NeuroDrive no pendrive — Windows e Linux x64
 
+**[Baixar NeuroDrive Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip)** · Windows e Linux x64
+
+Extraia o ZIP inteiro antes de iniciar. A primeira execução cria um banco de contas locais vazio. Se já usa outra versão, feche o servidor e faça backup da pasta `server/data` antes de atualizar. Para manter as contas, copie esse backup para a nova pasta extraída antes da primeira partida. Nunca compartilhe a pasta com seu banco. Para enviar o jogo a amigos, compartilhe o link oficial.
+
 ## Hospedar
 
 1. Copie a pasta **NeuroDrive-Pendrive inteira** para o pendrive (ou para uma pasta no computador, para carregar mais rápido).

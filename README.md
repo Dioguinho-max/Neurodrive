@@ -11,7 +11,7 @@
 
 Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
-**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Jogar no pendrive](JOGAR-NO-PENDRIVE.md) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 50 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf)
+**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Baixar Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 50 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf)
 
 No Windows e no Linux, abra o **NeuroDrive** e escolha **Jogar online** ou **Jogar offline**. A conta do site e o progresso local ficam separados.
 
@@ -255,7 +255,7 @@ No celular, use os pedais e as setas na tela. Em computadores mais simples, come
 
 O pacote **NeuroDrive-Pendrive** permite que um computador hospede as partidas. Os demais jogadores acessam o endereço dele pelo navegador — inclusive em celulares e Chromebooks.
 
-1. Prepare o pacote e copie a pasta inteira para o computador hospedeiro ou pendrive.
+1. [Baixe o ZIP portátil](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip), extraia tudo e copie a pasta inteira para o computador hospedeiro ou pendrive.
 2. No Windows, execute `INICIAR-JOGO.cmd`; no Linux x64 compatível, use `INICIAR-JOGO-LINUX.sh`.
 3. Todos acessam **o mesmo IP e a mesma porta** mostrados na janela, usando contas diferentes.
 4. Crie uma sala, compartilhe o código e marque os pilotos como prontos.

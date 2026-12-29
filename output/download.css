@@ -17,6 +17,9 @@ p{color:#b7cad7;margin:0}
 .hero p{max-width:440px;color:#e1ebf3}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:22px auto;align-items:start}
 article{border:1px solid var(--line);border-radius:15px;padding:clamp(17px,2vw,26px);background:#10202c;min-width:0}
+#portable{grid-column:1/-1}
+#portable .download{max-width:360px}
+#portable details a{display:inline-block;margin-top:10px}
 article.current{border-color:var(--mint);background:linear-gradient(135deg,#173931,#10202c)}
 svg{width:30px;float:right;fill:currentColor;color:var(--mint)}
 h2{letter-spacing:-.04em;margin:0 0 4px;line-height:1.2}

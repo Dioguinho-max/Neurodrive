@@ -11,7 +11,7 @@
 
 3D browser racing · Up to 6 drivers · Rally · Drift · AI Lab
 
-**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Play over LAN](#play-over-lan) · [Run locally](#run-locally) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 50 pages)](NeuroDrive-Manual-2.0.pdf)
+**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Download Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Run locally](#run-locally) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 50 pages)](NeuroDrive-Manual-2.0.pdf)
 
 On Windows and Linux, open **NeuroDrive** and choose **Play online** or **Play offline**. Your website account and local progress are separate.
 
@@ -274,7 +274,7 @@ Deploy frontend and backend together for saved championships and new liveries. T
 
 The **NeuroDrive-Pendrive** bundle lets one computer host a session. Other players join through a browser, including on phones and Chromebooks.
 
-1. Build the bundle and copy the entire folder to the host computer or USB drive.
+1. [Download the portable ZIP](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip), extract it and copy the entire folder to the host computer or USB drive.
 2. On Windows, run `INICIAR-JOGO.cmd`. On compatible Linux x64 systems, run `bash INICIAR-JOGO-LINUX.sh` from that folder.
 3. Everyone opens **the same IP address and port** printed in the terminal, using separate accounts.
 4. Create a room, share its code and have each driver confirm readiness.
