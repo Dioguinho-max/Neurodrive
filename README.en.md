@@ -388,7 +388,7 @@ dist/                   Generated frontend, ignored by Git
 NeuroDrive-Pendrive/    Generated USB bundle, ignored by Git
 ```
 
-Edit files in `output/` and rebuild. The deployment uses `dist/`. The build leaves the trailers in `docs/media/` outside the game bundle.
+For authorized development, edit files in `output/` and rebuild. The deployment uses `dist/`. The build leaves the trailers in `docs/media/` outside the game bundle.
 
 ## Documentation and testing
 
@@ -412,4 +412,8 @@ The documents distinguish the published service from local installations. Both w
 
 Created by **[Diogo](https://github.com/Dioguinho-max)** to learn, experiment and race with friends. NeuroDrive combines arcade racing with an educational neural network lab. Coins are virtual and there are no real-money purchases.
 
-The repository preserves the [Three.js license](output/vendor/THREE-LICENSE.txt), [QR code generator license](output/vendor/QRCODE-LICENSE.txt) and [voice credits](output/assets/radio/CREDITS.md). The NeuroDrive code itself has no dedicated license in this repository yet.
+## Proprietary license
+
+Copyright © 2026 Diogo. All rights reserved. The [proprietary license](LICENSE) allows free personal play, local builds of the unmodified game, private LAN matches and educational demonstrations for noncommercial purposes. For other uses, including modifications, redistribution and commercial use, request written permission at cooldeamis@gmail.com. See the license for exceptions.
+
+Third-party terms and credits · [Three.js](output/vendor/THREE-LICENSE.txt) · [QR Code](output/vendor/QRCODE-LICENSE.txt) · [Radio voices](output/assets/radio/CREDITS.md) · [Engine recording](output/assets/engine/CREDITS.md)

@@ -3,8 +3,8 @@
 Trechos derivados do arquivo fornecido pelo usuário:
 `496171__editboy23__import-car-revs-on-chassis-dyno-with-turbo.wav`.
 
-Identificador e autor indicados no nome do arquivo: 496171 / editboy23.
-A licença original não foi fornecida junto com o arquivo; este crédito não atribui uma licença ao material.
+Fonte original no Freesound — [editboy23, gravação 496171](https://freesound.org/people/editboy23/sounds/496171/).
+O autor disponibilizou a gravação sob [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 
 Preparação: redução para mono, filtro de graves subsônicos, estabilização do giro
 por acompanhamento espectral, ajuste de nível e transição nas bordas dos loops.

@@ -330,7 +330,7 @@ dist/                  Frontend gerado, ignorado pelo Git
 NeuroDrive-Pendrive/    Pacote portátil gerado, ignorado pelo Git
 ```
 
-Edite os arquivos em `output/` e gere o build; `dist/` é a saída da publicação. Os trailers ficam em `docs/media/` e não são copiados para o jogo pelo build atual.
+Para desenvolvimento autorizado, edite os arquivos em `output/` e gere o build; `dist/` é a saída da publicação. Os trailers ficam em `docs/media/` e não são copiados para o jogo pelo build atual.
 
 ## Documentação e qualidade
 
@@ -349,7 +349,11 @@ Criado por **[Diogo](https://github.com/Dioguinho-max)** para aprender, experime
 
 As moedas são virtuais, sem compras com dinheiro real. NeuroDrive 2.0 é um jogo de corrida arcade, não um simulador profissional de automobilismo.
 
-As licenças de [Three.js](output/vendor/THREE-LICENSE.txt), do [gerador de QR code](output/vendor/QRCODE-LICENSE.txt) e os [créditos de voz](output/assets/radio/CREDITS.md) estão preservados. Uma licença própria para o código do NeuroDrive ainda não foi definida neste repositório.
+## Licença proprietária
+
+Copyright © 2026 Diogo. Todos os direitos reservados. A [licença proprietária](LICENSE) permite jogar gratuitamente, compilar o jogo sem alterações para uso próprio, organizar partidas privadas em rede local e fazer apresentações educacionais sem finalidade comercial. Para outros usos, incluindo modificações, redistribuição e exploração comercial, solicite autorização por escrito a cooldeamis@gmail.com. Consulte as exceções na licença.
+
+Licenças e créditos de terceiros · [Three.js](output/vendor/THREE-LICENSE.txt) · [QR Code](output/vendor/QRCODE-LICENSE.txt) · [Vozes do rádio](output/assets/radio/CREDITS.md) · [Gravação do motor](output/assets/engine/CREDITS.md)
 
 
 ### Seu carro e sua melhor volta

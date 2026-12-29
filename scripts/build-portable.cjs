@@ -56,6 +56,7 @@ async function build() {
   }
   fs.writeFileSync(path.join(target, 'INICIAR-JOGO-LINUX.sh'), fs.readFileSync(path.join(root, 'scripts/INICIAR-JOGO-LINUX.sh'), 'utf8').replace(/\r\n/g, '\n'), { mode: 0o755 });
   fs.writeFileSync(path.join(target, 'INICIAR-JOGO.cmd'), '@echo off\r\nsetlocal\r\ncd /d "%~dp0"\r\ntitle NeuroDrive - Servidor local\r\n"%~dp0runtime\\node.exe" "%~dp0server\\lan.cjs"\r\necho.\r\npause\r\n');
+  copy('LICENSE', 'LICENSE.txt');
   copy('JOGAR-NO-PENDRIVE.md', 'LEIA-ME.md');
   console.log(`Pronto: ${target}\nCopie a pasta inteira para o pendrive. O banco existente nessa pasta foi preservado.`);
 }

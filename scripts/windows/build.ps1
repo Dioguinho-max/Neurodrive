@@ -30,6 +30,7 @@ $names=[regex]::Matches($portable,"'([a-z0-9-]+\.cjs)'") | ForEach-Object {$_.Gr
 New-Item -Type Directory -Path "$payload\server","$payload\output","$payload\node_modules" | Out-Null
 foreach($name in $names){Copy-Item "server\$name" "$payload\server"}
 Copy-Item "$PSScriptRoot\desktop.cjs" "$payload\server"
+Copy-Item LICENSE "$payload\NeuroDrive-LICENSE.txt"
 Copy-Item output\*.html,output\*.js,output\*.css "$payload\output"
 Copy-Item output\assets,output\vendor "$payload\output" -Recurse
 Copy-Item node_modules\ws "$payload\node_modules" -Recurse
