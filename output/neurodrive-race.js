@@ -71,6 +71,7 @@
     get('replay-pause').textContent=playback.paused?'▶':'Ⅱ';
   };
   let qualifyingGrid = null;
+  let botBuildSeed;
   let sessionDifficulty = 'normal';
   let renderer, survivalWatch=null, soloReward=null;
   async function claimSolo(){
@@ -848,7 +849,9 @@
       qualifyingGrid = null;
     }
     const workshop = window.NeuroGarage?.getPlayer?.()?.workshop;
+    if (qualifying || !qualifyingGrid || journey) botBuildSeed = Math.floor(Math.random()*0x100000000);
     const raceOptions = {
+      botBuildSeed,
       maintenance:!presentation&&!qualifying&&!drift&&!timed&&!survival?(workshop?.condition||{}):null,
       night:get('menu-period')?.value==='night',vehicle:'balanced', tuning:workshop?.equipped,
       mode: survival ? 'survival' : timed ? get('menu-mode').value : drift ? 'drift' : 'race',

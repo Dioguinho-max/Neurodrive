@@ -248,7 +248,7 @@
     const bar = car.tuning?.antiRoll === 'sport-bar' ? (uneven ? .97 : 1.04) : 1;
     const grip = bar * suspension * (pressure==='pressure0'?1.035:pressure==='pressure2'?.97:1) * (car.offRoad ? 1.55 : 2.6) * 9.81 * tyreGrip * vehicle(car).grip * (car.rally?.grip ?? 1);
     const brakeLoad = (car.tuning?.brakeControl === 'trail-brake' ? .85 : 1) * Math.min(0.6, car.brake * (car.tuning?.balance==='balance2'?.71:car.tuning?.balance==='balance0'?.51:.6));
-    const lateralGrip = grip * Math.sqrt(1 - brakeLoad * brakeLoad);
+    const lateralGrip = grip * (car.safetyControlled ? 1 : car.aiGrip ?? 1) * Math.sqrt(1 - brakeLoad * brakeLoad);
     car.gripUsage = lateralDemand / lateralGrip;
     car.sliding = !car.rally?.air && car.gripUsage > (car.rally ? 1.6 : 1.15) && car.speed > 0.4;
     const maximumYaw = lateralGrip / Math.max(1, Math.abs(car.speed) * 900);
@@ -672,6 +672,30 @@
     };
   }
 
+  // One deterministic draw per car. Only workshop IDs enter the physics model.
+  function botBuild(seed, id, rally, difficulty) {
+    let state = (seed ^ Math.imul(id + 1, 0x9e3779b9)) >>> 0;
+    const pick = items => {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return items[Math.floor(state / 4294967296 * items.length)];
+    };
+    const kit = {
+      induction: pick(['turbo-small','turbo','supercharger','turbo-large']),
+      exhaust: pick(['headers','exhaust-sport']),
+      brakes:'vented', rack:'quick-rack', brakeControl:'trail-brake',
+      stiffness:rally?'stiffness0':'stiffness2', pressure:'pressure0',
+      ...(rally ? {rallySuspension:'rally-suspension',rallyTyres:'rally-tyres',rallyGears:'rally-short'}
+                : {sportSuspension:'coilover',antiRoll:'sport-bar'})
+    };
+    if (difficulty !== 'easy') {
+      kit.flywheel='light';
+      if (pick([true,false])) kit.ecu='ecu-sport';
+      else kit.cooling='intercooler';
+    }
+    if (difficulty === 'hard') Object.assign(kit,{cam:'cam-sport',fuel:'fuel-sport'});
+    return window.NeuroTuning.normalize(kit);
+  }
+
   window.createNeuroRace = function createNeuroRace(track, difficulty = 'normal', options = {}) {
     const drag=options.mode==='drag';
     const endurance=options.endurance===true && options.session!=='qualifying';
@@ -728,6 +752,14 @@
       };
     }
 
+    const tuneBots = !!window.NeuroTuning && !drag && !survival && !timedChallenge && !drift;
+    const tunedCircuit = tuneBots && !rallyStage;
+    // Leave more room for the linked bends at Vale and the right angles at Neon.
+    const hardCorner = track.id === 'tecnico' ? .79 : track.id === 'urbano' ? .88 : .93;
+    const cornerMargin = difficulty === 'hard' ? hardCorner : track.id === 'tecnico' ? 1.01 : 1.075;
+    const botPower = tunedCircuit ? {easy:1.16, normal:1.92, hard:2.18}
+      : rallyStage && tuneBots ? {easy:1.08, normal:1.55, hard:1.8}
+      : {easy:1.08, normal:1.2, hard:1.55};
     const cars = Array.from({ length: rally || drift || options.challengeSolo ? 1 : 6 }, (_, id) => {
       // Grid escalonado: nenhum adversário larga lado a lado com o jogador.
       const slot = grid.indexOf(id + 1);
@@ -738,7 +770,9 @@
       const human = options.online ? options.humans.includes(id + 1) : id === 0;
       const driver = drivers[(id + drivers.length - 1) % drivers.length];
       return {
-        tuning:human ? window.NeuroTuning?.normalize(options.tuning) : undefined,
+        tuning:human ? window.NeuroTuning?.normalize(options.tuning)
+          : tuneBots ? botBuild(options.botBuildSeed, id, rallyStage, difficulty) : undefined,
+        aiGrip: !human && tunedCircuit ? ({easy:1.08, normal:1.28, hard:1.38}[difficulty] || 1) : 1,
         gridSlot:slot+1,
         vehicle: 'balanced',
         slipstream:0, draftTarget:0,
@@ -747,7 +781,7 @@
         driftMode: drift, driftSetup: options.driftSetup, driftHeading: point.angle, id: id + 1, name: human ? 'Você' : driver.name, player: human,
         driver: human ? null : driver,
         // Explicit arcade difficulty bonus; human cars always retain the original drivetrain.
-        aiPower: human ? 1 : ({ easy: 1.08, normal: 1.2, hard: 1.55 }[difficulty] || 1.12) * (track.theme === 'urban' ? 1.18 : 1),
+        aiPower: human ? 1 : (botPower[difficulty] || 1.12) * (track.theme === 'urban' ? 1.18 : 1),
         skin: human ? null : { color: driver.color, accent: '#172333' },
         ...point, speed: 0, maxSpeed: MAX_RACE_SPEED, steering: 0, gear: 1, rpm: 900, shiftTicks: 0, alive: true, done: false,
         pitExit: pitStart, pitWait: id * 120, pitNode: 1,
@@ -907,7 +941,7 @@
       car.racingLane = (car.racingLane || 0) + clamp(lane - (car.racingLane || 0), -0.35, 0.35);
       const aheadPoint = pointAt(car.progress + 38 + car.speed * 12, car.racingLane);
       const angleError = wrap(Math.atan2(aheadPoint.y - car.y, aheadPoint.x - car.x) - car.angle);
-      const pathSteering = clamp(angleError * 2.1, -1, 1);
+      const pathSteering = clamp(angleError * (tunedCircuit ? 2.6 : 2.1), -1, 1);
       const pathWeight = Math.abs(car.racingLane) > 1 ? 1 : .85;
       steering = steering * (1 - pathWeight) + pathSteering * pathWeight;
       const laterPoint = pointAt(car.progress + 115 + car.speed * 18);
@@ -921,7 +955,9 @@
       const cornerGrip = ({ easy: 2.1, normal: 2.5, hard: 2.85 }[difficulty] || 2.5) * car.driver.corner * wetConfidence * (1 - care * .16)
         * tyreGripFactor(car) * vehicle(car).grip * (1 - .26 * clamp((previewBend - .45) / .75, 0, 1))
         * (1 - .12 * clamp(Math.abs(car.racingLane) / 26, 0, 1));
-      const safeSpeed = Math.sqrt(9.81 * cornerGrip * 0.25 / Math.max(curvature, 0.0001)) / 15;
+      // Account for the circuit-specific arcade grip and the handling kit.
+      const cornerFactor = tunedCircuit ? car.aiGrip * cornerMargin : 1;
+      const safeSpeed = Math.sqrt(9.81 * cornerGrip * cornerFactor * 0.25 / Math.max(curvature, 0.0001)) / 15;
       const targetCornerSpeed = Math.min(aiSpeed * driverPace * vehicle(car).speed/205 + (car.slipstream||0)*6/54, Math.max(0.7, safeSpeed * (1 + commitment) * learnedPace(car,bend)));
       pedal = Math.max(pedal, clamp((targetCornerSpeed - car.speed) * 1.8, -1, 1));
       // Coast through small overspeed instead of repeatedly stabbing the brakes.

@@ -156,7 +156,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
   }
   function snapshot(room) {
     const race = room.race;
-    const cars = race.cars.map((car) => ({ ...car, checkpointTimes: undefined, accountId: undefined, recordLap: undefined,
+    const cars = race.cars.map((car) => ({ ...car, tuning:car.player ? car.tuning : undefined, checkpointTimes: undefined, accountId: undefined, recordLap: undefined,
       reward: room.rewards.get(car.id)?.amount, rewardPending: eligibleReward(room,car) && !room.rewards.get(car.id)?.saved }));
     // Serialize the common state once per room, not once per connected player.
     const common = JSON.stringify({ type: 'state', simTick: room.simTick, cars, safetyCar:race.safetyCar, stage: room.stage, grid: room.grid, raceId:room.raceId,
@@ -185,10 +185,11 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
     }
     const coachOwner = peers.find(p=>p.id===room.owner);
     const coachKey = room.track+'-'+(room.difficulty||'normal');
+    const botBuildSeed = Math.floor(Math.random()*0x100000000);
     const botSeed = room.botPace?.[coachKey] ?? coachOwner?.profile.workshop?.botPaceV1?.[coachKey];
     const challenge=challengeModes.includes(room.mode);
     room.stage = challenge?'race':'qualifying';
-    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { botSeed, online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, night:room.night,weather: room.weather, tyreWear:room.tyreWear });
+    room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', { botSeed, botBuildSeed, online: true, humans: peers.map((_, i) => i + 1), session: 'qualifying', pitStart: true, night:room.night,weather: room.weather, tyreWear:room.tyreWear });
     if(challenge){
       room.race=createChallenge(engine,engine.createNeuroTrack(room.track),room.mode,peers);
       for(const car of room.race.cars){car.night=room.night;car.lights=room.night?2:0;}
@@ -214,7 +215,7 @@ function attachOnline(server, { origin, store, tickMs = 1000 / 60 }) {
         if (--room.waitTicks <= 0) {
           const qualifiers = room.race.cars;
           room.race = engine.createNeuroRace(engine.createNeuroTrack(room.track), room.difficulty || 'normal', {
-            botSeed, online: true, humans: qualifiers.filter(car => car.player).map(car => car.id),
+            botSeed, botBuildSeed, online: true, humans: qualifiers.filter(car => car.player).map(car => car.id),
             laps: room.laps, grid: room.grid.map(car => car.id), night:room.night,weather: room.weather, tyreWear:room.tyreWear,
           });
           for (const car of room.race.cars) {

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const host = {};
+new Function('window', fs.readFileSync(path.join(__dirname, '../neurodrive-tuning.js'), 'utf8'))(host);
 new Function('window', fs.readFileSync(path.join(__dirname, '../neuro-pista-track.js'), 'utf8'))(host);
 new Function('window', fs.readFileSync(process.argv[2] || path.join(__dirname, '../neurodrive-race-engine.js'), 'utf8'))(host);
 for (const id of process.argv[6] ? [process.argv[6]] : ['serra', 'veloz', 'tecnico']) {

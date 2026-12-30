@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),host={};
-for(const file of ['neuro-pista-track.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync('output/'+file,'utf8'))(host);
-for(const trackId of ['serra','veloz','tecnico']){
+for(const file of ['neuro-pista-track.js','neurodrive-tuning.js','neurodrive-race-engine.js'])new Function('window',fs.readFileSync('output/'+file,'utf8'))(host);
+for(const trackId of host.NeuroTracks.filter(t=>!t.driftOnly).map(t=>t.id)){
  const times=[];
  for(const difficulty of ['easy','normal','hard']){
   const race=host.createNeuroRace(host.createNeuroTrack(trackId),difficulty,{session:'qualifying',pitStart:true});race.cars[0].done=true;

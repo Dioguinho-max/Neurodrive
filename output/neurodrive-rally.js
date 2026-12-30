@@ -126,11 +126,19 @@
     }
     const target=track.pointAt(s+48+car.speed*9,lane);
     const heading=Math.atan2(target.y-car.y,target.x-car.x)-car.angle;
-    const steering=Math.max(-1,Math.min(1,Math.atan2(Math.sin(heading),Math.cos(heading))*2.1));
+    const steering=Math.max(-1,Math.min(1,Math.atan2(Math.sin(heading),Math.cos(heading))*2.65));
     const curve=track.pointAt(s+135).angle-Math.atan2(n.ty,n.tx);
     const bend=Math.abs(Math.atan2(Math.sin(curve),Math.cos(curve)));
-    const pace=({easy:.80,normal:.94,hard:1.05}[difficulty]||.94)*car.driver.pace;
-    const speed=pace*Math.min(3,Math.sqrt(2.8/Math.max(.1,bend))*(learnedPace?.(car,bend) ?? 1))*(1-.23*car.wetness);
+    const pace=({easy:.84,normal:1.01,hard:1.08}[difficulty]||1.01)*car.driver.pace;
+    const cornerSpeed=Math.sqrt(3.1/Math.max(.1,bend))*(learnedPace?.(car,bend) ?? 1);
+    let speed=pace*Math.min(195/54,cornerSpeed)*(1-.23*car.wetness);
+    // Slow before takeoff. Steering cannot change the heading in midair.
+    for(const crest of crests){
+      if(s>=crest-285 && s<crest+15){
+        speed=Math.min(speed,2.12-.28*car.wetness);
+        break;
+      }
+    }
     const pedal=Math.max(-1,Math.min(1,(speed-car.speed)*5));
     car.activations=[car.inputs,[],[steering,pedal]];
     return [steering,pedal];

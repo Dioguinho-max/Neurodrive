@@ -18,6 +18,7 @@ module.exports=function createSolo(store,clock=Date.now){
    weather:data.mode==='survival'?'dry':data.weather,tuning,transmission:data.transmission==='manual'?'manual':'automatic',
    grid:Array.isArray(data.grid)?[...new Set(data.grid.filter(n=>Number.isInteger(n)&&n>=1&&n<=6))]:[]};
   // Only the server profile can seed the authoritative replay.
+  config.botBuildSeed=Number.isInteger(data.botBuildSeed) ? data.botBuildSeed >>> 0 : 0;
   config.botSeed=profile?.workshop?.botPaceV1?.[config.track+'-'+config.difficulty];
   const attempt={token:crypto.randomBytes(24).toString('hex'),at:clock(),config};
   sessions.set(String(id),attempt);return {ticket:attempt.token};
