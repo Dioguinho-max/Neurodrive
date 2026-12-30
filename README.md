@@ -11,7 +11,7 @@
 
 Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
-**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Baixar Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 50 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf)
+**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Baixar Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 53 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 53 pages)](NeuroDrive-Manual-2.0-EN.pdf)
 
 No Windows e no Linux, abra o **NeuroDrive** e escolha **Jogar online** ou **Jogar offline**. A conta do site e o progresso local ficam separados.
 
@@ -98,9 +98,9 @@ A pilotagem tem estilo **arcade**, com câmbio, aderência, desgaste de pneus e 
 
 ## IA competitiva
 
-**[Como a inteligência artificial pilota](NeuroDrive-IA-18-paginas.pdf)** · PDF ilustrado, 18 páginas · [Versão em inglês](NeuroDrive-AI-18-pages-EN.pdf)
+**[Como a inteligência artificial pilota](NeuroDrive-IA-21-paginas.pdf)** · PDF ilustrado, 21 páginas · [Versão em inglês](NeuroDrive-AI-21-pages-EN.pdf)
 
-Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo. Nas páginas 16 a 18, veja como os bots ajustam a velocidade nas curvas e compare os 32 trechos de Serra Verde em uma simulação.
+Por que Luna Costa freia quando o sensor da frente ainda indica 40 metros livres? Acompanhe uma curva em Serra Verde com dados de uma corrida simulada. O guia mostra como a rede neural, a trajetória e a aderência dos pneus influenciam o volante e o pedal. Nas páginas 11 a 15, refaça os cálculos passo a passo. Nas páginas 16 a 18, veja como os bots ajustam a velocidade nas curvas e compare os 32 trechos de Serra Verde em uma simulação. As páginas 19 a 21 mostram as peças sorteadas, a frenagem antes dos saltos e os tempos de 160 voltas nos sete circuitos e no rali.
 
 Os bots procuram vácuo, tentam ataques por dentro em curvas abertas e defendem a posição com intervalo entre manobras. A personalidade de cada piloto influencia a insistência no ataque, a distância de seguimento e o cuidado com pneus. Ao exagerar, a IA pode sair da pista e precisa frear para recuperar o controle.
 

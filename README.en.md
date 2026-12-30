@@ -11,7 +11,7 @@
 
 3D browser racing · Up to 6 drivers · Rally · Drift · AI Lab
 
-**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Download Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Run locally](#run-locally) · [English manual (PDF, 50 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 50 pages)](NeuroDrive-Manual-2.0.pdf)
+**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Download Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Run locally](#run-locally) · [English manual (PDF, 53 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 53 pages)](NeuroDrive-Manual-2.0.pdf)
 
 On Windows and Linux, open **NeuroDrive** and choose **Play online** or **Play offline**. Your website account and local progress are separate.
 
@@ -321,9 +321,9 @@ Enable the optional **solo ghost** in Settings. It starts off, never collides an
 
 ## Racing AI
 
-**[How artificial intelligence drives](NeuroDrive-AI-18-pages-EN.pdf)** · Illustrated PDF, 18 pages · [Portuguese edition](NeuroDrive-IA-18-paginas.pdf)
+**[How artificial intelligence drives](NeuroDrive-AI-21-pages-EN.pdf)** · Illustrated PDF, 21 pages · [Portuguese edition](NeuroDrive-IA-21-paginas.pdf)
 
-Why does Luna Costa brake when the front sensor still sees 40 meters of open road? Follow a simulated lap at Serra Verde to see how the network, racing line and tire grip shape steering and pedal inputs. Pages 11–15 walk through the racing line calculations step by step. Pages 16–18 show how bots adjust their corner speeds and compare what they learned across all 32 sections of Serra Verde.
+Why does Luna Costa brake when the front sensor still sees 40 meters of open road? Follow a simulated lap at Serra Verde to see how the network, racing line and tire grip shape steering and pedal inputs. Pages 11–15 walk through the racing line calculations step by step. Pages 16–18 show how bots adjust their corner speeds and compare what they learned across all 32 sections of Serra Verde. Pages 19–21 cover randomized parts, braking before jumps and results from 160 flying laps across seven circuits and the rally stage.
 
 Bots draft, attack the inside of open bends and wait between defensive moves. They can overcommit, run wide and brake to regain control. Driver personalities affect attack persistence, following distance and tire management. Luna excels in rain, Rafa looks for passes, Bia saves tires, Caio favors speed, Nico leaves more room and Dani balances pace with strategy. These styles also apply online.
 

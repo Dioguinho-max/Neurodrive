@@ -196,7 +196,7 @@ Cada carro possui uma rede neural que recebe sensores de distância e velocidade
 
 O treinamento usa **neuroevolução**: as redes dos carros que dirigem melhor são selecionadas e geram novas versões com alterações nos pesos. A população pode ser ajustada de 1 a 100 carros. Os pesos iniciais favorecem procurar espaço livre, portanto o comportamento não começa inteiramente do zero. O treinamento fica em memória e reinicia ao recarregar a página.
 
-Na corrida, os bots usam uma rede com pesos fixos e ajustam a velocidade nas curvas a partir das passagens anteriores. Eles compartilham os ajustes por trecho e separam pista seca de molhada. O treino ocorre em memória. Nas corridas elegíveis, o servidor salva o resumo após a prova. O [guia da IA](NeuroDrive-IA-18-paginas.pdf) mostra as fórmulas e uma simulação em Serra Verde nas páginas 16 a 18.
+Na corrida, os bots usam uma rede com pesos fixos e ajustam a velocidade nas curvas a partir das passagens anteriores. Eles compartilham os ajustes por trecho e separam pista seca de molhada. O treino ocorre em memória. Nas corridas elegíveis, o servidor salva o resumo após a prova. O [guia da IA](NeuroDrive-IA-21-paginas.pdf) mostra as fórmulas e uma simulação em Serra Verde nas páginas 16 a 18. As páginas 19 a 21 detalham a preparação dos bots e os tempos por pista.
 
 ## Tecnologias e publicação
 
