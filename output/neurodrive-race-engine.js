@@ -753,6 +753,9 @@
     }
 
     const tuneBots = !!window.NeuroTuning && !drag && !survival && !timedChallenge && !drift;
+    // Standing starts share the same clock in solo, online and reward replays.
+    const gridLaunch = !qualifying && !drag && !survival && !timedChallenge && !drift;
+    const reaction = {easy:.26, normal:.19, hard:.13}[difficulty] ?? .19;
     const tunedCircuit = tuneBots && !rallyStage;
     // Leave more room for the linked bends at Vale and the right angles at Neon.
     const hardCorner = track.id === 'tecnico' ? .79 : track.id === 'urbano' ? .88 : .93;
@@ -1295,6 +1298,9 @@
           car.night=night;
         }
       }
+      // Keep workshop performance for the launch, then blend in the arcade bonus.
+      const launchProgress = gridLaunch ? clamp((elapsed - 2) / 5, 0, 1) : 1;
+      const bonusShare = launchProgress * launchProgress * (3 - 2 * launchProgress);
       const safetyCommands=safety.before();
       for(const car of cars) car.draftTarget=window.neuroDraftTarget(car,cars);
       // The same centre band drives grip and the colour of the asphalt.
@@ -1337,7 +1343,10 @@
           : aiDecision(car);
         const manual=car.manual,power=car.aiPower;
         if(car.safetyControlled){car.manual=false;car.aiPower=1;if(car.gear===0)car.gear=1;}
-        advanceCar(track, car, steering, pedal, car.safetyControlled ? 120/54 : car.player ? MAX_RACE_SPEED : aiSpeed, !command.noReverse, command.handbrake);
+        else if(!car.player && bonusShare < 1) car.aiPower = 1 + (power - 1) * bonusShare;
+        const reactingToGreen = gridLaunch && !car.player && !car.safetyControlled &&
+          elapsed < reaction + (car.id % 3) / 60;
+        advanceCar(track, car, steering, reactingToGreen ? 0 : pedal, car.safetyControlled ? 120/54 : car.player ? MAX_RACE_SPEED : aiSpeed, !command.noReverse, command.handbrake);
         if(car.rally) window.NeuroRally.vertical(track,car);
         car.manual=manual;car.aiPower=power;
         if(fuelEnabled){
