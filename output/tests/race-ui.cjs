@@ -390,3 +390,31 @@ for(const laps of ['20','50']){
   assert(lastCars[0].progress<lastCars[1].progress);
 }
 console.log('OK: Endurance grid from qualifying, 20 and 50 laps.');
+
+{
+  let closeGuide, opened=0;
+  host.NeuroRaceGuide={
+    active:false,
+    open(session,review,finish){
+      opened++;
+      this.active=true;
+      closeGuide=()=>{this.active=false;finish();};
+      return true;
+    }
+  };
+  host.NeuroGarage={...host.NeuroGarage,getPlayer:()=>({username:'rookie'})};
+  nodes['mode-shortcut-race'].onclick();
+  nodes['race-menu-play'].onclick();
+  frame(championshipTime+=100);
+  assert.equal(opened,1);
+  const before=sceneFrames;
+  for(let i=0;i<40;i++)frame(championshipTime+=100);
+  assert.equal(sceneFrames,before,'The tour freezes the race and renderer');
+  assert(lastCars[0].pitExit);
+  closeGuide();
+  frame(championshipTime+=100);
+  assert(sceneFrames>before);
+  assert.equal(opened,1);
+  delete host.NeuroRaceGuide;
+  console.log('OK: the driving guide opens once before the first solo session and stops simulation.');
+}

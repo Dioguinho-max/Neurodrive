@@ -23,7 +23,7 @@
         return false;
       }
       if(!review&&remaining(account)<=0)return false;
-      if(!review&&account.tutorialComplete)return true;
+      if(!review&&(account.tutorialComplete||window.NeuroRaceGuide))return true;
       active=true;
       const en=document.documentElement.lang.startsWith('en'),t=(pt,english)=>en?english:pt;
       const touch=window.matchMedia('(pointer: coarse)').matches;

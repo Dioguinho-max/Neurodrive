@@ -499,6 +499,7 @@
   }
 
   function openMenu() {
+    if (window.NeuroRaceGuide?.active) return;
     if (race.phase === 'finished' && !race.qualifying) {
       started = false;
       paused = false;
@@ -807,6 +808,26 @@
     updateFinale(ranking);
   }
 
+  let guidePending = false;
+  function showDrivingGuide(review) {
+    const guide = window.NeuroRaceGuide;
+    if (!guide || !started || race.phase === 'finished') return false;
+    if (review) resumeFromMenu();
+    else refresh();
+    const opened = guide.open(race, review, () => {
+      clearInput();
+      previousTime = null;
+      if (review || paused || document.hidden) openMenu();
+      else unlockAudio();
+    });
+    if (opened) {
+      accumulator = 0;
+      clearInput();
+      audio?.silence();
+    }
+    return opened;
+  }
+  if (get('menu-driving-guide')) get('menu-driving-guide').onclick = () => showDrivingGuide(true);
   function startSession(qualifying, presentation = false) {
     driftOnline = null;
     driftOnlineSubmitted = false;
@@ -869,6 +890,7 @@
     // The policy stays out of the start request. The server reads its own copy.
     const botSeed = workshop?.botPaceV1?.[track.id + '-' + sessionDifficulty];
     race = window.createNeuroRace(track,sessionDifficulty,{...raceOptions,botSeed});
+    guidePending = !!window.NeuroRaceGuide && !drag && !drift && !survival && !timed && !!window.NeuroGarage?.getPlayer?.()?.username;
     historySession = {owner:window.NeuroGarage?.getPlayer?.()?.username, mode:eventMode};
     if(journey){
       race.journey=journey;
@@ -954,6 +976,7 @@
   get('race-safety-test').onclick = () => { if(started&&!paused&&!intro?.active&&race.phase==='racing')race.safety.deploy(true); };
 
   window.addEventListener('keydown', (event) => {
+    if(window.NeuroRaceGuide?.active) return;
     if(playback){if(event.code==='Escape'){event.preventDefault();exitReplay();}return;}
     easterEgg?.keydown(event);
     if (intro?.active) return;
@@ -1055,8 +1078,13 @@
       return;
     }
     menuIdle = covered;
+    if (window.NeuroRaceGuide?.active) { requestAnimationFrame(frame); return; }
     const presenting = intro?.active;
     intro?.tick(delta);
+    if (guidePending && !intro?.active && !paused && started && !document.hidden) {
+      guidePending = false;
+      if (showDrivingGuide(false)) { requestAnimationFrame(frame); return; }
+    }
     if (resultsReturnRemaining !== null && get('race-results').open && !document.hidden) {
       resultsReturnRemaining -= Math.max(0, delta);
       get('race-results-return').textContent = returnLabel(Math.max(0, Math.ceil(resultsReturnRemaining / 1000)));
