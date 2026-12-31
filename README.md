@@ -11,7 +11,7 @@
 
 Corrida 3D no navegador · Multiplayer para até 6 jogadores · Rali · Drift · Laboratório de IA
 
-**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Baixar Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 53 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 53 pages)](NeuroDrive-Manual-2.0-EN.pdf)
+**[🏁 JOGUE AGORA](https://neurodrive-chi.vercel.app/)** · [Baixar para Windows e Linux](https://neurodrive-chi.vercel.app/download.html) · [Baixar Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Executar localmente](#executar-localmente) · [Manual do jogo (PDF, 71 páginas)](NeuroDrive-Manual-2.0.pdf) · [English manual (PDF, 71 pages)](NeuroDrive-Manual-2.0-EN.pdf)
 
 No Windows e no Linux, abra o **NeuroDrive** e escolha **Jogar online** ou **Jogar offline**. A conta do site e o progresso local ficam separados.
 

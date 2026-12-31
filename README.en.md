@@ -11,7 +11,7 @@
 
 3D browser racing · Up to 6 drivers · Rally · Drift · AI Lab
 
-**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Download Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Run locally](#run-locally) · [English manual (PDF, 53 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 53 pages)](NeuroDrive-Manual-2.0.pdf)
+**[🏁 PLAY NOW](https://neurodrive-chi.vercel.app/)** · [Download for Windows and Linux](https://neurodrive-chi.vercel.app/download.html) · [Download Portable 2.0 (ZIP)](https://github.com/Dioguinho-max/Neurodrive/releases/download/portable-v2.0.0/NeuroDrive-Portable-2.0-x64.zip) · [Run locally](#run-locally) · [English manual (PDF, 71 pages)](NeuroDrive-Manual-2.0-EN.pdf) · [Portuguese manual (PDF, 71 pages)](NeuroDrive-Manual-2.0.pdf)
 
 On Windows and Linux, open **NeuroDrive** and choose **Play online** or **Play offline**. Your website account and local progress are separate.
 
